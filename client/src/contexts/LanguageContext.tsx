@@ -136,6 +136,14 @@ export const translations: Record<string, Record<Lang, string>> = {
 
   // ─── Certifications ───
   "Submissões": { pt: "Submissões", en: "Submissions" },
+  "Start Campus Standard": { pt: "Start Campus Standard", en: "Start Campus Standard" },
+  "Explore o edifício, selecione cada sistema e consulte os materiais, requisitos e evidências para o projeto.": { pt: "Explore o edifício, selecione cada sistema e consulte os materiais, requisitos e evidências para o projeto.", en: "Explore the building, select each system, and review the project's materials, requirements, and evidence." },
+  "Modelo Standard por projeto": { pt: "Modelo Standard por projeto", en: "Project Standard model" },
+  "A consola original mantém o modelo 3D, materiais, camadas e modo de desmontagem.": { pt: "A consola original mantém o modelo 3D, materiais, camadas e modo de desmontagem.", en: "The original console preserves the 3D model, materials, layers, and exploded view." },
+  "Acesso restrito": { pt: "Acesso restrito", en: "Restricted access" },
+  "Os requisitos técnicos são uma base de trabalho Standard e devem ser validados pela equipa responsável antes de aprovação.": { pt: "Os requisitos técnicos são uma base de trabalho Standard e devem ser validados pela equipa responsável antes de aprovação.", en: "The technical requirements are a Standard working baseline and must be validated by the responsible team before approval." },
+  "Abrir em ecrã completo": { pt: "Abrir em ecrã completo", en: "Open full screen" },
+  "Start Campus Standard — exploração 3D": { pt: "Start Campus Standard — exploração 3D", en: "Start Campus Standard — 3D exploration" },
   "Scorecard LEED e seleção de materiais": { pt: "Scorecard LEED e seleção de materiais", en: "LEED scorecard and material selection" },
   "Avalie os créditos por projeto, ligue cada decisão a evidências e verifique se os materiais cumprem os requisitos definidos.": { pt: "Avalie os créditos por projeto, ligue cada decisão a evidências e verifique se os materiais cumprem os requisitos definidos.", en: "Assess credits by project, link each decision to evidence, and check whether materials meet the defined requirements." },
   "Âmbito de avaliação": { pt: "Âmbito de avaliação", en: "Assessment scope" },

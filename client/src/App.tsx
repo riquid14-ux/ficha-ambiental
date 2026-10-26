@@ -25,6 +25,7 @@ import Calendario from "./pages/Calendario";
 import PhaseMeasures from "./pages/PhaseMeasures";
 import Timeline from "./pages/Timeline";
 import Certifications from "./pages/Certifications";
+import Leed from "./pages/Leed";
 import Gamma from "./pages/Gamma";
 import CalendarioControl from "./pages/CalendarioControl";
 import RDCD from "./pages/RDCD";
@@ -59,6 +60,7 @@ function Router() {
         <Route path="/pedidos-eep" component={EepRequests} />
         <Route path="/dashboard-parceiros" component={PartnerDashboard} />
         <Route path="/certificacoes" component={Certifications} />
+        <Route path="/leed" component={Leed} />
         <Route path="/gamma" component={Gamma} />
         <Route path="/documentacao" component={DocumentLibrary} />
         <Route path="/ficha" component={WeeklyForm} />

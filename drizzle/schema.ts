@@ -1296,6 +1296,9 @@ export const leedCredits = mysqlTable("leed_credits", {
   deliveryDate: varchar("deliveryDate", { length: 120 }),
   deliveryResponsible: varchar("deliveryResponsible", { length: 255 }),
   projectComments: text("projectComments"),
+  // Um crédito pode ser transversal ou suportado por vários sistemas. O mapa
+  // é uma decisão de equipa, distinta da evidência documental de materiais.
+  buildingAreasJson: text("buildingAreasJson"),
   selectedForTarget: boolean("selectedForTarget").notNull().default(false),
   technicalStatus: mysqlEnum("technicalStatus", ["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).notNull().default("not_assessed"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -1318,6 +1321,13 @@ export const leedMaterials = mysqlTable("leed_materials", {
   productName: varchar("productName", { length: 500 }),
   manufacturer: varchar("manufacturer", { length: 255 }),
   supplier: varchar("supplier", { length: 255 }),
+  // Um item de inventário nunca é assumido como instalado por defeito. Esta
+  // distinção impede que uma hipótese de projeto seja confundida com a obra.
+  recordStatus: mysqlEnum("recordStatus", ["installed", "proposed", "to_verify"]).notNull().default("to_verify"),
+  quantity: varchar("quantity", { length: 100 }),
+  quantityUnit: varchar("quantityUnit", { length: 40 }),
+  sourceSystem: varchar("sourceSystem", { length: 80 }),
+  sourceReferenceUrl: text("sourceReferenceUrl"),
   creditIdsJson: text("creditIdsJson").notNull(),
   requirementsSnapshot: text("requirementsSnapshot"),
   technicalStatus: mysqlEnum("technicalStatus", ["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).notNull().default("not_assessed"),
@@ -1353,3 +1363,35 @@ export const leedMaterialDocuments = mysqlTable("leed_material_documents", {
 }));
 export type LeedMaterialDocument = typeof leedMaterialDocuments.$inferSelect;
 export type InsertLeedMaterialDocument = typeof leedMaterialDocuments.$inferInsert;
+
+// Tarefas de ciclo LEED. Guardam somente o plano de trabalho e a referência
+// à fonte corporativa: ACC, SharePoint e sistemas de commissioning permanecem
+// a fonte definitiva de ficheiros e registos técnicos.
+export const leedTasks = mysqlTable("leed_tasks", {
+  id: int("id").primaryKey().autoincrement(),
+  certificationId: int("certificationId").notNull(),
+  creditId: int("creditId"),
+  lifecycleStage: mysqlEnum("lifecycleStage", ["strategy", "design", "procurement", "construction", "commissioning", "submission"]).notNull(),
+  title: varchar("title", { length: 500 }).notNull(),
+  description: text("description"),
+  status: mysqlEnum("status", ["not_started", "in_progress", "blocked", "done", "not_applicable"]).notNull().default("not_started"),
+  cadence: mysqlEnum("cadence", ["one_off", "biweekly", "monthly", "quarterly", "on_change"]).notNull().default("one_off"),
+  dueAt: bigint("dueAt", { mode: "number" }),
+  responsibleName: varchar("responsibleName", { length: 255 }),
+  externalSystem: mysqlEnum("externalSystem", ["manual", "acc", "sharepoint", "bms", "other"]).notNull().default("manual"),
+  externalReferenceUrl: text("externalReferenceUrl"),
+  externalReferenceLabel: varchar("externalReferenceLabel", { length: 255 }),
+  createdBy: int("createdBy").notNull(),
+  createdByName: varchar("createdByName", { length: 255 }),
+  completedAt: bigint("completedAt", { mode: "number" }),
+  completedBy: int("completedBy"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  certificationStageIdx: index("leed_tasks_certification_stage_idx").on(table.certificationId, table.lifecycleStage),
+  certificationStatusIdx: index("leed_tasks_certification_status_idx").on(table.certificationId, table.status),
+  creditIdx: index("leed_tasks_credit_idx").on(table.creditId),
+  dueAtIdx: index("leed_tasks_due_idx").on(table.dueAt),
+}));
+export type LeedTask = typeof leedTasks.$inferSelect;
+export type InsertLeedTask = typeof leedTasks.$inferInsert;

@@ -1,0 +1,1 @@
+ALTER TABLE `leed_credits` ADD `buildingAreasJson` text;

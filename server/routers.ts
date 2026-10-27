@@ -21,6 +21,7 @@ import { checkReadiness } from "./health";
 import ExcelJS from "exceljs";
 import { DCAPE_PHASES, baseDcapeNumber, getDcapePhaseForItem, isDcapeElement, isDcapeMeasure, isLegacySupportingItem } from "@shared/phases";
 import { addCivilMonths, reportingOccurrencesForYear } from "@shared/reporting-calendar";
+import { getLeedTaskTemplates } from "@shared/leed-planning";
 
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
@@ -70,6 +71,8 @@ function parseJsonSafely<T>(value: string | null | undefined, fallback: T): T {
     return fallback;
   }
 }
+
+const leedExternalUrl = z.string().trim().url().refine((value) => new URL(value).protocol === "https:", "A referência deve usar HTTPS.");
 
 const rdcdChapterActionInput = z.object({
   action: z.string().trim().max(1_000),
@@ -1822,10 +1825,10 @@ export const appRouter = router({
         const certification = input.certificationId
           ? certifications.find(item => item.id === input.certificationId)
           : certifications.find(item => item.status === "active") || certifications[0];
-        if (!certification) return { certifications, certification: null, credits: [], materials: [], documentsByMaterial: {} };
-        const [credits, materials] = await Promise.all([db.getLeedCredits(certification.id), db.getLeedMaterials(certification.id)]);
+        if (!certification) return { certifications, certification: null, credits: [], materials: [], tasks: [], documentsByMaterial: {} };
+        const [credits, materials, tasks] = await Promise.all([db.getLeedCredits(certification.id), db.getLeedMaterials(certification.id), db.getLeedTasks(certification.id)]);
         const documentLists = await Promise.all(materials.map(async material => [material.id, await db.getLeedMaterialDocuments(material.id)] as const));
-        return { certifications, certification, credits, materials, documentsByMaterial: Object.fromEntries(documentLists) };
+        return { certifications, certification, credits, materials, tasks, documentsByMaterial: Object.fromEntries(documentLists) };
       }),
 
     create: protectedProcedure
@@ -1869,6 +1872,17 @@ export const appRouter = router({
             sourceEvidenceUrl: null,
           })) as any);
         }
+        await Promise.all(getLeedTaskTemplates().map((task) => db.createLeedTask({
+          certificationId: newId,
+          lifecycleStage: task.lifecycleStage,
+          title: task.title,
+          description: task.notes,
+          cadence: task.cadence,
+          responsibleName: task.responsibleName,
+          externalSystem: task.externalSystem,
+          createdBy: ctx.user.id,
+          createdByName: actorName,
+        })));
         await db.insertAuditLog(ctx.user.id, actorName, "leed_certification_created", "leed_certifications", newId, null, JSON.stringify({ projectId: input.projectId, leedSystem: input.leedSystem, targetLevel: input.targetLevel, templateCertificationId: input.templateCertificationId ?? null }));
         return { id: newId };
       }),
@@ -1916,6 +1930,17 @@ export const appRouter = router({
           await tx.insert(schema.leedCredits).values(parsed.credits.map(credit => ({ ...credit, certificationId: id })) as any);
           return id;
         });
+        await Promise.all(getLeedTaskTemplates().map((task) => db.createLeedTask({
+          certificationId,
+          lifecycleStage: task.lifecycleStage,
+          title: task.title,
+          description: task.notes,
+          cadence: task.cadence,
+          responsibleName: task.responsibleName,
+          externalSystem: task.externalSystem,
+          createdBy: ctx.user.id,
+          createdByName: actorName,
+        })));
         await db.insertAuditLog(ctx.user.id, actorName, "leed_scorecard_imported", "leed_certifications", certificationId, null, JSON.stringify({ projectId: input.projectId, filename: input.filename, sourceHash: hash, credits: parsed.credits.length, summary: parsed.summary }));
         return { id: certificationId, creditCount: parsed.credits.length, summary: parsed.summary };
       }),
@@ -1926,6 +1951,7 @@ export const appRouter = router({
         selectedForTarget: z.boolean().optional(),
         technicalStatus: z.enum(["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).optional(),
         projectComments: z.string().trim().max(10_000).nullable().optional(),
+        buildingAreas: z.array(z.enum(["estrutura", "fachada", "cobertura", "salas_servidores", "eletrico", "arrefecimento", "geradores", "agua", "conectividade", "exterior"])).max(10).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
@@ -1934,9 +1960,104 @@ export const appRouter = router({
         const certification = await db.getLeedCertificationById(credit.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
-        const { creditId, ...update } = input;
-        await db.updateLeedCredit(creditId, update as any);
-        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_credit_updated", "leed_credits", creditId, null, JSON.stringify(update));
+        const { creditId, buildingAreas, ...update } = input;
+        const persistedUpdate: Record<string, unknown> = { ...update };
+        if (buildingAreas) persistedUpdate.buildingAreasJson = JSON.stringify(buildingAreas);
+        await db.updateLeedCredit(creditId, persistedUpdate as any);
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_credit_updated", "leed_credits", creditId, null, JSON.stringify(persistedUpdate));
+        return { success: true };
+      }),
+
+    createTask: protectedProcedure
+      .input(z.object({
+        certificationId: z.number().int().positive(),
+        creditId: z.number().int().positive().optional(),
+        lifecycleStage: z.enum(["strategy", "design", "procurement", "construction", "commissioning", "submission"]),
+        title: z.string().trim().min(3).max(500),
+        description: z.string().trim().max(10_000).optional(),
+        cadence: z.enum(["one_off", "biweekly", "monthly", "quarterly", "on_change"]).default("one_off"),
+        dueAt: z.number().int().positive().optional(),
+        responsibleName: z.string().trim().max(255).optional(),
+        externalSystem: z.enum(["manual", "acc", "sharepoint", "bms", "other"]).default("manual"),
+        externalReferenceUrl: leedExternalUrl.optional(),
+        externalReferenceLabel: z.string().trim().max(255).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const certification = await db.getLeedCertificationById(input.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        if (input.creditId) {
+          const credit = await db.getLeedCreditById(input.creditId);
+          if (!credit || credit.certificationId !== certification.id) throw new TRPCError({ code: "BAD_REQUEST", message: "O crédito não pertence a esta certificação." });
+        }
+        const actorName = getUserDisplayName(ctx.user);
+        const taskId = await db.createLeedTask({
+          ...input,
+          dueAt: input.dueAt || null,
+          description: input.description || null,
+          responsibleName: input.responsibleName || null,
+          externalReferenceUrl: input.externalReferenceUrl || null,
+          externalReferenceLabel: input.externalReferenceLabel || null,
+          createdBy: ctx.user.id,
+          createdByName: actorName,
+        });
+        await db.insertAuditLog(ctx.user.id, actorName, "leed_task_created", "leed_tasks", taskId, null, JSON.stringify({ certificationId: certification.id, lifecycleStage: input.lifecycleStage, title: input.title, creditId: input.creditId || null }));
+        return { id: taskId };
+      }),
+    seedTaskPlan: protectedProcedure
+      .input(z.object({ certificationId: z.number().int().positive() }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const certification = await db.getLeedCertificationById(input.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        const existing = await db.getLeedTasks(certification.id);
+        const existingTitles = new Set(existing.map((task) => task.title.trim().toLocaleLowerCase("pt-PT")));
+        const actorName = getUserDisplayName(ctx.user);
+        const missing = getLeedTaskTemplates().filter((task) => !existingTitles.has(task.title.toLocaleLowerCase("pt-PT")));
+        await Promise.all(missing.map((task) => db.createLeedTask({
+          certificationId: certification.id,
+          lifecycleStage: task.lifecycleStage,
+          title: task.title,
+          description: task.notes,
+          cadence: task.cadence,
+          responsibleName: task.responsibleName,
+          externalSystem: task.externalSystem,
+          createdBy: ctx.user.id,
+          createdByName: actorName,
+        })));
+        await db.insertAuditLog(ctx.user.id, actorName, "leed_task_plan_seeded", "leed_certifications", certification.id, null, JSON.stringify({ created: missing.length, existing: existing.length }));
+        return { created: missing.length, existing: existing.length };
+      }),
+    updateTask: protectedProcedure
+      .input(z.object({
+        taskId: z.number().int().positive(),
+        status: z.enum(["not_started", "in_progress", "blocked", "done", "not_applicable"]).optional(),
+        title: z.string().trim().min(3).max(500).optional(),
+        description: z.string().trim().max(10_000).nullable().optional(),
+        dueAt: z.number().int().positive().nullable().optional(),
+        responsibleName: z.string().trim().max(255).nullable().optional(),
+        externalSystem: z.enum(["manual", "acc", "sharepoint", "bms", "other"]).optional(),
+        externalReferenceUrl: leedExternalUrl.nullable().optional(),
+        externalReferenceLabel: z.string().trim().max(255).nullable().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const task = await db.getLeedTaskById(input.taskId);
+        if (!task) throw new TRPCError({ code: "NOT_FOUND" });
+        const certification = await db.getLeedCertificationById(task.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        const { taskId, status, ...partial } = input;
+        const update: Record<string, unknown> = { ...partial };
+        if (status) {
+          update.status = status;
+          update.completedAt = status === "done" ? Date.now() : null;
+          update.completedBy = status === "done" ? ctx.user.id : null;
+        }
+        await db.updateLeedTask(taskId, update as any);
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_task_updated", "leed_tasks", taskId, null, JSON.stringify(update));
         return { success: true };
       }),
 
@@ -1949,7 +2070,14 @@ export const appRouter = router({
         productName: z.string().trim().max(500).optional(),
         manufacturer: z.string().trim().max(255).optional(),
         supplier: z.string().trim().max(255).optional(),
-        creditIds: z.array(z.number().int().positive()).min(1).max(20),
+        recordStatus: z.enum(["installed", "proposed", "to_verify"]).default("to_verify"),
+        quantity: z.string().trim().max(100).optional(),
+        quantityUnit: z.string().trim().max(40).optional(),
+        sourceSystem: z.string().trim().max(80).optional(),
+        sourceReferenceUrl: leedExternalUrl.optional(),
+        // O inventário é mais amplo do que o scorecard: um produto pode ser
+        // registado antes de a equipa determinar se suporta algum crédito.
+        creditIds: z.array(z.number().int().positive()).max(20).default([]),
       }))
       .mutation(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
@@ -1968,12 +2096,17 @@ export const appRouter = router({
           productName: input.productName || null,
           manufacturer: input.manufacturer || null,
           supplier: input.supplier || null,
+          recordStatus: input.recordStatus,
+          quantity: input.quantity || null,
+          quantityUnit: input.quantityUnit || null,
+          sourceSystem: input.sourceSystem || null,
+          sourceReferenceUrl: input.sourceReferenceUrl || null,
           creditIdsJson: JSON.stringify(input.creditIds),
           requirementsSnapshot: requirementSnapshot,
           technicalStatus: "evidence_pending",
           createdBy: ctx.user.id,
         });
-        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_created", "leed_materials", id, null, JSON.stringify({ certificationId: input.certificationId, buildingArea: input.buildingArea, elementName: input.elementName, creditIds: input.creditIds }));
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_created", "leed_materials", id, null, JSON.stringify({ certificationId: input.certificationId, buildingArea: input.buildingArea, elementName: input.elementName, recordStatus: input.recordStatus, sourceSystem: input.sourceSystem || null, creditIds: input.creditIds }));
         return { id };
       }),
 

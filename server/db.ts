@@ -55,7 +55,7 @@ import {
   InsertEepRequestUser,
   InsertWasteSubproject,
 } from "../drizzle/schema";
-import { leedCertifications, leedCredits, leedMaterials, leedMaterialDocuments } from "../drizzle/schema";
+import { leedCertifications, leedCredits, leedMaterials, leedMaterialDocuments, leedTasks } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -2499,4 +2499,32 @@ export async function updateLeedMaterialDocument(documentId: number, update: Par
   const database = await getDb();
   if (!database) throw new Error("DB not available");
   await database.update(leedMaterialDocuments).set(update).where(eq(leedMaterialDocuments.id, documentId));
+}
+
+export async function getLeedTasks(certificationId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(leedTasks)
+    .where(eq(leedTasks.certificationId, certificationId))
+    .orderBy(leedTasks.lifecycleStage, leedTasks.dueAt, leedTasks.createdAt);
+}
+
+export async function getLeedTaskById(taskId: number) {
+  const database = await getDb();
+  if (!database) return undefined;
+  const rows = await database.select().from(leedTasks).where(eq(leedTasks.id, taskId)).limit(1);
+  return rows[0];
+}
+
+export async function createLeedTask(data: typeof leedTasks.$inferInsert) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  const inserted = await database.insert(leedTasks).values(data);
+  return Number(inserted[0].insertId);
+}
+
+export async function updateLeedTask(taskId: number, update: Partial<typeof leedTasks.$inferInsert>) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  await database.update(leedTasks).set(update).where(eq(leedTasks.id, taskId));
 }

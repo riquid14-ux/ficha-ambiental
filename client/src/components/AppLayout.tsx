@@ -66,7 +66,6 @@ const projectMenuItems = [
   { icon: BarChart3, label: "KPI's", path: "/kpi" },
   { icon: BookOpen, label: "Documentação", path: "/documentacao" },
   { icon: Shield, label: "LEED", path: "/leed" },
-  { icon: Layers, label: "Standard", path: "/standard" },
 ];
 
 // Menu items for operation-only projects (no construction workflow)

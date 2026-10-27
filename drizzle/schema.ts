@@ -1243,3 +1243,113 @@ export const notificationRecipients = mysqlTable("notification_recipients", {
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("createdAt").defaultNow(),
 });
+
+// ─── LEED BD+C — certificação, scorecards e evidência de materiais ──────────
+// Um scorecard pertence sempre a um projeto e a uma versão LEED. O registo de
+// origem preserva a importação original, enquanto créditos e materiais são
+// normalizados para permitirem seleção, revisão e auditoria dentro da STAND.
+export const leedCertifications = mysqlTable("leed_certifications", {
+  id: int("id").primaryKey().autoincrement(),
+  projectId: int("projectId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  leedSystem: varchar("leedSystem", { length: 120 }).notNull(),
+  targetLevel: mysqlEnum("targetLevel", ["certified", "silver", "gold", "platinum"]).notNull().default("platinum"),
+  status: mysqlEnum("status", ["planning", "active", "submitted", "certified", "archived"]).notNull().default("planning"),
+  sourceFilename: varchar("sourceFilename", { length: 255 }),
+  sourceFileKey: varchar("sourceFileKey", { length: 500 }),
+  sourceHash: varchar("sourceHash", { length: 64 }),
+  sourceSummaryJson: text("sourceSummaryJson"),
+  createdBy: int("createdBy").notNull(),
+  createdByName: varchar("createdByName", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  projectStatusIdx: index("leed_certifications_project_status_idx").on(table.projectId, table.status),
+  projectLeedSystemIdx: index("leed_certifications_project_system_idx").on(table.projectId, table.leedSystem),
+}));
+export type LeedCertification = typeof leedCertifications.$inferSelect;
+export type InsertLeedCertification = typeof leedCertifications.$inferInsert;
+
+export const leedCredits = mysqlTable("leed_credits", {
+  id: int("id").primaryKey().autoincrement(),
+  certificationId: int("certificationId").notNull(),
+  sourceRow: int("sourceRow"),
+  category: varchar("category", { length: 120 }).notNull(),
+  creditType: mysqlEnum("creditType", ["project_information", "prerequisite", "credit"]).notNull().default("credit"),
+  title: varchar("title", { length: 500 }).notNull(),
+  stage: varchar("stage", { length: 100 }),
+  creditManager: varchar("creditManager", { length: 255 }),
+  responsibleParty: varchar("responsibleParty", { length: 255 }),
+  aim: text("aim"),
+  availablePoints: int("availablePoints").notNull().default(0),
+  availablePointsLabel: varchar("availablePointsLabel", { length: 80 }),
+  baseScenarioPoints: varchar("baseScenarioPoints", { length: 30 }),
+  goldScenarioPoints: varchar("goldScenarioPoints", { length: 30 }),
+  platinumScenarioPoints: varchar("platinumScenarioPoints", { length: 30 }),
+  requirements: text("requirements"),
+  deliveryStatus: varchar("deliveryStatus", { length: 80 }),
+  strategy: text("strategy"),
+  itemCode: varchar("itemCode", { length: 100 }),
+  deliverables: text("deliverables"),
+  sourceEvidenceUrl: text("sourceEvidenceUrl"),
+  evidenceStatus: varchar("evidenceStatus", { length: 120 }),
+  deliveryDate: varchar("deliveryDate", { length: 120 }),
+  deliveryResponsible: varchar("deliveryResponsible", { length: 255 }),
+  projectComments: text("projectComments"),
+  selectedForTarget: boolean("selectedForTarget").notNull().default(false),
+  technicalStatus: mysqlEnum("technicalStatus", ["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).notNull().default("not_assessed"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  certificationCategoryIdx: index("leed_credits_certification_category_idx").on(table.certificationId, table.category),
+  certificationItemIdx: index("leed_credits_certification_item_idx").on(table.certificationId, table.itemCode),
+}));
+export type LeedCredit = typeof leedCredits.$inferSelect;
+export type InsertLeedCredit = typeof leedCredits.$inferInsert;
+
+// Um material pode suportar vários créditos através de creditIdsJson. O estado
+// técnico é deliberadamente independente do estado de entrega do scorecard.
+export const leedMaterials = mysqlTable("leed_materials", {
+  id: int("id").primaryKey().autoincrement(),
+  certificationId: int("certificationId").notNull(),
+  buildingArea: varchar("buildingArea", { length: 120 }).notNull(),
+  elementName: varchar("elementName", { length: 255 }).notNull(),
+  materialFamily: varchar("materialFamily", { length: 255 }),
+  productName: varchar("productName", { length: 500 }),
+  manufacturer: varchar("manufacturer", { length: 255 }),
+  supplier: varchar("supplier", { length: 255 }),
+  creditIdsJson: text("creditIdsJson").notNull(),
+  requirementsSnapshot: text("requirementsSnapshot"),
+  technicalStatus: mysqlEnum("technicalStatus", ["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).notNull().default("not_assessed"),
+  assessorConclusion: text("assessorConclusion"),
+  assessorConfidence: int("assessorConfidence"),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  certificationAreaIdx: index("leed_materials_certification_area_idx").on(table.certificationId, table.buildingArea),
+  certificationStatusIdx: index("leed_materials_certification_status_idx").on(table.certificationId, table.technicalStatus),
+}));
+export type LeedMaterial = typeof leedMaterials.$inferSelect;
+export type InsertLeedMaterial = typeof leedMaterials.$inferInsert;
+
+export const leedMaterialDocuments = mysqlTable("leed_material_documents", {
+  id: int("id").primaryKey().autoincrement(),
+  materialId: int("materialId").notNull(),
+  documentType: mysqlEnum("documentType", ["datasheet", "epd", "hpd", "sds", "declaration", "test_report", "other"]).notNull().default("other"),
+  fileKey: varchar("fileKey", { length: 500 }).notNull(),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  mimeType: varchar("mimeType", { length: 100 }).notNull(),
+  fileSize: int("fileSize").notNull(),
+  analysisStatus: mysqlEnum("analysisStatus", ["not_requested", "queued", "completed", "failed"]).notNull().default("not_requested"),
+  analysisJson: text("analysisJson"),
+  analysedAt: timestamp("analysedAt"),
+  uploadedBy: int("uploadedBy").notNull(),
+  uploadedByName: varchar("uploadedByName", { length: 255 }),
+  uploadedAt: timestamp("uploadedAt").defaultNow().notNull(),
+}, (table) => ({
+  materialIdx: index("leed_material_documents_material_idx").on(table.materialId),
+  fileKeyIdx: index("leed_material_documents_file_key_idx").on(table.fileKey),
+}));
+export type LeedMaterialDocument = typeof leedMaterialDocuments.$inferSelect;
+export type InsertLeedMaterialDocument = typeof leedMaterialDocuments.$inferInsert;

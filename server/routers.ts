@@ -10,7 +10,7 @@ import { adminProcedure, partnerAllowedProcedure, protectedProcedure, publicProc
 import * as db from "./db";
 import { and, sql, eq } from "drizzle-orm";
 import * as schema from "../drizzle/schema";
-import { storageGet, storagePut } from "./storage";
+import { storageGet, storageGetSignedUrl, storagePut } from "./storage";
 import bcrypt from "bcryptjs";
 import { TOTP, Secret } from "otpauth";
 import QRCode from "qrcode";
@@ -142,6 +142,127 @@ export async function archiveWasteEgarIfRequired(egarId: string | null | undefin
   if (!shouldArchiveWasteEgar(egarId)) return false;
   await archive();
   return true;
+}
+
+type ImportedLeedCredit = Omit<typeof schema.leedCredits.$inferInsert, "certificationId">;
+
+/** CSV parser pequeno, sem dependências, que respeita aspas e quebras de linha dentro das células. */
+function parseCsvRows(value: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+    if (quoted) {
+      if (character === '"' && value[index + 1] === '"') { cell += '"'; index += 1; }
+      else if (character === '"') quoted = false;
+      else cell += character;
+      continue;
+    }
+    if (character === '"') quoted = true;
+    else if (character === ",") { row.push(cell.trim()); cell = ""; }
+    else if (character === "\n") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+    else if (character !== "\r") cell += character;
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
+  if (quoted) throw new TRPCError({ code: "BAD_REQUEST", message: "O CSV tem aspas não fechadas." });
+  return rows;
+}
+
+function normaliseLeedCategory(value: string): string | null {
+  const clean = value.toUpperCase().replace(/\s+/g, " ").trim();
+  const categories: Record<string, string> = {
+    "INTEGRATIVE PROCESS": "Integrative Process",
+    "LOCATIION AND TRANSPORTATION": "Location and Transportation",
+    "LOCATION AND TRANSPORTATION": "Location and Transportation",
+    "SUSTAINABLE SITES": "Sustainable Sites",
+    "WATER EFFICIENCY": "Water Efficiency",
+    "ENERGY AND ATMOSPHERE": "Energy and Atmosphere",
+    "MATERIALS AND RESOURCES": "Materials and Resources",
+    "INDOOR ENVIRONMENTAL QUALITY": "Indoor Environmental Quality",
+    "INNOVATION": "Innovation",
+    "REGIONAL PRIORITY": "Regional Priority",
+  };
+  return categories[clean] || null;
+}
+
+function numericLeedPoints(value?: string | null) {
+  const match = String(value || "").replace(",", ".").match(/\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : 0;
+}
+
+export function parseLeedScorecardCsv(csvText: string): { leedSystem: string; credits: ImportedLeedCredit[]; summary: Record<string, unknown> } {
+  const rows = parseCsvRows(csvText);
+  const headerIndex = rows.findIndex(row => row.some(cell => /CREDIT AND\/OR PREREQUISITE/i.test(cell)));
+  if (headerIndex === -1) throw new TRPCError({ code: "BAD_REQUEST", message: "Não foi encontrado o cabeçalho 'CREDIT AND/OR PREREQUISITE' no CSV." });
+  let category = "Project Information";
+  const credits: ImportedLeedCredit[] = [];
+  for (let index = headerIndex + 1; index < rows.length; index += 1) {
+    const row = rows[index];
+    const detectedCategory = normaliseLeedCategory(row[0] || "");
+    if (detectedCategory) { category = detectedCategory; continue; }
+    const sourceKind = (row[0] || "").trim();
+    if (!row[1]?.trim() || !["Credit", "Pre-Req", "Prerequisite", "PI"].includes(sourceKind)) continue;
+    const creditType = sourceKind === "PI" ? "project_information" : /^Pre/i.test(sourceKind) ? "prerequisite" : "credit";
+    const availableLabel = (row[6] || "").trim();
+    const platinumScenario = (row[9] || "").trim();
+    credits.push({
+      sourceRow: index + 1,
+      category,
+      creditType,
+      title: row[1].trim().slice(0, 500),
+      stage: row[2]?.trim().slice(0, 100) || null,
+      creditManager: row[3]?.trim().slice(0, 255) || null,
+      responsibleParty: row[4]?.trim().slice(0, 255) || null,
+      aim: row[5]?.trim() || null,
+      availablePoints: /^mandatory$/i.test(availableLabel) ? 0 : numericLeedPoints(availableLabel),
+      availablePointsLabel: availableLabel.slice(0, 80) || null,
+      baseScenarioPoints: row[7]?.trim().slice(0, 30) || null,
+      goldScenarioPoints: row[8]?.trim().slice(0, 30) || null,
+      platinumScenarioPoints: platinumScenario.slice(0, 30) || null,
+      requirements: row[10]?.trim() || null,
+      deliveryStatus: row[11]?.trim().slice(0, 80) || null,
+      strategy: row[12]?.trim() || null,
+      itemCode: row[13]?.trim().slice(0, 100) || null,
+      deliverables: row[14]?.trim() || null,
+      sourceEvidenceUrl: row[15]?.trim() && row[15].trim() !== "_" ? row[15].trim() : null,
+      evidenceStatus: row[16]?.trim().slice(0, 120) || null,
+      deliveryDate: row[17]?.trim().slice(0, 120) || null,
+      deliveryResponsible: row[18]?.trim().slice(0, 255) || null,
+      projectComments: row.slice(19).filter(Boolean).join(" ").trim() || null,
+      selectedForTarget: numericLeedPoints(platinumScenario) > 0,
+      technicalStatus: row[15]?.trim() && row[15].trim() !== "_" ? "evidence_pending" : "not_assessed",
+    });
+  }
+  const deliveryStatuses = credits.reduce<Record<string, number>>((summary, credit) => {
+    const key = String(credit.deliveryStatus || "UNSET").toUpperCase();
+    summary[key] = (summary[key] || 0) + 1;
+    return summary;
+  }, {});
+  const categories = credits.reduce<Record<string, { items: number; availablePoints: number; platinumPoints: number }>>((summary, credit) => {
+    const record = summary[credit.category] || { items: 0, availablePoints: 0, platinumPoints: 0 };
+    record.items += 1;
+    record.availablePoints += credit.availablePoints || 0;
+    record.platinumPoints += numericLeedPoints(credit.platinumScenarioPoints);
+    summary[credit.category] = record;
+    return summary;
+  }, {});
+  return {
+    leedSystem: "LEED v4 BD+C: Data Centers",
+    credits,
+    summary: {
+      importedAt: new Date().toISOString(),
+      totalItems: credits.length,
+      projectInformation: credits.filter(credit => credit.creditType === "project_information").length,
+      prerequisites: credits.filter(credit => credit.creditType === "prerequisite").length,
+      credits: credits.filter(credit => credit.creditType === "credit").length,
+      availablePoints: credits.reduce((total, credit) => total + (credit.availablePoints || 0), 0),
+      platinumScenarioPoints: credits.reduce((total, credit) => total + numericLeedPoints(credit.platinumScenarioPoints), 0),
+      deliveryStatuses,
+      categories,
+    },
+  };
 }
 
 export function isWithinWasteEgarDeletionWindow(createdAt: string | Date | number, now = Date.now()) {
@@ -1688,6 +1809,274 @@ export const appRouter = router({
       return (rows as any)?.[0] || [];
     }),
 
+  }),
+
+  // ─── LEED BD+C — scorecard, decisões de âmbito e dossiês de materiais ─────
+  leed: router({
+    workspace: protectedProcedure
+      .input(z.object({ projectId: z.number().int().positive(), certificationId: z.number().int().positive().optional() }))
+      .query(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN", message: "O espaço LEED está disponível apenas para Administração, Dono de Obra e PM." });
+        await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
+        const certifications = await db.getLeedCertifications(input.projectId);
+        const certification = input.certificationId
+          ? certifications.find(item => item.id === input.certificationId)
+          : certifications.find(item => item.status === "active") || certifications[0];
+        if (!certification) return { certifications, certification: null, credits: [], materials: [], documentsByMaterial: {} };
+        const [credits, materials] = await Promise.all([db.getLeedCredits(certification.id), db.getLeedMaterials(certification.id)]);
+        const documentLists = await Promise.all(materials.map(async material => [material.id, await db.getLeedMaterialDocuments(material.id)] as const));
+        return { certifications, certification, credits, materials, documentsByMaterial: Object.fromEntries(documentLists) };
+      }),
+
+    create: protectedProcedure
+      .input(z.object({
+        projectId: z.number().int().positive(),
+        name: z.string().trim().min(3).max(255),
+        leedSystem: z.string().trim().min(3).max(120),
+        targetLevel: z.enum(["certified", "silver", "gold", "platinum"]),
+        templateCertificationId: z.number().int().positive().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
+        if (input.templateCertificationId && !isAdminOrDono(ctx.user.role)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "A cópia de um scorecard entre projetos requer Administração ou Dono de Obra." });
+        }
+        const actorName = getUserDisplayName(ctx.user);
+        const newId = await db.createLeedCertification({
+          projectId: input.projectId,
+          name: input.name,
+          leedSystem: input.leedSystem,
+          targetLevel: input.targetLevel,
+          status: "planning",
+          createdBy: ctx.user.id,
+          createdByName: actorName,
+        });
+        if (input.templateCertificationId) {
+          const source = await db.getLeedCertificationById(input.templateCertificationId);
+          if (!source) throw new TRPCError({ code: "NOT_FOUND", message: "O scorecard-base não existe." });
+          const sourceCredits = await db.getLeedCredits(source.id);
+          await db.createLeedCredits(sourceCredits.map(({ id, createdAt, updatedAt, certificationId, deliveryStatus, evidenceStatus, deliveryDate, deliveryResponsible, projectComments, selectedForTarget, technicalStatus, sourceEvidenceUrl, ...credit }) => ({
+            ...credit,
+            certificationId: newId,
+            deliveryStatus: "NOT PLANNED",
+            evidenceStatus: "PENDING",
+            deliveryDate: null,
+            deliveryResponsible: null,
+            projectComments: `Copiado do scorecard-base ${source.name}; validar âmbito, pontos e evidências para este projeto.`,
+            selectedForTarget: false,
+            technicalStatus: "not_assessed",
+            sourceEvidenceUrl: null,
+          })) as any);
+        }
+        await db.insertAuditLog(ctx.user.id, actorName, "leed_certification_created", "leed_certifications", newId, null, JSON.stringify({ projectId: input.projectId, leedSystem: input.leedSystem, targetLevel: input.targetLevel, templateCertificationId: input.templateCertificationId ?? null }));
+        return { id: newId };
+      }),
+
+    importScorecard: protectedProcedure
+      .input(z.object({
+        projectId: z.number().int().positive(),
+        filename: z.string().trim().regex(/^[^\\/\r\n\0]{1,255}\.csv$/i, "Carregue um CSV com nome válido."),
+        data: z.string().min(4).max(3 * 1024 * 1024),
+        name: z.string().trim().min(3).max(255).optional(),
+        targetLevel: z.enum(["certified", "silver", "gold", "platinum"]).default("platinum"),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) throw new TRPCError({ code: "BAD_REQUEST", message: "O conteúdo do CSV é inválido." });
+        const buffer = Buffer.from(input.data, "base64");
+        if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024 || buffer.includes(0)) throw new TRPCError({ code: "BAD_REQUEST", message: "O CSV está vazio, excede 2 MB ou contém dados inválidos." });
+        const sanitization = await sanitizeFile(buffer, "text/csv", input.filename);
+        await logFileUpload(ctx.user.id, input.filename, "text/csv", sanitization.safe, sanitization.threats, "leed-scorecard-import");
+        if (!sanitization.safe) throw new TRPCError({ code: "BAD_REQUEST", message: "O CSV foi rejeitado pela verificação de segurança." });
+        const csvText = buffer.toString("utf8").replace(/^\uFEFF/, "");
+        const parsed = parseLeedScorecardCsv(csvText);
+        if (parsed.credits.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Não foram encontrados créditos ou pré-requisitos no scorecard." });
+        const actorName = getUserDisplayName(ctx.user);
+        const stored = await storagePut(`leed/scorecards/${input.projectId}/${Date.now()}-${input.filename.replace(/[^A-Za-z0-9._-]/g, "_")}`, buffer, "text/csv");
+        const hash = (await import("node:crypto")).createHash("sha256").update(buffer).digest("hex");
+        const database = await db.getDb();
+        if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const certificationId = await database.transaction(async tx => {
+          const created = await tx.insert(schema.leedCertifications).values({
+            projectId: input.projectId,
+            name: input.name || `Scorecard LEED — ${input.filename.replace(/\.csv$/i, "")}`.slice(0, 255),
+            leedSystem: parsed.leedSystem,
+            targetLevel: input.targetLevel,
+            status: "active",
+            sourceFilename: input.filename,
+            sourceFileKey: stored.key,
+            sourceHash: hash,
+            sourceSummaryJson: JSON.stringify(parsed.summary),
+            createdBy: ctx.user.id,
+            createdByName: actorName,
+          });
+          const id = Number(created[0].insertId);
+          await tx.insert(schema.leedCredits).values(parsed.credits.map(credit => ({ ...credit, certificationId: id })) as any);
+          return id;
+        });
+        await db.insertAuditLog(ctx.user.id, actorName, "leed_scorecard_imported", "leed_certifications", certificationId, null, JSON.stringify({ projectId: input.projectId, filename: input.filename, sourceHash: hash, credits: parsed.credits.length, summary: parsed.summary }));
+        return { id: certificationId, creditCount: parsed.credits.length, summary: parsed.summary };
+      }),
+
+    updateCredit: protectedProcedure
+      .input(z.object({
+        creditId: z.number().int().positive(),
+        selectedForTarget: z.boolean().optional(),
+        technicalStatus: z.enum(["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).optional(),
+        projectComments: z.string().trim().max(10_000).nullable().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const credit = await db.getLeedCreditById(input.creditId);
+        if (!credit) throw new TRPCError({ code: "NOT_FOUND" });
+        const certification = await db.getLeedCertificationById(credit.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        const { creditId, ...update } = input;
+        await db.updateLeedCredit(creditId, update as any);
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_credit_updated", "leed_credits", creditId, null, JSON.stringify(update));
+        return { success: true };
+      }),
+
+    createMaterial: protectedProcedure
+      .input(z.object({
+        certificationId: z.number().int().positive(),
+        buildingArea: z.string().trim().min(2).max(120),
+        elementName: z.string().trim().min(2).max(255),
+        materialFamily: z.string().trim().max(255).optional(),
+        productName: z.string().trim().max(500).optional(),
+        manufacturer: z.string().trim().max(255).optional(),
+        supplier: z.string().trim().max(255).optional(),
+        creditIds: z.array(z.number().int().positive()).min(1).max(20),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const certification = await db.getLeedCertificationById(input.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        const credits = await db.getLeedCredits(input.certificationId);
+        const linked = credits.filter(credit => input.creditIds.includes(credit.id));
+        if (linked.length !== input.creditIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Um dos créditos escolhidos não pertence a esta certificação." });
+        const requirementSnapshot = linked.map(credit => `[${credit.itemCode || credit.title}] ${credit.requirements || credit.deliverables || "Sem requisito registado."}`).join("\n\n").slice(0, 40_000);
+        const id = await db.createLeedMaterial({
+          certificationId: input.certificationId,
+          buildingArea: input.buildingArea,
+          elementName: input.elementName,
+          materialFamily: input.materialFamily || null,
+          productName: input.productName || null,
+          manufacturer: input.manufacturer || null,
+          supplier: input.supplier || null,
+          creditIdsJson: JSON.stringify(input.creditIds),
+          requirementsSnapshot: requirementSnapshot,
+          technicalStatus: "evidence_pending",
+          createdBy: ctx.user.id,
+        });
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_created", "leed_materials", id, null, JSON.stringify({ certificationId: input.certificationId, buildingArea: input.buildingArea, elementName: input.elementName, creditIds: input.creditIds }));
+        return { id };
+      }),
+
+    uploadMaterialDocument: protectedProcedure
+      .input(z.object({
+        materialId: z.number().int().positive(),
+        documentType: z.enum(["datasheet", "epd", "hpd", "sds", "declaration", "test_report", "other"]),
+        filename: z.string().trim().regex(/^[^\\/\r\n\0]{1,255}\.pdf$/i, "Carregue um PDF com nome válido."),
+        data: z.string().min(4).max(16 * 1024 * 1024),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const material = await db.getLeedMaterialById(input.materialId);
+        if (!material) throw new TRPCError({ code: "NOT_FOUND" });
+        const certification = await db.getLeedCertificationById(material.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) throw new TRPCError({ code: "BAD_REQUEST", message: "O conteúdo do PDF é inválido." });
+        const buffer = Buffer.from(input.data, "base64");
+        const hasPdfHeader = buffer.subarray(0, 1024).includes(Buffer.from("%PDF-"));
+        const hasPdfEnd = buffer.subarray(Math.max(0, buffer.length - 2048)).includes(Buffer.from("%%EOF"));
+        if (buffer.length === 0 || buffer.length > 12 * 1024 * 1024 || !hasPdfHeader || !hasPdfEnd) throw new TRPCError({ code: "BAD_REQUEST", message: "Carregue um PDF válido até 12 MB." });
+        const sanitization = await sanitizeFile(buffer, "application/pdf", input.filename);
+        await logFileUpload(ctx.user.id, input.filename, "application/pdf", sanitization.safe, sanitization.threats, "leed-material-document");
+        if (!sanitization.safe) throw new TRPCError({ code: "BAD_REQUEST", message: "O PDF foi rejeitado pela verificação de segurança." });
+        const stored = await storagePut(`leed/materials/${certification.projectId}/${input.materialId}/${Date.now()}-${input.filename.replace(/[^A-Za-z0-9._-]/g, "_")}`, buffer, "application/pdf");
+        const id = await db.createLeedMaterialDocument({ materialId: input.materialId, documentType: input.documentType, fileKey: stored.key, filename: input.filename, mimeType: "application/pdf", fileSize: buffer.length, uploadedBy: ctx.user.id, uploadedByName: getUserDisplayName(ctx.user) });
+        await db.updateLeedMaterial(input.materialId, { technicalStatus: "under_review" });
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_document_uploaded", "leed_material_documents", id, null, JSON.stringify({ materialId: input.materialId, documentType: input.documentType, filename: input.filename, fileKey: stored.key }));
+        return { id, url: stored.url, filename: input.filename };
+      }),
+
+    analyseMaterialDocument: protectedProcedure
+      .input(z.object({ documentId: z.number().int().positive() }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const document = await db.getLeedMaterialDocumentById(input.documentId);
+        if (!document) throw new TRPCError({ code: "NOT_FOUND" });
+        const material = await db.getLeedMaterialById(document.materialId);
+        if (!material) throw new TRPCError({ code: "NOT_FOUND" });
+        const certification = await db.getLeedCertificationById(material.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await db.updateLeedMaterialDocument(document.id, { analysisStatus: "queued", analysisJson: null, analysedAt: null });
+        try {
+          const { invokeLLM } = await import("./_core/llm");
+          const sourceUrl = await storageGetSignedUrl(document.fileKey);
+          const result = await invokeLLM({
+            model: "gpt-6.1-sol",
+            maxTokens: 4_000,
+            reasoning: { effort: "medium" },
+            messages: [
+              { role: "system", content: "You are a LEED evidence analyst. Extract only claims explicitly present in the supplied material document. Never certify a product or make a final LEED compliance decision. State document gaps, ambiguities, dates and scope precisely. Respond only in the requested JSON schema." },
+              { role: "user", content: [
+                { type: "text", text: `Assess this ${document.documentType} for the material '${material.elementName}' (${material.productName || material.materialFamily || "product not yet identified"}). Relevant LEED requirement excerpts:\n${material.requirementsSnapshot || "No linked requirement text is available."}` },
+                { type: "file_url", file_url: { url: sourceUrl, mime_type: "application/pdf" } },
+              ] },
+            ],
+            outputSchema: {
+              name: "leed_material_evidence_review",
+              strict: true,
+              schema: {
+                type: "object",
+                properties: {
+                  documentSummary: { type: "string" },
+                  findings: { type: "array", items: { type: "object", properties: { claim: { type: "string" }, relevance: { type: "string" }, sourceReference: { type: "string" } }, required: ["claim", "relevance", "sourceReference"], additionalProperties: false } },
+                  evidenceAssessment: { type: "string", enum: ["supports_part_of_requirement", "does_not_support_requirement", "insufficient_or_ambiguous"] },
+                  confidence: { type: "integer", minimum: 0, maximum: 100 },
+                  gaps: { type: "array", items: { type: "string" } },
+                  humanReviewRequired: { type: "boolean" },
+                },
+                required: ["documentSummary", "findings", "evidenceAssessment", "confidence", "gaps", "humanReviewRequired"],
+                additionalProperties: false,
+              },
+            },
+          });
+          const raw = result.choices?.[0]?.message?.content;
+          const text = typeof raw === "string" ? raw : "";
+          const review = JSON.parse(text);
+          await db.updateLeedMaterialDocument(document.id, { analysisStatus: "completed", analysisJson: JSON.stringify(review), analysedAt: new Date() });
+          await db.updateLeedMaterial(material.id, { technicalStatus: "under_review", assessorConclusion: review.documentSummary, assessorConfidence: review.confidence });
+          await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_document_analysed", "leed_material_documents", document.id, null, JSON.stringify({ materialId: material.id, confidence: review.confidence, evidenceAssessment: review.evidenceAssessment, humanReviewRequired: true }));
+          return { review };
+        } catch (error) {
+          await db.updateLeedMaterialDocument(document.id, { analysisStatus: "failed", analysisJson: JSON.stringify({ error: error instanceof Error ? error.message : "Falha na análise." }) });
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Não foi possível analisar o documento. O ficheiro foi guardado e pode tentar novamente." });
+        }
+      }),
+
+    reviewMaterial: protectedProcedure
+      .input(z.object({ materialId: z.number().int().positive(), technicalStatus: z.enum(["conform", "non_conform", "evidence_pending", "not_applicable"]), conclusion: z.string().trim().min(15).max(10_000) }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        const material = await db.getLeedMaterialById(input.materialId);
+        if (!material) throw new TRPCError({ code: "NOT_FOUND" });
+        const certification = await db.getLeedCertificationById(material.certificationId);
+        if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        if (input.technicalStatus === "conform" && (await db.getLeedMaterialDocuments(material.id)).length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: "Para marcar como conforme, anexe pelo menos um datasheet, EPD ou declaração." });
+        await db.updateLeedMaterial(material.id, { technicalStatus: input.technicalStatus, assessorConclusion: input.conclusion, assessorConfidence: null });
+        await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_human_reviewed", "leed_materials", material.id, null, JSON.stringify({ status: input.technicalStatus, conclusion: input.conclusion }));
+        return { success: true };
+      }),
   }),
 
   // ─── Companies ───────────────────────────────────────────────────────────

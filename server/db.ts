@@ -55,6 +55,7 @@ import {
   InsertEepRequestUser,
   InsertWasteSubproject,
 } from "../drizzle/schema";
+import { leedCertifications, leedCredits, leedMaterials, leedMaterialDocuments } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -2390,4 +2391,112 @@ export async function removeNotificationRecipient(id: number) {
 // ─── Access Requests (for notification bell) ─────────────────────────────────
 export async function getAccessRequests() {
   return getInvitationsByStatus("pending");
+}
+
+// ─── LEED BD+C ──────────────────────────────────────────────────────────────
+
+export async function getLeedCertifications(projectId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(leedCertifications)
+    .where(eq(leedCertifications.projectId, projectId))
+    .orderBy(desc(leedCertifications.updatedAt));
+}
+
+export async function getLeedCertificationById(certificationId: number) {
+  const database = await getDb();
+  if (!database) return undefined;
+  const rows = await database.select().from(leedCertifications)
+    .where(eq(leedCertifications.id, certificationId)).limit(1);
+  return rows[0];
+}
+
+export async function createLeedCertification(data: typeof leedCertifications.$inferInsert) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  const inserted = await database.insert(leedCertifications).values(data);
+  return Number(inserted[0].insertId);
+}
+
+export async function getLeedCredits(certificationId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(leedCredits)
+    .where(eq(leedCredits.certificationId, certificationId))
+    .orderBy(leedCredits.category, leedCredits.sourceRow);
+}
+
+export async function getLeedCreditById(creditId: number) {
+  const database = await getDb();
+  if (!database) return undefined;
+  const rows = await database.select().from(leedCredits).where(eq(leedCredits.id, creditId)).limit(1);
+  return rows[0];
+}
+
+export async function createLeedCredits(rows: Array<typeof leedCredits.$inferInsert>) {
+  const database = await getDb();
+  if (!database || rows.length === 0) return;
+  await database.insert(leedCredits).values(rows);
+}
+
+export async function updateLeedCredit(creditId: number, update: Partial<typeof leedCredits.$inferInsert>) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  await database.update(leedCredits).set(update).where(eq(leedCredits.id, creditId));
+}
+
+export async function getLeedMaterials(certificationId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(leedMaterials)
+    .where(eq(leedMaterials.certificationId, certificationId))
+    .orderBy(leedMaterials.buildingArea, leedMaterials.elementName);
+}
+
+export async function getLeedMaterialById(materialId: number) {
+  const database = await getDb();
+  if (!database) return undefined;
+  const rows = await database.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1);
+  return rows[0];
+}
+
+export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  const inserted = await database.insert(leedMaterials).values(data);
+  return Number(inserted[0].insertId);
+}
+
+export async function updateLeedMaterial(materialId: number, update: Partial<typeof leedMaterials.$inferInsert>) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  await database.update(leedMaterials).set(update).where(eq(leedMaterials.id, materialId));
+}
+
+export async function getLeedMaterialDocuments(materialId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(leedMaterialDocuments)
+    .where(eq(leedMaterialDocuments.materialId, materialId))
+    .orderBy(desc(leedMaterialDocuments.uploadedAt));
+}
+
+export async function getLeedMaterialDocumentById(documentId: number) {
+  const database = await getDb();
+  if (!database) return undefined;
+  const rows = await database.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, documentId)).limit(1);
+  return rows[0];
+}
+
+export async function createLeedMaterialDocument(data: typeof leedMaterialDocuments.$inferInsert) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  const inserted = await database.insert(leedMaterialDocuments).values(data);
+  return Number(inserted[0].insertId);
+}
+
+export async function updateLeedMaterialDocument(documentId: number, update: Partial<typeof leedMaterialDocuments.$inferInsert>) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  await database.update(leedMaterialDocuments).set(update).where(eq(leedMaterialDocuments.id, documentId));
 }

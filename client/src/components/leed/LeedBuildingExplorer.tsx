@@ -1,101 +1,46 @@
-import { useMemo, useState } from "react";
-import { Boxes, ChevronDown, Layers3, SlidersHorizontal } from "lucide-react";
-import { Slider } from "@/components/ui/slider";
-import { Button } from "@/components/ui/button";
+import { Boxes, ChevronRight, FolderKanban, Layers3 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export const BUILDING_AREAS = [
-  { id: "estrutura", label: "Estrutura", detail: "Fundações, betão, aço e lajes", color: "#cbd5e1" },
-  { id: "fachada", label: "Fachada e envolvente", detail: "Painéis, vidro, portas, isolamento e estanquidade", color: "#f4e7d0" },
-  { id: "cobertura", label: "Cobertura", detail: "Membrana, isolamento, PV e drenagem", color: "#94a3b8" },
-  { id: "salas_servidores", label: "Salas de servidores", detail: "Data halls, racks, contenção e pavimento técnico", color: "#f97316" },
-  { id: "eletrico", label: "Sistema elétrico", detail: "Subestação, UPS, baterias, busways e distribuição", color: "#22c55e" },
-  { id: "arrefecimento", label: "Arrefecimento", detail: "Dry coolers, chillers, CRAH, válvulas e tubagens", color: "#22d3ee" },
-  { id: "geradores", label: "Geradores", detail: "Grupos, depósitos, escape e tratamento de combustível", color: "#a3a3a3" },
-  { id: "agua", label: "Água e drenagem", detail: "Águas pluviais, tratamento, rede e monitorização", color: "#38bdf8" },
-  { id: "conectividade", label: "Conectividade", detail: "Entradas, fibra, condutas, bandejas e rede", color: "#a78bfa" },
-  { id: "exterior", label: "Exterior e implantação", detail: "Pavimentos, paisagem, iluminação e mobilidade", color: "#84cc16" },
+  { id: "estrutura", label: "Estrutura", detail: "Fundações, betão, aço e lajes", short: "ST" },
+  { id: "fachada", label: "Fachada e envolvente", detail: "Painéis, vidro, portas, isolamento e estanquidade", short: "FA" },
+  { id: "cobertura", label: "Cobertura", detail: "Membrana, isolamento, PV e drenagem", short: "RO" },
+  { id: "salas_servidores", label: "Salas de servidores", detail: "Data halls, racks, contenção e pavimento técnico", short: "DH" },
+  { id: "eletrico", label: "Sistema elétrico", detail: "Subestação, UPS, baterias, busways e distribuição", short: "EL" },
+  { id: "arrefecimento", label: "Arrefecimento", detail: "Dry coolers, chillers, CRAH, válvulas e tubagens", short: "CL" },
+  { id: "geradores", label: "Geradores", detail: "Grupos, depósitos, escape e tratamento de combustível", short: "GE" },
+  { id: "agua", label: "Água e drenagem", detail: "Águas pluviais, tratamento, rede e monitorização", short: "WA" },
+  { id: "conectividade", label: "Conectividade", detail: "Entradas, fibra, condutas, bandejas e rede", short: "CO" },
+  { id: "exterior", label: "Exterior e implantação", detail: "Pavimentos, paisagem, iluminação e mobilidade", short: "EX" },
 ] as const;
 
 type AreaId = (typeof BUILDING_AREAS)[number]["id"];
+type MaterialStats = Partial<Record<AreaId, { total: number; pending: number; documented: number }>>;
 
-type Piece = {
-  id: string;
-  areaId: AreaId;
-  title: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  depth?: number;
-  dx: number;
-  dy: number;
-  rx?: number;
-};
-
-const PIECES: Piece[] = [
-  { id: "site", areaId: "exterior", title: "Implantação", x: 72, y: 405, width: 668, height: 86, depth: 24, dx: 0, dy: 64 },
-  { id: "structure", areaId: "estrutura", title: "Estrutura e laje", x: 210, y: 325, width: 388, height: 70, depth: 22, dx: -92, dy: 36 },
-  { id: "envelope-left", areaId: "fachada", title: "Fachada oeste", x: 170, y: 265, width: 70, height: 138, depth: 18, dx: -110, dy: 0 },
-  { id: "envelope-right", areaId: "fachada", title: "Fachada este", x: 585, y: 270, width: 70, height: 133, depth: 18, dx: 110, dy: 2 },
-  { id: "roof", areaId: "cobertura", title: "Cobertura e PV", x: 211, y: 177, width: 386, height: 76, depth: 25, dx: 0, dy: -104 },
-  { id: "hall-left", areaId: "salas_servidores", title: "Data hall A", x: 252, y: 270, width: 134, height: 92, depth: 18, dx: -46, dy: 2 },
-  { id: "hall-right", areaId: "salas_servidores", title: "Data hall B", x: 408, y: 270, width: 134, height: 92, depth: 18, dx: 46, dy: 2 },
-  { id: "electric", areaId: "eletrico", title: "Salas elétricas", x: 230, y: 231, width: 92, height: 50, depth: 14, dx: -74, dy: -42 },
-  { id: "cooling", areaId: "arrefecimento", title: "Arrefecimento", x: 482, y: 232, width: 96, height: 50, depth: 14, dx: 74, dy: -44 },
-  { id: "generators", areaId: "geradores", title: "Geradores", x: 102, y: 351, width: 92, height: 48, depth: 16, dx: -96, dy: 22 },
-  { id: "water", areaId: "agua", title: "Água e drenagem", x: 607, y: 348, width: 88, height: 49, depth: 16, dx: 96, dy: 22 },
-  { id: "connectivity", areaId: "conectividade", title: "Conectividade", x: 333, y: 236, width: 134, height: 28, depth: 10, dx: 0, dy: -60 },
-];
-
-function shade(hex: string, amount: number) {
-  const value = hex.replace("#", "");
-  const channels = [0, 2, 4].map((index) => Math.max(0, Math.min(255, parseInt(value.slice(index, index + 2), 16) + amount)));
-  return `rgb(${channels.join(",")})`;
-}
-
-function ExplodedPiece({ piece, color, explode, active, onClick }: { piece: Piece; color: string; explode: number; active: boolean; onClick: () => void }) {
-  const multiplier = explode / 100;
-  const x = piece.x + piece.dx * multiplier;
-  const y = piece.y + piece.dy * multiplier;
-  const depth = piece.depth || 0;
-  const hover = active ? "drop-shadow(0 12px 20px rgba(16,185,129,.38))" : "drop-shadow(0 14px 16px rgba(15,23,42,.32))";
-  return <g role="button" tabIndex={0} aria-label={piece.title} onClick={onClick} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") onClick(); }} className="cursor-pointer outline-none" style={{ filter: hover, transition: "filter 180ms var(--ease-out, ease-out)" }}>
-    {depth > 0 && <polygon points={`${x},${y + piece.height} ${x + depth},${y + piece.height - depth} ${x + piece.width + depth},${y + piece.height - depth} ${x + piece.width},${y + piece.height}`} fill={shade(color, -42)} />}
-    {depth > 0 && <polygon points={`${x + piece.width},${y} ${x + piece.width + depth},${y - depth} ${x + piece.width + depth},${y + piece.height - depth} ${x + piece.width},${y + piece.height}`} fill={shade(color, -28)} />}
-    <rect x={x} y={y} width={piece.width} height={piece.height} rx={piece.rx || 4} fill={color} stroke={active ? "#d1fae5" : "rgba(255,255,255,.32)"} strokeWidth={active ? 3 : 1} />
-    {piece.areaId === "salas_servidores" && Array.from({ length: 6 }, (_, index) => <rect key={index} x={x + 12 + (index % 3) * 38} y={y + 18 + Math.floor(index / 3) * 32} width="25" height="18" rx="2" fill="#6b2d16" opacity=".78" />)}
-    {piece.areaId === "eletrico" && <><circle cx={x + 26} cy={y + 25} r="8" fill="#14532d" /><rect x={x + 44} y={y + 16} width="32" height="20" rx="3" fill="#166534" /></>}
-    {piece.areaId === "arrefecimento" && Array.from({ length: 3 }, (_, index) => <circle key={index} cx={x + 22 + index * 27} cy={y + 25} r="9" fill="#155e75" />)}
-    {piece.areaId === "geradores" && <rect x={x + 12} y={y + 13} width={piece.width - 24} height="22" rx="3" fill="#52525b" />}
-    {piece.areaId === "agua" && <path d={`M ${x + 18} ${y + 34} C ${x + 36} ${y + 2}, ${x + 56} ${y + 6}, ${x + 68} ${y + 34}`} stroke="#075985" strokeWidth="7" fill="none" strokeLinecap="round" />}
-    {piece.areaId === "cobertura" && Array.from({ length: 9 }, (_, index) => <line key={index} x1={x + 28 + index * 37} y1={y + 11} x2={x + 16 + index * 37} y2={y + 59} stroke="#334155" strokeWidth="3" opacity=".75" />)}
-  </g>;
-}
-
-export function LeedBuildingExplorer({ activeArea, onAreaChange, materialCounts = {} }: { activeArea: string; onAreaChange: (area: string) => void; materialCounts?: Partial<Record<AreaId, number>> }) {
+export function LeedBuildingExplorer({ activeArea, onAreaChange, materialStats = {} }: { activeArea: string; onAreaChange: (area: string) => void; materialStats?: MaterialStats }) {
   const { t } = useLanguage();
-  const [explode, setExplode] = useState(36);
   const active = BUILDING_AREAS.find((item) => item.id === activeArea) || BUILDING_AREAS[0];
-  const activePieces = useMemo(() => new Set(PIECES.filter((piece) => piece.areaId === active.id).map((piece) => piece.id)), [active.id]);
+  const stats = materialStats[active.id] || { total: 0, pending: 0, documented: 0 };
 
-  return <section className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-[0_24px_65px_-48px_rgba(8,51,54,0.75)]">
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(34,197,94,.19),transparent_62%),linear-gradient(155deg,#062a2b,#082022_55%,#0c1416)] p-3 sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/70"><span className="rounded-full border border-white/10 bg-[#061819]/80 px-3 py-1.5"><Boxes className="mr-1.5 inline h-3.5 w-3.5 text-emerald-300" />{t("Modelo exploratório por sistemas")}</span><span>{t("Clique numa peça para abrir o respetivo dossiê")}</span></div>
-        <div className="relative overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#cfe0e8] shadow-inner">
-          <svg viewBox="0 0 820 540" className="block aspect-[1.52/1] w-full min-w-[600px]" aria-label={t("Esquema desmontável do edifício de data center")}>
-            <defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#dcecf1" /><stop offset="1" stopColor="#9fcf95" /></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#355563" strokeOpacity=".1" /></pattern></defs>
-            <rect width="820" height="540" fill="url(#sky)" /><rect width="820" height="540" fill="url(#grid)" />
-            <path d="M0 460 L220 370 L760 408 L820 508 L310 540 Z" fill="#84b870" opacity=".54" />
-            <path d="M0 480 L260 392 L820 440" fill="none" stroke="#64748b" strokeWidth="28" opacity=".65" />
-            <g style={{ transformOrigin: "410px 302px", transition: "transform 240ms var(--ease-out, ease-out)" }}>{PIECES.map((piece) => { const area = BUILDING_AREAS.find((item) => item.id === piece.areaId)!; return <ExplodedPiece key={piece.id} piece={piece} color={area.color} explode={explode} active={activePieces.has(piece.id)} onClick={() => onAreaChange(piece.areaId)} />; })}</g>
-            <g opacity=".36">{Array.from({ length: 22 }, (_, index) => <circle key={index} cx={42 + (index * 73) % 760} cy={424 + (index * 31) % 94} r={5 + index % 5} fill="#2f6a4e" />)}</g>
-          </svg>
-        </div>
-        <div className="mt-3 rounded-2xl border border-white/10 bg-[#061819]/90 p-3.5 text-white backdrop-blur-md"><div className="mb-2 flex items-center justify-between text-xs"><span className="font-semibold"><SlidersHorizontal className="mr-1.5 inline h-3.5 w-3.5 text-emerald-300" />{t("Montado")}</span><span className="text-white/65">{t("Explodido")}</span></div><Slider value={[explode]} onValueChange={([value]) => setExplode(value)} min={0} max={100} step={1} aria-label={t("Nível de desmontagem do edifício")} /></div>
-      </div>
-      <aside className="border-t border-border bg-card p-4 lg:border-l lg:border-t-0"><div className="mb-4 flex items-start gap-3"><div className="mt-0.5 rounded-xl p-2" style={{ backgroundColor: `${active.color}22`, color: active.color }}><Layers3 className="h-4 w-4" /></div><div><p className="text-sm font-bold text-foreground">{t("Explorar por sistema")}</p><p className="mt-0.5 text-xs leading-5 text-muted-foreground">{t("A vista organiza o edifício por sistemas; o registo de materiais só fica confirmado depois de ligado a uma fonte documental.")}</p></div></div><div className="max-h-[445px] space-y-1 overflow-y-auto pr-1">{BUILDING_AREAS.map((area) => <button key={area.id} type="button" onClick={() => onAreaChange(area.id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${activeArea === area.id ? "bg-muted text-foreground shadow-sm" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}><span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: area.color }} /><span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{t(area.label)}</span><span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{t(area.detail)}</span></span><span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{materialCounts[area.id] || 0}</span></button>)}</div><Button variant="outline" className="mt-4 w-full text-xs" onClick={() => setExplode(0)}><ChevronDown className="mr-1.5 h-3.5 w-3.5" />{t("Ver edifício montado")}</Button><p className="mt-3 text-[11px] leading-5 text-muted-foreground">{t("Representação funcional para organizar materiais e evidências; não substitui o modelo BIM nem desenhos aprovados.")}</p></aside>
+  return <section className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-[0_24px_65px_-48px_rgba(8,51,54,0.72)]">
+    <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
+      <div className="flex gap-3"><div className="rounded-xl bg-primary/10 p-2.5 text-primary"><Layers3 className="h-5 w-5" /></div><div><p className="stand-kicker text-primary">{t("Inventário factual")}</p><h2 className="mt-1 text-lg font-semibold text-foreground">{t("Materiais e sistemas")}</h2><p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">{t("Navegue por sistema para consultar produtos, fontes documentais e decisões técnicas. Não representa BIM nem confirma a instalação ou a conformidade por si só.")}</p></div></div>
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/25 px-3 py-2.5"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">{active.short}</span><div><p className="text-sm font-semibold text-foreground">{t(active.label)}</p><p className="mt-0.5 text-xs text-muted-foreground">{stats.total} {t("registos")}</p></div></div>
+    </header>
+    <div className="grid gap-5 p-5 xl:grid-cols-[19rem_minmax(0,1fr)] sm:p-6">
+      <nav aria-label={t("Sistemas do edifício")} className="rounded-[1.35rem] border border-border bg-muted/20 p-2.5">
+        <p className="px-2 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[.14em] text-muted-foreground">{t("Sistemas")}</p>
+        <div className="grid gap-1 sm:grid-cols-2 xl:grid-cols-1">{BUILDING_AREAS.map((area) => { const item = materialStats[area.id] || { total: 0, pending: 0, documented: 0 }; const selected = activeArea === area.id; return <button key={area.id} type="button" onClick={() => onAreaChange(area.id)} className={`group flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all duration-200 ${selected ? "border-primary/35 bg-card shadow-sm" : "border-transparent hover:border-border hover:bg-card/70"}`}>
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold ${selected ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{area.short}</span>
+          <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-foreground">{t(area.label)}</span><span className="mt-0.5 block truncate text-[11px] text-muted-foreground">{t(area.detail)}</span></span>
+          <span className="text-right"><span className="block text-xs font-bold text-foreground">{item.total}</span>{item.pending > 0 && <span className="block text-[10px] font-medium text-amber-700 dark:text-amber-300">{item.pending} {t("pendentes")}</span>}</span><ChevronRight className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform ${selected ? "translate-x-0.5 text-primary" : ""}`} />
+        </button>; })}</div>
+      </nav>
+      <div className="rounded-[1.35rem] border border-border bg-background p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="stand-kicker text-primary">{t("Sistema selecionado")}</p><h3 className="mt-1 text-xl font-semibold text-foreground">{t(active.label)}</h3><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{t(active.detail)}</p></div><FolderKanban className="h-6 w-6 text-primary" /></div><div className="mt-6 grid gap-3 sm:grid-cols-3"><SystemMetric value={String(stats.total)} label={t("Registos de material")} /><SystemMetric value={String(stats.documented)} label={t("Com documento")}/><SystemMetric value={String(stats.pending)} label={t("A aguardar decisão")} tone={stats.pending > 0 ? "amber" : "default"}/></div><div className="mt-6 rounded-xl border border-dashed border-border bg-muted/20 p-4 text-sm leading-6 text-muted-foreground"><Boxes className="mr-2 inline h-4 w-4 text-primary" />{t("O dossiê abaixo reúne apenas factos registados: estado físico, origem, documento e decisão humana. O crédito LEED relacionado é uma ligação de trabalho, não uma confirmação de elegibilidade.")}</div></div>
     </div>
   </section>;
+}
+
+function SystemMetric({ value, label, tone = "default" }: { value: string; label: string; tone?: "default" | "amber" }) {
+  return <div className={`rounded-xl border p-3.5 ${tone === "amber" ? "border-amber-500/25 bg-amber-500/8" : "border-border bg-muted/20"}`}><p className={`text-2xl font-semibold ${tone === "amber" ? "text-amber-700 dark:text-amber-300" : "text-foreground"}`}>{value}</p><p className="mt-1 text-xs text-muted-foreground">{label}</p></div>;
 }

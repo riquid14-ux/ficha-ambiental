@@ -1,0 +1,101 @@
+[
+  {
+    "id": "uk-data-centre-covenant-2026",
+    "title": {
+      "pt": "Data Centre Covenant do Reino Unido",
+      "en": "UK Data Centre Covenant"
+    },
+    "jurisdiction": "UK",
+    "topic": "energy",
+    "authority": "HM Treasury / UK Government",
+    "officialUrl": "https://www.gov.uk/government/publications/data-centre-covenant/the-data-centre-covenant",
+    "summary": {
+      "pt": "Documento de política publicado em 28-10-2026 que estabelece testes e expectativas para centros de dados no Reino Unido: contribuição justa para custos e capacidade da rede, eficiência energética e hídrica, reporte anual, benefícios locais e reforço da segurança. Projetos estratégicos podem beneficiar de ações governamentais de aceleração de ligações e planeamento, sujeitas a critérios adicionais a definir.",
+      "en": "Policy paper published on 28 October 2026 setting tests and expectations for UK data centres: fair contribution to grid costs and capacity, energy and water efficiency, annual reporting, local benefits, and stronger security. Strategic projects may benefit from government action to accelerate grid connections and planning, subject to further criteria to be defined."
+    },
+    "applicability": {
+      "pt": "Referência do Reino Unido; não é automaticamente obrigatória para sites Start Campus em Portugal. Para um projeto português, usar apenas como benchmark voluntário e verificar separadamente requisitos portugueses e da UE sobre energia, água, planeamento e segurança.",
+      "en": "UK reference only; it is not automatically mandatory for Start Campus sites in Portugal. For a Portuguese project, use it only as a voluntary benchmark and separately verify Portuguese and EU requirements on energy, water, planning, and security."
+    },
+    "legalStatus": "published",
+    "publishedAt": "2026-10-28",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Registar como benchmark de desenho e due diligence: mapear capacidade/compromissos de rede, PUE, água, reutilização de calor, emissões e benefícios comunitários; não tratar os testes UK como obrigação portuguesa sem confirmação jurídica local.",
+      "en": "Use as a design and due-diligence benchmark: map grid capacity/commitments, PUE, water, heat reuse, emissions, and community benefits; do not treat the UK tests as Portuguese obligations without local legal confirmation."
+    },
+    "linkedIsoIds": [
+      "iso-50001",
+      "iso-14001",
+      "iso-14064",
+      "iso-14090",
+      "iso-31000",
+      "iso-22237"
+    ]
+  },
+  {
+    "id": "uk-npsa-data-centre-security-guidance-2022",
+    "title": {
+      "pt": "Orientação NPSA sobre segurança de centros de dados",
+      "en": "NPSA Data Centre Security Guidance"
+    },
+    "jurisdiction": "UK",
+    "topic": "cyber",
+    "authority": "National Protective Security Authority (NPSA), with NCSC",
+    "officialUrl": "https://www.npsa.gov.uk/system-information-security/data-centre-security",
+    "summary": {
+      "pt": "Orientação para proprietários e utilizadores de centros de dados, atualizada em 08-03-2022. Recomenda uma abordagem holística de gestão de risco que cubra propriedade e localização, segurança física, pessoas, cadeia de fornecimento e cibersegurança, com materiais separados para owners e users.",
+      "en": "Guidance for data-centre owners and users, last updated 8 March 2022. It recommends a holistic risk-management approach covering ownership and location, physical security, people security, supply-chain security, and cyber security, with separate materials for owners and users."
+    },
+    "applicability": {
+      "pt": "Orientação de uma autoridade do Reino Unido, não legislação portuguesa nem requisito automaticamente aplicável a sites em Portugal. Pode apoiar a avaliação de ameaças e controlos, mas a organização deve alinhar o resultado com o enquadramento nacional aplicável e com o seu perfil de risco.",
+      "en": "Guidance from a UK authority, not Portuguese legislation and not automatically applicable to sites in Portugal. It can support threat and control assessment, but the organisation should align the outcome with the applicable national framework and its own risk profile."
+    },
+    "legalStatus": "guidance",
+    "publishedAt": "2022-03-08",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Usar a checklist de owners como entrada para uma revisão de risco do site: validar barreiras físicas, controlo de acesso, pessoal, fornecedores críticos, cibersegurança e continuidade; documentar diferenças face às exigências portuguesas.",
+      "en": "Use the owner checklist as an input to a site risk review: validate physical protection, access control, personnel, critical suppliers, cyber security, and continuity, and document differences from Portuguese requirements."
+    },
+    "linkedIsoIds": [
+      "iso-27001",
+      "iso-22301",
+      "iso-31000",
+      "iso-22237",
+      "iso-20400"
+    ]
+  },
+  {
+    "id": "uk-data-centres-cyber-resilience-bill-factsheet-2026",
+    "title": {
+      "pt": "Factsheet do Reino Unido sobre centros de dados no Cyber Security and Resilience Bill",
+      "en": "UK Cyber Security and Resilience Bill: Data Centres Factsheet"
+    },
+    "jurisdiction": "UK",
+    "topic": "cyber",
+    "authority": "Department for Science, Innovation and Technology (DSIT) / UK Government",
+    "officialUrl": "https://www.gov.uk/government/publications/cyber-security-and-resilience-network-and-information-systems-bill-factsheets/data-centres",
+    "summary": {
+      "pt": "Factsheet atualizado em 30-06-2026 que descreve uma proposta para designar centros de dados acima de limiares de carga IT (em regra RITL >=1 MW; centros empresariais >=10 MW) como serviços essenciais no regime NIS, com Ofcom como regulador operacional. Prevê medidas proporcionais de segurança e resiliência, notificação de informação e incidentes significativos; a entrada em vigor depende de Royal Assent e legislação secundária.",
+      "en": "Factsheet updated 30 June 2026 describing a proposal to designate data centres above IT-load thresholds (generally RITL >=1 MW; enterprise data centres >=10 MW) as essential services under the NIS regime, with Ofcom as operational regulator. It proposes proportionate security and resilience measures, information notification, and significant-incident reporting; commencement depends on Royal Assent and secondary legislation."
+    },
+    "applicability": {
+      "pt": "Proposta legislativa UK e territorialmente limitada ao regime do Reino Unido; não cria obrigação automática para instalações Start Campus em Portugal. Não extrapolar os limiares ou deveres para Portugal; acompanhar apenas como sinal de evolução regulatória e comparar com a legislação portuguesa/UE aplicável.",
+      "en": "A UK legislative proposal limited to the UK regime; it does not automatically create obligations for Start Campus facilities in Portugal. Do not extrapolate its thresholds or duties to Portugal; track it only as a regulatory-development signal and compare with applicable Portuguese/EU law."
+    },
+    "legalStatus": "proposal",
+    "publishedAt": "2026-06-30",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Classificar o limiar de carga IT e os cenários de incidente apenas para comparação; rever internamente capacidades de inventário, gestão de risco, continuidade e reporte, sem assumir que a proposta UK está em vigor ou é aplicável em Portugal.",
+      "en": "Record IT-load thresholds and incident scenarios for comparison only; review internal inventory, risk management, continuity, and reporting capabilities without assuming the UK proposal is in force or applies in Portugal."
+    },
+    "linkedIsoIds": [
+      "iso-27001",
+      "iso-22301",
+      "iso-31000",
+      "iso-22237"
+    ]
+  }
+]

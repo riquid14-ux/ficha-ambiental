@@ -1,0 +1,533 @@
+{
+  "id": "iso-9001",
+  "code": "ISO 9001",
+  "edition": "ISO 9001:2026",
+  "title": {
+    "pt": "Sistemas de gestão da qualidade — Requisitos",
+    "en": "Quality management systems — Requirements"
+  },
+  "domain": {
+    "pt": "Gestão da qualidade",
+    "en": "Quality management"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter e melhorar continuamente um sistema de gestão da qualidade. Para um projecto de centro de dados, ajuda a controlar requisitos do cliente, projecto, obra, comissionamento, fornecedores, operação e melhoria com evidência rastreável. A certificação é possível por uma entidade de certificação competente, mas não é concedida pela ISO.",
+    "en": "Requirements standard for establishing, implementing, maintaining and continually improving a quality management system. For a data centre project, it helps control customer requirements, design, construction, commissioning, suppliers, operation and improvement with traceable evidence. Certification may be performed by a competent certification body, but is not awarded by ISO."
+  },
+  "scopeNote": {
+    "pt": "Esta é uma checklist original de preparação e não reproduz o texto normativo nem pretende demonstrar conformidade completa. Definir o âmbito do SGQ para as entidades e actividades sob controlo do projecto STAND Start Campus, incluindo interfaces de concepção, construção, fornecimento, testes, entrega e operação; justificar exclusões apenas quando aplicável e documentar interfaces e responsabilidades.",
+    "en": "This is an original preparation checklist; it does not reproduce the normative text or claim complete conformity. Define the QMS scope for the entities and activities under the STAND Start Campus project’s control, including design, construction, supply, testing, handover and operations interfaces; justify exclusions only where applicable and document interfaces and responsibilities."
+  },
+  "sources": [
+    {
+      "title": "ISO 9001:2026 — Quality management systems — Requirements (official catalogue)",
+      "url": "https://www.iso.org/standard/9001"
+    },
+    {
+      "title": "ISO 9000 family — Quality management (official ISO overview)",
+      "url": "https://www.iso.org/standards/popular/iso-9000-family"
+    },
+    {
+      "title": "ISO 9001:2015/Amd 1:2024 — Climate action changes (official catalogue; withdrawn and revised by ISO 9001:2026)",
+      "url": "https://www.iso.org/standard/88431.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-scope-interested-parties",
+      "clause": "4 — Contexto da organização",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, âmbito e partes interessadas",
+        "en": "Context, scope and interested parties"
+      },
+      "overview": {
+        "pt": "Estabelecer como o contexto do campus, as partes interessadas e os limites de controlo influenciam a qualidade dos activos e serviços do centro de dados.",
+        "en": "Establish how the campus context, interested parties and control boundaries affect data centre asset and service quality."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de partes interessadas com necessidades e requisitos",
+          "en": "Interested-party register with needs and requirements"
+        },
+        {
+          "pt": "Declaração de âmbito do SGQ e mapa de interfaces",
+          "en": "QMS scope statement and interface map"
+        },
+        {
+          "pt": "Análise de contexto do local, contrato e modelo operacional",
+          "en": "Context analysis for site, contract and operating model"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever em secções: finalidade; limites físicos e organizacionais; serviços incluídos; partes interessadas; requisitos aplicáveis; interfaces e exclusões justificadas; proprietário e data de revisão.",
+        "en": "Write sections for purpose; physical and organisational boundaries; included services; interested parties; applicable requirements; interfaces and justified exclusions; owner and review date."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-quality-policy-roles",
+      "clause": "5 — Liderança",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, política e responsabilidades",
+        "en": "Leadership, policy and responsibilities"
+      },
+      "overview": {
+        "pt": "Demonstrar liderança activa, foco no cliente e autoridade clara para decidir sobre qualidade, aceitação e escalamento.",
+        "en": "Demonstrate active leadership, customer focus and clear authority for quality, acceptance and escalation decisions."
+      },
+      "evidence": [
+        {
+          "pt": "Política da qualidade aprovada e comunicada",
+          "en": "Approved and communicated quality policy"
+        },
+        {
+          "pt": "RACI do projecto, obra, comissionamento e operação",
+          "en": "RACI for project, construction, commissioning and operations"
+        },
+        {
+          "pt": "Actas de decisões de qualidade e escalamentos",
+          "en": "Minutes of quality decisions and escalations"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir compromisso com requisitos do cliente, conformidade, prevenção de falhas e melhoria; anexar responsabilidades, autoridade de aprovação e substitutos por fase.",
+        "en": "Include commitments to customer requirements, conformity, failure prevention and improvement; attach responsibilities, approval authority and alternates by phase."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "quality-risks-opportunities",
+      "clause": "6 — Planeamento",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Riscos e oportunidades da qualidade",
+        "en": "Quality risks and opportunities"
+      },
+      "overview": {
+        "pt": "Planear acções proporcionais para riscos que possam comprometer disponibilidade, desempenho, segurança funcional, prazo ou aceitação.",
+        "en": "Plan proportionate actions for risks that could compromise availability, performance, functional safety, schedule or acceptance."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de riscos com probabilidade, impacto, responsável e acção",
+          "en": "Risk register with likelihood, impact, owner and action"
+        },
+        {
+          "pt": "FMEA ou análise de riscos para sistemas críticos",
+          "en": "FMEA or risk analysis for critical systems"
+        },
+        {
+          "pt": "Registo de oportunidades e verificação de eficácia",
+          "en": "Opportunity register and effectiveness checks"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada risco indicar causa, efeito no requisito, controlos preventivos, gatilho, resposta, prazo, responsável e critério de encerramento; ligar o item ao pacote de trabalho afectado.",
+        "en": "For each risk state cause, requirement effect, preventive controls, trigger, response, due date, owner and closure criterion; link the item to the affected work package."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "quality-objectives-plans",
+      "clause": "6 — Planeamento",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objectivos da qualidade e planos de realização",
+        "en": "Quality objectives and delivery plans"
+      },
+      "overview": {
+        "pt": "Converter requisitos do cliente e metas do campus em objectivos mensuráveis por fase, com recursos e critérios de aceitação.",
+        "en": "Translate customer requirements and campus targets into measurable phase objectives with resources and acceptance criteria."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de objectivos, indicadores, metas e responsáveis",
+          "en": "Objectives, indicators, targets and owners matrix"
+        },
+        {
+          "pt": "Plano da qualidade do projecto e ITPs",
+          "en": "Project quality plan and inspection and test plans"
+        },
+        {
+          "pt": "Registos de medição face às metas",
+          "en": "Measurement records against targets"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir para cada objectivo: requisito de origem, indicador, fórmula, linha de base, meta, frequência, fonte de dados, responsável, reacção a desvio e aprovação.",
+        "en": "For each objective define source requirement, indicator, formula, baseline, target, frequency, data source, owner, deviation response and approval."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "competence-awareness-resourcing",
+      "clause": "7 — Apoio",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, consciencialização e recursos",
+        "en": "Competence, awareness and resources"
+      },
+      "overview": {
+        "pt": "Assegurar que equipas próprias, empreiteiros e operadores têm competência demonstrada para tarefas críticas e conhecem o impacto dos seus erros.",
+        "en": "Ensure employees, contractors and operators have demonstrated competence for critical tasks and understand the impact of errors."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função e actividade crítica",
+          "en": "Competence matrix by role and critical activity"
+        },
+        {
+          "pt": "Registos de formação, qualificação e avaliação prática",
+          "en": "Training, qualification and practical assessment records"
+        },
+        {
+          "pt": "Plano de recursos, ferramentas e ambiente de trabalho",
+          "en": "Resources, tooling and work-environment plan"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por função: requisitos de entrada; formação; experiência; autorização; avaliação; validade; reciclagem; evidência arquivada e acção quando a competência não é demonstrada.",
+        "en": "Organise by role: entry requirements; training; experience; authorisation; assessment; validity; refresher training; retained evidence and action when competence is not demonstrated."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "communications-interface-control",
+      "clause": "7 — Apoio",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação e gestão de interfaces",
+        "en": "Communication and interface management"
+      },
+      "overview": {
+        "pt": "Controlar o que é comunicado, a quem, por que canal e em que momento entre proprietário, projectistas, empreiteiros, fornecedores, comissionamento e operação.",
+        "en": "Control what is communicated, to whom, through which channel and when across owner, designers, contractors, suppliers, commissioning and operations."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicações e matriz de interfaces",
+          "en": "Communication plan and interface matrix"
+        },
+        {
+          "pt": "Registos de RFIs, submittals, decisões e acções",
+          "en": "RFI, submittal, decision and action records"
+        },
+        {
+          "pt": "Relatórios de reunião com responsáveis e prazos",
+          "en": "Meeting reports with owners and due dates"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar assunto, emissor, destinatário, prazo de resposta, informação mínima, meio autorizado e regra de escalamento; manter decisões ligadas à revisão documental afectada.",
+        "en": "Specify subject, sender, recipient, response time, minimum information, authorised channel and escalation rule; link decisions to the affected document revision."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "documented-information-lifecycle",
+      "clause": "7 — Apoio",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Informação documentada e controlo de revisões",
+        "en": "Documented information and revision control"
+      },
+      "overview": {
+        "pt": "Garantir que desenhos, especificações, procedimentos, registos e as-built correctos estão disponíveis no ponto de uso e que versões obsoletas não são utilizadas.",
+        "en": "Ensure correct drawings, specifications, procedures, records and as-built information are available at point of use and obsolete versions are not used."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de documentos e transmittals com revisão",
+          "en": "Document matrix and revision-controlled transmittals"
+        },
+        {
+          "pt": "Registo de aprovações, alterações e distribuição",
+          "en": "Approval, change and distribution log"
+        },
+        {
+          "pt": "Índice de dossier de qualidade e retenção",
+          "en": "Quality dossier index and retention schedule"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir identificação, autor, verificador, aprovador, estado, revisão, data, distribuição, acesso, retenção e disposição; incluir regras para cópias impressas no local.",
+        "en": "Define identification, author, checker, approver, status, revision, date, distribution, access, retention and disposition; include rules for site hard copies."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "design-review-verification-validation",
+      "clause": "8 — Operação; concepção e desenvolvimento",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Controlo da concepção, verificação e validação",
+        "en": "Design control, verification and validation"
+      },
+      "overview": {
+        "pt": "Controlar entradas, interfaces, revisões, verificação, validação e alterações do projecto de arquitectura, energia, refrigeração, rede, segurança e controlo.",
+        "en": "Control inputs, interfaces, reviews, verification, validation and changes for architecture, power, cooling, network, security and controls design."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de requisitos de projecto e rastreabilidade",
+          "en": "Design-requirements and traceability matrix"
+        },
+        {
+          "pt": "Registos de design reviews, cálculos e verificações independentes",
+          "en": "Design review, calculation and independent verification records"
+        },
+        {
+          "pt": "Plano e relatórios de validação por cenário operacional",
+          "en": "Validation plan and reports by operational scenario"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar entradas, premissas, interfaces, saídas, revisão, verificação e validação; registar não conformidades, decisões técnicas, alterações e aprovação antes de libertar para construção.",
+        "en": "Separate inputs, assumptions, interfaces, outputs, review, verification and validation; record nonconformities, technical decisions, changes and approval before release for construction."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "procurement-supplier-controls",
+      "clause": "8 — Operação; fornecedores externos",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras e controlo de fornecedores externos",
+        "en": "Procurement and external-provider control"
+      },
+      "overview": {
+        "pt": "Assegurar que empreiteiros, fabricantes e fornecedores críticos são seleccionados, avaliados e controlados segundo risco e requisitos técnicos.",
+        "en": "Ensure contractors, manufacturers and critical suppliers are selected, evaluated and controlled according to risk and technical requirements."
+      },
+      "evidence": [
+        {
+          "pt": "Critérios de pré-qualificação e avaliações de fornecedores",
+          "en": "Prequalification criteria and supplier evaluations"
+        },
+        {
+          "pt": "Ordens de compra e contratos com requisitos verificáveis",
+          "en": "Purchase orders and contracts with verifiable requirements"
+        },
+        {
+          "pt": "Inspecções de fábrica, certificados e registo de desempenho",
+          "en": "Factory inspections, certificates and performance records"
+        }
+      ],
+      "guideline": {
+        "pt": "Indicar escopo fornecido, requisitos, entregáveis, pontos de testemunho, critérios de aceitação, competências, subcontratação, comunicação de alterações e tratamento de falhas.",
+        "en": "State supplied scope, requirements, deliverables, witness points, acceptance criteria, competence, subcontracting, change communication and failure treatment."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "construction-installation-process-control",
+      "clause": "8 — Operação; produção e prestação",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlo da construção, instalação e comissionamento",
+        "en": "Construction, installation and commissioning control"
+      },
+      "overview": {
+        "pt": "Executar actividades sob condições controladas, com métodos aprovados, inspecções, pontos de paragem e critérios claros para libertar sistemas.",
+        "en": "Perform activities under controlled conditions with approved methods, inspections, hold points and clear criteria to release systems."
+      },
+      "evidence": [
+        {
+          "pt": "Métodos de trabalho, ITPs e listas de verificação assinadas",
+          "en": "Work methods, ITPs and signed checklists"
+        },
+        {
+          "pt": "Registos de inspeção, testes pré-funcionais e comissionamento",
+          "en": "Inspection, pre-functional testing and commissioning records"
+        },
+        {
+          "pt": "Registo de punch list, libertações e handover",
+          "en": "Punch-list, release and handover records"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada actividade indicar pré-requisitos, sequência, responsável, instrumentos calibrados, testemunha, tolerâncias, evidência exigida, resultado, desvio e autorização de libertação.",
+        "en": "For each activity state prerequisites, sequence, owner, calibrated instruments, witness, tolerances, required evidence, result, deviation and release authorisation."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "asset-material-traceability",
+      "clause": "8 — Operação; identificação e rastreabilidade",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Identificação, activos e rastreabilidade",
+        "en": "Identification, assets and traceability"
+      },
+      "overview": {
+        "pt": "Manter rastreabilidade de equipamentos, lotes, cablagem, componentes substituídos, calibrações e evidência desde a recepção até à operação.",
+        "en": "Maintain traceability of equipment, batches, cabling, replaced components, calibrations and evidence from receipt through operation."
+      },
+      "evidence": [
+        {
+          "pt": "Registo mestre de activos e etiquetas no local",
+          "en": "Master asset register and site labels"
+        },
+        {
+          "pt": "Certificados de conformidade, número de série e lote",
+          "en": "Certificates of conformity, serial and batch numbers"
+        },
+        {
+          "pt": "Registos de calibração e cadeia de custódia de instrumentos",
+          "en": "Calibration records and instrument custody trail"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir identificador único, localização, sistema, fabricante, modelo, série, revisão, estado, documento associado e regra para substituição, baixa e reconciliação com as-built.",
+        "en": "Define unique ID, location, system, manufacturer, model, serial, revision, status, linked document and rules for replacement, retirement and as-built reconciliation."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "nonconformity-corrective-action",
+      "clause": "10 — Melhoria",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Não conformidade, correcção e acção correctiva",
+        "en": "Nonconformity, correction and corrective action"
+      },
+      "overview": {
+        "pt": "Tratar desvios de projecto, obra, fornecimento, testes ou operação com contenção, causa, acção e verificação de eficácia.",
+        "en": "Handle design, construction, supply, test or operational deviations through containment, cause analysis, action and effectiveness verification."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de não conformidades e concessões aprovadas",
+          "en": "Nonconformity register and approved concessions"
+        },
+        {
+          "pt": "Análises de causa e planos CAPA com prazos",
+          "en": "Root-cause analyses and CAPA plans with due dates"
+        },
+        {
+          "pt": "Evidência de re-teste, encerramento e eficácia",
+          "en": "Retest, closure and effectiveness evidence"
+        }
+      ],
+      "guideline": {
+        "pt": "Registar requisito violado, local, contenção, impacto, disposição, causa, acção, responsável, prazo, evidência, aprovação e método de verificar que a recorrência foi controlada.",
+        "en": "Record violated requirement, location, containment, impact, disposition, cause, action, owner, due date, evidence, approval and method for verifying recurrence is controlled."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "performance-monitoring-customer-satisfaction",
+      "clause": "9 — Avaliação do desempenho",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, medição e satisfação do cliente",
+        "en": "Monitoring, measurement and customer satisfaction"
+      },
+      "overview": {
+        "pt": "Medir desempenho de qualidade e experiência do cliente com dados fiáveis, tendências e reacções definidas para desvios.",
+        "en": "Measure quality performance and customer experience using reliable data, trends and defined reactions to deviations."
+      },
+      "evidence": [
+        {
+          "pt": "Dashboard de KPIs de qualidade, prazo, testes e defeitos",
+          "en": "Quality, schedule, test and defect KPI dashboard"
+        },
+        {
+          "pt": "Resultados de inquéritos, reclamações e feedback de cliente",
+          "en": "Survey results, complaints and customer feedback"
+        },
+        {
+          "pt": "Registos de análise de tendências e acções",
+          "en": "Trend-analysis and action records"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada KPI indicar definição, fonte, proprietário, periodicidade, meta, limiar de alerta, método de análise, destinatários e acção quando fora do limite; proteger dados de cliente.",
+        "en": "For each KPI state definition, source, owner, frequency, target, alert threshold, analysis method, recipients and out-of-limit action; protect customer data."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit-qms",
+      "clause": "9 — Avaliação do desempenho",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna baseada no risco",
+        "en": "Risk-based internal audit"
+      },
+      "overview": {
+        "pt": "Verificar de forma independente se os processos do SGQ são implementados, eficazes e coerentes com requisitos e planos do projecto.",
+        "en": "Independently verify that QMS processes are implemented, effective and consistent with project requirements and plans."
+      },
+      "evidence": [
+        {
+          "pt": "Programa de auditorias por processo, fase e risco",
+          "en": "Audit programme by process, phase and risk"
+        },
+        {
+          "pt": "Planos, listas de evidência e relatórios de auditoria",
+          "en": "Plans, evidence checklists and audit reports"
+        },
+        {
+          "pt": "Registo de constatações e acompanhamento",
+          "en": "Findings register and follow-up"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir escopo, critérios, amostra, independência, auditor, entrevistas, evidência, classificação, responsável, prazo e verificação de encerramento; não auditar o próprio trabalho.",
+        "en": "Define scope, criteria, sample, independence, auditor, interviews, evidence, classification, owner, due date and closure verification; do not audit one’s own work."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review-improvement-roadmap",
+      "clause": "9–10 — Revisão pela gestão e melhoria",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Revisão pela gestão e melhoria contínua",
+        "en": "Management review and continual improvement"
+      },
+      "overview": {
+        "pt": "Dar à liderança uma visão integrada do desempenho, riscos, auditorias, recursos e oportunidades para decidir mudanças no SGQ.",
+        "en": "Give leadership an integrated view of performance, risks, audits, resources and opportunities to decide QMS changes."
+      },
+      "evidence": [
+        {
+          "pt": "Agenda e actas de revisão pela gestão",
+          "en": "Management review agenda and minutes"
+        },
+        {
+          "pt": "Entradas: KPIs, auditorias, cliente, fornecedores, riscos e recursos",
+          "en": "Inputs: KPIs, audits, customer, suppliers, risks and resources"
+        },
+        {
+          "pt": "Decisões, responsáveis, prazos e verificação de resultados",
+          "en": "Decisions, owners, due dates and results verification"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar em entradas, avaliação de adequação/eficácia, decisões e saídas; registar alterações a objectivos, recursos, processos, riscos e prioridades com responsável e prazo.",
+        "en": "Structure as inputs, adequacy/effectiveness review, decisions and outputs; record changes to objectives, resources, processes, risks and priorities with owner and due date."
+      },
+      "priority": "high",
+      "phase": "audit"
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+  "id": "iso-27001",
+  "code": "ISO/IEC 27001",
+  "edition": "ISO/IEC 27001:2022 + Amd 1:2024",
+  "title": {
+    "pt": "Segurança da informação, cibersegurança e protecção da privacidade — Sistemas de gestão da segurança da informação — Requisitos",
+    "en": "Information security, cybersecurity and privacy protection — Information security management systems — Requirements"
+  },
+  "domain": {
+    "pt": "Sistema de gestão da segurança da informação (SGSI/ISMS) para proteger a confidencialidade, integridade e disponibilidade da informação",
+    "en": "Information security management system (ISMS) for protecting the confidentiality, integrity and availability of information"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter e melhorar continuamente um SGSI baseado no risco. É aplicável a organizações de qualquer dimensão e sector, incluindo promotores, operadores, equipas de projecto, empreiteiros e prestadores de serviços de um data centre. A certificação é opcional e é realizada por um organismo de certificação competente; implementar a norma não equivale, por si só, a ter certificado.",
+    "en": "Requirements standard for establishing, implementing, maintaining and continually improving a risk-based ISMS. It applies to organizations of any size and sector, including data-centre owners, operators, project teams, contractors and service providers. Certification is optional and performed by a competent certification body; implementing the standard does not itself mean that a certificate is held."
+  },
+  "scopeNote": {
+    "pt": "Definir o âmbito do SGSI para o projecto STAND Start Campus: locais, salas técnicas, redes, sistemas de controlo, informação de clientes, pessoas, fornecedores e serviços operacionais incluídos, bem como interfaces e exclusões justificadas. A norma não certifica o edifício, a eficiência energética, a disponibilidade de uma classe de instalação ou a conformidade legal isoladamente. A ISO/IEC 27001:2022 continua publicada; a Emenda 1:2024 é uma emenda publicada sobre alterações de acção climática, não uma nova edição nem prova de uma revisão futura publicada.",
+    "en": "Define the ISMS scope for the STAND Start Campus project: sites, technical rooms, networks, control systems, customer information, people, suppliers and operating services included, plus interfaces and justified exclusions. The standard does not certify the building, energy efficiency, a facility availability class or legal compliance in isolation. ISO/IEC 27001:2022 remains published; Amendment 1:2024 is a published climate-action amendment, not a new edition or evidence of a future revision being published."
+  },
+  "sources": [
+    {
+      "title": "ISO/IEC 27001:2022 — official ISO catalogue page",
+      "url": "https://www.iso.org/standard/27001"
+    },
+    {
+      "title": "ISO/IEC 27001:2022/Amd 1:2024 — official ISO catalogue page",
+      "url": "https://www.iso.org/standard/88435.html"
+    },
+    {
+      "title": "ISO/IEC 27000 family — official ISO overview",
+      "url": "https://www.iso.org/standard/iso-iec-27000-family"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-scope-interested-parties",
+      "clause": "4",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, partes interessadas e âmbito do SGSI",
+        "en": "Context, interested parties and ISMS scope"
+      },
+      "overview": {
+        "pt": "Fixar os limites do SGSI e compreender requisitos relevantes de clientes, autoridades, accionistas, trabalhadores, fornecedores e operadores interligados.",
+        "en": "Set ISMS boundaries and understand relevant requirements of customers, authorities, owners, workers, suppliers and connected operators."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração de âmbito aprovada",
+          "en": "Approved scope statement"
+        },
+        {
+          "pt": "Mapa de interfaces entre campus, operadores e fornecedores",
+          "en": "Campus, operator and supplier interface map"
+        },
+        {
+          "pt": "Registo de partes interessadas e requisitos",
+          "en": "Interested-party and requirements register"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir com secções para limites físicos e lógicos, serviços, activos, interfaces, exclusões justificadas, dependências e aprovação da direcção.",
+        "en": "Write sections for physical and logical boundaries, services, assets, interfaces, justified exclusions, dependencies and management approval."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-policy-roles",
+      "clause": "5",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, política e responsabilidades",
+        "en": "Leadership, policy and responsibilities"
+      },
+      "overview": {
+        "pt": "Demonstrar compromisso executivo, política de segurança e responsabilidades claras entre proprietário, operador, projecto, obra e fornecedores.",
+        "en": "Show executive commitment, a security policy and clear responsibilities across owner, operator, project, construction and suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Política de segurança da informação assinada",
+          "en": "Signed information-security policy"
+        },
+        {
+          "pt": "Matriz RACI do SGSI",
+          "en": "ISMS RACI matrix"
+        },
+        {
+          "pt": "Actas de comité com decisões e recursos",
+          "en": "Committee minutes with decisions and resources"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir propósito, princípios, compromissos, autoridade para escalar incidentes, responsabilidades por fase e revisão pela direcção.",
+        "en": "Include purpose, principles, commitments, incident-escalation authority, phase responsibilities and management review."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "risk-methodology-treatment",
+      "clause": "6.1",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Avaliação e tratamento do risco de informação",
+        "en": "Information-risk assessment and treatment"
+      },
+      "overview": {
+        "pt": "Aplicar uma metodologia repetível para identificar ameaças e vulnerabilidades de activos, avaliar impacto e probabilidade e seleccionar tratamentos proporcionais.",
+        "en": "Apply a repeatable method to identify threats and vulnerabilities to assets, assess impact and likelihood, and select proportionate treatments."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia e critérios de aceitação de risco",
+          "en": "Methodology and risk-acceptance criteria"
+        },
+        {
+          "pt": "Registo de riscos do campus e do projecto",
+          "en": "Campus and project risk register"
+        },
+        {
+          "pt": "Plano de tratamento com responsáveis e prazos",
+          "en": "Treatment plan with owners and due dates"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar por activo/processo, ameaça, vulnerabilidade, consequência, pontuação, proprietário, tratamento, risco residual e aceitação documentada.",
+        "en": "Structure by asset/process, threat, vulnerability, consequence, score, owner, treatment, residual risk and documented acceptance."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "objectives-security-planning",
+      "clause": "6.2",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objectivos e plano para os alcançar",
+        "en": "Objectives and plans to achieve them"
+      },
+      "overview": {
+        "pt": "Converter riscos e compromissos em objectivos mensuráveis para projecto, colocação em serviço e operação.",
+        "en": "Translate risks and commitments into measurable objectives for design, commissioning and operations."
+      },
+      "evidence": [
+        {
+          "pt": "Quadro de objectivos e indicadores",
+          "en": "Objectives and metrics dashboard"
+        },
+        {
+          "pt": "Plano de execução com responsáveis e recursos",
+          "en": "Implementation plan with owners and resources"
+        },
+        {
+          "pt": "Registos de acompanhamento de metas",
+          "en": "Target-tracking records"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada objectivo indicar baseline, meta, indicador, método de medição, frequência, responsável, recursos e acção quando houver desvio.",
+        "en": "For each objective state baseline, target, metric, measurement method, frequency, owner, resources and action for deviation."
+      },
+      "priority": "medium",
+      "phase": "strategy"
+    },
+    {
+      "id": "competence-awareness-access",
+      "clause": "7.2-7.3",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, sensibilização e controlo de acessos de pessoal",
+        "en": "Personnel competence, awareness and access"
+      },
+      "overview": {
+        "pt": "Garantir que pessoal próprio, empreiteiros e operadores têm competência, autorização e sensibilização adequadas ao risco.",
+        "en": "Ensure employees, contractors and operators have competence, authorization and awareness appropriate to risk."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função",
+          "en": "Role competence matrix"
+        },
+        {
+          "pt": "Registos de formação e indução de empreiteiros",
+          "en": "Training and contractor induction records"
+        },
+        {
+          "pt": "Pedidos e revisões de acessos",
+          "en": "Access requests and reviews"
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar função, pré-requisitos, formação, avaliação, validade, autorização de acesso físico/lógico e retirada no fim da função.",
+        "en": "Document role, prerequisites, training, assessment, validity, physical/logical access authorization and removal at role end."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "communication-and-reporting",
+      "clause": "7.4",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação interna e externa",
+        "en": "Internal and external communication"
+      },
+      "overview": {
+        "pt": "Definir quem comunica o quê, a quem, quando e por que canal em condições normais, mudanças e incidentes.",
+        "en": "Define who communicates what, to whom, when and through which channel during normal operations, changes and incidents."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicação do SGSI",
+          "en": "ISMS communication plan"
+        },
+        {
+          "pt": "Lista de contactos e escalamento",
+          "en": "Contact and escalation list"
+        },
+        {
+          "pt": "Registos de briefings e notificações",
+          "en": "Briefing and notification records"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar comunicação operacional, cliente, regulador, fornecedor e crise; indicar aprovador, canal seguro, tempos e registo.",
+        "en": "Separate operational, customer, regulator, supplier and crisis communications; state approver, secure channel, timings and record."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "documented-information-control",
+      "clause": "7.5",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Informação documentada e controlo de versões",
+        "en": "Documented information and version control"
+      },
+      "overview": {
+        "pt": "Controlar políticas, desenhos, procedimentos, registos e evidências para que sejam aprovados, localizáveis, protegidos e retidos conforme necessário.",
+        "en": "Control policies, drawings, procedures, records and evidence so they are approved, findable, protected and retained as needed."
+      },
+      "evidence": [
+        {
+          "pt": "Índice mestre e histórico de revisões",
+          "en": "Master index and revision history"
+        },
+        {
+          "pt": "Regras de aprovação, acesso e retenção",
+          "en": "Approval, access and retention rules"
+        },
+        {
+          "pt": "Amostras de registos imutáveis",
+          "en": "Samples of tamper-resistant records"
+        }
+      ],
+      "guideline": {
+        "pt": "Cada documento deve ter identificador, proprietário, versão, estado, data, aprovador, classificação, distribuição, retenção e disposição final.",
+        "en": "Each document should have identifier, owner, version, status, date, approver, classification, distribution, retention and final disposition."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "secure-design-change-control",
+      "clause": "8.1; Annex A controls as applicable",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Segurança incorporada no desenho e na gestão da mudança",
+        "en": "Security by design and change management"
+      },
+      "overview": {
+        "pt": "Traduzir riscos em requisitos para arquitectura, segmentação, redundância, hardening, monitorização e alterações controladas ao edifício e sistemas.",
+        "en": "Translate risks into requirements for architecture, segmentation, resilience, hardening, monitoring and controlled changes to facilities and systems."
+      },
+      "evidence": [
+        {
+          "pt": "Requisitos de segurança e matriz de rastreabilidade",
+          "en": "Security requirements and traceability matrix"
+        },
+        {
+          "pt": "Diagramas de rede, zonas e fluxos de dados aprovados",
+          "en": "Approved network, zone and data-flow diagrams"
+        },
+        {
+          "pt": "Pedidos, avaliações e testes de mudança",
+          "en": "Change requests, assessments and tests"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar requisito, risco tratado, critério de aceitação, dependências de engenharia, teste, aprovação, plano de reversão e evidência as-built.",
+        "en": "Specify requirement, addressed risk, acceptance criterion, engineering dependencies, test, approval, rollback plan and as-built evidence."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "construction-operational-controls",
+      "clause": "8.1",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlos operacionais durante construção e operação",
+        "en": "Operational controls during construction and operations"
+      },
+      "overview": {
+        "pt": "Executar processos planeados para proteger áreas, equipamentos, credenciais, configurações, cópias, meios removíveis e informação ao longo da transição para operação.",
+        "en": "Run planned processes protecting areas, equipment, credentials, configurations, backups, removable media and information through transition to operations."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimentos de trabalho seguro e autorizações de obra",
+          "en": "Safe-work procedures and construction permits"
+        },
+        {
+          "pt": "Registos de configuração, cópia e restauração",
+          "en": "Configuration, backup and restore records"
+        },
+        {
+          "pt": "Listas de verificação de entrega e aceitação",
+          "en": "Handover and acceptance checklists"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever pré-condições, passos, segregação de funções, pontos de verificação, registos obrigatórios, desvios e critérios de passagem para operação.",
+        "en": "Describe preconditions, steps, segregation of duties, checkpoints, mandatory records, deviations and operational handover criteria."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "supplier-and-procurement-security",
+      "clause": "8.1; Annex A controls as applicable",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Segurança de fornecedores e contratação",
+        "en": "Supplier and procurement security"
+      },
+      "overview": {
+        "pt": "Gerir riscos de fornecedores de construção, energia, conectividade, BMS/DCIM, segurança física, manutenção e serviços de TI.",
+        "en": "Manage risks from construction, power, connectivity, BMS/DCIM, physical-security, maintenance and IT-service suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Avaliação e classificação de fornecedores",
+          "en": "Supplier assessment and classification"
+        },
+        {
+          "pt": "Cláusulas de segurança, confidencialidade e incidente",
+          "en": "Security, confidentiality and incident clauses"
+        },
+        {
+          "pt": "Revisões de desempenho e acessos de terceiros",
+          "en": "Performance reviews and third-party access reviews"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir criticidade, requisitos mínimos, subcontratação, localização de dados, notificação, auditoria, continuidade, devolução/eliminação e saída.",
+        "en": "Include criticality, minimum requirements, subcontracting, data location, notification, audit, continuity, return/deletion and exit."
+      },
+      "priority": "high",
+      "phase": "procurement"
+    },
+    {
+      "id": "asset-information-inventory",
+      "clause": "8.1; Annex A controls as applicable",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Inventário e classificação de activos e informação",
+        "en": "Asset and information inventory and classification"
+      },
+      "overview": {
+        "pt": "Manter uma visão actualizada dos activos físicos, virtuais, aplicações, dados, credenciais, interfaces OT/IT e proprietários.",
+        "en": "Maintain an up-to-date view of physical and virtual assets, applications, data, credentials, IT/OT interfaces and owners."
+      },
+      "evidence": [
+        {
+          "pt": "Inventário de activos com proprietário e localização",
+          "en": "Asset inventory with owner and location"
+        },
+        {
+          "pt": "Registo de fluxos e classificação da informação",
+          "en": "Information-flow and classification register"
+        },
+        {
+          "pt": "Reconciliações e registos de eliminação",
+          "en": "Reconciliations and disposal records"
+        }
+      ],
+      "guideline": {
+        "pt": "Registar identificador, proprietário, localização, criticidade, classificação, dependências, ciclo de vida, controlo aplicável e data da última verificação.",
+        "en": "Record identifier, owner, location, criticality, classification, dependencies, lifecycle, applicable control and last verification date."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "incident-continuity-emergency",
+      "clause": "8.1; Annex A controls as applicable",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Incidentes, continuidade e resposta a emergências",
+        "en": "Incident, continuity and emergency response"
+      },
+      "overview": {
+        "pt": "Preparar resposta a ciberincidentes e falhas ou emergências físicas que afectem segurança da informação, incluindo isolamento, recuperação e comunicação.",
+        "en": "Prepare for cyber incidents and physical failures or emergencies affecting information security, including isolation, recovery and communication."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de resposta a incidentes e cenários",
+          "en": "Incident-response plan and scenarios"
+        },
+        {
+          "pt": "Planos de continuidade, recuperação e contactos",
+          "en": "Continuity, recovery plans and contacts"
+        },
+        {
+          "pt": "Relatórios de exercícios e lições aprendidas",
+          "en": "Exercise reports and lessons learned"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada cenário definir gatilhos, papéis, decisões, evidência forense, níveis de serviço, comunicação, recuperação, validação e revisão pós-incidente.",
+        "en": "For each scenario define triggers, roles, decisions, forensic evidence, service levels, communications, recovery, validation and post-incident review."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "monitoring-measurement-analysis",
+      "clause": "9.1",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, medição, análise e avaliação",
+        "en": "Monitoring, measurement, analysis and evaluation"
+      },
+      "overview": {
+        "pt": "Medir se o SGSI e os controlos funcionam, incluindo vulnerabilidades, incidentes, acessos, restauração, fornecedores e eficácia das acções.",
+        "en": "Measure whether the ISMS and controls work, including vulnerabilities, incidents, access, restoration, suppliers and action effectiveness."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de indicadores e critérios de análise",
+          "en": "Metrics plan and analysis criteria"
+        },
+        {
+          "pt": "Relatórios de vulnerabilidades, incidentes e testes",
+          "en": "Vulnerability, incident and test reports"
+        },
+        {
+          "pt": "Tendências, desvios e acções acompanhadas",
+          "en": "Trends, deviations and tracked actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir indicador, fonte, fórmula, limiar, frequência, responsável, qualidade dos dados, tendência e decisão resultante.",
+        "en": "Define metric, source, formula, threshold, frequency, owner, data quality, trend and resulting decision."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit-programme",
+      "clause": "9.2",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna baseada no risco",
+        "en": "Risk-based internal audit"
+      },
+      "overview": {
+        "pt": "Planear e executar auditorias independentes que cubram o âmbito, requisitos, controlos seleccionados e eficácia operacional.",
+        "en": "Plan and perform independent audits covering scope, requirements, selected controls and operating effectiveness."
+      },
+      "evidence": [
+        {
+          "pt": "Programa e critérios de auditoria",
+          "en": "Audit programme and criteria"
+        },
+        {
+          "pt": "Planos, entrevistas, amostras e constatações",
+          "en": "Plans, interviews, samples and findings"
+        },
+        {
+          "pt": "Relatórios e seguimento de não conformidades",
+          "en": "Reports and nonconformity follow-up"
+        }
+      ],
+      "guideline": {
+        "pt": "Indicar risco e âmbito, independência, critérios, amostra, evidência examinada, constatação, causa, responsável, prazo e verificação de fecho.",
+        "en": "State risk and scope, independence, criteria, sample, evidence examined, finding, cause, owner, due date and closure verification."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review-and-improvement",
+      "clause": "9.3; 10",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Revisão pela direcção e melhoria contínua",
+        "en": "Management review and continual improvement"
+      },
+      "overview": {
+        "pt": "Usar resultados, mudanças de contexto, riscos, auditorias, incidentes e desempenho para decidir melhorias e corrigir não conformidades.",
+        "en": "Use context changes, risks, audits, incidents and performance to decide improvements and correct nonconformities."
+      },
+      "evidence": [
+        {
+          "pt": "Agenda e acta de revisão pela direcção",
+          "en": "Management-review agenda and minutes"
+        },
+        {
+          "pt": "Registo de não conformidades e acções correctivas",
+          "en": "Nonconformity and corrective-action register"
+        },
+        {
+          "pt": "Decisões sobre recursos, riscos e alterações",
+          "en": "Decisions on resources, risks and changes"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar entradas, análise de eficácia, decisões, recursos, responsáveis e prazos; ligar cada acção a risco, evidência de causa e verificação de eficácia.",
+        "en": "Organize inputs, effectiveness analysis, decisions, resources, owners and dates; link each action to risk, root-cause evidence and effectiveness verification."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "legal-contractual-compliance",
+      "clause": "4.2; 6.1; 8.1",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Requisitos legais, regulamentares e contratuais",
+        "en": "Legal, regulatory and contractual requirements"
+      },
+      "overview": {
+        "pt": "Identificar e manter obrigações aplicáveis à segurança da informação, privacidade, cibersegurança, segurança física, continuidade e contratos de clientes.",
+        "en": "Identify and maintain obligations applicable to information security, privacy, cybersecurity, physical security, continuity and customer contracts."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de obrigações e fontes oficiais",
+          "en": "Obligations register and official sources"
+        },
+        {
+          "pt": "Avaliações periódicas de conformidade",
+          "en": "Periodic compliance assessments"
+        },
+        {
+          "pt": "Matriz de requisitos contratuais e responsáveis",
+          "en": "Contract-requirements matrix and owners"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada obrigação registar fonte, jurisdição, aplicabilidade, interpretação, controlo/evidência, responsável, frequência e mudança desencadeadora.",
+        "en": "For each obligation record source, jurisdiction, applicability, interpretation, control/evidence, owner, frequency and change trigger."
+      },
+      "priority": "high",
+      "phase": "operation"
+    }
+  ]
+}

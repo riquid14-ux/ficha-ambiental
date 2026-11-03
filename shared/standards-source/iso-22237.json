@@ -1,0 +1,582 @@
+{
+  "id": "iso-22237",
+  "code": "ISO/IEC 22237",
+  "edition": "1, 3, 4:2021 · 2, 6:2024 · TS 5, 7:2018",
+  "title": {
+    "pt": "Tecnologias da informação — Instalações e infraestruturas de centros de dados",
+    "en": "Information technology — Data centre facilities and infrastructures"
+  },
+  "domain": {
+    "pt": "Instalações, infraestruturas, segurança, desempenho e operação de centros de dados",
+    "en": "Data-centre facilities, infrastructure, security, performance and operation"
+  },
+  "kind": "technical",
+  "summary": {
+    "pt": "Série técnica para planear, projectar, construir, integrar e operar instalações e infraestruturas de centros de dados. A Parte 1 estabelece conceitos, parâmetros, modelos de referência e classificações relacionadas com disponibilidade, segurança e eficiência energética; as restantes partes tratam, entre outros temas, construção, energia, controlo ambiental, cablagem, sistemas de segurança e informação de gestão/operação. É uma série técnica de concepção e infraestruturas, não um sistema de gestão certificável nem um certificado de gestão autónomo.",
+    "en": "Technical series for planning, designing, constructing, integrating and operating data-centre facilities and infrastructures. Part 1 establishes concepts, parameters, reference models and classifications related to availability, security and energy-efficiency enablement; other parts address construction, power, environmental control, cabling, security systems and management/operational information. It is a technical design and infrastructure series, not a certifiable management system or standalone management certificate."
+  },
+  "scopeNote": {
+    "pt": "Aplicar ao projecto STAND Start Campus por requisitos e recomendações pertinentes à instalação, documentando a classificação pretendida e a evidência de conformidade por parte. Não reproduz o texto normativo integral. Segurança, EMC, selecção de equipamento TI e certos temas regulamentares ficam fora do âmbito indicado nas páginas ISO e devem ser tratados pelas normas, legislação e autoridades competentes. A edição DIS da Parte 7 não deve ser tratada como edição publicada.",
+    "en": "Apply to the STAND Start Campus project through the requirements and recommendations relevant to the facility, documenting the intended classification and evidence of conformity by part. This checklist does not reproduce the normative text. Safety, EMC, IT-equipment selection and certain regulatory topics are outside the scope stated on ISO pages and must be addressed through applicable standards, laws and authorities. The Part 7 DIS must not be treated as a published edition."
+  },
+  "sources": [
+    {
+      "title": "ISO/IEC 22237-1:2021 — General concepts",
+      "url": "https://www.iso.org/standard/78550.html"
+    },
+    {
+      "title": "ISO/IEC 22237-2:2024 — Building construction",
+      "url": "https://www.iso.org/standard/82248.html"
+    },
+    {
+      "title": "ISO/IEC 22237-3:2021 — Power distribution",
+      "url": "https://www.iso.org/standard/78551.html"
+    },
+    {
+      "title": "ISO/IEC 22237-4:2021 — Environmental control",
+      "url": "https://www.iso.org/standard/78552.html"
+    },
+    {
+      "title": "ISO/IEC TS 22237-5:2018 — Telecommunications cabling infrastructure",
+      "url": "https://www.iso.org/standard/73012.html"
+    },
+    {
+      "title": "ISO/IEC 22237-6:2024 — Security systems",
+      "url": "https://www.iso.org/standard/82250.html"
+    },
+    {
+      "title": "ISO/IEC TS 22237-7:2018 — Management and operational information",
+      "url": "https://www.iso.org/standard/73014.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "classificacao-e-base-de-projecto",
+      "clause": "Part 1, general concepts and classification",
+      "familyKey": "context",
+      "title": {
+        "pt": "Classificação, contexto e base de projecto",
+        "en": "Classification, context and design basis"
+      },
+      "overview": {
+        "pt": "Definir o contexto do campus, funções, fronteiras, dependências e classificação pretendida de disponibilidade, segurança e eficiência energética ao longo da vida útil.",
+        "en": "Define the campus context, functions, boundaries, dependencies and intended classification for availability, security and energy efficiency over the lifecycle."
+      },
+      "evidence": [
+        {
+          "pt": "Documento de base de projecto aprovado",
+          "en": "Approved design-basis document"
+        },
+        {
+          "pt": "Matriz de classificação por espaço e sistema",
+          "en": "Classification matrix by space and system"
+        },
+        {
+          "pt": "Mapa de interfaces e dependências externas",
+          "en": "External-interface and dependency map"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever com secções: finalidade e fronteiras; pressupostos de carga; classificação alvo; dependências; exclusões; critérios de aceitação e aprovação do dono.",
+        "en": "Write sections for purpose and boundaries, load assumptions, target classification, dependencies, exclusions, acceptance criteria and owner approval."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "riscos-do-local-e-implantacao",
+      "clause": "Part 1 and Part 2, site selection and environmental risks",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Riscos do local e implantação",
+        "en": "Site risks and configuration"
+      },
+      "overview": {
+        "pt": "Avaliar perigos naturais, ambiente envolvente, vizinhanças, acessos, utilidades e configuração do terreno que possam afectar a resiliência.",
+        "en": "Assess natural hazards, surroundings, adjacencies, access, utilities and site configuration that may affect resilience."
+      },
+      "evidence": [
+        {
+          "pt": "Estudo de perigos naturais e vizinhanças",
+          "en": "Natural-hazard and adjacency study"
+        },
+        {
+          "pt": "Planta de implantação com zonas e acessos",
+          "en": "Site plan with zones and access"
+        },
+        {
+          "pt": "Registo de riscos com tratamento e responsáveis",
+          "en": "Risk register with treatments and owners"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por perigo, exposição, consequência, barreira de projecto, evidência requerida e risco residual; ligar cada risco a uma decisão de implantação.",
+        "en": "Organize by hazard, exposure, consequence, design barrier, required evidence and residual risk; link each risk to a site decision."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "requisitos-e-objectivos-de-desempenho",
+      "clause": "Part 1, parameters and business-risk analysis",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Requisitos e objectivos de desempenho",
+        "en": "Performance requirements and objectives"
+      },
+      "overview": {
+        "pt": "Converter necessidades do operador e dos clientes em requisitos verificáveis de capacidade, disponibilidade, segurança, eficiência e crescimento.",
+        "en": "Convert operator and customer needs into verifiable capacity, availability, security, efficiency and growth requirements."
+      },
+      "evidence": [
+        {
+          "pt": "Requisitos do cliente e níveis de serviço",
+          "en": "Customer requirements and service levels"
+        },
+        {
+          "pt": "Modelo de capacidade e fases de expansão",
+          "en": "Capacity model and expansion phases"
+        },
+        {
+          "pt": "Matriz requisito–projecto–teste",
+          "en": "Requirement–design–test matrix"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada objectivo indicar métrica, unidade, cenário, tolerância, método de verificação, proprietário e data de revisão.",
+        "en": "For each objective state metric, unit, scenario, tolerance, verification method, owner and review date."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "arquitectura-funcional-e-espacos",
+      "clause": "Part 1, reference model and Part 2, building configuration",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Arquitectura funcional e espaços",
+        "en": "Functional architecture and spaces"
+      },
+      "overview": {
+        "pt": "Definir elementos funcionais, zonas, fluxos, separações, acessos e relações entre salas técnicas, áreas de apoio e fronteiras de segurança.",
+        "en": "Define functional elements, zones, flows, separations, access and relationships between technical rooms, support areas and security boundaries."
+      },
+      "evidence": [
+        {
+          "pt": "Modelo federado e plantas de zonas",
+          "en": "Federated model and zoning drawings"
+        },
+        {
+          "pt": "Diagrama de fluxos de pessoas, materiais e cabos",
+          "en": "People, material and cable-flow diagram"
+        },
+        {
+          "pt": "Revisões de coordenação interdisciplinar",
+          "en": "Interdisciplinary coordination reviews"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever cada zona com função, ocupação, classe alvo, interfaces, restrições de manutenção e documentos de referência.",
+        "en": "Describe each zone by function, occupancy, target class, interfaces, maintenance constraints and reference documents."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "energia-e-distribuicao",
+      "clause": "Part 3, power supplies and distribution",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Alimentação, distribuição e qualidade de energia",
+        "en": "Power supply, distribution and quality"
+      },
+      "overview": {
+        "pt": "Projectar alimentação, distribuição, redundância, ligação equipotencial, protecção contra descargas atmosféricas e medição de consumo e qualidade.",
+        "en": "Design supply, distribution, redundancy, bonding, lightning protection and measurement of consumption and power quality."
+      },
+      "evidence": [
+        {
+          "pt": "Diagramas unifilares e estudos de selectividade",
+          "en": "Single-line diagrams and selectivity studies"
+        },
+        {
+          "pt": "Cálculos de capacidade, curto-circuito e autonomia",
+          "en": "Capacity, short-circuit and autonomy calculations"
+        },
+        {
+          "pt": "Plano de medição e registos de comissionamento",
+          "en": "Metering plan and commissioning records"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar fontes, caminhos, cargas críticas, estados normal/falha e ensaios; indicar pontos de medição, limites e alarmes.",
+        "en": "Separate sources, paths, critical loads, normal/failure states and tests; identify measurement points, limits and alarms."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "controlo-ambiental",
+      "clause": "Part 4, environmental control",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Controlo ambiental",
+        "en": "Environmental control"
+      },
+      "overview": {
+        "pt": "Estabelecer controlo de temperatura, movimento de fluidos, humidade relativa, partículas, vibração e segurança física dos sistemas ambientais.",
+        "en": "Establish control of temperature, fluid movement, relative humidity, particulates, vibration and physical security of environmental systems."
+      },
+      "evidence": [
+        {
+          "pt": "Memória de cálculo térmico e psicrométrico",
+          "en": "Thermal and psychrometric calculations"
+        },
+        {
+          "pt": "Especificações de sensores, alarmes e setpoints",
+          "en": "Sensor, alarm and setpoint specifications"
+        },
+        {
+          "pt": "Relatórios de equilíbrio, ensaio e tendência",
+          "en": "Balancing, test and trend reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir condições de projecto, envelope operacional, sensores, lógica de controlo, resposta a falhas, calibração e retenção de tendências.",
+        "en": "Include design conditions, operating envelope, sensors, control logic, failure response, calibration and trend retention."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "construcao-proteccao-e-qualidade",
+      "clause": "Part 2, building construction and quality construction measures",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Construção, água, incêndio e qualidade",
+        "en": "Construction, water, fire and quality"
+      },
+      "overview": {
+        "pt": "Controlar construção, configuração do edifício, intrusão, incêndio, danos por água e medidas de qualidade que preservem a classificação.",
+        "en": "Control building construction and configuration, intrusion, fire, water damage and quality measures that preserve the classification."
+      },
+      "evidence": [
+        {
+          "pt": "Especificações e desenhos IFC aprovados",
+          "en": "Approved specifications and IFC drawings"
+        },
+        {
+          "pt": "ITPs, inspecções e ensaios de obra",
+          "en": "ITPs, inspections and site tests"
+        },
+        {
+          "pt": "Registos de selagens, impermeabilização e firestopping",
+          "en": "Sealing, waterproofing and firestopping records"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada pacote de obra indicar requisito, ponto de inspecção, critério de aceitação, responsável, fotografia/localização e tratamento de não conformidade.",
+        "en": "For each work package state requirement, inspection point, acceptance criterion, owner, photo/location and nonconformity treatment."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "cablagem-e-bonding",
+      "clause": "Part 5, telecommunications cabling infrastructure; Part 3 bonding",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Cablagem, caminhos e equipotencialidade",
+        "en": "Cabling, pathways and bonding"
+      },
+      "overview": {
+        "pt": "Definir cablagem de telecomunicações, caminhos, separação, identificação, testes e interfaces de bonding sem confundir a infraestrutura com a selecção de equipamento TI.",
+        "en": "Define telecommunications cabling, pathways, separation, identification, testing and bonding interfaces without conflating infrastructure with IT-equipment selection."
+      },
+      "evidence": [
+        {
+          "pt": "Projecto de cablagem e mapas de caminhos",
+          "en": "Cabling design and pathway maps"
+        },
+        {
+          "pt": "Listas de identificação e patching",
+          "en": "Identification and patching schedules"
+        },
+        {
+          "pt": "Resultados de certificação e continuidade/bonding",
+          "en": "Certification and continuity/bonding results"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever por sala e caminho, com topologia, categoria, segregação, reservas, identificação nas duas pontas, testes e as-built.",
+        "en": "Write by room and pathway, with topology, category, segregation, spare capacity, end-to-end identification, tests and as-built."
+      },
+      "priority": "medium",
+      "phase": "construction"
+    },
+    {
+      "id": "seguranca-fisica-e-acessos",
+      "clause": "Part 6, security systems; Part 2 physical protection",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Segurança física, intrusão e acessos",
+        "en": "Physical security, intrusion and access"
+      },
+      "overview": {
+        "pt": "Implementar zonas de segurança, controlo de acesso, detecção de intrusão, protecção contra incêndio e eventos ambientais internos/externos.",
+        "en": "Implement security zones, access control, intrusion detection, fire protection and protection against internal/external environmental events."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de zonas, autorizações e anti-passback",
+          "en": "Zone, authorization and anti-passback matrix"
+        },
+        {
+          "pt": "Diagramas e causa-efeito dos sistemas",
+          "en": "System diagrams and cause-and-effect matrix"
+        },
+        {
+          "pt": "Testes de acesso, alarme e resposta",
+          "en": "Access, alarm and response tests"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever ameaça, zona, barreira, sensor, decisão de alarme, resposta, registo, retenção e manutenção; restringir dados sensíveis ao repositório autorizado.",
+        "en": "Describe threat, zone, barrier, sensor, alarm decision, response, logging, retention and maintenance; restrict sensitive data to the authorized repository."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "compras-e-fornecedores",
+      "clause": "Part 1/2/3/4/6, design and integration interfaces",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras, subempreiteiros e interfaces",
+        "en": "Procurement, subcontractors and interfaces"
+      },
+      "overview": {
+        "pt": "Garantir que concursos, encomendas e subempreitadas transmitem a classificação, requisitos técnicos, ensaios, documentação e obrigações de interface.",
+        "en": "Ensure tenders, purchase orders and subcontracts transmit classification, technical requirements, tests, documentation and interface duties."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de requisitos contratuais",
+          "en": "Contract-requirements matrix"
+        },
+        {
+          "pt": "Avaliação e aprovação de fornecedores",
+          "en": "Supplier evaluation and approval"
+        },
+        {
+          "pt": "Submittals, FAT/SAT e certificados",
+          "en": "Submittals, FAT/SAT and certificates"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar cláusulas de aceitação mensuráveis, entregáveis obrigatórios, pontos de hold/witness, controlo de alterações e obrigação de as-built e O&M.",
+        "en": "Use measurable acceptance clauses, mandatory deliverables, hold/witness points, change control and as-built/O&M obligations."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "competencia-e-comunicacao-operacional",
+      "clause": "Part 7, management and operational information",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, papéis e comunicação",
+        "en": "Competence, roles and communication"
+      },
+      "overview": {
+        "pt": "Atribuir responsabilidades e assegurar que equipas de operação, manutenção, segurança e fornecedores conhecem procedimentos, limites e escalonamento.",
+        "en": "Assign responsibilities and ensure operations, maintenance, security and supplier teams know procedures, limits and escalation."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz RACI e lista de contactos 24/7",
+          "en": "RACI matrix and 24/7 contact list"
+        },
+        {
+          "pt": "Registos de formação e autorização",
+          "en": "Training and authorization records"
+        },
+        {
+          "pt": "Plano de comunicação e escalonamento",
+          "en": "Communication and escalation plan"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar competência requerida, evidência, autorização por tarefa, comunicação normal e comunicação de incidente; definir substitutos e tempos de resposta.",
+        "en": "Separate required competence, evidence, task authorization, normal and incident communication; define deputies and response times."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "controlo-documental-e-inventario",
+      "clause": "Part 7, operational information and lifecycle records",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlo documental, activos e configuração",
+        "en": "Document control, assets and configuration"
+      },
+      "overview": {
+        "pt": "Manter informação controlada, inventário de activos, configuração, desenhos as-built, manuais e histórico de alterações durante todo o ciclo de vida.",
+        "en": "Maintain controlled information, asset inventory, configuration, as-built drawings, manuals and change history throughout the lifecycle."
+      },
+      "evidence": [
+        {
+          "pt": "Índice documental com revisão e aprovação",
+          "en": "Document index with revision and approval"
+        },
+        {
+          "pt": "CMDB/inventário de activos e criticidade",
+          "en": "Asset CMDB/inventory and criticality"
+        },
+        {
+          "pt": "Registos de alteração e cópias de segurança",
+          "en": "Change records and backups"
+        }
+      ],
+      "guideline": {
+        "pt": "Cada documento deve ter identificador, estado, revisão, proprietário, validade, distribuição, referências cruzadas e regra de arquivo/retirada.",
+        "en": "Each document should have identifier, status, revision, owner, validity, distribution, cross-references and archive/withdrawal rule."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "operacao-manutencao-e-capacidade",
+      "clause": "Part 7, operational processes",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Operação, manutenção e capacidade",
+        "en": "Operations, maintenance and capacity"
+      },
+      "overview": {
+        "pt": "Controlar operação normal, manutenção preventiva/correctiva, capacidade, resiliência, gestão de energia e actividades que possam degradar a classificação.",
+        "en": "Control normal operations, preventive/corrective maintenance, capacity, resilience, energy management and activities that could degrade classification."
+      },
+      "evidence": [
+        {
+          "pt": "SOPs/MOPs/EOPs aprovados",
+          "en": "Approved SOPs/MOPs/EOPs"
+        },
+        {
+          "pt": "Plano e execução de manutenção",
+          "en": "Maintenance plan and execution"
+        },
+        {
+          "pt": "Relatórios de capacidade, disponibilidade e energia",
+          "en": "Capacity, availability and energy reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada procedimento incluir pré-condições, passos, autorizações, pontos de verificação, retorno ao estado normal, evidência e lições aprendidas.",
+        "en": "For each procedure include preconditions, steps, authorizations, checks, return to normal, evidence and lessons learned."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "emergencia-e-continuidade",
+      "clause": "Part 1 and Part 7, resilience and risk mitigation",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Emergência, falha e continuidade",
+        "en": "Emergency, failure and continuity"
+      },
+      "overview": {
+        "pt": "Preparar respostas para perda de energia, falha de arrefecimento, incêndio, água, intrusão, falha de controlo e outros cenários que ameacem serviço ou pessoas.",
+        "en": "Prepare responses to power loss, cooling failure, fire, water, intrusion, control failure and other scenarios threatening service or people."
+      },
+      "evidence": [
+        {
+          "pt": "Análise de cenários e planos de emergência",
+          "en": "Scenario analysis and emergency plans"
+        },
+        {
+          "pt": "Exercícios, testes integrados e tempos medidos",
+          "en": "Exercises, integrated tests and measured times"
+        },
+        {
+          "pt": "Relatórios de incidente e acções correctivas",
+          "en": "Incident reports and corrective actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar gatilho, autoridade, sequência segura, comunicação, critérios de sucesso, recuperação, interface com autoridades e revisão pós-evento.",
+        "en": "Specify trigger, authority, safe sequence, communication, success criteria, recovery, authority interface and post-event review."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "comissionamento-e-verificacao",
+      "clause": "Parts 2–6, conformance and acceptance evidence",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Comissionamento, monitorização e verificação",
+        "en": "Commissioning, monitoring and verification"
+      },
+      "overview": {
+        "pt": "Demonstrar por inspecção, ensaio, medição e observação que sistemas integrados atingem os requisitos aprovados em estados normal, manutenção e falha.",
+        "en": "Demonstrate through inspection, testing, measurement and observation that integrated systems meet approved requirements in normal, maintenance and failure states."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comissionamento e matriz de testes",
+          "en": "Commissioning plan and test matrix"
+        },
+        {
+          "pt": "Resultados de testes funcionais e integrados",
+          "en": "Functional and integrated test results"
+        },
+        {
+          "pt": "Lista de pendências encerrada pelo dono",
+          "en": "Owner-closed punch list"
+        }
+      ],
+      "guideline": {
+        "pt": "Registar requisito, pré-condição, instrumento calibrado, método, resultado, desvio, testemunho, aprovação e ligação ao activo/documento.",
+        "en": "Record requirement, precondition, calibrated instrument, method, result, deviation, witness, approval and link to asset/document."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "auditoria-revisao-e-melhoria",
+      "clause": "Part 7, management and operational information; project governance",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Auditoria, revisão e melhoria",
+        "en": "Audit, review and improvement"
+      },
+      "overview": {
+        "pt": "Rever desempenho, incidentes, alterações, riscos, resultados de testes e conformidade contratual/regulamentar, corrigindo desvios e actualizando a base de projecto.",
+        "en": "Review performance, incidents, changes, risks, test results and contractual/regulatory conformity, correcting deviations and updating the design basis."
+      },
+      "evidence": [
+        {
+          "pt": "Programa e relatórios de auditoria técnica",
+          "en": "Technical audit programme and reports"
+        },
+        {
+          "pt": "Revisões periódicas de desempenho e risco",
+          "en": "Periodic performance and risk reviews"
+        },
+        {
+          "pt": "Registo de não conformidades, causas e eficácia",
+          "en": "Nonconformity, root-cause and effectiveness log"
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar âmbito, critérios, amostra, evidência, constatação, causa, responsável, prazo, verificação de eficácia e decisão de revisão da classificação.",
+        "en": "Document scope, criteria, sample, evidence, finding, cause, owner, due date, effectiveness check and classification-review decision."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    }
+  ]
+}

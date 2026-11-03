@@ -1,0 +1,434 @@
+{
+  "id": "iso-20400",
+  "code": "ISO 20400",
+  "edition": "ISO 20400:2017",
+  "title": {
+    "pt": "Compras sustentáveis — Orientação",
+    "en": "Sustainable procurement — Guidance"
+  },
+  "domain": {
+    "pt": "Compras sustentáveis, responsabilidade social e cadeia de fornecimento",
+    "en": "Sustainable procurement, social responsibility and supply chain"
+  },
+  "kind": "guidance",
+  "summary": {
+    "pt": "Orientação para integrar sustentabilidade nas decisões e processos de compra, aplicável a organizações de qualquer dimensão e atividade. Para um campus de centros de dados, ajuda a transformar objetivos ambientais, sociais, éticos e de resiliência em critérios, contratos, avaliação de fornecedores e acompanhamento do ciclo de vida.",
+    "en": "Guidance for integrating sustainability into purchasing decisions and processes, applicable to organizations of any size or activity. For a data-centre campus, it helps translate environmental, social, ethical and resilience goals into criteria, contracts, supplier evaluation and life-cycle follow-up."
+  },
+  "scopeNote": {
+    "pt": "Aplicar ao aprovisionamento de projeto, construção, equipamentos, energia, serviços técnicos, operação, manutenção e descomissionamento. É orientação e não contém requisitos de um sistema de gestão para certificação; a adoção de práticas ou de uma lista de verificação ISO 20400 não é uma certificação independente.",
+    "en": "Apply it to procurement for design, construction, equipment, energy, technical services, operation, maintenance and decommissioning. It is guidance, not a management-system requirements standard for certification; using the practices or this checklist is not independent ISO 20400 certification."
+  },
+  "sources": [
+    {
+      "title": "ISO 20400:2017 — Sustainable procurement — Guidance (official catalogue; published and confirmed current)",
+      "url": "https://www.iso.org/standard/63026.html"
+    },
+    {
+      "title": "ISO 20400 — Sustainable Procurement (official ISO overview)",
+      "url": "https://www.iso.org/publication/PUB100410.html"
+    },
+    {
+      "title": "ISO brochure — Sustainable procurement (scope, principles and certification note)",
+      "url": "https://www.iso.org/files/live/sites/isoorg/files/store/en/ISO%2020400_Sustainable_procur.pdf"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-and-buying-culture",
+      "clause": "Context and strategic procurement",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, partes interessadas e cultura de compra",
+        "en": "Context, stakeholders and buying culture"
+      },
+      "overview": {
+        "pt": "Definir como a estratégia do campus e as expectativas das partes interessadas influenciam o que é comprado, de quem e com que impacto ao longo do ciclo de vida.",
+        "en": "Define how the campus strategy and stakeholder expectations influence what is bought, from whom and with what life-cycle impact."
+      },
+      "evidence": [
+        {
+          "pt": "Mapa de partes interessadas e necessidades do campus",
+          "en": "Campus stakeholder and needs map"
+        },
+        {
+          "pt": "Política ou princípios de compras sustentáveis aprovados",
+          "en": "Approved sustainable procurement policy or principles"
+        },
+        {
+          "pt": "Diagnóstico da cultura de compra e do grau de controlo sobre fornecedores",
+          "en": "Buying-culture and supplier-control assessment"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir com as secções objetivo, âmbito, partes interessadas, impactos prioritários e responsabilidades; distinguir compras do proprietário, empreiteiro e operador.",
+        "en": "Write sections for purpose, scope, stakeholders, priority impacts and responsibilities; distinguish owner, contractor and operator purchasing."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "sustainability-priorities-and-risk",
+      "clause": "Principles, risk and priority setting",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Prioridades, riscos e oportunidades de sustentabilidade",
+        "en": "Sustainability priorities, risks and opportunities"
+      },
+      "overview": {
+        "pt": "Priorizar riscos e oportunidades ambientais, sociais, económicos, de direitos humanos, integridade e continuidade da cadeia de fornecimento.",
+        "en": "Prioritize environmental, social, economic, human-rights, integrity and supply-chain continuity risks and opportunities."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de risco por categoria de compra e fase do ciclo de vida",
+          "en": "Risk matrix by procurement category and life-cycle phase"
+        },
+        {
+          "pt": "Registo de oportunidades e critérios de priorização",
+          "en": "Opportunity register and prioritization criteria"
+        },
+        {
+          "pt": "Análise de dependências, escassez e falha de fornecedor",
+          "en": "Supplier dependency, scarcity and failure analysis"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir método de pontuação, pressupostos, impacto/probabilidade, proprietário do risco, resposta, prazo e revisão; ligar cada risco a uma categoria de compra concreta.",
+        "en": "Include scoring method, assumptions, impact/probability, risk owner, response, due date and review; link each risk to a concrete procurement category."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "objectives-and-targets",
+      "clause": "Objectives and planning",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objetivos, metas e critérios de decisão",
+        "en": "Objectives, targets and decision criteria"
+      },
+      "overview": {
+        "pt": "Converter prioridades em metas verificáveis para carbono incorporado, circularidade, água, energia, trabalho digno, custo total e resiliência, sem sacrificar segurança e disponibilidade.",
+        "en": "Translate priorities into verifiable targets for embodied carbon, circularity, water, energy, decent work, total cost and resilience without compromising safety and availability."
+      },
+      "evidence": [
+        {
+          "pt": "Quadro de metas e indicadores por pacote de compra",
+          "en": "Targets and indicators register by procurement package"
+        },
+        {
+          "pt": "Matriz de pesos de avaliação e regras de desempate",
+          "en": "Evaluation weighting matrix and tie-break rules"
+        },
+        {
+          "pt": "Aprovação de compromissos entre custo, prazo, risco e desempenho",
+          "en": "Approval of trade-offs between cost, schedule, risk and performance"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada meta, declarar linha de base, unidade, limiar, método de prova, responsável, data e consequência de não cumprimento; separar requisito eliminatório de critério pontuável.",
+        "en": "For each target state baseline, unit, threshold, evidence method, owner, date and consequence of non-compliance; separate pass/fail requirements from scored criteria."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "procurement-category-planning",
+      "clause": "Procurement process and category planning",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Planeamento por categoria e ciclo de vida",
+        "en": "Category and life-cycle procurement planning"
+      },
+      "overview": {
+        "pt": "Estruturar a estratégia de compra por pacotes como obra civil, MEP, UPS, geradores, baterias, racks, refrigeração, energia, resíduos e serviços, considerando necessidade, utilização, manutenção e fim de vida.",
+        "en": "Structure the procurement strategy by packages such as civil works, MEP, UPS, generators, batteries, racks, cooling, energy, waste and services, considering need, use, maintenance and end of life."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de categorias, calendário e estratégia make/buy",
+          "en": "Category plan, schedule and make/buy strategy"
+        },
+        {
+          "pt": "Análise de custo total de propriedade e ciclo de vida",
+          "en": "Total-cost-of-ownership and life-cycle analysis"
+        },
+        {
+          "pt": "Especificação de requisitos de desmontagem, reparação e reutilização",
+          "en": "Requirements for disassembly, repair and reuse"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar o documento por pacote e fase; para cada compra indicar necessidade, alternativas, impactos, custo total, interfaces, dependências, manutenção, garantias e destino final.",
+        "en": "Organize the document by package and phase; for each purchase state need, alternatives, impacts, total cost, interfaces, dependencies, maintenance, warranties and end destination."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "market-engagement-and-communication",
+      "clause": "Market engagement and communication",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Diálogo de mercado e comunicação transparente",
+        "en": "Market dialogue and transparent communication"
+      },
+      "overview": {
+        "pt": "Testar a disponibilidade de soluções e comunicar expectativas de sustentabilidade de modo proporcional, comparável e não discriminatório.",
+        "en": "Test solution availability and communicate sustainability expectations proportionately, comparably and without discrimination."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de consulta ao mercado e respostas",
+          "en": "Market-consultation record and responses"
+        },
+        {
+          "pt": "Perguntas e respostas partilhadas com concorrentes",
+          "en": "Questions and answers shared with bidders"
+        },
+        {
+          "pt": "Plano de comunicação a comunidades, clientes e fornecedores",
+          "en": "Communication plan for communities, clients and suppliers"
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar objetivo da consulta, participantes, informação comum, conflitos de interesse, decisões e alterações à especificação; não prometer critérios que não possam ser avaliados.",
+        "en": "Document consultation purpose, participants, common information, conflicts of interest, decisions and specification changes; do not promise criteria that cannot be evaluated."
+      },
+      "priority": "medium",
+      "phase": "design"
+    },
+    {
+      "id": "supplier-due-diligence",
+      "clause": "Supplier selection and due diligence",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Diligência devida e seleção de fornecedores",
+        "en": "Supplier due diligence and selection"
+      },
+      "overview": {
+        "pt": "Avaliar capacidade técnica e desempenho de sustentabilidade do fornecedor, incluindo direitos humanos, trabalho, ética, ambiente, segurança, subcontratação e continuidade.",
+        "en": "Assess supplier technical capability and sustainability performance, including human rights, labour, ethics, environment, safety, subcontracting and continuity."
+      },
+      "evidence": [
+        {
+          "pt": "Questionário de diligência devida e respetiva avaliação",
+          "en": "Due-diligence questionnaire and assessment"
+        },
+        {
+          "pt": "Registo de licenças, sanções, certificações declaradas e referências",
+          "en": "Register of licences, sanctions, claimed certifications and references"
+        },
+        {
+          "pt": "Mapa de subcontratados críticos e países de origem",
+          "en": "Map of critical subcontractors and countries of origin"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir critérios de exclusão, perguntas por risco, documentos aceites, verificação, pontuação, aprovação e reavaliação; tratar certificação como evidência possível, não como substituto automático da diligência.",
+        "en": "Include exclusion criteria, risk-based questions, accepted documents, verification, scoring, approval and reassessment; treat certification as possible evidence, not an automatic substitute for due diligence."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "tender-and-contract-requirements",
+      "clause": "Tendering, contracting and supplier relationship",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Critérios de concurso e cláusulas contratuais",
+        "en": "Tender criteria and contract clauses"
+      },
+      "overview": {
+        "pt": "Incorporar requisitos de sustentabilidade mensuráveis no concurso e no contrato, com responsabilidades, dados, auditoria, remediação, incentivos e consequências.",
+        "en": "Embed measurable sustainability requirements in tender and contract documents, with responsibilities, data, audit, remediation, incentives and consequences."
+      },
+      "evidence": [
+        {
+          "pt": "Caderno de encargos com critérios e método de avaliação",
+          "en": "Tender specification with criteria and evaluation method"
+        },
+        {
+          "pt": "Cláusulas de desempenho, dados, subcontratação e direitos de auditoria",
+          "en": "Performance, data, subcontracting and audit-right clauses"
+        },
+        {
+          "pt": "Matriz de obrigações contratuais e responsáveis",
+          "en": "Contract obligations matrix and owners"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever cada cláusula com requisito, métrica, unidade, base de medição, frequência, evidência, responsável, aceitação, correção e sanção; evitar linguagem aspiracional sem teste.",
+        "en": "Write each clause with requirement, metric, unit, measurement basis, frequency, evidence, owner, acceptance, correction and remedy; avoid aspirational language without a test."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "technical-specifications-and-design",
+      "clause": "Technical specifications and design integration",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Especificações técnicas sustentáveis",
+        "en": "Sustainable technical specifications"
+      },
+      "overview": {
+        "pt": "Traduzir objetivos em especificações de desempenho para energia, água, refrigerantes, materiais, modularidade, reparabilidade, ruído, emissões, segurança e interoperabilidade.",
+        "en": "Translate objectives into performance specifications for energy, water, refrigerants, materials, modularity, repairability, noise, emissions, safety and interoperability."
+      },
+      "evidence": [
+        {
+          "pt": "Requisitos de desempenho e fichas técnicas aprovadas",
+          "en": "Approved performance requirements and technical datasheets"
+        },
+        {
+          "pt": "Avaliação de alternativas e declaração de pressupostos",
+          "en": "Alternatives assessment and assumptions statement"
+        },
+        {
+          "pt": "Registos de origem de materiais, conteúdo reciclado e substâncias",
+          "en": "Material origin, recycled-content and substances records"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar desempenho obrigatório de solução proprietária; definir condições de ensaio, tolerâncias, interfaces e dados de produto para permitir comparação e verificação em obra.",
+        "en": "Separate mandatory performance from proprietary solution; define test conditions, tolerances, interfaces and product data to enable comparison and site verification."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "supplier-performance-and-data",
+      "clause": "Supplier performance management",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Desempenho do fornecedor e qualidade dos dados",
+        "en": "Supplier performance and data quality"
+      },
+      "overview": {
+        "pt": "Acompanhar entrega, qualidade, sustentabilidade e fiabilidade dos dados desde a adjudicação até à operação, incluindo desvios e ações corretivas.",
+        "en": "Monitor delivery, quality, sustainability and data reliability from award through operation, including deviations and corrective action."
+      },
+      "evidence": [
+        {
+          "pt": "Painel de indicadores e registo de evidências por fornecedor",
+          "en": "Supplier KPI dashboard and evidence register"
+        },
+        {
+          "pt": "Relatórios de inspeção, ensaio, entrega e não conformidade",
+          "en": "Inspection, testing, delivery and nonconformity reports"
+        },
+        {
+          "pt": "Declarações de dados, fatores, limites e incerteza",
+          "en": "Data statements covering factors, boundaries and uncertainty"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir dicionário de dados, proprietário, fonte, periodicidade, validação, versão e tratamento de lacunas; conservar rastreabilidade até fatura, lote, ativo ou sistema de medição.",
+        "en": "Define data dictionary, owner, source, frequency, validation, version and gap treatment; retain traceability to invoice, batch, asset or metering system."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "inventory-and-traceability",
+      "clause": "Information, traceability and life-cycle records",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Inventário, rastreabilidade e passaporte do ativo",
+        "en": "Inventory, traceability and asset passport"
+      },
+      "overview": {
+        "pt": "Manter um inventário utilizável de ativos, materiais, fornecedores, garantias, manutenção, componentes críticos e opções de reutilização ou reciclagem.",
+        "en": "Maintain a usable inventory of assets, materials, suppliers, warranties, maintenance, critical components and reuse or recycling options."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de ativos e materiais com identificadores únicos",
+          "en": "Asset and material register with unique identifiers"
+        },
+        {
+          "pt": "Fichas de manutenção, garantia, reparação e peças",
+          "en": "Maintenance, warranty, repair and spare-parts records"
+        },
+        {
+          "pt": "Plano de devolução, reutilização, reciclagem e eliminação",
+          "en": "Return, reuse, recycling and disposal plan"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir campos mínimos, proprietário, atualização, vínculo ao desenho/as-built, localização e destino final; não chamar passaporte a uma lista sem origem e cadeia de custódia.",
+        "en": "Define minimum fields, owner, update rule, link to design/as-built, location and end destination; do not call an untraceable list a passport."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "review-and-improvement",
+      "clause": "Review, corrective action and improvement",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Revisão, aprendizagem e melhoria da compra",
+        "en": "Procurement review, learning and improvement"
+      },
+      "overview": {
+        "pt": "Rever resultados e lições após concursos, construção, comissionamento, incidentes, renovações e fim de vida para melhorar especificações e fornecedores futuros.",
+        "en": "Review results and lessons after tenders, construction, commissioning, incidents, renewals and end of life to improve future specifications and suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Revisões pós-adjudicação e pós-projeto",
+          "en": "Post-award and post-project reviews"
+        },
+        {
+          "pt": "Registo de desvios, causa, correção e eficácia",
+          "en": "Deviation, cause, correction and effectiveness register"
+        },
+        {
+          "pt": "Atualizações aprovadas a critérios, modelos e listas de fornecedores",
+          "en": "Approved updates to criteria, templates and supplier lists"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar secções resultado versus meta, causa do desvio, impacto, ação, responsável, prazo, verificação de eficácia e decisão de normalização; preservar a versão anterior.",
+        "en": "Use sections for result versus target, deviation cause, impact, action, owner, due date, effectiveness check and standardization decision; preserve the prior version."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    },
+    {
+      "id": "governance-and-accountability",
+      "clause": "Governance, accountability and competence",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Governação, competências e responsabilização",
+        "en": "Governance, competence and accountability"
+      },
+      "overview": {
+        "pt": "Garantir patrocínio da direção, competências adequadas, separação de funções e decisões documentadas para que a sustentabilidade não fique apenas na equipa de compras.",
+        "en": "Ensure leadership sponsorship, appropriate competence, segregation of duties and documented decisions so sustainability does not remain only with procurement."
+      },
+      "evidence": [
+        {
+          "pt": "Termos de referência, RACI e delegações de aprovação",
+          "en": "Terms of reference, RACI and approval delegations"
+        },
+        {
+          "pt": "Registos de formação e competência de compradores e avaliadores",
+          "en": "Training and competence records for buyers and evaluators"
+        },
+        {
+          "pt": "Atas de decisões de direção e conflitos de interesse",
+          "en": "Management decision minutes and conflict-of-interest declarations"
+        }
+      ],
+      "guideline": {
+        "pt": "Indicar decisão, autoridade, participantes, dados considerados, conflito declarado, condição aprovada e ação; anexar matriz de competências por pacote de compra.",
+        "en": "State decision, authority, participants, data considered, declared conflict, approved condition and action; attach a competence matrix by procurement package."
+      },
+      "priority": "medium",
+      "phase": "strategy"
+    }
+  ]
+}

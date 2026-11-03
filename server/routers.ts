@@ -22,7 +22,8 @@ import ExcelJS from "exceljs";
 import { DCAPE_PHASES, baseDcapeNumber, getDcapePhaseForItem, isDcapeElement, isDcapeMeasure, isLegacySupportingItem } from "@shared/phases";
 import { addCivilMonths, reportingOccurrencesForYear } from "@shared/reporting-calendar";
 import { getLeedTaskTemplates } from "@shared/leed-planning";
-
+import { createStandardsRouter } from "./standards-router";
+import { createStandardsRegisterRouter } from "./standards-register-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -1339,6 +1340,14 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
 }
 
 export const appRouter = router({
+  standards: createStandardsRouter({
+    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
+    getAccessibleProjectIds,
+  }),
+  standardsRegister: createStandardsRegisterRouter({
+    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
+    getAccessibleProjectIds,
+  }),
   system: systemRouter,
 
   phaseEvidence: router({

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "eu-nis2-data-centre-service-providers",
+    "title": {
+      "pt": "NIS2: âmbito aplicável a prestadores de serviços de centro de dados",
+      "en": "NIS2: scope for data centre service providers"
+    },
+    "jurisdiction": "EU",
+    "topic": "cyber",
+    "authority": "European Parliament and Council of the European Union; European Commission",
+    "officialUrl": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng",
+    "summary": {
+      "pt": "A Diretiva (UE) 2022/2555 (NIS2) abrange prestadores de serviços de centro de dados, incluindo serviços que cobrem estruturas dedicadas ao alojamento, interligação e operação centralizados de equipamento TI e de rede, com armazenamento, processamento e transporte de dados, distribuição de energia e controlo ambiental. O considerando 35 esclarece que o conceito também cobre centros de dados que não sejam serviços de cloud e exclui centros de dados internos operados pela própria entidade para os seus fins. O artigo 2 aplica a diretiva, em regra, a entidades médias ou maiores dos tipos dos anexos I e II que prestem serviços na União, com hipóteses adicionais independentemente da dimensão. O artigo 41 fixa a transposição pelos Estados-Membros até 17-10-2024 e aplicação das medidas nacionais desde 18-10-2024; a situação jurídica nacional portuguesa não é inferida aqui.",
+      "en": "Directive (EU) 2022/2555 (NIS2) covers providers of data centre services, including services comprising structures dedicated to the centralised accommodation, interconnection and operation of IT and network equipment, with data storage, processing and transport, power distribution and environmental control. Recital 35 clarifies that the concept also covers data-centre services that are not cloud services and excludes in-house corporate data centres operated by the entity for its own purposes. Article 2 generally applies the Directive to medium-sized or larger entities of the types in Annexes I and II providing services in the Union, with additional size-independent cases. Article 41 sets Member-State transposition by 17 October 2024 and application of national measures from 18 October 2024; Portuguese national legal status is not inferred here."
+    },
+    "applicability": {
+      "pt": "Avaliar primeiro se a atividade é um serviço de centro de dados abrangido e se a entidade cumpre o critério de dimensão ou uma condição de aplicação independentemente da dimensão. A Diretiva exige avaliação da transposição e designação pelas autoridades nacionais; não assumir automaticamente que a diretiva, sem medida nacional verificada, determina obrigações portuguesas específicas.",
+      "en": "First assess whether the activity is a covered data-centre service and whether the entity meets the size threshold or a size-independent trigger. The Directive requires assessment of national transposition and designation by national authorities; do not assume that the Directive alone, without verified national measures, establishes specific Portuguese obligations."
+    },
+    "legalStatus": "in_force",
+    "publishedAt": "2022-12-27",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Mapear serviços, dimensão da entidade, dependências e jurisdições; localizar a medida portuguesa de transposição e a autoridade competente antes de concluir sobre registo, supervisão, gestão de risco ou reporte. Como preparação, comparar controlos de risco, continuidade, segurança física/ambiental e cadeia de fornecimento com ISO 27001, ISO 22237 e ISO 22301, sem tratar a certificação como prova automática de conformidade NIS2.",
+      "en": "Map services, entity size, dependencies and jurisdictions; locate the Portuguese transposition measure and competent authority before concluding on registration, supervision, risk-management or reporting. As preparation, compare risk, continuity, physical/environmental security and supply-chain controls with ISO 27001, ISO 22237 and ISO 22301, without treating certification as automatic proof of NIS2 compliance."
+    },
+    "linkedIsoIds": [
+      "iso-27001",
+      "iso-22237",
+      "iso-22301"
+    ]
+  },
+  {
+    "id": "eu-ai-act-phased-applicability",
+    "title": {
+      "pt": "Regulamento Europeu da IA: aplicabilidade faseada",
+      "en": "EU Artificial Intelligence Act: phased applicability"
+    },
+    "jurisdiction": "EU",
+    "topic": "ai",
+    "authority": "European Parliament and Council of the European Union",
+    "officialUrl": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727",
+    "summary": {
+      "pt": "O Regulamento (UE) 2024/1689 estabelece regras harmonizadas para colocar no mercado, colocar em serviço e utilizar sistemas de IA, abrangendo, entre outros, fornecedores, responsáveis pela implementação, importadores, distribuidores e fabricantes de produtos nos casos definidos no artigo 2. A aplicação é faseada: proibições e disposições gerais desde 02-02-2025; regras de governação, sanções e obrigações para modelos de IA de finalidade geral desde 02-08-2025; aplicação geral desde 02-08-2026; e determinadas obrigações relativas a sistemas de alto risco integrados em produtos regulados até 02-08-2027, conforme o artigo 113 e as alterações consolidadas verificadas até 27-07-2026. O texto consolidado indica que o ato está em vigor e foi alterado pelo Regulamento (UE) 2026/1744.",
+      "en": "Regulation (EU) 2024/1689 lays down harmonised rules for placing on the market, putting into service and using AI systems, covering, among others, providers, deployers, importers, distributors and product manufacturers in the cases defined in Article 2. Application is phased: prohibitions and general provisions from 2 February 2025; governance, penalties and obligations for providers of general-purpose AI models from 2 August 2025; general application from 2 August 2026; and certain obligations for high-risk systems embedded in regulated products by 2 August 2027, as provided by Article 113 and the consolidated text verified through 27 July 2026. The consolidated text states that the act is in force and was amended by Regulation (EU) 2026/1744."
+    },
+    "applicability": {
+      "pt": "Classificar cada sistema e função como fornecedor, implementador ou outro operador, verificar o uso e o mercado afetado e aplicar a data correspondente; a data geral não substitui a análise de risco, finalidade, exceções e disposições transitórias. Para operações em Portugal, a aplicabilidade decorre do regulamento da UE e da função/atividade concreta, sem presumir requisitos nacionais adicionais não verificados.",
+      "en": "Classify each system and role as provider, deployer or another operator, verify the use and affected market, and apply the relevant date; the general date does not replace analysis of risk category, intended purpose, exclusions and transitional provisions. For operations in Portugal, applicability follows from the EU Regulation and the concrete role/activity, without assuming unverified additional national requirements."
+    },
+    "legalStatus": "in_force",
+    "publishedAt": "2024-06-13",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Criar um inventário de sistemas e modelos de IA, atribuir papéis e datas de aplicação, e priorizar verificações de práticas proibidas, literacia, governação, transparência e classificação de alto risco. Relacionar governança e gestão de risco com ISO 42001 e ISO 31000; confirmar o texto consolidado e orientações oficiais antes de decisões de implementação.",
+      "en": "Create an inventory of AI systems and models, assign roles and applicability dates, and prioritise checks for prohibited practices, literacy, governance, transparency and high-risk classification. Relate governance and risk management to ISO 42001 and ISO 31000; confirm the consolidated text and official guidance before implementation decisions."
+    },
+    "linkedIsoIds": [
+      "iso-42001",
+      "iso-31000"
+    ]
+  }
+]

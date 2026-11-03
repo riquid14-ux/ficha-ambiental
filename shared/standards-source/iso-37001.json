@@ -1,0 +1,537 @@
+{
+  "id": "iso-37001",
+  "code": "ISO 37001",
+  "edition": "ISO 37001:2025",
+  "title": {
+    "pt": "Sistemas de gestão antissuborno — Requisitos com orientação para utilização",
+    "en": "Anti-bribery management systems — Requirements with guidance for use"
+  },
+  "domain": {
+    "pt": "Governança, ética e conformidade antissuborno",
+    "en": "Governance, ethics and anti-bribery compliance"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter e melhorar um sistema de gestão antissuborno. Para um projecto de centro de dados, ajuda a prevenir, detectar e responder a suborno em decisões de licenciamento, aquisição, contratação, construção, comissionamento e operação, de forma razoável e proporcional ao risco.",
+    "en": "A requirements standard for establishing, implementing, maintaining and improving an anti-bribery management system. For a data centre project, it helps prevent, detect and respond to bribery in permitting, purchasing, contracting, construction, commissioning and operations decisions, in a reasonable and proportionate way."
+  },
+  "scopeNote": {
+    "pt": "Aplicar ao perímetro definido pela organização e pelas actividades sob o seu controlo ou influência relevante, incluindo parceiros de negócio e fornecedores críticos. É voluntária, mas pode apoiar certificação independente por um organismo de certificação; a ISO não certifica organizações. Esta ficha é orientação prática original, não reproduz o texto normativo nem constitui uma alegação de conformidade.",
+    "en": "Apply to the scope defined by the organization and to activities under its control or relevant influence, including business associates and critical suppliers. It is voluntary but can support independent certification by a certification body; ISO does not certify organizations. This fiche is original practical guidance, not a reproduction of normative text and not a conformity claim."
+  },
+  "sources": [
+    {
+      "title": "ISO 37001:2025 — Anti-bribery management systems (official catalogue record)",
+      "url": "https://www.iso.org/standard/37001"
+    },
+    {
+      "title": "ISO 37001:2016 — withdrawn edition and revision link (official catalogue record)",
+      "url": "https://www.iso.org/standard/65034.html"
+    },
+    {
+      "title": "ISO management system standards list — ISO 37001:2025",
+      "url": "https://www.iso.org/management-system-standards-list.html"
+    },
+    {
+      "title": "ISO/TC 309 FAQ on ISO 37001 — certification and implementation context",
+      "url": "https://committee.iso.org/sites/tc309/home/projects/published/iso-37001-anti-bribery-managemen/faqs-on-iso-37001.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "scope-context-stakeholders",
+      "clause": "4",
+      "familyKey": "context",
+      "title": {
+        "pt": "Perímetro, contexto e partes interessadas",
+        "en": "Scope, context and interested parties"
+      },
+      "overview": {
+        "pt": "Definir o perímetro do sistema para o campus, entidade operadora, projecto e interfaces com proprietário, clientes, autoridades, concessionárias e cadeia de fornecimento.",
+        "en": "Define the system boundary for the campus, operating entity, project and interfaces with the owner, customers, authorities, utilities and supply chain."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração aprovada do perímetro e exclusões justificadas",
+          "en": "Approved scope statement and justified exclusions"
+        },
+        {
+          "pt": "Mapa de partes interessadas e necessidades relevantes",
+          "en": "Interested-party map and relevant needs"
+        },
+        {
+          "pt": "Mapa de interfaces entre projecto, construção e operação",
+          "en": "Interface map across design, construction and operations"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir com secções para perímetro físico e organizacional, actividades incluídas, fronteiras de terceiros, interfaces e revisão de alterações.",
+        "en": "Write sections for physical and organizational scope, included activities, third-party boundaries, interfaces and change review."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "anti-bribery-policy-leadership",
+      "clause": "5",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Política, liderança e função antissuborno",
+        "en": "Policy, leadership and anti-bribery function"
+      },
+      "overview": {
+        "pt": "Demonstrar compromisso visível da administração, autoridade adequada e independência funcional para supervisionar o sistema.",
+        "en": "Demonstrate visible top-management commitment, adequate authority and functional independence to oversee the system."
+      },
+      "evidence": [
+        {
+          "pt": "Política antissuborno assinada e comunicada",
+          "en": "Signed and communicated anti-bribery policy"
+        },
+        {
+          "pt": "Termo de nomeação, responsabilidades e acesso directo da função antissuborno",
+          "en": "Appointment, responsibilities and direct-access record for the anti-bribery function"
+        },
+        {
+          "pt": "Actas de liderança com recursos e decisões",
+          "en": "Leadership minutes covering resources and decisions"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar política em propósito, proibição, responsabilidades, canais de reporte, protecção contra retaliação, consequências e aprovação/versão.",
+        "en": "Structure the policy around purpose, prohibition, responsibilities, reporting channels, non-retaliation, consequences and approval/version control."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "bribery-risk-assessment",
+      "clause": "4/6",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Avaliação de risco de suborno",
+        "en": "Bribery risk assessment"
+      },
+      "overview": {
+        "pt": "Avaliar riscos por fase e transacção, considerando licenças, terrenos, ligações à rede, compras, subempreitadas, agentes, pagamentos de urgência e interacções com entidades públicas.",
+        "en": "Assess risks by phase and transaction, including permits, land, grid connections, purchasing, subcontracting, agents, urgent payments and dealings with public entities."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia aprovada com critérios de probabilidade, impacto e controlo",
+          "en": "Approved method with likelihood, impact and control criteria"
+        },
+        {
+          "pt": "Registo de riscos por pacote, país, contraparte e fase",
+          "en": "Risk register by package, country, counterparty and phase"
+        },
+        {
+          "pt": "Plano de tratamento com responsáveis e prazos",
+          "en": "Treatment plan with owners and deadlines"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir âmbito, fontes de risco, critérios, cenários, controlos existentes, risco residual, decisão de tratamento e gatilhos de reavaliação.",
+        "en": "Include scope, risk sources, criteria, scenarios, existing controls, residual risk, treatment decision and reassessment triggers."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "objectives-controls-plan",
+      "clause": "6",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objectivos, indicadores e plano de controlos",
+        "en": "Objectives, indicators and control plan"
+      },
+      "overview": {
+        "pt": "Converter os riscos prioritários em objectivos mensuráveis e controlos com recursos, responsáveis e datas para cada fase do projecto.",
+        "en": "Translate priority risks into measurable objectives and controls with resources, owners and dates for each project phase."
+      },
+      "evidence": [
+        {
+          "pt": "Objectivos aprovados e indicadores",
+          "en": "Approved objectives and indicators"
+        },
+        {
+          "pt": "Matriz risco–controlo–responsável",
+          "en": "Risk-control-owner matrix"
+        },
+        {
+          "pt": "Plano de implementação e orçamento",
+          "en": "Implementation plan and budget"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada objectivo indicar resultado esperado, métrica, linha de base, meta, fonte de dados, responsável, recursos e periodicidade.",
+        "en": "For each objective state the expected result, metric, baseline, target, data source, owner, resources and frequency."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "competence-awareness-training",
+      "clause": "7",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, sensibilização e formação",
+        "en": "Competence, awareness and training"
+      },
+      "overview": {
+        "pt": "Garantir que pessoal próprio, empreiteiros e funções expostas compreendem riscos, controlos, conflitos e reporte.",
+        "en": "Ensure employees, contractors and exposed functions understand risks, controls, conflicts and reporting."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função crítica",
+          "en": "Competence matrix for critical roles"
+        },
+        {
+          "pt": "Materiais e presenças de formação",
+          "en": "Training materials and attendance records"
+        },
+        {
+          "pt": "Avaliação de compreensão e reciclagem",
+          "en": "Understanding checks and refresher records"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever públicos, riscos por função, objectivos de aprendizagem, conteúdo, avaliação, frequência, idioma e retenção dos registos.",
+        "en": "Describe audiences, role-specific risks, learning objectives, content, assessment, frequency, language and record retention."
+      },
+      "priority": "medium",
+      "phase": "construction"
+    },
+    {
+      "id": "communication-reporting",
+      "clause": "7/8",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação e canais de reporte",
+        "en": "Communication and reporting channels"
+      },
+      "overview": {
+        "pt": "Comunicar a política e disponibilizar canais acessíveis para dúvidas, suspeitas e incidentes, com tratamento confidencial e sem retaliação.",
+        "en": "Communicate the policy and provide accessible channels for questions, suspicions and incidents, with confidential handling and no retaliation."
+      },
+      "evidence": [
+        {
+          "pt": "Plano e registos de comunicação a pessoal e parceiros",
+          "en": "Communication plan and records for personnel and associates"
+        },
+        {
+          "pt": "Procedimento de reporte e registo de recepção",
+          "en": "Reporting procedure and receipt log"
+        },
+        {
+          "pt": "Registo de protecção de identidade e não retaliação",
+          "en": "Identity-protection and non-retaliation records"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir destinatários, mensagens, canais, prazos de resposta, confidencialidade, escalamento e evidência de recepção.",
+        "en": "Define audiences, messages, channels, response times, confidentiality, escalation and evidence of receipt."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "documented-information-control",
+      "clause": "7.5",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Informação documentada e retenção",
+        "en": "Documented information and retention"
+      },
+      "overview": {
+        "pt": "Controlar versões, aprovações, acesso, segurança, retenção e eliminação de documentos e registos do sistema.",
+        "en": "Control versions, approvals, access, security, retention and disposal of system documents and records."
+      },
+      "evidence": [
+        {
+          "pt": "Lista-mestra e histórico de revisões",
+          "en": "Master list and revision history"
+        },
+        {
+          "pt": "Matriz de acessos e permissões",
+          "en": "Access and permissions matrix"
+        },
+        {
+          "pt": "Tabela de retenção e registos de destruição",
+          "en": "Retention schedule and disposal records"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar identificador, proprietário, aprovação, estado, distribuição, alterações, cópia obsoleta, retenção e controlo de informação de terceiros.",
+        "en": "Specify identifier, owner, approval, status, distribution, changes, obsolete copies, retention and third-party information control."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "business-associate-due-diligence",
+      "clause": "8",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Diligência devida e contratação de parceiros",
+        "en": "Due diligence and contracting of business associates"
+      },
+      "overview": {
+        "pt": "Classificar e verificar promotores, consultores, empreiteiros, subempreiteiros, agentes, fornecedores críticos e parceiros antes e durante a relação.",
+        "en": "Classify and screen developers, consultants, contractors, subcontractors, agents, critical suppliers and partners before and during the relationship."
+      },
+      "evidence": [
+        {
+          "pt": "Questionários, verificações e decisões de risco",
+          "en": "Questionnaires, checks and risk decisions"
+        },
+        {
+          "pt": "Cláusulas antissuborno e direitos de auditoria",
+          "en": "Anti-bribery clauses and audit rights"
+        },
+        {
+          "pt": "Registo de aprovações, renovações e excepções",
+          "en": "Approval, renewal and exception log"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar triagem, verificação, aprovação, contrato, supervisão e saída; justificar nível de diligência e qualquer excepção por escrito.",
+        "en": "Separate screening, verification, approval, contracting, oversight and exit; justify the diligence level and any exception in writing."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "financial-nonfinancial-controls",
+      "clause": "8",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlos financeiros e não financeiros",
+        "en": "Financial and non-financial controls"
+      },
+      "overview": {
+        "pt": "Aplicar segregação de funções, aprovações, rastreabilidade e controlos de acesso a compras, medições, alterações, pagamentos, ofertas, hospitalidade e activos.",
+        "en": "Apply segregation of duties, approvals, traceability and access controls to purchasing, valuations, variations, payments, gifts, hospitality and assets."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de poderes e segregação de funções",
+          "en": "Authority and segregation-of-duties matrix"
+        },
+        {
+          "pt": "Amostras de pedidos, ordens, facturas e pagamentos reconciliados",
+          "en": "Samples of reconciled requests, orders, invoices and payments"
+        },
+        {
+          "pt": "Registo de ofertas, hospitalidade e donativos",
+          "en": "Gifts, hospitality and donations register"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever fluxo desde a necessidade até ao pagamento, pontos de aprovação, evidência mínima, reconciliação, excepções e revisão independente.",
+        "en": "Describe the flow from need to payment, approval points, minimum evidence, reconciliation, exceptions and independent review."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "project-operations-controls",
+      "clause": "8",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlos por fase e gestão de alterações",
+        "en": "Phase controls and change management"
+      },
+      "overview": {
+        "pt": "Manter controlos quando o projecto passa de desenho a obra, comissionamento e operação, incluindo mudanças de escopo, orçamento, fornecedor ou autoridade.",
+        "en": "Maintain controls as the project moves from design to construction, commissioning and operations, including scope, budget, supplier or authority changes."
+      },
+      "evidence": [
+        {
+          "pt": "Portões de aprovação por fase",
+          "en": "Phase-gate approvals"
+        },
+        {
+          "pt": "Registos de alterações com avaliação antissuborno",
+          "en": "Change records with anti-bribery assessment"
+        },
+        {
+          "pt": "Listas de verificação de comissionamento e entrega",
+          "en": "Commissioning and handover checklists"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir critérios de entrada/saída, decisor, documentação obrigatória, reavaliação de risco e autorização para alterações urgentes.",
+        "en": "Define entry/exit criteria, decision-maker, mandatory documentation, risk reassessment and authorization for urgent changes."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "investigation-response",
+      "clause": "8/10",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Investigações, resposta e acções correctivas",
+        "en": "Investigations, response and corrective action"
+      },
+      "overview": {
+        "pt": "Tratar alegações e sinais de suborno com triagem, investigação imparcial, preservação de prova, decisão e correcção sem retaliação.",
+        "en": "Handle allegations and indicators of bribery through triage, impartial investigation, evidence preservation, decision and correction without retaliation."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimento de investigação e critérios de escalamento",
+          "en": "Investigation procedure and escalation criteria"
+        },
+        {
+          "pt": "Registos de casos, evidência, conclusões e decisões",
+          "en": "Case, evidence, findings and decision records"
+        },
+        {
+          "pt": "Planos de acção correctiva e verificação de eficácia",
+          "en": "Corrective-action plans and effectiveness checks"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir recepção, conflito de interesses, investigador, cadeia de custódia, prazos, confidencialidade, decisão disciplinar, comunicação e lições aprendidas.",
+        "en": "Include intake, conflicts of interest, investigator, chain of custody, deadlines, confidentiality, disciplinary decision, communication and lessons learned."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "compliance-monitoring",
+      "clause": "9",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Obrigações legais e compromissos aplicáveis",
+        "en": "Applicable legal obligations and commitments"
+      },
+      "overview": {
+        "pt": "Identificar e manter actualizados requisitos antissuborno aplicáveis a licenciamento, contratação pública, ofertas, intermediários, contabilidade e operação.",
+        "en": "Identify and keep current anti-bribery requirements applicable to permitting, public contracting, gifts, intermediaries, accounting and operations."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de obrigações e jurisdições",
+          "en": "Obligations and jurisdictions register"
+        },
+        {
+          "pt": "Avaliações periódicas de conformidade",
+          "en": "Periodic compliance evaluations"
+        },
+        {
+          "pt": "Alertas de alterações legais e acções de implementação",
+          "en": "Legal-change alerts and implementation actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada obrigação indicar fonte, proprietário, aplicabilidade, controlo associado, frequência de revisão, estado e prova de avaliação.",
+        "en": "For each obligation state source, owner, applicability, associated control, review frequency, status and assessment evidence."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "performance-monitoring",
+      "clause": "9",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, medição e análise",
+        "en": "Monitoring, measurement and analysis"
+      },
+      "overview": {
+        "pt": "Medir a execução e eficácia dos controlos, não apenas o número de formações ou políticas emitidas.",
+        "en": "Measure control implementation and effectiveness, not only the number of trainings or policies issued."
+      },
+      "evidence": [
+        {
+          "pt": "Painel de indicadores e tendências",
+          "en": "Indicator dashboard and trends"
+        },
+        {
+          "pt": "Testes de controlos e amostragens de transacções",
+          "en": "Control tests and transaction samples"
+        },
+        {
+          "pt": "Relatórios de incidentes, recusas e excepções",
+          "en": "Incident, refusal and exception reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir indicador, fórmula, fonte, limiar, responsável, periodicidade, população/amostra e resposta quando o resultado fica abaixo da meta.",
+        "en": "Define indicator, formula, source, threshold, owner, frequency, population/sample and response when results fall below target."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit",
+      "clause": "9",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna baseada no risco",
+        "en": "Risk-based internal audit"
+      },
+      "overview": {
+        "pt": "Planear auditorias independentes e proporcionais, cobrindo desenho, compras, obra, comissionamento e operação, sem auditar trabalho próprio sem salvaguardas.",
+        "en": "Plan independent and proportionate audits covering design, procurement, construction, commissioning and operations, without auditing one's own work absent safeguards."
+      },
+      "evidence": [
+        {
+          "pt": "Programa e critérios de auditoria",
+          "en": "Audit programme and criteria"
+        },
+        {
+          "pt": "Planos, papéis de trabalho e constatações",
+          "en": "Plans, working papers and findings"
+        },
+        {
+          "pt": "Seguimento de não conformidades e eficácia",
+          "en": "Nonconformity follow-up and effectiveness"
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar objectivo, âmbito, risco, critérios, independência, amostra, evidência, conclusão, responsável e prazo de seguimento.",
+        "en": "Document objective, scope, risk, criteria, independence, sample, evidence, conclusion, owner and follow-up deadline."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review-improvement",
+      "clause": "9/10",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Revisão pela gestão e melhoria contínua",
+        "en": "Management review and continual improvement"
+      },
+      "overview": {
+        "pt": "Rever adequação, eficácia e recursos do sistema, decidindo melhorias com base em riscos, auditorias, incidentes, desempenho e alterações do projecto.",
+        "en": "Review system suitability, adequacy, effectiveness and resources, deciding improvements based on risks, audits, incidents, performance and project changes."
+      },
+      "evidence": [
+        {
+          "pt": "Agenda e actas de revisão pela gestão",
+          "en": "Management review agenda and minutes"
+        },
+        {
+          "pt": "Decisões sobre recursos, alterações e prioridades",
+          "en": "Decisions on resources, changes and priorities"
+        },
+        {
+          "pt": "Registo de acções, responsáveis e encerramento",
+          "en": "Action, owner and closure register"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar entradas, análise, decisões, recursos e acções; registar responsáveis, prazos, risco aceite e verificação do resultado.",
+        "en": "Separate inputs, analysis, decisions, resources and actions; record owners, deadlines, accepted risk and outcome verification."
+      },
+      "priority": "high",
+      "phase": "audit"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ describe("navegação visível por identidade", () => {
 
   it("não mostra Planos à RAA num projeto individual", () => {
     expect(getVisibleNavigationPaths({ role: "raa", ...project })).toEqual([
-      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao",
+      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards",
     ]);
   });
 
@@ -31,5 +31,19 @@ describe("navegação visível por identidade", () => {
   it("limita a EEP aos módulos KPI e resíduos autorizados", () => {
     expect(getVisibleNavigationPaths({ role: "ee_partner", ...project, partnerAccess: { allowKpi: true, allowWaste: false } }))
       .toEqual(["/kpi"]);
+  });
+
+  it("disponibiliza Standards em obra, operação e portfólio aos papéis de gestão", () => {
+    for (const role of ["admin", "dono_obra"]) {
+      for (const mode of [{ isAllProjects: false, isOperationOnly: false }, { isAllProjects: false, isOperationOnly: true }, { isAllProjects: true, isOperationOnly: false }]) {
+        expect(getVisibleNavigationPaths({ role, ...mode })).toContain("/standards");
+      }
+    }
+  });
+
+  it("mantém Standards subordinado à autorização documental do PM", () => {
+    expect(getVisibleNavigationPaths({ role: "pm", ...project, pmAccessModules: '["documentacao"]' })).toContain("/standards");
+    expect(getVisibleNavigationPaths({ role: "pm", ...project, pmAccessModules: '["dashboard"]' })).not.toContain("/standards");
+    expect(getVisibleNavigationPaths({ role: "ee", ...project })).not.toContain("/standards");
   });
 });

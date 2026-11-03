@@ -1,0 +1,578 @@
+{
+  "id": "iso-14060",
+  "code": "ISO 14060",
+  "edition": "ISO 14064 / ISO 14067 / ISO 14069",
+  "title": {
+    "pt": "Família GEE — inventário, projetos e pegada de carbono",
+    "en": "GHG family — inventories, projects and carbon footprints"
+  },
+  "domain": {
+    "pt": "Gestão de carbono",
+    "en": "Carbon management"
+  },
+  "kind": "guidance",
+  "summary": {
+    "pt": "A família ISO 14060 fornece princípios e requisitos para quantificar, gerir, reportar e verificar informação sobre gases com efeito de estufa. Para o STAND Start Campus, a preparação deve concentrar-se no inventário organizacional e operacional segundo a ISO 14064-1:2018, complementado por verificação segundo a ISO 14064-3:2019 quando aplicável. A ISO/IEC 22237 apoia decisões de conceção, construção e operação do centro de dados, mas não é um certificado de sistema de gestão.",
+    "en": "The ISO 14060 family provides principles and requirements for quantifying, managing, reporting and verifying greenhouse-gas information. For STAND Start Campus, preparation should focus on an organizational and operational inventory using ISO 14064-1:2018, with verification under ISO 14064-3:2019 where applicable. ISO/IEC 22237 supports data-centre design, construction and operation decisions, but is not a management-system certificate."
+  },
+  "scopeNote": {
+    "pt": "Guia prático e original, não reprodução normativa nem afirmação de cobertura exaustiva. A ISO 14064-1 é uma especificação com orientação para inventário organizacional; a verificação de uma declaração GEE é uma atividade distinta. A família ISO 14060 e a série ISO/IEC 22237 não devem ser apresentadas como certificação independente de sistema de gestão. A ISO/IEC 22237 deve ser usada para definir e demonstrar requisitos/classificações de instalações e infraestruturas do data centre. Confirmar sempre a edição comprada, requisitos legais, programa GEE aplicável e critérios do organismo de verificação.",
+    "en": "This is an original practical guide, not normative reproduction or a claim of exhaustive coverage. ISO 14064-1 is a specification with guidance for an organizational inventory; verification of a GHG statement is a separate activity. The ISO 14060 family and ISO/IEC 22237 series must not be presented as independent management-system certification. Use ISO/IEC 22237 to define and demonstrate data-centre facility and infrastructure requirements/classifications. Always confirm the purchased edition, legal requirements, applicable GHG programme and verifier criteria."
+  },
+  "sources": [
+    {
+      "title": "ISO 14064-1:2018 — Greenhouse gases — Part 1",
+      "url": "https://www.iso.org/standard/66453.html"
+    },
+    {
+      "title": "ISO 14064-3:2019 — Verification and validation of greenhouse gas statements",
+      "url": "https://www.iso.org/standard/66455.html"
+    },
+    {
+      "title": "ISO 14067:2018 — Carbon footprint of products",
+      "url": "https://www.iso.org/standard/71206.html"
+    },
+    {
+      "title": "ISO/IEC 22237-1:2021 — Data centre facilities and infrastructures — General concepts",
+      "url": "https://www.iso.org/standard/78550.html"
+    },
+    {
+      "title": "ISO/IEC 22237-2:2024 — Data centre facilities and infrastructures — Building construction",
+      "url": "https://www.iso.org/standard/82248.html"
+    },
+    {
+      "title": "ISO/TC 207/SC 7 — Projects under development",
+      "url": "https://committee.iso.org/sites/tc207sc7/home/projects/ongoing/under-development.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "define-organizational-boundaries",
+      "clause": "4–5 (âmbito e inventário; secção ampla)",
+      "familyKey": "context",
+      "title": {
+        "pt": "Definir fronteiras e finalidade do inventário",
+        "en": "Define inventory boundaries and purpose"
+      },
+      "overview": {
+        "pt": "Estabelecer entidade, locais, ativos, período, utilizadores previstos e abordagem de consolidação para o campus e operações relacionadas.",
+        "en": "Establish the entity, sites, assets, period, intended users and consolidation approach for the campus and related operations."
+      },
+      "evidence": [
+        {
+          "pt": "Termos de referência e finalidade do inventário",
+          "en": "Inventory terms of reference and purpose"
+        },
+        {
+          "pt": "Organograma e mapa de entidades/locais",
+          "en": "Organization chart and entity/site map"
+        },
+        {
+          "pt": "Memória de fronteiras operacionais e de controlo",
+          "en": "Operational and control-boundary memo"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever com secções Finalidade, Entidade responsável, Locais/ativos incluídos, Período, Abordagem de consolidação e Utilizadores previstos; anexar um diagrama de fronteiras.",
+        "en": "Write sections for Purpose, Responsible entity, Included sites/assets, Period, Consolidation approach and Intended users; attach a boundary diagram."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "identify-ghg-sources",
+      "clause": "5–6 (fontes, sumidouros e reservatórios; secção ampla)",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Mapear fontes, sumidouros e reservatórios relevantes",
+        "en": "Map relevant sources, sinks and reservoirs"
+      },
+      "overview": {
+        "pt": "Identificar emissões diretas e indiretas do consumo elétrico, combustíveis, refrigerantes, geradores, frota, construção, água e resíduos, conforme a fronteira escolhida.",
+        "en": "Identify direct and indirect emissions from electricity, fuels, refrigerants, generators, fleet, construction, water and waste, within the selected boundary."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de fontes por edifício e sistema",
+          "en": "Source register by building and system"
+        },
+        {
+          "pt": "Diagrama de processo e fluxos de energia/material",
+          "en": "Process and energy/material-flow diagram"
+        },
+        {
+          "pt": "Triagem de fontes excluídas com justificação",
+          "en": "Screening of excluded sources with justification"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por fonte, gás, localização, atividade, controlo e relevância; justificar exclusões e indicar o responsável pelo dado.",
+        "en": "Organize by source, gas, location, activity, control and relevance; justify exclusions and name the data owner."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "define-methodology-and-factors",
+      "clause": "6 (quantificação e fatores; secção ampla)",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Fixar métodos, fatores e pressupostos de cálculo",
+        "en": "Set calculation methods, factors and assumptions"
+      },
+      "overview": {
+        "pt": "Escolher métodos replicáveis para atividade × fator de emissão, conversões, potencial de aquecimento global e tratamento de estimativas.",
+        "en": "Select repeatable activity-times-emission-factor methods, conversions, global-warming potentials and treatment of estimates."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia de quantificação aprovada",
+          "en": "Approved quantification methodology"
+        },
+        {
+          "pt": "Biblioteca versionada de fatores e fontes",
+          "en": "Versioned factor library and sources"
+        },
+        {
+          "pt": "Folhas de cálculo ou modelo auditável",
+          "en": "Auditable spreadsheets or model"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir Dados de atividade, Fator, Unidade, Fonte, Data de validade, Fórmula, Arredondamento, Estimativa e Revisão; manter cada resultado rastreável ao documento de origem.",
+        "en": "Include Activity data, Factor, Unit, Source, Validity date, Formula, Rounding, Estimate and Review; trace every result to its source document."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "establish-data-quality-controls",
+      "clause": "6–7 (qualidade, incerteza e dados; secção ampla)",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Controlar qualidade, completude e incerteza dos dados",
+        "en": "Control data quality, completeness and uncertainty"
+      },
+      "overview": {
+        "pt": "Definir hierarquia de dados, controlos de medição, reconciliações, tratamento de lacunas e avaliação de incerteza material.",
+        "en": "Define data hierarchy, measurement controls, reconciliations, gap treatment and assessment of material uncertainty."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de qualidade de dados GEE",
+          "en": "GHG data-quality plan"
+        },
+        {
+          "pt": "Registos de calibração e leituras de contadores",
+          "en": "Calibration records and meter readings"
+        },
+        {
+          "pt": "Log de lacunas, estimativas e reconciliações",
+          "en": "Gap, estimate and reconciliation log"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar dados medidos, faturados e estimados; para cada lacuna registar causa, método, impacto, aprovação e ação preventiva.",
+        "en": "Separate metered, invoiced and estimated data; for every gap record cause, method, impact, approval and preventive action."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "set-objectives-and-baseline",
+      "clause": "5–6 (ano de referência e objetivos; secção ampla)",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Definir ano de referência, metas e indicadores",
+        "en": "Define baseline year, targets and indicators"
+      },
+      "overview": {
+        "pt": "Ligar inventário a metas de redução e eficiência adequadas ao campus, incluindo energia, emissões, intensidade e capacidade instalada.",
+        "en": "Link the inventory to campus-appropriate reduction and efficiency targets, including energy, emissions, intensity and installed capacity."
+      },
+      "evidence": [
+        {
+          "pt": "Política ou compromisso climático aprovado",
+          "en": "Approved climate policy or commitment"
+        },
+        {
+          "pt": "Ficha do ano de referência e regras de recalculação",
+          "en": "Baseline-year sheet and recalculation rules"
+        },
+        {
+          "pt": "Quadro de metas, KPI, responsáveis e prazos",
+          "en": "Targets, KPIs, owners and deadlines register"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada meta indicar linha de base, unidade, perímetro, fórmula, prazo, responsável, fonte e regra para alterações de capacidade ou fronteira.",
+        "en": "For each target state baseline, unit, boundary, formula, deadline, owner, source and rule for capacity or boundary changes."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "integrate-energy-and-carbon-design",
+      "clause": "ISO/IEC 22237-1:2021 e 22237-2:2024 (aplicação técnica)",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Traduzir objetivos GEE em requisitos de conceção",
+        "en": "Translate GHG objectives into design requirements"
+      },
+      "overview": {
+        "pt": "Converter metas em requisitos verificáveis para energia, redundância, eficiência, envolvente, arrefecimento, água, refrigerantes e medição, sem confundir com certificação de gestão.",
+        "en": "Convert targets into verifiable requirements for energy, resilience, efficiency, envelope, cooling, water, refrigerants and metering, without confusing them with management certification."
+      },
+      "evidence": [
+        {
+          "pt": "Bases de conceção e critérios de desempenho",
+          "en": "Design basis and performance criteria"
+        },
+        {
+          "pt": "Modelos energéticos e cenários de carga",
+          "en": "Energy models and load scenarios"
+        },
+        {
+          "pt": "Matriz de requisitos ISO/IEC 22237 por disciplina",
+          "en": "ISO/IEC 22237 requirements matrix by discipline"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar por requisito, parâmetro, valor-alvo, tolerância, método de demonstração, desenho responsável e ponto de verificação; declarar normas complementares.",
+        "en": "Structure by requirement, parameter, target, tolerance, demonstration method, design owner and verification point; state supplementary standards."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "control-construction-and-commissioning",
+      "clause": "ISO/IEC 22237-2:2024 e controlos de projeto/obra (secção ampla)",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlar construção, alterações e comissionamento",
+        "en": "Control construction, changes and commissioning"
+      },
+      "overview": {
+        "pt": "Preservar a intenção de projeto e a rastreabilidade de alterações que afetam emissões, consumo, medição, resiliência ou fronteiras do inventário.",
+        "en": "Preserve design intent and trace changes affecting emissions, consumption, measurement, resilience or inventory boundaries."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de pedidos e aprovações de alteração",
+          "en": "Change requests and approvals register"
+        },
+        {
+          "pt": "ITP, inspeções, ensaios e comissionamento",
+          "en": "Inspection/test plans, inspections and commissioning"
+        },
+        {
+          "pt": "Desenhos finais e listas de equipamentos",
+          "en": "As-built drawings and equipment lists"
+        }
+      ],
+      "guideline": {
+        "pt": "Cada alteração deve conter motivo, impacto energético/GEE, documentos afetados, aprovação, ensaio, resultado e atualização do modelo/inventário.",
+        "en": "Each change should state reason, energy/GHG impact, affected documents, approval, test, result and model/inventory update."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "manage-procurement-and-suppliers",
+      "clause": "6 (dados indiretos e cadeia de fornecimento; secção ampla)",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Incluir critérios GEE na contratação e compras",
+        "en": "Include GHG criteria in procurement"
+      },
+      "overview": {
+        "pt": "Definir dados e desempenho exigidos a fornecedores de eletricidade, combustíveis, equipamentos, construção, refrigerantes, resíduos e serviços.",
+        "en": "Define data and performance required from electricity, fuel, equipment, construction, refrigerant, waste and service suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Cláusulas ambientais e de dados nos contratos",
+          "en": "Environmental and data clauses in contracts"
+        },
+        {
+          "pt": "Avaliações de fornecedores e declarações de produto",
+          "en": "Supplier assessments and product declarations"
+        },
+        {
+          "pt": "Registos de origem de eletricidade e combustíveis",
+          "en": "Electricity and fuel origin records"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar requisito técnico, dado obrigatório, formato, periodicidade, evidência aceite, responsável e consequência por falta de dados.",
+        "en": "Separate technical requirement, mandatory data, format, frequency, accepted evidence, owner and consequence of missing data."
+      },
+      "priority": "medium",
+      "phase": "construction"
+    },
+    {
+      "id": "define-operating-controls",
+      "clause": "5–6 (operação e reporte; secção ampla)",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Formalizar controlos operacionais do campus",
+        "en": "Formalize campus operational controls"
+      },
+      "overview": {
+        "pt": "Documentar operação de UPS, geradores, arrefecimento, setpoints, fugas de refrigerante, cargas, manutenção e transferência para modo de contingência.",
+        "en": "Document operation of UPS, generators, cooling, setpoints, refrigerant leaks, loads, maintenance and contingency transfer."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimentos operacionais e de manutenção",
+          "en": "Operating and maintenance procedures"
+        },
+        {
+          "pt": "Registos BMS/EMS, alarmes e intervenções",
+          "en": "BMS/EMS, alarm and intervention logs"
+        },
+        {
+          "pt": "Relatórios de fugas, abastecimento e ensaios de geradores",
+          "en": "Leak, refuelling and generator-test reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever por modo normal, manutenção, teste e emergência; incluir pré-condições, passos, limites, alarmes, registos gerados e aprovação pós-evento.",
+        "en": "Write for normal, maintenance, test and emergency modes; include preconditions, steps, limits, alarms, generated records and post-event approval."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "assign-competence-and-awareness",
+      "clause": "5–6 (responsabilidades e competência; secção ampla)",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Atribuir competência e sensibilização",
+        "en": "Assign competence and awareness"
+      },
+      "overview": {
+        "pt": "Garantir que equipas de energia, instalações, sustentabilidade, compras, obra e dados compreendem métodos, controlos e limites do inventário.",
+        "en": "Ensure energy, facilities, sustainability, procurement, construction and data teams understand methods, controls and inventory boundaries."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de funções, competência e substituição",
+          "en": "Role, competence and backup matrix"
+        },
+        {
+          "pt": "Registos de formação e avaliação",
+          "en": "Training and assessment records"
+        },
+        {
+          "pt": "Briefings de empreiteiros e operadores",
+          "en": "Contractor and operator briefings"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada função indicar competência requerida, formação, evidência de avaliação, validade, substituto e tarefas críticas durante incidentes.",
+        "en": "For each role state required competence, training, assessment evidence, validity, backup and critical incident duties."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "control-documented-information",
+      "clause": "7 (documentação e registos; secção ampla)",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlar informação documentada e versões",
+        "en": "Control documented information and versions"
+      },
+      "overview": {
+        "pt": "Assegurar identificação, aprovação, acesso, retenção e proteção de modelos, fatores, desenhos, faturas, leituras, cálculos e declarações.",
+        "en": "Ensure identification, approval, access, retention and protection of models, factors, drawings, invoices, readings, calculations and statements."
+      },
+      "evidence": [
+        {
+          "pt": "Índice mestre e convenção de codificação",
+          "en": "Master index and coding convention"
+        },
+        {
+          "pt": "Histórico de revisões e aprovações",
+          "en": "Revision and approval history"
+        },
+        {
+          "pt": "Matriz de retenção, acesso e cópia de segurança",
+          "en": "Retention, access and backup matrix"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar cabeçalho com código, versão, data, autor, revisor, aprovador, estado e período de retenção; ligar registos a ativos e período de reporte.",
+        "en": "Use a header with code, version, date, author, reviewer, approver, status and retention period; link records to assets and reporting period."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "manage-legal-and-programme-requirements",
+      "clause": "4–7 (requisitos aplicáveis; secção ampla)",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Manter requisitos legais, regulatórios e de programa",
+        "en": "Maintain legal, regulatory and programme requirements"
+      },
+      "overview": {
+        "pt": "Ligar licenças, reporte energético/GEE, refrigerantes, resíduos, água, construção e compromissos contratuais às fontes e declarações do campus.",
+        "en": "Link permits, energy/GHG reporting, refrigerants, waste, water, construction and contractual commitments to campus sources and statements."
+      },
+      "evidence": [
+        {
+          "pt": "Registo legal e de obrigações de reporte",
+          "en": "Legal and reporting-obligations register"
+        },
+        {
+          "pt": "Licenças, submissões e comprovativos",
+          "en": "Permits, submissions and evidence"
+        },
+        {
+          "pt": "Avaliações periódicas de conformidade",
+          "en": "Periodic compliance evaluations"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada obrigação indicar fonte, jurisdição, requisito, ativo abrangido, frequência, responsável, evidência e estado; não tratar conformidade legal como certificação ISO.",
+        "en": "For each obligation state source, jurisdiction, requirement, covered asset, frequency, owner, evidence and status; do not treat legal compliance as ISO certification."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "prepare-emergency-ghg-controls",
+      "clause": "6 (eventos anómalos e continuidade; secção ampla)",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Preparar resposta a emergências com impacto GEE",
+        "en": "Prepare response to GHG-relevant emergencies"
+      },
+      "overview": {
+        "pt": "Cobrir falhas de rede, funcionamento prolongado de geradores, derrames, fugas de refrigerante, incêndio, inundação e perda de dados de medição.",
+        "en": "Cover grid failures, prolonged generator operation, spills, refrigerant leaks, fire, flood and loss of measurement data."
+      },
+      "evidence": [
+        {
+          "pt": "Planos de emergência e contactos",
+          "en": "Emergency plans and contacts"
+        },
+        {
+          "pt": "Exercícios, testes e lições aprendidas",
+          "en": "Exercises, tests and lessons learned"
+        },
+        {
+          "pt": "Registo de incidentes e quantificação pós-evento",
+          "en": "Incident log and post-event quantification"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever gatilho, decisão, isolamento, segurança, medição alternativa, comunicação, recuperação, cálculo extraordinário e revisão após incidente.",
+        "en": "Describe trigger, decision, isolation, safety, alternate measurement, communication, recovery, exceptional calculation and post-incident review."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "report-ghg-statement",
+      "clause": "7 (reporte e declaração; secção ampla)",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Preparar declaração GEE transparente",
+        "en": "Prepare a transparent GHG statement"
+      },
+      "overview": {
+        "pt": "Apresentar fronteiras, período, categorias, resultados, métodos, fatores, exclusões, incerteza, alterações e limitações de uso.",
+        "en": "Present boundaries, period, categories, results, methods, factors, exclusions, uncertainty, changes and limitations of use."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração GEE e relatório de cálculo",
+          "en": "GHG statement and calculation report"
+        },
+        {
+          "pt": "Tabela de emissões por fonte e categoria",
+          "en": "Emissions table by source and category"
+        },
+        {
+          "pt": "Declarações de fornecedores e rastreabilidade",
+          "en": "Supplier statements and traceability"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar secções Escopo, Metodologia, Dados, Resultados, Incerteza, Alterações, Exclusões, Limitações e Aprovação; distinguir valores verificados de não verificados.",
+        "en": "Use sections Scope, Methodology, Data, Results, Uncertainty, Changes, Exclusions, Limitations and Approval; distinguish verified from unverified values."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "conduct-verification-readiness",
+      "clause": "ISO 14064-3:2019 (verificação; referência ampla)",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Preparar verificação independente quando requerida",
+        "en": "Prepare for independent verification when required"
+      },
+      "overview": {
+        "pt": "Definir objetivo, nível de garantia, critérios, período, evidência e interface com o organismo de validação/verificação; a verificação não equivale a certificação de sistema.",
+        "en": "Define objective, assurance level, criteria, period, evidence and interface with the validation/verification body; verification is not management-system certification."
+      },
+      "evidence": [
+        {
+          "pt": "Plano e critérios de verificação acordados",
+          "en": "Agreed verification plan and criteria"
+        },
+        {
+          "pt": "Pacote de evidências e amostragem",
+          "en": "Evidence and sampling package"
+        },
+        {
+          "pt": "Registo de constatações e respostas",
+          "en": "Findings and responses register"
+        }
+      ],
+      "guideline": {
+        "pt": "Registar objeto, utilizador previsto, critérios, materialidade, nível de garantia, período, acessos, pedidos do verificador e encerramento de constatações.",
+        "en": "Record subject, intended user, criteria, materiality, assurance level, period, access, verifier requests and closure of findings."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "review-and-improve-inventory",
+      "clause": "7 (revisão, correções e melhoria; secção ampla)",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Rever resultados e melhorar o sistema de dados",
+        "en": "Review results and improve the data system"
+      },
+      "overview": {
+        "pt": "Usar auditorias, desvios, tendências e recomendações para corrigir dados, atualizar fronteiras, melhorar medição e rever metas.",
+        "en": "Use audits, deviations, trends and recommendations to correct data, update boundaries, improve measurement and revise targets."
+      },
+      "evidence": [
+        {
+          "pt": "Relatórios de auditoria e não conformidades",
+          "en": "Audit reports and nonconformities"
+        },
+        {
+          "pt": "Planos de ações corretivas com eficácia",
+          "en": "Corrective-action plans with effectiveness checks"
+        },
+        {
+          "pt": "Ata de revisão de desempenho e decisões",
+          "en": "Performance-review minutes and decisions"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada problema indicar evidência, causa, risco, contenção, ação, responsável, prazo, indicador de eficácia e decisão sobre recalcular históricos.",
+        "en": "For each issue state evidence, cause, risk, containment, action, owner, deadline, effectiveness indicator and decision on historical recalculation."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    }
+  ]
+}

@@ -9,24 +9,24 @@ type NavigationInput = {
   partnerAccess?: { allowWaste?: boolean; allowKpi?: boolean } | null;
 };
 
-const GLOBAL_ROUTES = ["/welcome", "/dashboard", "/planos", "/calendario", "/timeline", "/rdcd", "/gamma"];
+const GLOBAL_ROUTES = ["/welcome", "/dashboard", "/planos", "/calendario", "/timeline", "/rdcd", "/gamma", "/standards"];
 // Os Planos de Monitorização são universais: existe um único registo por plano,
 // não uma cópia por obra. Por isso o acesso é feito apenas na visão global.
-const OPERATION_ROUTES = ["/welcome", "/dashboard", "/operacao", "/calendario", "/mirr", "/fases", "/certificacoes", "/documentacao"];
-const STANDARD_PROJECT_MENU_ROUTES = ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed"];
+const OPERATION_ROUTES = ["/welcome", "/dashboard", "/operacao", "/calendario", "/mirr", "/fases", "/certificacoes", "/documentacao", "/standards"];
+const STANDARD_PROJECT_MENU_ROUTES = ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"];
 const OPERATION_ROLE_ROUTES: Record<string, string[]> = {
   admin: OPERATION_ROUTES,
   dono_obra: OPERATION_ROUTES,
   pm: OPERATION_ROUTES,
   ee: ["/welcome", "/documentacao"],
-  raa: ["/welcome", "/documentacao"],
+  raa: ["/welcome", "/documentacao", "/standards"],
 };
 const PROJECT_ROLE_ROUTES: Record<string, string[]> = {
-  admin: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed"],
-  dono_obra: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed"],
-  pm: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed"],
+  admin: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
+  dono_obra: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
+  pm: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
   ee: ["/welcome", "/ficha", "/residuos", "/kpi", "/dashboard-parceiros", "/pedidos-eep", "/documentacao"],
-  raa: ["/welcome", "/ficha", "/residuos", "/kpi", "/documentacao"],
+  raa: ["/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards"],
   rap: ["/welcome", "/ficha", "/kpi"],
   observador: ["/welcome", "/dashboard", "/ficha"],
   user: ["/welcome", "/ficha"],
@@ -44,6 +44,7 @@ const PM_MODULE_ROUTES: Record<string, string> = {
   "/mirr": "residuos",
   "/fases": "timeline",
   "/documentacao": "documentacao",
+  "/standards": "documentacao",
 };
 
 const DEFAULT_PM_ACCESS_MODULES = Object.values(PM_MODULE_ROUTES);

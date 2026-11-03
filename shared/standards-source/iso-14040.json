@@ -1,0 +1,434 @@
+{
+  "id": "iso-14040",
+  "code": "ISO 14040",
+  "edition": "ISO 14040:2006 + Amd 1:2020",
+  "title": {
+    "pt": "Gestão ambiental — Avaliação do ciclo de vida — Princípios e enquadramento",
+    "en": "Environmental management — Life cycle assessment — Principles and framework"
+  },
+  "domain": {
+    "pt": "Avaliação do ciclo de vida de edifícios, infra-estruturas, equipamentos e serviços",
+    "en": "Life cycle assessment of buildings, infrastructure, equipment and services"
+  },
+  "kind": "guidance",
+  "summary": {
+    "pt": "A ISO 14040:2006 estabelece os princípios e o enquadramento para estudos de avaliação do ciclo de vida (ACV) e de inventário do ciclo de vida (ICV), cobrindo objectivo e âmbito, inventário, avaliação de impactes, interpretação, comunicação, limitações, revisão crítica e relação entre fases. Não descreve técnicas detalhadas nem metodologias específicas para cada fase; para requisitos e orientações detalhados de execução, a referência complementar é a ISO 14044. É uma norma de orientação para estruturar e documentar um estudo, não uma norma de certificação independente de sistemas de gestão.",
+    "en": "ISO 14040:2006 establishes principles and a framework for life cycle assessment (LCA) and life cycle inventory (LCI) studies, covering goal and scope, inventory, impact assessment, interpretation, reporting, limitations, critical review and relationships between phases. It does not describe detailed techniques or methodologies for each phase; ISO 14044 is the complementary reference for detailed requirements and guidance for conducting the study. It is guidance for structuring and documenting a study, not an independently certifiable management-system standard."
+  },
+  "scopeNote": {
+    "pt": "Para o projecto de centro de dados STAND Start Campus, aplicar a uma ACV definida para o activo e/ou para um serviço funcional de computação, explicitando fronteiras desde matérias-primas, fabrico e construção até operação, manutenção, renovação e fim de vida. Fixar unidade funcional, período de referência, cenários de ocupação e energia, regras de corte, fontes de dados e limitações antes de comparar alternativas. A aplicação dos resultados (por exemplo, decisão de projecto ou alegação ambiental) fica fora do escopo desta norma e pode activar requisitos de outras normas ou revisão independente.",
+    "en": "For the STAND Start Campus data centre project, apply it to an LCA defined for the asset and/or a functional computing service, explicitly setting boundaries from raw materials, manufacturing and construction through operation, maintenance, refurbishment and end of life. Set the functional unit, reference period, occupancy and energy scenarios, cut-off rules, data sources and limitations before comparing options. The application of results (for example, a design decision or environmental claim) is outside this standard's scope and may trigger requirements from other standards or independent review."
+  },
+  "sources": [
+    {
+      "title": "ISO 14040:2006 — Environmental management — Life cycle assessment — Principles and framework (official ISO catalogue)",
+      "url": "https://www.iso.org/standard/37456.html"
+    },
+    {
+      "title": "ISO 14040:2006/Amd 1:2020 — Amendment 1 (official ISO catalogue)",
+      "url": "https://www.iso.org/standard/76121.html"
+    },
+    {
+      "title": "ISO 14044:2006 — Environmental management — Life cycle assessment — Requirements and guidelines (complementary official ISO catalogue)",
+      "url": "https://www.iso.org/standard/38498.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "definir-objectivo-e-utilizadores",
+      "clause": "Goal and scope definition",
+      "familyKey": "context",
+      "title": {
+        "pt": "Definir objectivo, decisão e utilizadores",
+        "en": "Define goal, decision and intended users"
+      },
+      "overview": {
+        "pt": "Registar por que motivo a ACV é realizada, quem utilizará os resultados e que decisão do campus deverá informar.",
+        "en": "Record why the LCA is being performed, who will use the results and which campus decision it must inform."
+      },
+      "evidence": [
+        {
+          "pt": "Nota de objectivo aprovada pelo dono do projecto",
+          "en": "Approved project-owner goal note"
+        },
+        {
+          "pt": "Lista de utilizadores, decisões e destinatários",
+          "en": "List of users, decisions and recipients"
+        },
+        {
+          "pt": "Registo de alegações ou comparações pretendidas",
+          "en": "Register of intended claims or comparisons"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever secções Objectivo, Utilizadores, Decisão suportada, Uso previsto e Restrições; indicar expressamente se o estudo é interno, comparativo ou destinado a comunicação externa.",
+        "en": "Write Goal, Users, Supported decision, Intended use and Constraints sections; state explicitly whether the study is internal, comparative or intended for external communication."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "fixar-unidade-funcional-e-referencia",
+      "clause": "Scope definition",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Fixar unidade funcional e período de referência",
+        "en": "Set functional unit and reference period"
+      },
+      "overview": {
+        "pt": "Tornar comparáveis opções de edifício, energia e equipamento através de uma função mensurável e de uma vida de referência.",
+        "en": "Make building, energy and equipment options comparable through a measurable function and reference life."
+      },
+      "evidence": [
+        {
+          "pt": "Definição da unidade funcional, por exemplo kW de carga IT entregue durante um ano",
+          "en": "Functional-unit definition, for example kW of IT load delivered for one year"
+        },
+        {
+          "pt": "Vida de referência do edifício e dos sistemas",
+          "en": "Reference life of the building and systems"
+        },
+        {
+          "pt": "Hipóteses de capacidade, disponibilidade e ocupação",
+          "en": "Capacity, availability and occupancy assumptions"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir Unidade funcional, Fluxo de referência, Horizonte temporal, Nível de serviço e Justificação; separar claramente métricas por m², por kW IT e por serviço computacional.",
+        "en": "Include Functional unit, Reference flow, Time horizon, Service level and Rationale; clearly separate metrics per m², per kW IT and per computing service."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "estabelecer-fronteiras-e-cenarios",
+      "clause": "Scope definition",
+      "familyKey": "context",
+      "title": {
+        "pt": "Estabelecer fronteiras do sistema e cenários",
+        "en": "Set system boundaries and scenarios"
+      },
+      "overview": {
+        "pt": "Delimitar fases, componentes, infra-estruturas partilhadas, transporte, substituições e cenários de operação e fim de vida.",
+        "en": "Define phases, components, shared infrastructure, transport, replacements and operating and end-of-life scenarios."
+      },
+      "evidence": [
+        {
+          "pt": "Diagrama de fronteiras com exclusões identificadas",
+          "en": "Boundary diagram identifying exclusions"
+        },
+        {
+          "pt": "Matriz de cenários de carga, mix eléctrico e clima",
+          "en": "Load, electricity-mix and climate scenario matrix"
+        },
+        {
+          "pt": "Calendário de substituição de baterias, UPS e servidores",
+          "en": "Replacement schedule for batteries, UPS and servers"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar em Produção, Construção, Operação, Manutenção, Renovação e Fim de vida; para cada módulo indicar incluído, excluído, responsável, fonte e razão.",
+        "en": "Organize into Production, Construction, Operation, Maintenance, Refurbishment and End of life; for each module state inclusion, exclusion, owner, source and rationale."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "mapear-inventario-de-materiais-e-fluxos",
+      "clause": "Life cycle inventory framework",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Construir inventário de materiais, energia e fluxos",
+        "en": "Build the materials, energy and flows inventory"
+      },
+      "overview": {
+        "pt": "Reunir quantidades e fluxos de entrada e saída para obra, sistemas eléctricos e mecânicos, IT e operação.",
+        "en": "Gather inputs and outputs for construction, electrical and mechanical systems, IT and operation."
+      },
+      "evidence": [
+        {
+          "pt": "BoQ e modelos BIM com massas e quantidades",
+          "en": "BoQ and BIM models with masses and quantities"
+        },
+        {
+          "pt": "Facturas, leituras e curvas de carga de energia e água",
+          "en": "Invoices, meter readings and load curves for energy and water"
+        },
+        {
+          "pt": "Registos de refrigerantes, combustíveis, resíduos e transporte",
+          "en": "Refrigerant, fuel, waste and transport records"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar uma tabela por processo com fluxo, unidade, quantidade, período, localização, fonte, qualidade dos dados e responsável; manter IDs que liguem cada valor ao desenho, contrato ou medição.",
+        "en": "Use a process table with flow, unit, quantity, period, location, source, data quality and owner; retain IDs linking each value to a drawing, contract or measurement."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "documentar-fontes-e-qualidade-dados",
+      "clause": "Inventory data quality and limitations",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlar fontes, qualidade e rastreabilidade dos dados",
+        "en": "Control data sources, quality and traceability"
+      },
+      "overview": {
+        "pt": "Demonstrar origem, idade, representatividade e tratamento de dados primários, secundários e estimados.",
+        "en": "Demonstrate origin, age, representativeness and treatment of primary, secondary and estimated data."
+      },
+      "evidence": [
+        {
+          "pt": "Dicionário de dados com versão e proprietário",
+          "en": "Data dictionary with version and owner"
+        },
+        {
+          "pt": "Fichas de qualidade por fornecedor e processo",
+          "en": "Quality sheets by supplier and process"
+        },
+        {
+          "pt": "Log de estimativas, lacunas, correcções e aprovações",
+          "en": "Log of estimates, gaps, corrections and approvals"
+        }
+      ],
+      "guideline": {
+        "pt": "Criar secções Fonte, Representatividade temporal/geográfica/tecnológica, Método de recolha, Incerteza e Alterações; não substituir um valor desconhecido por zero sem justificação.",
+        "en": "Create Source, Temporal/geographical/technological representativeness, Collection method, Uncertainty and Changes sections; do not replace an unknown value with zero without justification."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "definir-regras-de-corte-e-alocacao",
+      "clause": "Inventory modelling choices",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Definir regras de corte, alocação e reciclagem",
+        "en": "Define cut-off, allocation and recycling rules"
+      },
+      "overview": {
+        "pt": "Tornar explícitas as convenções para fluxos pequenos, materiais reciclados, co-produtos, reutilização e créditos de fim de vida.",
+        "en": "Make conventions explicit for small flows, recycled materials, co-products, reuse and end-of-life credits."
+      },
+      "evidence": [
+        {
+          "pt": "Tabela de regras de corte por massa, energia ou impacte",
+          "en": "Cut-off rules table by mass, energy or impact"
+        },
+        {
+          "pt": "Decisões documentadas sobre alocação e reciclagem",
+          "en": "Documented allocation and recycling decisions"
+        },
+        {
+          "pt": "Cenários de reutilização de equipamentos e materiais",
+          "en": "Equipment and material reuse scenarios"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever Regra adoptada, Alternativas consideradas, Efeito esperado e Sensibilidade; aplicar a mesma regra aos cenários comparados e identificar créditos separados.",
+        "en": "Write Adopted rule, Alternatives considered, Expected effect and Sensitivity; apply the same rule to compared scenarios and identify credits separately."
+      },
+      "priority": "medium",
+      "phase": "design"
+    },
+    {
+      "id": "alinhar-procura-e-fornecimento",
+      "clause": "Life cycle inventory data collection",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Alinhar procurement e declarações de fornecedores",
+        "en": "Align procurement and supplier declarations"
+      },
+      "overview": {
+        "pt": "Incluir requisitos de dados ambientais nos contratos de materiais, geradores, UPS, refrigeração, estrutura e serviços de operação.",
+        "en": "Include environmental-data requirements in contracts for materials, generators, UPS, cooling, structure and operations services."
+      },
+      "evidence": [
+        {
+          "pt": "Cláusulas de dados ambientais nos cadernos de encargos",
+          "en": "Environmental-data clauses in tender documents"
+        },
+        {
+          "pt": "EPD ou ficha técnica com unidade e limites declarados",
+          "en": "EPD or technical sheet with declared unit and boundaries"
+        },
+        {
+          "pt": "Questionários de origem, transporte, conteúdo reciclado e vida útil",
+          "en": "Origin, transport, recycled-content and service-life questionnaires"
+        }
+      ],
+      "guideline": {
+        "pt": "Adicionar ao modelo de pedido: produto, unidade declarada, geografia, período, conteúdo reciclado, energia incorporada, transporte, cenários de fim de vida e anexos verificáveis.",
+        "en": "Add to the request template: product, declared unit, geography, period, recycled content, embodied energy, transport, end-of-life scenarios and verifiable attachments."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "modelar-impactes-e-interpretacao",
+      "clause": "Life cycle impact assessment and interpretation",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Modelar impactes e interpretar resultados",
+        "en": "Model impacts and interpret results"
+      },
+      "overview": {
+        "pt": "Ligar o inventário a categorias de impacte escolhidas e interpretar contributos, limitações, consistência e conclusões para o campus.",
+        "en": "Link the inventory to selected impact categories and interpret contributions, limitations, consistency and conclusions for the campus."
+      },
+      "evidence": [
+        {
+          "pt": "Método e categorias de impacte identificados",
+          "en": "Identified impact method and categories"
+        },
+        {
+          "pt": "Resultados por fase, sistema e hotspot",
+          "en": "Results by phase, system and hotspot"
+        },
+        {
+          "pt": "Registo de verificações de consistência e completude",
+          "en": "Consistency and completeness check record"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar Dados, Método, Resultados, Hotspots, Limitações e Conclusões; não apresentar uma pontuação única sem explicar categorias, normalização ou ponderação utilizadas.",
+        "en": "Separate Data, Method, Results, Hotspots, Limitations and Conclusions; do not present a single score without explaining categories, normalization or weighting used."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "testar-sensibilidade-e-incerteza",
+      "clause": "Interpretation and limitations",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Testar sensibilidade, incerteza e comparabilidade",
+        "en": "Test sensitivity, uncertainty and comparability"
+      },
+      "overview": {
+        "pt": "Avaliar se alterações em energia, carga IT, vida útil, eficiência, materiais ou cenários mudam a decisão.",
+        "en": "Assess whether changes in energy, IT load, service life, efficiency, materials or scenarios change the decision."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de cenários e parâmetros variáveis",
+          "en": "Scenario plan and variable parameters"
+        },
+        {
+          "pt": "Resultados de sensibilidade ou propagação de incerteza",
+          "en": "Sensitivity or uncertainty-propagation results"
+        },
+        {
+          "pt": "Matriz de riscos para dados críticos e conclusões",
+          "en": "Risk matrix for critical data and conclusions"
+        }
+      ],
+      "guideline": {
+        "pt": "Apresentar Cenário base, Intervalos, Variáveis dominantes, Limiar de mudança de decisão e Acções para reduzir incerteza; distinguir incerteza de variabilidade real.",
+        "en": "Present Baseline, Ranges, Dominant variables, Decision-change threshold and Actions to reduce uncertainty; distinguish uncertainty from real variability."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "preparar-relatorio-e-comunicacao",
+      "clause": "Reporting and communication",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Preparar relatório, comunicação e regras de comparação",
+        "en": "Prepare report, communication and comparison rules"
+      },
+      "overview": {
+        "pt": "Entregar resultados transparentes aos decisores, incluindo métodos, dados, hipóteses, limitações e condições de uma comparação válida.",
+        "en": "Deliver transparent results to decision-makers, including methods, data, assumptions, limitations and conditions for a valid comparison."
+      },
+      "evidence": [
+        {
+          "pt": "Relatório ACV com anexos de inventário e cálculo",
+          "en": "LCA report with inventory and calculation appendices"
+        },
+        {
+          "pt": "Versão executiva com decisões e limitações visíveis",
+          "en": "Executive version with visible decisions and limitations"
+        },
+        {
+          "pt": "Aprovação de mensagens e gráficos por técnico competente",
+          "en": "Approval of messages and charts by a competent specialist"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar Resumo, Objectivo/Âmbito, Inventário, Impactes, Interpretação, Limitações, Revisão, Referências e Anexos; colocar unidade funcional, fronteiras e data em cada gráfico comparativo.",
+        "en": "Structure Summary, Goal/Scope, Inventory, Impacts, Interpretation, Limitations, Review, References and Appendices; put functional unit, boundaries and date on every comparison chart."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "planear-revisao-critica",
+      "clause": "Critical review",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Planear revisão crítica proporcional ao uso",
+        "en": "Plan a critical review proportionate to use"
+      },
+      "overview": {
+        "pt": "Definir revisão interna ou independente, competências, escopo, critérios e resposta a comentários antes de publicar conclusões.",
+        "en": "Define internal or independent review, competence, scope, criteria and response to comments before conclusions are published."
+      },
+      "evidence": [
+        {
+          "pt": "Termos de referência e critérios de independência",
+          "en": "Terms of reference and independence criteria"
+        },
+        {
+          "pt": "Currículos ou registos de competência dos revisores",
+          "en": "Reviewer competence records or curricula"
+        },
+        {
+          "pt": "Relatório de comentários, respostas e alterações",
+          "en": "Comment, response and change report"
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar Objectivo da revisão, Escopo, Perguntas, Evidência analisada, Não conformidades ou ressalvas, Respostas e Decisão de publicação; não chamar certificação a uma revisão de estudo.",
+        "en": "Document Review objective, Scope, Questions, Evidence examined, Nonconformities or reservations, Responses and Publication decision; do not call a study review certification."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "manter-estudo-na-operacao",
+      "clause": "Life cycle study updates and limitations",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Actualizar o estudo com dados reais de operação",
+        "en": "Update the study with actual operating data"
+      },
+      "overview": {
+        "pt": "Criar um ciclo de acompanhamento para substituir hipóteses por medições e rever resultados quando a configuração ou o uso mudarem.",
+        "en": "Create a monitoring cycle to replace assumptions with measurements and revisit results when configuration or use changes."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de medição de energia, água, carga e refrigerantes",
+          "en": "Measurement plan for energy, water, load and refrigerants"
+        },
+        {
+          "pt": "Relatórios periódicos de desvios face ao cenário base",
+          "en": "Periodic deviation reports against the baseline scenario"
+        },
+        {
+          "pt": "Registo de gatilhos para actualizar fronteiras ou inventário",
+          "en": "Trigger register for updating boundaries or inventory"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir Indicador, contador ou fonte, frequência, responsável, tolerância, versão do cenário e acção quando o desvio exceder o limite; conservar histórico em vez de sobrescrever o estudo.",
+        "en": "Define Indicator, meter or source, frequency, owner, tolerance, scenario version and action when deviation exceeds the limit; retain history instead of overwriting the study."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    }
+  ]
+}

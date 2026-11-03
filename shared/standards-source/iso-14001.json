@@ -1,0 +1,574 @@
+{
+  "id": "iso-14001",
+  "code": "ISO 14001",
+  "edition": "ISO 14001:2026",
+  "title": {
+    "pt": "Sistemas de gestão ambiental — Requisitos com orientações para utilização",
+    "en": "Environmental management systems — Requirements with guidance for use"
+  },
+  "domain": {
+    "pt": "Gestão ambiental e desempenho ambiental organizacional",
+    "en": "Environmental management and organizational environmental performance"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter e melhorar continuamente um sistema de gestão ambiental (SGA). Para o projecto de centro de dados, orienta a identificação de aspectos e impactes ambientais, obrigações de conformidade, controlos de projecto e obra, operação de infraestruturas críticas, medição do desempenho e melhoria. A certificação é voluntária e é realizada por um organismo de certificação independente; a norma não certifica o edifício, o equipamento ou uma alegação ambiental isolada.",
+    "en": "A requirements standard for establishing, implementing, maintaining and continually improving an environmental management system (EMS). For a data centre project, it supports identification of environmental aspects and impacts, compliance obligations, design and construction controls, critical-infrastructure operations, performance measurement and improvement. Certification is voluntary and performed by an independent certification body; the standard does not certify a building, equipment or a standalone environmental claim."
+  },
+  "scopeNote": {
+    "pt": "Aplicável a organizações de qualquer dimensão e sector, incluindo a entidade que desenvolve, constrói ou opera o campus, dentro do âmbito definido para o SGA. Esta ficha é um guia prático original, não reproduz o texto normativo nem pretende cobrir exaustivamente todos os requisitos. O catálogo ISO confirma ISO 14001:2026 como publicada e corrente; ISO 14001:2015 e ISO 14001:2015/Amd 1:2024 (alteração climática) aparecem como retiradas e substituídas pela edição de 2026. Normas de apoio como ISO 14004 são orientações e não certificáveis isoladamente; ISO 14064-1 trata da quantificação e comunicação de emissões de GEE, com verificação/validação separada, não certificação de SGA; a série ISO 22237 trata de instalações e infraestruturas de centros de dados, não de um certificado de gestão ambiental.",
+    "en": "Applicable to organizations of any size and sector, including the entity developing, constructing or operating the campus, within the EMS scope defined by that organization. This is an original practical guide, not a reproduction of normative text and not an exhaustive coverage claim. The ISO catalogue confirms ISO 14001:2026 as published and current; ISO 14001:2015 and ISO 14001:2015/Amd 1:2024 (climate-action amendment) are shown as withdrawn and replaced by the 2026 edition. Supporting standards such as ISO 14004 are guidance and not independently certifiable; ISO 14064-1 addresses GHG quantification and reporting, with separate verification/validation, not EMS certification; the ISO 22237 series addresses data-centre facilities and infrastructure, not an environmental management certificate."
+  },
+  "sources": [
+    {
+      "title": "ISO 14001:2026 — Environmental management systems — Requirements with guidance for use (official catalogue)",
+      "url": "https://www.iso.org/standard/14001"
+    },
+    {
+      "title": "ISO 14001:2015 — official catalogue record showing withdrawal and replacement by ISO 14001:2026",
+      "url": "https://www.iso.org/standard/60857.html"
+    },
+    {
+      "title": "ISO 14001:2015/Amd 1:2024 — official catalogue record showing withdrawn amendment",
+      "url": "https://www.iso.org/standard/88209.html"
+    },
+    {
+      "title": "ISO 14000 family — official ISO explanation of ISO 14001 and certification",
+      "url": "https://www.iso.org/standards/popular/iso-14000-family"
+    },
+    {
+      "title": "ISO announcement: ISO 14001:2026 published",
+      "url": "https://www.iso.org/news/2026/04/iso-14001-2026-published"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "definir-contexto-e-ambito-sga",
+      "clause": "4 — Contexto da organização",
+      "familyKey": "context",
+      "title": {
+        "pt": "Definir o contexto e o âmbito do SGA",
+        "en": "Define the EMS context and scope"
+      },
+      "overview": {
+        "pt": "Delimitar o campus, entidades, fases e actividades sob controlo ou influência, considerando condições internas/externas e partes interessadas relevantes.",
+        "en": "Set the campus, entities, phases and activities under control or influence, considering relevant internal/external conditions and interested parties."
+      },
+      "evidence": [
+        {
+          "pt": "Mapa do âmbito do SGA com limites físicos e organizacionais",
+          "en": "EMS scope map with physical and organizational boundaries"
+        },
+        {
+          "pt": "Registo de partes interessadas e necessidades relevantes",
+          "en": "Interested-party register and relevant needs"
+        },
+        {
+          "pt": "Descrição do contexto: energia, água, clima, comunidade, licenças e cadeia de fornecimento",
+          "en": "Context brief covering energy, water, climate, community, permits and supply chain"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir uma ficha de âmbito com localização, activos, funções, interfaces de projecto/obra/operação, exclusões justificadas e data de aprovação; anexar mapa e lista de partes interessadas.",
+        "en": "Write a scope sheet covering location, assets, functions, project/construction/operation interfaces, justified exclusions and approval date; attach a map and interested-party list."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "assegurar-lideranca-politica-responsabilidades",
+      "clause": "5 — Liderança",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Demonstrar liderança, política e responsabilidades",
+        "en": "Demonstrate leadership, policy and responsibilities"
+      },
+      "overview": {
+        "pt": "A direcção deve integrar o ambiente nas decisões do campus, aprovar uma política adequada e atribuir autoridade para resultados e conformidade.",
+        "en": "Top management should integrate environment into campus decisions, approve a suitable policy and assign authority for results and compliance."
+      },
+      "evidence": [
+        {
+          "pt": "Política ambiental assinada e comunicada",
+          "en": "Signed and communicated environmental policy"
+        },
+        {
+          "pt": "Matriz RACI do SGA para proprietário, projectista, empreiteiro e operador",
+          "en": "EMS RACI matrix for owner, designer, contractor and operator"
+        },
+        {
+          "pt": "Actas de decisões de investimento que consideram impactes ambientais",
+          "en": "Investment decision minutes considering environmental impacts"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar a política em compromissos verificáveis: protecção ambiental, prevenção da poluição, cumprimento das obrigações, melhoria e recursos; indicar responsável, versão e método de comunicação.",
+        "en": "Structure the policy around verifiable commitments: environmental protection, pollution prevention, compliance, improvement and resources; state owner, version and communication method."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "identificar-aspectos-impactes-ciclo-vida",
+      "clause": "6 — Planeamento",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Avaliar aspectos, impactes e riscos ambientais",
+        "en": "Assess environmental aspects, impacts and risks"
+      },
+      "overview": {
+        "pt": "Avaliar actividades normais, anormais e de emergência ao longo do ciclo de vida, incluindo obra, comissionamento, operação, manutenção e desmantelamento.",
+        "en": "Assess normal, abnormal and emergency activities across the life cycle, including construction, commissioning, operation, maintenance and decommissioning."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de aspectos e impactes por processo e fase",
+          "en": "Aspect-and-impact register by process and phase"
+        },
+        {
+          "pt": "Critérios de significância aprovados e resultados de avaliação",
+          "en": "Approved significance criteria and assessment results"
+        },
+        {
+          "pt": "Avaliação de riscos de clima, biodiversidade, ruído, água, energia, refrigerantes e resíduos",
+          "en": "Risk assessment for climate, biodiversity, noise, water, energy, refrigerants and waste"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar uma tabela com actividade, condição, aspecto, impacte, receptor, controlos existentes, pontuação, significância, responsável e revisão; justificar limiares e incluir impactos indirectos de fornecedores.",
+        "en": "Use a table with activity, condition, aspect, impact, receptor, existing controls, score, significance, owner and review; justify thresholds and include indirect supplier impacts."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "manter-obrigacoes-conformidade",
+      "clause": "6 — Planeamento",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Manter obrigações de conformidade",
+        "en": "Maintain compliance obligations"
+      },
+      "overview": {
+        "pt": "Identificar leis, licenças, condições de aprovação, requisitos de clientes e compromissos voluntários aplicáveis ao campus e actualizar a avaliação de conformidade.",
+        "en": "Identify laws, permits, approval conditions, customer requirements and voluntary commitments applicable to the campus, and keep compliance evaluation current."
+      },
+      "evidence": [
+        {
+          "pt": "Registo legal com fontes, aplicabilidade e proprietário",
+          "en": "Legal register with sources, applicability and owner"
+        },
+        {
+          "pt": "Licenças ambientais, captações, descargas, resíduos, refrigerantes e geradores",
+          "en": "Environmental, abstraction, discharge, waste, refrigerant and generator permits"
+        },
+        {
+          "pt": "Avaliações periódicas de conformidade e planos de acção",
+          "en": "Periodic compliance evaluations and action plans"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada obrigação, registar requisito, activo/processo abrangido, evidência esperada, frequência, responsável, estado e acção para lacunas; controlar alterações legislativas.",
+        "en": "For each obligation, record requirement, affected asset/process, expected evidence, frequency, owner, status and gap action; control legal changes."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "definir-objectivos-indicadores-plano",
+      "clause": "6 — Planeamento",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Definir objectivos ambientais mensuráveis",
+        "en": "Set measurable environmental objectives"
+      },
+      "overview": {
+        "pt": "Converter aspectos significativos e obrigações em metas com linha de base, indicadores, responsáveis, recursos, prazo e método de verificação.",
+        "en": "Translate significant aspects and obligations into targets with baseline, indicators, owners, resources, timing and verification method."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de objectivos e metas do campus",
+          "en": "Campus environmental objectives and targets plan"
+        },
+        {
+          "pt": "Linha de base de energia, água, carbono, resíduos e fugas",
+          "en": "Baseline for energy, water, carbon, waste and leaks"
+        },
+        {
+          "pt": "Registos de progresso, desvios e decisões de recursos",
+          "en": "Progress records, deviations and resource decisions"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever cada meta no formato resultado-unidade-linha de base-prazo; separar métricas absolutas e de intensidade, definir fonte de dados, fórmula, proprietário e regra para dados em falta.",
+        "en": "Write each target as result-unit-baseline-deadline; separate absolute and intensity metrics, and define data source, formula, owner and missing-data rule."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "integrar-ambiente-no-desenho",
+      "clause": "8 — Operação / planeamento operacional",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Integrar critérios ambientais no desenho",
+        "en": "Integrate environmental criteria into design"
+      },
+      "overview": {
+        "pt": "Incorporar energia, água, materiais, emissões, ruído, biodiversidade, manutenção e fim de vida nas decisões de arquitectura, MEP e capacidade.",
+        "en": "Build energy, water, materials, emissions, noise, biodiversity, maintenance and end-of-life criteria into architecture, MEP and capacity decisions."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de requisitos ambientais de projecto e rastreabilidade para desenhos",
+          "en": "Project environmental requirements matrix traced to drawings"
+        },
+        {
+          "pt": "Estudos de alternativas de energia, arrefecimento, água e materiais",
+          "en": "Alternatives studies for energy, cooling, water and materials"
+        },
+        {
+          "pt": "Revisões de projecto, cálculos e aprovações ambientais",
+          "en": "Design reviews, calculations and environmental approvals"
+        }
+      ],
+      "guideline": {
+        "pt": "Criar uma especificação ambiental de projecto com critérios mínimos, premissas, interfaces, verificação de desempenho, desvios aprovados e requisitos para as-built e operação.",
+        "en": "Create a project environmental specification with minimum criteria, assumptions, interfaces, performance verification, approved deviations and as-built/operations requirements."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "controlar-obra-e-comissionamento",
+      "clause": "8 — Operação",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlar obra, instalação e comissionamento",
+        "en": "Control construction, installation and commissioning"
+      },
+      "overview": {
+        "pt": "Aplicar controlos operacionais aos empreiteiros e trabalhos com potencial de impacte: escavação, poeiras, ruído, águas, solos, resíduos, derrames, refrigerantes e testes de geradores.",
+        "en": "Apply operational controls to contractors and impact-generating work: excavation, dust, noise, water, soil, waste, spills, refrigerants and generator tests."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de gestão ambiental da construção e avaliações de método",
+          "en": "Construction environmental management plan and method assessments"
+        },
+        {
+          "pt": "Inspecções de obra, registos de incidentes e manifestos de resíduos",
+          "en": "Construction inspections, incident records and waste manifests"
+        },
+        {
+          "pt": "Registos de comissionamento e testes de desempenho ambiental",
+          "en": "Commissioning records and environmental performance tests"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada actividade, indicar risco, controlo, critério de aceitação, frequência, responsável, evidência fotográfica/medida e resposta a desvio; exigir passagem formal para procedimentos de operação.",
+        "en": "For each activity, state risk, control, acceptance criterion, frequency, owner, photographic/measurement evidence and deviation response; require formal handover to operating procedures."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "gerir-compras-fornecedores-cadeia",
+      "clause": "8 — Operação / processos externalizados",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Controlar compras, fornecedores e processos externalizados",
+        "en": "Control procurement, suppliers and outsourced processes"
+      },
+      "overview": {
+        "pt": "Definir requisitos ambientais para equipamentos, materiais, serviços, resíduos, energia, água, transporte e fornecedores críticos, mantendo controlo sobre interfaces externalizadas.",
+        "en": "Set environmental requirements for equipment, materials, services, waste, energy, water, transport and critical suppliers while retaining control over outsourced interfaces."
+      },
+      "evidence": [
+        {
+          "pt": "Cadernos de encargos e critérios ambientais de selecção",
+          "en": "Tender documents and environmental selection criteria"
+        },
+        {
+          "pt": "Avaliações de fornecedores e cláusulas de desempenho/reporting",
+          "en": "Supplier evaluations and performance/reporting clauses"
+        },
+        {
+          "pt": "Certificados, fichas técnicas, declarações de materiais e destinos de resíduos",
+          "en": "Certificates, technical sheets, material declarations and waste destinations"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar requisitos obrigatórios de preferenciais e incluir evidência exigida, método de aceitação, auditoria, subcontratação, incidentes e consequências por incumprimento.",
+        "en": "Separate mandatory from preferred requirements and include required evidence, acceptance method, audit rights, subcontracting, incidents and non-compliance consequences."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "manter-competencia-consciencia",
+      "clause": "7 — Apoio",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Assegurar competência e consciência ambiental",
+        "en": "Ensure environmental competence and awareness"
+      },
+      "overview": {
+        "pt": "Garantir que equipas próprias, empreiteiros e prestadores que afectam o desempenho ambiental têm competência demonstrada e conhecem política, riscos e resposta a incidentes.",
+        "en": "Ensure employees, contractors and providers affecting environmental performance have demonstrated competence and know the policy, risks and incident response."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função crítica",
+          "en": "Competence matrix for critical roles"
+        },
+        {
+          "pt": "Registos de formação, indução e avaliação",
+          "en": "Training, induction and assessment records"
+        },
+        {
+          "pt": "Autorizações para manuseamento de refrigerantes, resíduos e químicos",
+          "en": "Authorizations for refrigerant, waste and chemical handling"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir competência requerida, pré-requisitos, formação, avaliação e validade por função; cobrir operadores, manutenção, segurança, compras, obra e resposta a emergências.",
+        "en": "Define required competence, prerequisites, training, assessment and validity by role; cover operators, maintenance, security, procurement, construction and emergency response."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "controlar-informacao-documentada",
+      "clause": "7 — Apoio",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlar informação documentada e registos",
+        "en": "Control documented information and records"
+      },
+      "overview": {
+        "pt": "Manter documentos aprovados, legíveis, rastreáveis e disponíveis no ponto de uso, preservando registos de desempenho e evidência de decisão.",
+        "en": "Keep approved, legible, traceable documents available at point of use while preserving performance records and decision evidence."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimento de controlo documental e matriz de retenção",
+          "en": "Document-control procedure and retention matrix"
+        },
+        {
+          "pt": "Lista mestra de procedimentos, desenhos, formulários e versões",
+          "en": "Master list of procedures, drawings, forms and versions"
+        },
+        {
+          "pt": "Registos protegidos de leituras, inspecções, incidentes e acções",
+          "en": "Protected records of readings, inspections, incidents and actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Cada documento deve indicar código, título, versão, data, autor, aprovador, âmbito, alterações e local de utilização; distinguir documento controlado de cópia informativa.",
+        "en": "Each document should state code, title, version, date, author, approver, scope, changes and place of use; distinguish controlled documents from information copies."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "preparar-emergencias-ambientais",
+      "clause": "8 — Operação",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Preparar e testar resposta a emergências ambientais",
+        "en": "Prepare and test environmental emergency response"
+      },
+      "overview": {
+        "pt": "Planear resposta para incêndio e água contaminada, derrames, fuga de refrigerante, falha de contenção, inundação, combustível e eventos climáticos extremos.",
+        "en": "Plan response for firewater contamination, spills, refrigerant release, containment failure, flooding, fuel events and extreme weather."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de emergência ambiental com contactos e escalonamento",
+          "en": "Environmental emergency plan with contacts and escalation"
+        },
+        {
+          "pt": "Mapas de válvulas, kits, contenção e pontos de amostragem",
+          "en": "Maps of valves, kits, containment and sampling points"
+        },
+        {
+          "pt": "Exercícios, relatórios pós-incidente e acções correctivas",
+          "en": "Drills, post-incident reports and corrective actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever cenário, gatilho, primeiros 15 minutos, isolamento, notificação, protecção de receptores, limpeza, resíduos, comunicação externa e critérios de encerramento; testar por fase do campus.",
+        "en": "Describe scenario, trigger, first 15 minutes, isolation, notification, receptor protection, cleanup, waste, external communication and closure criteria; test by campus phase."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "monitorizar-medir-calibrar-desempenho",
+      "clause": "9 — Avaliação do desempenho",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorizar, medir e avaliar desempenho",
+        "en": "Monitor, measure and evaluate performance"
+      },
+      "overview": {
+        "pt": "Operacionalizar indicadores e controlos de medição para energia, água, emissões, resíduos, efluentes, ruído, refrigerantes, incidentes e metas.",
+        "en": "Operationalize indicators and measurement controls for energy, water, emissions, waste, effluent, noise, refrigerants, incidents and targets."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de monitorização com pontos, frequência, método e limites",
+          "en": "Monitoring plan with points, frequency, method and limits"
+        },
+        {
+          "pt": "Dados de contadores, BMS, análises laboratoriais e cadeia de custódia",
+          "en": "Meter, BMS, laboratory and chain-of-custody data"
+        },
+        {
+          "pt": "Certificados de calibração e revisão da qualidade dos dados",
+          "en": "Calibration certificates and data-quality reviews"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada KPI indicar definição, unidade, fonte, responsável, frequência, incerteza, regra de validação, visualização, limiar de alerta e acção quando fora do limite.",
+        "en": "For each KPI state definition, unit, source, owner, frequency, uncertainty, validation rule, visualization, alert threshold and out-of-limit action."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "executar-auditoria-interna",
+      "clause": "9 — Avaliação do desempenho",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Executar auditorias internas baseadas em risco",
+        "en": "Perform risk-based internal audits"
+      },
+      "overview": {
+        "pt": "Auditar processos, fases e interfaces de maior risco com independência, competência, critérios definidos e seguimento de constatações.",
+        "en": "Audit higher-risk processes, phases and interfaces with independence, competence, defined criteria and follow-up of findings."
+      },
+      "evidence": [
+        {
+          "pt": "Programa anual de auditorias e justificação de frequência",
+          "en": "Annual audit programme and frequency rationale"
+        },
+        {
+          "pt": "Planos, listas de verificação, entrevistas e amostras de evidência",
+          "en": "Plans, checklists, interviews and evidence samples"
+        },
+        {
+          "pt": "Relatórios, não conformidades, responsáveis e verificação de fecho",
+          "en": "Reports, nonconformities, owners and closure verification"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir objectivo, âmbito, critérios, amostra, auditor competente sem conflito, classificação, causa, correcção, prazo e método para verificar eficácia.",
+        "en": "Define objective, scope, criteria, sample, competent conflict-free auditor, grading, cause, correction, deadline and effectiveness check."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "realizar-revisao-pela-gestao",
+      "clause": "9 — Avaliação do desempenho",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Realizar revisão pela gestão e decidir melhorias",
+        "en": "Conduct management review and decide improvements"
+      },
+      "overview": {
+        "pt": "Rever adequação, eficácia e direcção do SGA com dados de desempenho, conformidade, auditorias, riscos, recursos e mudanças do campus.",
+        "en": "Review EMS suitability, adequacy and effectiveness using performance, compliance, audit, risk, resource and campus-change information."
+      },
+      "evidence": [
+        {
+          "pt": "Agenda e pacote de entrada da revisão pela gestão",
+          "en": "Management-review agenda and input pack"
+        },
+        {
+          "pt": "Acta com decisões, recursos, alterações e responsáveis",
+          "en": "Minutes with decisions, resources, changes and owners"
+        },
+        {
+          "pt": "Rastreio das acções até ao fecho",
+          "en": "Action tracking through closure"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar entradas por desempenho, obrigações, auditorias, partes interessadas, riscos, objectivos, recursos e oportunidades; registar decisão, dono, prazo e critério de sucesso.",
+        "en": "Organize inputs by performance, obligations, audits, interested parties, risks, objectives, resources and opportunities; record decision, owner, deadline and success criterion."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    },
+    {
+      "id": "corrigir-nao-conformidades-melhorar",
+      "clause": "10 — Melhoria",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Tratar não conformidades e melhorar continuamente",
+        "en": "Address nonconformities and continually improve"
+      },
+      "overview": {
+        "pt": "Responder a desvios, incidentes e incumprimentos, eliminar causas proporcionais ao risco e demonstrar evolução do desempenho ambiental.",
+        "en": "Respond to deviations, incidents and noncompliance, remove causes proportionate to risk and demonstrate improvement in environmental performance."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de não conformidades, incidentes e reclamações",
+          "en": "Nonconformity, incident and complaint register"
+        },
+        {
+          "pt": "Análises de causa e planos CAPA",
+          "en": "Root-cause analyses and CAPA plans"
+        },
+        {
+          "pt": "Tendências de KPI e evidência de eficácia após implementação",
+          "en": "KPI trends and post-implementation effectiveness evidence"
+        }
+      ],
+      "guideline": {
+        "pt": "Registar facto e requisito afectado, contenção, impacto, causa, acção, responsável, prazo, verificação e lição aprendida; não encerrar sem evidência de eficácia.",
+        "en": "Record fact and affected requirement, containment, impact, cause, action, owner, deadline, verification and lesson learned; do not close without effectiveness evidence."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "manter-inventario-activos-fluxos",
+      "clause": "8 — Operação / informação para controlo",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Manter inventário ambiental de activos e fluxos",
+        "en": "Maintain an environmental inventory of assets and flows"
+      },
+      "overview": {
+        "pt": "Manter uma base de referência dos equipamentos, substâncias, pontos de emissão/descarga, contadores, resíduos e consumos relevantes para o controlo operacional.",
+        "en": "Maintain a reference base of equipment, substances, emission/discharge points, meters, waste streams and relevant consumption for operational control."
+      },
+      "evidence": [
+        {
+          "pt": "Inventário de equipamentos, refrigerantes, combustíveis e químicos",
+          "en": "Inventory of equipment, refrigerants, fuels and chemicals"
+        },
+        {
+          "pt": "Balanços de energia, água, materiais e resíduos",
+          "en": "Energy, water, material and waste balances"
+        },
+        {
+          "pt": "Registos de manutenção, fugas, substituições e desactivação",
+          "en": "Maintenance, leak, replacement and decommissioning records"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir identificador de activo, localização, capacidade, fluido/material, risco, requisito legal, contador associado, responsável, estado e histórico de alterações; reconciliar com as-built e CMMS.",
+        "en": "Define asset ID, location, capacity, fluid/material, risk, legal requirement, linked meter, owner, status and change history; reconcile with as-built records and CMMS."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    }
+  ]
+}

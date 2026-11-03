@@ -498,6 +498,20 @@
       "when": 1793103595790,
       "tag": "0070_overrated_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "5",
+      "when": 1793720104640,
+      "tag": "0071_condemned_falcon",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "5",
+      "when": 1793720844065,
+      "tag": "0072_standards_register",
+      "breakpoints": true
     }
   ]
 }

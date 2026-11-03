@@ -66,6 +66,7 @@ const projectMenuItems = [
   { icon: BarChart3, label: "KPI's", path: "/kpi" },
   { icon: BookOpen, label: "Documentação", path: "/documentacao" },
   { icon: Shield, label: "LEED", path: "/leed" },
+  { icon: ClipboardList, label: "Standards", path: "/standards" },
 ];
 
 // Menu items for operation-only projects (no construction workflow)
@@ -78,6 +79,7 @@ const operationProjectMenuItems = [
   { icon: Layers, label: "Fases", path: "/fases" },
   { icon: FileBarChart, label: "Certificações", path: "/certificacoes" },
   { icon: BookOpen, label: "Documentação", path: "/documentacao" },
+  { icon: ClipboardList, label: "Standards", path: "/standards" },
 ];
 
 // Menu items for "Todos os Projetos" view
@@ -89,6 +91,7 @@ const allProjectsMenuItems = [
   { icon: GitBranch, label: "Timeline", path: "/timeline" },
   { icon: FileBarChart, label: "RDCD", path: "/rdcd" },
   { icon: Heart, label: "GAMMA", path: "/gamma" },
+  { icon: ClipboardList, label: "Standards", path: "/standards" },
 ];
 
 const adminMenuItems = [
@@ -225,7 +228,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
   const activeMenuItem = allItems.find((item) => location.startsWith(item.path));
   const navigationGroups = [
     { label: t("Visão"), items: allItems.filter(item => ["Bem-vindo", "Dashboard", "Dashboard Parceiros"].includes(item.label)) },
-    { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "RDCD", "Fases", "Certificações", "LEED", "Standard"].includes(item.label)) },
+    { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "RDCD", "Fases", "Certificações", "LEED", "Standards"].includes(item.label)) },
     { label: t("Desempenho e Monitorização Ambiental"), items: allItems.filter(item => ["Operação", "Gestão de Resíduos", "MIRR", "KPI's"].includes(item.label)) },
     { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "GAMMA", "Pedidos EEP", "Administração"].includes(item.label)) },
   ].filter(group => group.items.length > 0);

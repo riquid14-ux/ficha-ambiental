@@ -1395,3 +1395,83 @@ export const leedTasks = mysqlTable("leed_tasks", {
 }));
 export type LeedTask = typeof leedTasks.$inferSelect;
 export type InsertLeedTask = typeof leedTasks.$inferInsert;
+
+// ─── Standards preparation workspace (original guides, not certification) ──────
+// Only checklist/review metadata and external references live here. Documents
+// remain in their source systems; analysis text and PDF bytes are never stored.
+export const standardsAssessments = mysqlTable("standards_assessments", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  standardId: varchar("standardId", { length: 80 }).notNull(),
+  requirementId: varchar("requirementId", { length: 120 }).notNull(),
+  status: mysqlEnum("status", ["not_started", "in_progress", "under_review", "verified", "not_applicable"]).default("not_started").notNull(),
+  checkedEvidenceJson: text("checkedEvidenceJson"),
+  evidenceIdsJson: text("evidenceIdsJson"),
+  notes: text("notes"),
+  gap: text("gap"),
+  responsible: varchar("responsible", { length: 255 }),
+  dueAt: bigint("dueAt", { mode: "number" }),
+  justification: text("justification"),
+  reviewedBy: int("reviewedBy"),
+  reviewedAt: bigint("reviewedAt", { mode: "number" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  projectRequirementUnique: uniqueIndex("standards_assessments_project_requirement_uq").on(table.projectId, table.standardId, table.requirementId),
+  projectStatusIdx: index("standards_assessments_project_status_idx").on(table.projectId, table.status),
+}));
+export type StandardsAssessmentRow = typeof standardsAssessments.$inferSelect;
+export type InsertStandardsAssessment = typeof standardsAssessments.$inferInsert;
+
+export const standardsEvidence = mysqlTable("standards_evidence", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  familyKey: mysqlEnum("familyKey", ["context", "leadership", "risk", "objectives", "competence", "communication", "document-control", "operational-control", "procurement", "monitoring", "audit", "management-review", "improvement", "compliance", "emergency", "technical-design", "inventory"]).notNull(),
+  sourceUrl: text("sourceUrl").notNull(),
+  sourceSystem: varchar("sourceSystem", { length: 120 }).notNull(),
+  version: varchar("version", { length: 120 }),
+  owner: varchar("owner", { length: 255 }),
+  validUntil: bigint("validUntil", { mode: "number" }),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  projectFamilyIdx: index("standards_evidence_project_family_idx").on(table.projectId, table.familyKey),
+}));
+export type StandardsEvidenceRow = typeof standardsEvidence.$inferSelect;
+export type InsertStandardsEvidence = typeof standardsEvidence.$inferInsert;
+
+// ─── Manual planning, permits, obligations, grid and regulatory register ───────
+// Dossiers are curated dated references, not continuous monitoring. Linked ISO
+// IDs are metadata only and never change ISO assessment status or progress.
+import { double } from "drizzle-orm/mysql-core";
+export const standardsRegister = mysqlTable("standards_register", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  kind: mysqlEnum("kind", ["planning", "permit", "obligation", "grid", "radar"]).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  status: mysqlEnum("status", ["planned", "in_progress", "under_review", "confirmed", "not_applicable"]).default("planned").notNull(),
+  jurisdiction: mysqlEnum("jurisdiction", ["PT", "EU", "UK"]).notNull(),
+  authority: varchar("authority", { length: 255 }),
+  legalReference: varchar("legalReference", { length: 1000 }),
+  sourceUrl: text("sourceUrl"),
+  dossierId: varchar("dossierId", { length: 120 }),
+  linkedIsoIdsJson: text("linkedIsoIdsJson"),
+  responsible: varchar("responsible", { length: 255 }),
+  dueAt: bigint("dueAt", { mode: "number" }),
+  nextReviewAt: bigint("nextReviewAt", { mode: "number" }),
+  decision: text("decision"),
+  notes: text("notes"),
+  capacityMw: double("capacityMw"),
+  capacityKind: mysqlEnum("capacityKind", ["none", "requested", "confirmed"]).default("none").notNull(),
+  createdBy: int("createdBy").notNull(),
+  reviewedBy: int("reviewedBy"),
+  reviewedAt: bigint("reviewedAt", { mode: "number" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  projectKindIdx: index("standards_register_project_kind_idx").on(table.projectId, table.kind),
+}));
+export type StandardsRegisterRow = typeof standardsRegister.$inferSelect;
+export type InsertStandardsRegister = typeof standardsRegister.$inferInsert;

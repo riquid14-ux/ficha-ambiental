@@ -1,0 +1,504 @@
+{
+  "id": "iso-14064",
+  "code": "ISO 14064-1",
+  "edition": "ISO 14064-1:2018",
+  "title": {
+    "pt": "Gases com efeito de estufa — Parte 1: Especificação com orientação ao nível da organização para quantificação e comunicação de emissões e remoções de gases com efeito de estufa",
+    "en": "Greenhouse gases — Part 1: Specification with guidance at the organization level for quantification and reporting of greenhouse gas emissions and removals"
+  },
+  "domain": {
+    "pt": "Inventário organizacional de gases com efeito de estufa, quantificação, comunicação e preparação para verificação",
+    "en": "Organizational greenhouse-gas inventories, quantification, reporting and preparation for verification"
+  },
+  "kind": "verification",
+  "summary": {
+    "pt": "A ISO 14064-1:2018 estabelece princípios e requisitos, com orientação, para conceber, desenvolver, gerir, comunicar e preparar a verificação de um inventário organizacional de gases com efeito de estufa. Para o projeto do centro de dados STAND Start Campus, deve ser aplicada à organização e às suas fronteiras operacionais relevantes, incluindo construção, comissionamento e operação. Não é uma certificação de sistema de gestão: a verificação de uma declaração de GEE é uma atividade de terceira parte distinta e deve ser contratada conforme necessário.",
+    "en": "ISO 14064-1:2018 specifies principles and requirements, with guidance, to design, develop, manage, report and prepare verification of an organizational greenhouse-gas inventory. For the STAND Start Campus data-centre project, apply it to the organization and relevant operational boundaries, including construction, commissioning and operation. It is not a management-system certification: verification of a GHG statement is a separate third-party activity and should be commissioned as needed."
+  },
+  "scopeNote": {
+    "pt": "Checklist original e prático, não exaustivo e não substitui a norma adquirida, requisitos legais, regras do programa de GEE ou critérios acordados com o verificador. Fixar por escrito o ano de referência, limites organizacionais e operacionais, tratamento de eletricidade adquirida, refrigerantes, geradores, veículos, obras e dados de fornecedores. A ISO 14064-1 é programa-neutra; requisitos adicionais de um programa aplicável continuam a ser necessários. Orientação para uso no projeto, não promessa de conformidade ou certificação independente.",
+    "en": "Original practical checklist, not exhaustive and not a substitute for the purchased standard, legal requirements, GHG-program rules or criteria agreed with the verifier. Record the base year, organizational and operational boundaries, and treatment of purchased electricity, refrigerants, generators, vehicles, construction and supplier data. ISO 14064-1 is programme-neutral; additional requirements of an applicable programme still apply. Guidance for project use, not a promise of conformity or independent certification."
+  },
+  "sources": [
+    {
+      "title": "ISO 14064-1:2018 — official ISO catalogue page; published Edition 2, current after 2024 confirmation",
+      "url": "https://www.iso.org/standard/66453.html"
+    },
+    {
+      "title": "ISO/TC 207/SC 7 — ISO 14064-1:2018 under revision; revision status is not a published replacement",
+      "url": "https://committee.iso.org/sites/tc207sc7/home/projects/ongoing/under-revision.html"
+    },
+    {
+      "title": "ISO Online Browsing Platform — ISO 14064-1 preview entry",
+      "url": "https://www.iso.org/obp/ui#iso:std:iso:14064:-1:en"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "define-purpose-and-boundaries",
+      "clause": "Secções 4–5 (princípios, limites e inventário)",
+      "familyKey": "context",
+      "title": {
+        "pt": "Definir finalidade, ano de referência e fronteiras",
+        "en": "Define purpose, base year and boundaries"
+      },
+      "overview": {
+        "pt": "Estabelecer por que razão o inventário é preparado e quais entidades, ativos, fases e fontes do campus ficam dentro ou fora do inventário.",
+        "en": "Establish why the inventory is prepared and which entities, assets, phases and campus sources are inside or outside the inventory."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração de finalidade e utilizadores previstos",
+          "en": "Purpose statement and intended users"
+        },
+        {
+          "pt": "Memorando de fronteiras organizacionais e operacionais",
+          "en": "Organizational and operational boundary memorandum"
+        },
+        {
+          "pt": "Lista de ativos, fases e exclusões justificadas",
+          "en": "Asset, phase and justified-exclusion register"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir com secções Objetivo, Entidade responsável, Ano de referência, Limites, Exclusões e Aprovação; anexar planta/diagrama do campus e identificar a regra usada para cada decisão.",
+        "en": "Write sections for Purpose, Accountable entity, Base year, Boundaries, Exclusions and Approval; attach a campus plan/diagram and identify the rule used for each decision."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "identify-ghg-sources-sinks",
+      "clause": "Secções 5–6 (fontes, sumidouros e reservatórios)",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Mapear fontes, sumidouros e reservatórios de GEE",
+        "en": "Map GHG sources, sinks and reservoirs"
+      },
+      "overview": {
+        "pt": "Construir um mapa completo de fontes relevantes do centro de dados durante obra, comissionamento e operação.",
+        "en": "Build a complete map of relevant data-centre sources during construction, commissioning and operation."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de fontes por sistema e fase",
+          "en": "Source register by system and phase"
+        },
+        {
+          "pt": "Diagramas de processo e unifilares anotados",
+          "en": "Annotated process and single-line diagrams"
+        },
+        {
+          "pt": "Triagem documentada de fontes não materiais",
+          "en": "Documented screening of non-material sources"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar uma tabela Fonte–Gás–Fase–Dados–Responsável–Método–Exclusão; incluir eletricidade importada, combustíveis, refrigerantes, fugas, transporte, geradores de ensaio e emissões incorporadas apenas se o limite escolhido as abranger.",
+        "en": "Use a Source–Gas–Phase–Data–Owner–Method–Exclusion table; include imported electricity, fuels, refrigerants, leaks, transport and generator testing, and embodied emissions only if the chosen boundary covers them."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "select-quantification-methods",
+      "clause": "Secções 5–6 (quantificação)",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Fixar métodos de quantificação e fatores",
+        "en": "Set quantification methods and factors"
+      },
+      "overview": {
+        "pt": "Escolher métodos consistentes, reproduzíveis e adequados à qualidade disponível para cada fonte.",
+        "en": "Choose consistent, reproducible methods suited to the available data quality for each source."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz fonte–fórmula–unidade–fator de emissão",
+          "en": "Source–formula–unit–emission-factor matrix"
+        },
+        {
+          "pt": "Biblioteca controlada de fatores e versões",
+          "en": "Controlled factor library and versions"
+        },
+        {
+          "pt": "Exemplos de cálculo reproduzíveis",
+          "en": "Reproducible calculation examples"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada fonte, escrever Dados de atividade, Conversões, Fator, Potencial de aquecimento global quando aplicável, Fórmula, Arredondamento e Justificação; registar origem, região, período e versão do fator.",
+        "en": "For each source, write Activity data, Conversions, Factor, Global-warming potential where applicable, Formula, Rounding and Rationale; record factor source, geography, period and version."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "data-quality-and-uncertainty",
+      "clause": "Secções 5–6 (qualidade, incerteza e materialidade)",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Controlar qualidade, incerteza e lacunas de dados",
+        "en": "Control data quality, uncertainty and gaps"
+      },
+      "overview": {
+        "pt": "Avaliar a robustez dos dados e tornar visíveis estimativas, lacunas, alterações e fontes de incerteza.",
+        "en": "Assess data robustness and make estimates, gaps, changes and uncertainty sources visible."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de qualidade de dados e classificação de fontes",
+          "en": "Data-quality plan and source classification"
+        },
+        {
+          "pt": "Registo de estimativas, lacunas e substituições",
+          "en": "Estimate, gap and substitution log"
+        },
+        {
+          "pt": "Avaliação de incerteza e análise de sensibilidade",
+          "en": "Uncertainty assessment and sensitivity analysis"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever critérios de exatidão, completude, consistência, rastreabilidade e pontualidade; explicar cada estimativa, o motivo, o cálculo, o impacto e a ação para a substituir por medição.",
+        "en": "Write criteria for accuracy, completeness, consistency, traceability and timeliness; explain every estimate, its reason, calculation, impact and action to replace it with measurement."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "metering-and-calibration",
+      "clause": "Secções 5–6 (dados e monitorização)",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Assegurar medição, calibração e continuidade",
+        "en": "Ensure measurement, calibration and continuity"
+      },
+      "overview": {
+        "pt": "Projetar a recolha de dados para que contadores, BMS/DCIM e registos de abastecimento suportem o inventário ao longo do ciclo de vida.",
+        "en": "Design data collection so meters, BMS/DCIM and delivery records support the inventory throughout the life cycle."
+      },
+      "evidence": [
+        {
+          "pt": "Lista de contadores, localização, grandeza e proprietário",
+          "en": "Meter list with location, quantity and owner"
+        },
+        {
+          "pt": "Certificados de calibração e verificações de plausibilidade",
+          "en": "Calibration certificates and plausibility checks"
+        },
+        {
+          "pt": "Procedimento de leitura, exportação e retenção",
+          "en": "Reading, export and retention procedure"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por Medidor, Fonte, Frequência, Unidade, Tolerância, Calibração, Backup e Revisão; definir reconciliação mensal entre medição, faturas, SCADA/BMS e contabilidade de combustível.",
+        "en": "Organize by Meter, Source, Frequency, Unit, Tolerance, Calibration, Backup and Review; define monthly reconciliation between meters, invoices, SCADA/BMS and fuel accounting."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "construction-and-supplier-data",
+      "clause": "Secções 5–6 (limites e dados de atividade)",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Contratar e controlar dados de empreiteiros e fornecedores",
+        "en": "Contract and control contractor and supplier data"
+      },
+      "overview": {
+        "pt": "Incluir nos contratos os dados necessários para construção, transporte, resíduos, equipamentos temporários e comissionamento, quando abrangidos.",
+        "en": "Include data needed for construction, transport, waste, temporary equipment and commissioning in contracts where covered."
+      },
+      "evidence": [
+        {
+          "pt": "Cláusulas de dados de GEE em contratos e encomendas",
+          "en": "GHG-data clauses in contracts and purchase orders"
+        },
+        {
+          "pt": "Declarações de fornecedores e guias de transporte",
+          "en": "Supplier declarations and transport records"
+        },
+        {
+          "pt": "Registos de combustível, resíduos e equipamentos temporários",
+          "en": "Fuel, waste and temporary-equipment records"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar no contrato Definição do dado, Unidade, Período, Fonte primária, Fator aplicável, Evidência, Prazo, Responsável e tratamento de ausência; separar dados medidos de valores declarados.",
+        "en": "Specify in the contract Data definition, Unit, Period, Primary source, Applicable factor, Evidence, Due date, Owner and missing-data treatment; separate measured from declared values."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "energy-and-refrigerants-design",
+      "clause": "Secções 5–6 (fontes significativas)",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Conceber controlos para energia, combustíveis e refrigerantes",
+        "en": "Design controls for energy, fuels and refrigerants"
+      },
+      "overview": {
+        "pt": "Transformar as principais fontes do centro de dados em pontos de medição e controlo desde o projeto.",
+        "en": "Turn the data centre's main sources into measurement and control points from design onward."
+      },
+      "evidence": [
+        {
+          "pt": "Balanço energético por edifício, carga e sistema",
+          "en": "Energy balance by building, load and system"
+        },
+        {
+          "pt": "Inventário de refrigerantes e registos de carga/recuperação",
+          "en": "Refrigerant inventory and charge/recovery records"
+        },
+        {
+          "pt": "Plano de ensaio de geradores e combustível",
+          "en": "Generator testing and fuel plan"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever uma ficha por sistema com fonte, limite, medição, setpoint operacional, frequência, alarme, responsável e ação perante desvio; distinguir consumo operacional de ensaios e fugas.",
+        "en": "Write one sheet per system with source, boundary, measurement, operating setpoint, frequency, alarm, owner and deviation action; distinguish operational consumption from testing and leaks."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "base-year-and-recalculation",
+      "clause": "Secções 5–6 (ano de referência e consistência)",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Estabelecer ano de referência e regras de recálculo",
+        "en": "Establish base year and recalculation rules"
+      },
+      "overview": {
+        "pt": "Permitir comparações válidas quando mudam fronteiras, dados, fatores, ativos ou metodologia.",
+        "en": "Enable valid comparisons when boundaries, data, factors, assets or methodology change."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração aprovada do ano de referência",
+          "en": "Approved base-year statement"
+        },
+        {
+          "pt": "Registo de alterações de fronteira e metodologia",
+          "en": "Boundary and methodology change log"
+        },
+        {
+          "pt": "Cálculo de recálculo e versão publicada",
+          "en": "Recalculation and published-version record"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir em secções separadas Seleção, Dados históricos, Gatilhos de recálculo, Método, Aprovação e Comunicação; preservar a série original e a série recalculada com referência cruzada.",
+        "en": "Define separate sections for Selection, Historical data, Recalculation triggers, Method, Approval and Reporting; preserve original and recalculated series with cross-references."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "objectives-and-reduction-actions",
+      "clause": "Secções 4–6 (gestão e desempenho do inventário)",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Ligar o inventário a objetivos e ações de redução",
+        "en": "Link the inventory to objectives and reduction actions"
+      },
+      "overview": {
+        "pt": "Usar o inventário como base para metas, eficiência, energia renovável, refrigerantes de menor impacto e decisões de capacidade.",
+        "en": "Use the inventory as a basis for targets, efficiency, renewable energy, lower-impact refrigerants and capacity decisions."
+      },
+      "evidence": [
+        {
+          "pt": "Objetivos aprovados com indicador, base e prazo",
+          "en": "Approved targets with indicator, baseline and deadline"
+        },
+        {
+          "pt": "Plano de ações com custo, proprietário e benefício esperado",
+          "en": "Action plan with cost, owner and expected benefit"
+        },
+        {
+          "pt": "Registo de benefícios e pressupostos",
+          "en": "Benefits and assumptions register"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada objetivo escrever Base, Limite, Métrica, Meta, Prazo, Responsável, Recursos, Risco, Método de verificação e regra para evitar dupla contagem; não apresentar redução estimada como redução realizada sem evidência.",
+        "en": "For each target write Baseline, Boundary, Metric, Target, Deadline, Owner, Resources, Risk, Verification method and double-counting rule; do not present an estimated reduction as achieved without evidence."
+      },
+      "priority": "medium",
+      "phase": "strategy"
+    },
+    {
+      "id": "competence-and-roles",
+      "clause": "Secções 4–6 (responsabilidades e competência)",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Atribuir competência, responsabilidades e independência",
+        "en": "Assign competence, responsibilities and independence"
+      },
+      "overview": {
+        "pt": "Garantir que projeto, obra, operações, energia, compras, dados e revisão sabem o que devem fornecer e verificar.",
+        "en": "Ensure design, construction, operations, energy, procurement, data and review teams know what they must provide and check."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz RACI do inventário",
+          "en": "Inventory RACI matrix"
+        },
+        {
+          "pt": "Registos de competência e formação",
+          "en": "Competence and training records"
+        },
+        {
+          "pt": "Declarações de conflito e independência da revisão",
+          "en": "Conflict and review-independence declarations"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever função, competência mínima, autoridade de aprovação, substituto, interfaces e independência; incluir empreiteiros críticos e explicar como se avalia a informação recebida.",
+        "en": "Describe role, minimum competence, approval authority, backup, interfaces and independence; include critical contractors and explain how received information is evaluated."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "document-control-and-traceability",
+      "clause": "Secções 4–6 (informação documentada e rastreabilidade)",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlar versões, aprovações e rastreabilidade",
+        "en": "Control versions, approvals and traceability"
+      },
+      "overview": {
+        "pt": "Manter uma cadeia auditável desde a leitura ou fatura até ao número comunicado.",
+        "en": "Maintain an auditable chain from meter reading or invoice to the reported number."
+      },
+      "evidence": [
+        {
+          "pt": "Índice mestre de documentos e registos",
+          "en": "Master document and records index"
+        },
+        {
+          "pt": "Histórico de versões, revisão e aprovação",
+          "en": "Version, review and approval history"
+        },
+        {
+          "pt": "Trilha de dados e cálculos",
+          "en": "Data and calculation trail"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir Identificador, Proprietário, Fonte, Versão, Estado, Retenção, Acesso e aprovação; ligar cada total à fonte, fórmula, fator, transformação e revisor.",
+        "en": "Define Identifier, Owner, Source, Version, Status, Retention, Access and approval; link every total to source, formula, factor, transformation and reviewer."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "reporting-and-communication",
+      "clause": "Secções 6–7 (comunicação e relatório)",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Preparar declaração e comunicação transparente",
+        "en": "Prepare a transparent statement and report"
+      },
+      "overview": {
+        "pt": "Comunicar resultados, limites, métodos, exclusões, incerteza, alterações e nível de garantia sem sugerir mais do que foi verificado.",
+        "en": "Report results, boundaries, methods, exclusions, uncertainty, changes and assurance level without implying more than was verified."
+      },
+      "evidence": [
+        {
+          "pt": "Relatório de inventário e declaração de GEE",
+          "en": "Inventory report and GHG statement"
+        },
+        {
+          "pt": "Tabela de emissões por gás, fonte, local e período",
+          "en": "Emissions table by gas, source, site and period"
+        },
+        {
+          "pt": "Registo de comunicações e aprovações externas",
+          "en": "External communication and approval log"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar secções Objetivo, Entidade, Período, Limites, Métodos, Resultados, Incerteza, Exclusões, Comparativos, Alterações, Limitações e Declaração sobre verificação; identificar claramente dados estimados.",
+        "en": "Use sections for Purpose, Entity, Period, Boundaries, Methods, Results, Uncertainty, Exclusions, Comparatives, Changes, Limitations and Verification statement; clearly identify estimated data."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "internal-review-and-verification-readiness",
+      "clause": "Secções 6–7 (revisão, verificação e declaração)",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Executar revisão interna e preparar verificação",
+        "en": "Perform internal review and prepare for verification"
+      },
+      "overview": {
+        "pt": "Testar completude, exatidão, consistência e rastreabilidade antes de entregar a declaração a um verificador competente.",
+        "en": "Test completeness, accuracy, consistency and traceability before submitting the statement to a competent verifier."
+      },
+      "evidence": [
+        {
+          "pt": "Plano e lista de testes internos",
+          "en": "Internal test plan and checklist"
+        },
+        {
+          "pt": "Amostras de reconciliação e reexecução de cálculos",
+          "en": "Reconciliation samples and calculation re-performance"
+        },
+        {
+          "pt": "Pacote de evidências indexado para verificação",
+          "en": "Indexed verification evidence pack"
+        },
+        {
+          "pt": "Registo de constatações e respostas",
+          "en": "Findings and responses log"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar por Critério, Teste, Amostra, Evidência, Resultado, Constatação, Correção, Responsável e Data; declarar o alcance pedido ao verificador e separar revisão interna de verificação independente.",
+        "en": "Structure by Criterion, Test, Sample, Evidence, Result, Finding, Correction, Owner and Date; state the scope requested from the verifier and separate internal review from independent verification."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "corrective-actions-and-improvement",
+      "clause": "Secções 4–7 (melhoria e alterações)",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Fechar não conformidades e melhorar o ciclo seguinte",
+        "en": "Close findings and improve the next cycle"
+      },
+      "overview": {
+        "pt": "Converter erros, limitações e observações da revisão em ações com causa, prazo e verificação de eficácia.",
+        "en": "Turn errors, limitations and review observations into actions with cause, deadline and effectiveness check."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de não conformidades e causas",
+          "en": "Nonconformity and root-cause register"
+        },
+        {
+          "pt": "Plano de ação corretiva com prazos",
+          "en": "Corrective-action plan with deadlines"
+        },
+        {
+          "pt": "Verificação de eficácia e lições aprendidas",
+          "en": "Effectiveness check and lessons learned"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada item escrever Constatação, Impacto no inventário, Causa, Correção imediata, Ação preventiva, Dono, Prazo, Evidência de fecho e teste de eficácia; atualizar procedimentos e formação quando necessário.",
+        "en": "For each item write Finding, Inventory impact, Cause, Immediate correction, Preventive action, Owner, Deadline, Closure evidence and effectiveness test; update procedures and training where needed."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    }
+  ]
+}

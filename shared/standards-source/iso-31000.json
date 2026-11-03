@@ -1,0 +1,533 @@
+{
+  "id": "iso-31000",
+  "code": "ISO 31000",
+  "edition": "ISO 31000:2018",
+  "title": {
+    "pt": "Gestão do risco — Linhas de orientação",
+    "en": "Risk management — Guidelines"
+  },
+  "domain": {
+    "pt": "Gestão do risco organizacional aplicada ao ciclo de vida de um centro de dados",
+    "en": "Organizational risk management applied to a data centre life cycle"
+  },
+  "kind": "guidance",
+  "summary": {
+    "pt": "Orientação para integrar princípios, enquadramento e processo de gestão do risco na governação, estratégia, planeamento, decisões e operações. Para um projecto de centro de dados, apoia a identificação, análise, avaliação, tratamento, monitorização, comunicação e melhoria dos riscos de concepção, construção, disponibilidade, segurança, ambiente, cadeia de fornecimento e continuidade. Não é uma norma de requisitos de sistema de gestão e não permite certificação independente ISO 31000.",
+    "en": "Guidance for integrating risk-management principles, framework and process into governance, strategy, planning, decisions and operations. For a data centre project, it supports identification, analysis, evaluation, treatment, monitoring, communication and improvement of design, construction, availability, security, environmental, supply-chain and continuity risks. It is not a management-system requirements standard and does not enable independent ISO 31000 certification."
+  },
+  "scopeNote": {
+    "pt": "Aplicar de forma proporcional e adaptada ao contexto do campus STAND Start, desde a estratégia e concepção até à construção, comissionamento e operação. Definir critérios de risco, responsabilidades, apetite/tolerância e interfaces entre proprietário, projectistas, empreiteiros, operadores, fornecedores e autoridades. Usar registos e decisões do projecto como evidência prática, sem reproduzir texto normativo nem alegar cobertura exaustiva.",
+    "en": "Apply proportionately and contextually to the STAND Start campus from strategy and design through construction, commissioning and operation. Define risk criteria, responsibilities, appetite/tolerance and interfaces among owner, designers, contractors, operators, suppliers and authorities. Use project records and decisions as practical evidence, without reproducing normative text or claiming exhaustive coverage."
+  },
+  "sources": [
+    {
+      "title": "ISO 31000:2018 — Risk management — Guidelines (official ISO catalogue record)",
+      "url": "https://www.iso.org/standard/31000"
+    },
+    {
+      "title": "ISO/TC 262 — ISO 31000:2018 Risk management — Principles and Guidelines",
+      "url": "https://committee.iso.org/sites/tc262/home/projects/published/iso-31000-2018-risk-management.html"
+    },
+    {
+      "title": "ISO/TC 262 — ISO 31000 Risk Management Standard: Time for an Update?",
+      "url": "https://committee.iso.org/sites/tc262/home/news/content-left-area/news-and-events-within-iso-tc-26/iso-31000-risk-management-stan-2.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-boundaries-and-stakeholders",
+      "clause": "5.4 Context and 5.4.2 Stakeholders (broad section)",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, âmbito e partes interessadas",
+        "en": "Context, scope and stakeholders"
+      },
+      "overview": {
+        "pt": "Estabelecer o contexto externo e interno, fronteiras do campus e interfaces que condicionam o risco.",
+        "en": "Establish the external and internal context, campus boundaries and interfaces that shape risk."
+      },
+      "evidence": [
+        {
+          "pt": "Memória de contexto e pressupostos do projecto",
+          "en": "Project context and assumptions memorandum"
+        },
+        {
+          "pt": "Mapa de partes interessadas, interfaces e requisitos",
+          "en": "Stakeholder, interface and requirement map"
+        },
+        {
+          "pt": "Registo de obrigações legais, licenças e compromissos",
+          "en": "Register of legal obligations, permits and commitments"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever com secções para objectivo, fronteiras, activos/processos, partes interessadas, pressupostos, interfaces e revisão prevista; ligar cada requisito crítico ao responsável e à evidência.",
+        "en": "Write sections for purpose, boundaries, assets/processes, stakeholders, assumptions, interfaces and review date; link each critical requirement to an owner and evidence."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-and-accountability",
+      "clause": "5.2 Leadership and commitment; 5.3 roles, authority and responsibility (broad section)",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, mandato e responsabilidades",
+        "en": "Leadership, mandate and responsibilities"
+      },
+      "overview": {
+        "pt": "Demonstrar patrocínio, integração na governação e autoridade para decidir e aceitar riscos.",
+        "en": "Demonstrate sponsorship, governance integration and authority to decide on and accept risks."
+      },
+      "evidence": [
+        {
+          "pt": "Política ou declaração de gestão do risco aprovada",
+          "en": "Approved risk-management policy or statement"
+        },
+        {
+          "pt": "Matriz RACI do proprietário, projecto, obra e operação",
+          "en": "RACI matrix for owner, design, construction and operations"
+        },
+        {
+          "pt": "Actas de comités com decisões e aceitação de risco",
+          "en": "Committee minutes with decisions and risk acceptance"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar por compromisso, autoridade, escalamento, independência de revisão e recursos; indicar quem pode aceitar risco residual e em que limiar.",
+        "en": "Structure by commitment, authority, escalation, review independence and resources; state who may accept residual risk and at what threshold."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "risk-principles-and-integration",
+      "clause": "4 Principles and 5 Framework (broad section)",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Princípios e integração da gestão do risco",
+        "en": "Risk principles and integration"
+      },
+      "overview": {
+        "pt": "Integrar o risco na tomada de decisão, criação/protecção de valor, cultura e processos do projecto.",
+        "en": "Integrate risk into decision-making, value creation/protection, culture and project processes."
+      },
+      "evidence": [
+        {
+          "pt": "Plano ou estratégia de gestão do risco",
+          "en": "Risk-management plan or strategy"
+        },
+        {
+          "pt": "Registo de decisões de investimento e alterações baseado no risco",
+          "en": "Risk-based investment and change decision log"
+        },
+        {
+          "pt": "Calendário de workshops e pontos de integração com projecto e obra",
+          "en": "Workshop calendar and integration points with design and construction"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir propósito, princípios adoptados, pontos de decisão, entradas/saídas, critérios de escalamento e ligação a qualidade, ambiente, segurança, continuidade e segurança da informação.",
+        "en": "Include purpose, adopted principles, decision points, inputs/outputs, escalation criteria and links to quality, environment, safety, continuity and information security."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "risk-criteria-and-assessment",
+      "clause": "6.3 Scope, context and criteria; 6.4 Risk assessment (broad section)",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Critérios, identificação e avaliação do risco",
+        "en": "Criteria, identification and risk assessment"
+      },
+      "overview": {
+        "pt": "Definir uma abordagem consistente para identificar causas, eventos, consequências, controlos e incerteza; analisar e avaliar o risco.",
+        "en": "Define a consistent approach to identify causes, events, consequences, controls and uncertainty, then analyse and evaluate risk."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia e matriz de probabilidade/consequência",
+          "en": "Methodology and likelihood/consequence matrix"
+        },
+        {
+          "pt": "Registo de riscos com causas, eventos, impactos, controlos e risco residual",
+          "en": "Risk register with causes, events, impacts, controls and residual risk"
+        },
+        {
+          "pt": "Relatórios de workshops HAZID/FMEA ou equivalentes",
+          "en": "HAZID/FMEA or equivalent workshop reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir escalas, unidades, horizontes, incerteza, critérios de aceitabilidade e gatilhos; exigir campos separados para risco inerente, controlos, risco residual e proprietário.",
+        "en": "Define scales, units, horizons, uncertainty, acceptability criteria and triggers; require separate fields for inherent risk, controls, residual risk and owner."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "risk-treatment-and-objectives",
+      "clause": "6.5 Risk treatment; 6.6 Monitoring and review; 6.7 Recording and reporting (broad section)",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Tratamento, objectivos e risco residual",
+        "en": "Treatment, objectives and residual risk"
+      },
+      "overview": {
+        "pt": "Seleccionar respostas proporcionais e transformar decisões em acções, requisitos, controlos e metas verificáveis.",
+        "en": "Select proportionate responses and turn decisions into actions, requirements, controls and verifiable targets."
+      },
+      "evidence": [
+        {
+          "pt": "Planos de tratamento com prazo, custo, responsável e estado",
+          "en": "Treatment plans with due date, cost, owner and status"
+        },
+        {
+          "pt": "Registo de aceitação de risco residual e desvios",
+          "en": "Residual-risk acceptance and deviation register"
+        },
+        {
+          "pt": "Objectivos/KPIs ligados a disponibilidade, energia, segurança e prazo",
+          "en": "Objectives/KPIs linked to availability, energy, security and schedule"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada risco, escrever opção escolhida, justificação, acção, requisito de aceitação, responsável, prazo, indicador, risco residual e aprovação.",
+        "en": "For each risk, write the selected option, rationale, action, acceptance requirement, owner, due date, indicator, residual risk and approval."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "competence-and-human-factors",
+      "clause": "5.3 roles and 5.4 human and cultural factors (broad section)",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, factores humanos e cultura",
+        "en": "Competence, human factors and culture"
+      },
+      "overview": {
+        "pt": "Assegurar competência para avaliar e controlar riscos e considerar erro humano, carga de trabalho e cultura operacional.",
+        "en": "Ensure competence to assess and control risk, while considering human error, workload and operational culture."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências e qualificações por função crítica",
+          "en": "Competence and qualification matrix for critical roles"
+        },
+        {
+          "pt": "Planos e registos de formação, exercícios e autorização",
+          "en": "Training, exercise and authorization plans and records"
+        },
+        {
+          "pt": "Avaliações de factores humanos em procedimentos e interfaces",
+          "en": "Human-factors assessments of procedures and interfaces"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar competência requerida, evidência, validade e lacuna; descrever cenários de erro, barreiras, supervisão, fadiga e aprendizagem após incidentes.",
+        "en": "Separate required competence, evidence, validity and gap; describe error scenarios, barriers, supervision, fatigue and learning after incidents."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "communication-and-consultation",
+      "clause": "6.2 Communication and consultation (broad section)",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação e consulta",
+        "en": "Communication and consultation"
+      },
+      "overview": {
+        "pt": "Criar fluxos de informação adequados ao público, ao momento e à sensibilidade do risco.",
+        "en": "Create information flows appropriate to audience, timing and risk sensitivity."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicação e consulta por fase",
+          "en": "Phase-based communication and consultation plan"
+        },
+        {
+          "pt": "Registos de workshops, comentários e respostas",
+          "en": "Workshop, comment and response records"
+        },
+        {
+          "pt": "Matriz de distribuição e classificação de informação",
+          "en": "Information distribution and classification matrix"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir público, mensagem, canal, frequência, classificação, responsável e prova de recepção; registar como o feedback alterou critérios ou tratamento.",
+        "en": "Define audience, message, channel, frequency, classification, owner and receipt evidence; record how feedback changed criteria or treatment."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "documented-information-and-traceability",
+      "clause": "5.7 Recording and reporting; framework documentation (broad section)",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Informação documentada e rastreabilidade",
+        "en": "Documented information and traceability"
+      },
+      "overview": {
+        "pt": "Manter registos legíveis, controlados e rastreáveis das avaliações, decisões, alterações e aprovações.",
+        "en": "Maintain legible, controlled and traceable records of assessments, decisions, changes and approvals."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimento de controlo documental e lista-mestra",
+          "en": "Document-control procedure and master list"
+        },
+        {
+          "pt": "Registos de versão, revisão, aprovação e distribuição",
+          "en": "Version, review, approval and distribution records"
+        },
+        {
+          "pt": "Matriz de rastreabilidade requisito-risco-evidência",
+          "en": "Requirement-risk-evidence traceability matrix"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar identificador, versão, autor, revisor, aprovador, data, estado, retenção e ligações; impedir uso de desenhos, modelos ou procedimentos obsoletos.",
+        "en": "Specify identifier, version, author, reviewer, approver, date, status, retention and links; prevent use of obsolete drawings, models or procedures."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "design-controls-and-change",
+      "clause": "6.4–6.5 Risk assessment and treatment applied to design/change (broad section)",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Controlos de concepção, interfaces e mudança",
+        "en": "Design controls, interfaces and change"
+      },
+      "overview": {
+        "pt": "Incorporar riscos e barreiras nos requisitos técnicos, revisões de projecto, interfaces e gestão de mudanças.",
+        "en": "Embed risks and barriers in technical requirements, design reviews, interfaces and change management."
+      },
+      "evidence": [
+        {
+          "pt": "Revisões de projecto com acções de risco encerradas",
+          "en": "Design reviews with closed risk actions"
+        },
+        {
+          "pt": "Matriz de requisitos de desempenho e barreiras",
+          "en": "Performance-requirement and barrier matrix"
+        },
+        {
+          "pt": "Registos de mudança, impacto e aprovação",
+          "en": "Change, impact and approval records"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por sistema e interface; para cada decisão indicar risco tratado, requisito verificável, pressuposto, método de validação e impacto de mudança.",
+        "en": "Organize by system and interface; for each decision state the treated risk, verifiable requirement, assumption, validation method and change impact."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "procurement-and-supply-chain",
+      "clause": "5.4 integration and 6 risk treatment across external providers (broad section)",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras, empreiteiros e cadeia de fornecimento",
+        "en": "Procurement, contractors and supply chain"
+      },
+      "overview": {
+        "pt": "Transferir critérios e controlos de risco para contratação, qualificação, fabrico, entrega e subcontratação.",
+        "en": "Carry risk criteria and controls into contracting, qualification, manufacturing, delivery and subcontracting."
+      },
+      "evidence": [
+        {
+          "pt": "Critérios de pré-qualificação e avaliação de fornecedores",
+          "en": "Supplier prequalification and evaluation criteria"
+        },
+        {
+          "pt": "Cadernos de encargos/cláusulas de risco e continuidade",
+          "en": "Tender documents/risk and continuity clauses"
+        },
+        {
+          "pt": "Registos de riscos de fornecimento, inspeção e FAT/SAT",
+          "en": "Supply-risk, inspection and FAT/SAT records"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir requisitos mínimos, evidência exigida, pontos de hold/witness, subcontratação, notificação de alteração, contingência e aceitação de desvios.",
+        "en": "Define minimum requirements, required evidence, hold/witness points, subcontracting, change notification, contingency and deviation acceptance."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "operational-controls-and-assets",
+      "clause": "6.5 Risk treatment and 6.6 monitoring/review applied to operations (broad section)",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlos operacionais, activos e manutenção",
+        "en": "Operational controls, assets and maintenance"
+      },
+      "overview": {
+        "pt": "Converter tratamentos em procedimentos operacionais, permissões, manutenção, testes e configuração controlada.",
+        "en": "Convert treatments into operating procedures, permits, maintenance, testing and controlled configuration."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimentos MOP/SOP/EOP aprovados e lista de activos críticos",
+          "en": "Approved MOP/SOP/EOP procedures and critical-asset list"
+        },
+        {
+          "pt": "Planos de manutenção, calibração, testes e redundância",
+          "en": "Maintenance, calibration, testing and redundancy plans"
+        },
+        {
+          "pt": "Registos de alarmes, indisponibilidade, bypass e restauração",
+          "en": "Alarm, outage, bypass and restoration records"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada controlo escrever finalidade, pré-condições, passos, limites, autoridade, confirmação, rollback e registo; ligar o procedimento ao activo e ao risco.",
+        "en": "For each control write purpose, preconditions, steps, limits, authority, confirmation, rollback and record; link the procedure to the asset and risk."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "emergency-and-continuity",
+      "clause": "6.5 treatment and 6.6 monitoring/review for disruptive events (broad section)",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Emergência, resposta e continuidade",
+        "en": "Emergency response and continuity"
+      },
+      "overview": {
+        "pt": "Preparar respostas coordenadas para falhas, incêndio, inundação, ciberincidente, perda de utilidades e outros eventos disruptivos.",
+        "en": "Prepare coordinated responses to failures, fire, flood, cyber incidents, utility loss and other disruptive events."
+      },
+      "evidence": [
+        {
+          "pt": "Planos de emergência, resposta a incidentes e continuidade",
+          "en": "Emergency, incident-response and continuity plans"
+        },
+        {
+          "pt": "Contactos, escalamento e acordos com serviços externos",
+          "en": "Contacts, escalation and agreements with external services"
+        },
+        {
+          "pt": "Relatórios de exercícios, testes, falhas e acções correctivas",
+          "en": "Exercise, test, failure and corrective-action reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever cenários, critérios de activação, comando, comunicações, segurança de pessoas, cargas prioritárias, recuperação, retorno ao normal e lições aprendidas.",
+        "en": "Describe scenarios, activation criteria, command, communications, life safety, priority loads, recovery, return to normal and lessons learned."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "monitoring-and-reporting",
+      "clause": "6.6 Monitoring and review; 6.7 Recording and reporting (broad section)",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, indicadores e reporte",
+        "en": "Monitoring, indicators and reporting"
+      },
+      "overview": {
+        "pt": "Monitorizar exposição, eficácia dos controlos, tendências, indicadores de alerta e cumprimento das acções.",
+        "en": "Monitor exposure, control effectiveness, trends, warning indicators and action completion."
+      },
+      "evidence": [
+        {
+          "pt": "Painel de KRIs/KPIs com limiares e tendência",
+          "en": "KRI/KPI dashboard with thresholds and trend"
+        },
+        {
+          "pt": "Relatórios de desempenho, incidentes e indisponibilidade",
+          "en": "Performance, incident and outage reports"
+        },
+        {
+          "pt": "Revisões do registo de riscos e acções vencidas",
+          "en": "Risk-register reviews and overdue-action reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada indicador indicar definição, fonte, periodicidade, proprietário, limiar, acção de escalamento e retenção; distinguir indicador de risco de métrica de resultado.",
+        "en": "For each indicator state definition, source, frequency, owner, threshold, escalation action and retention; distinguish risk indicators from outcome metrics."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "independent-review-and-audit",
+      "clause": "5 framework monitoring/review and 6.6 review (broad section)",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Revisão independente e auditoria",
+        "en": "Independent review and audit"
+      },
+      "overview": {
+        "pt": "Avaliar se o enquadramento e processo são adequados, aplicados e eficazes, sem transformar a orientação em certificação.",
+        "en": "Evaluate whether the framework and process are suitable, applied and effective, without turning the guidance into certification."
+      },
+      "evidence": [
+        {
+          "pt": "Programa e critérios de auditoria/revisão baseada no risco",
+          "en": "Risk-based audit/review programme and criteria"
+        },
+        {
+          "pt": "Relatórios de auditoria, constatações e planos de acção",
+          "en": "Audit reports, findings and action plans"
+        },
+        {
+          "pt": "Registos de independência, competência e seguimento",
+          "en": "Independence, competence and follow-up records"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir âmbito, critérios, amostra, evidência, independência, classificação de constatações, responsável e data de fecho; declarar expressamente que é avaliação interna/contratual, não certificação ISO 31000.",
+        "en": "Define scope, criteria, sampling, evidence, independence, finding classification, owner and closure date; expressly state it is internal/contractual assessment, not ISO 31000 certification."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review-and-improvement",
+      "clause": "5 framework review and 6.6–6.7 continual improvement (broad section)",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Revisão pela gestão e melhoria",
+        "en": "Management review and improvement"
+      },
+      "overview": {
+        "pt": "Usar resultados, mudanças de contexto, incidentes e aprendizagem para melhorar o enquadramento e o processo.",
+        "en": "Use results, context changes, incidents and learning to improve the framework and process."
+      },
+      "evidence": [
+        {
+          "pt": "Actas de revisão pela gestão com decisões e recursos",
+          "en": "Management-review minutes with decisions and resources"
+        },
+        {
+          "pt": "Registo de incidentes, causas e lições aprendidas",
+          "en": "Incident, cause and lessons-learned register"
+        },
+        {
+          "pt": "Planos de melhoria com eficácia verificada",
+          "en": "Improvement plans with verified effectiveness"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir entradas, desempenho, mudanças, riscos emergentes, recursos, decisões, prazos e verificação de eficácia; actualizar critérios e responsabilidades após aprendizagem relevante.",
+        "en": "Include inputs, performance, changes, emerging risks, resources, decisions, due dates and effectiveness verification; update criteria and responsibilities after material learning."
+      },
+      "priority": "high",
+      "phase": "operation"
+    }
+  ]
+}

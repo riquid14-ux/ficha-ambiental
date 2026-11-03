@@ -1,0 +1,549 @@
+{
+  "id": "iso-45001",
+  "code": "ISO 45001",
+  "edition": "ISO 45001:2018 + Amd 1:2024",
+  "title": {
+    "pt": "Sistemas de gestão da segurança e saúde no trabalho — Requisitos com orientação para utilização",
+    "en": "Occupational health and safety management systems — Requirements with guidance for use"
+  },
+  "domain": {
+    "pt": "Segurança e saúde no trabalho e gestão de riscos ocupacionais",
+    "en": "Occupational health and safety and workplace risk management"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter e melhorar continuamente um sistema de gestão da segurança e saúde no trabalho (SST). Para um campus de data centre, organiza a prevenção de lesões e doenças profissionais desde a conceção e construção até à operação, incluindo trabalhadores próprios, empreiteiros, fornecedores e outras pessoas sob controlo da organização. A certificação é voluntária e é realizada por organismos de certificação independentes, não pela ISO.",
+    "en": "Requirements standard for establishing, implementing, maintaining and continually improving an occupational health and safety (OH&S) management system. For a data centre campus, it structures prevention of work-related injury and ill health from design and construction through operation, including employees, contractors, suppliers and other people under the organization's control. Certification is voluntary and performed by independent certification bodies, not by ISO."
+  },
+  "scopeNote": {
+    "pt": "Aplicável a organizações de qualquer dimensão e sector, ao contexto e às actividades que a organização controla ou influencia e aos perigos e riscos de SST associados. Esta ficha é uma preparação prática e original, não reproduz o texto normativo nem constitui uma alegação de conformidade ou uma cobertura exaustiva. A Amd 1:2024 introduz alterações relacionadas com acção climática; deve ser lida com a edição base. A ISO/DIS 45001 permanece em desenvolvimento.",
+    "en": "Applicable to organizations of any size and sector, to the context and activities the organization controls or influences, and to associated OH&S hazards and risks. This sheet is an original practical preparation aid, not a reproduction of the normative text and not a conformity claim or exhaustive coverage. Amd 1:2024 introduces climate-action-related changes and should be read with the base edition. ISO/DIS 45001 remains under development."
+  },
+  "sources": [
+    {
+      "title": "ISO 45001:2018 — Occupational health and safety management systems — Requirements with guidance for use (official catalogue)",
+      "url": "https://www.iso.org/standard/45001"
+    },
+    {
+      "title": "ISO/DIS 45001 — official revision page (under development)",
+      "url": "https://www.iso.org/standard/45001/rev"
+    },
+    {
+      "title": "ISO 45001:2018/Amd 1:2024 — Climate action changes (official catalogue)",
+      "url": "https://www.iso.org/standard/88428.html"
+    },
+    {
+      "title": "ISO 45001 explained (official ISO guidance page)",
+      "url": "https://www.iso.org/insights/iso-45001-explained"
+    },
+    {
+      "title": "ISO management system standards list (official ISO catalogue)",
+      "url": "https://www.iso.org/management-system-standards-list.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-and-scope",
+      "clause": "4",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, partes interessadas e âmbito do sistema SST",
+        "en": "Context, interested parties and OH&S management system scope"
+      },
+      "overview": {
+        "pt": "Definir o campus, as entidades e actividades abrangidas, as interfaces entre desenvolvimento, obra, comissionamento e operação e as necessidades relevantes de trabalhadores, clientes, autoridades e comunidade.",
+        "en": "Define the campus, covered entities and activities, interfaces between development, construction, commissioning and operations, and relevant needs of workers, customers, authorities and the community."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração de âmbito com limites físicos, organizacionais e de actividades.",
+          "en": "Scope statement with physical, organizational and activity boundaries."
+        },
+        {
+          "pt": "Registo de partes interessadas, necessidades e obrigações assumidas.",
+          "en": "Interested-party register with needs and assumed obligations."
+        },
+        {
+          "pt": "Mapa de interfaces entre promotor, projectistas, empreiteiros, operadores e fornecedores.",
+          "en": "Interface map between developer, designers, contractors, operators and suppliers."
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever em quatro secções: limites do campus; actividades por fase; pessoas sob controlo ou influência; interfaces e exclusões justificadas. Identificar explicitamente áreas técnicas, salas eléctricas, coberturas, geradores, armazéns e acessos.",
+        "en": "Write four sections: campus boundaries; activities by phase; people under control or influence; interfaces and justified exclusions. Explicitly identify technical areas, electrical rooms, roofs, generators, warehouses and access routes."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-worker-participation",
+      "clause": "5",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, política e participação dos trabalhadores",
+        "en": "Leadership, policy and worker participation"
+      },
+      "overview": {
+        "pt": "Demonstrar responsabilidade da direcção, consulta e participação efectiva de trabalhadores e representantes, sem transferir a responsabilidade da SST para o responsável de segurança.",
+        "en": "Demonstrate top-management accountability and effective consultation and participation of workers and their representatives, without transferring OH&S accountability to the safety manager."
+      },
+      "evidence": [
+        {
+          "pt": "Política SST aprovada, comunicada e visível no local.",
+          "en": "Approved OH&S policy communicated and visible on site."
+        },
+        {
+          "pt": "Termos de referência e actas do comité de SST com participação de trabalhadores.",
+          "en": "Terms of reference and minutes of an OH&S committee with worker participation."
+        },
+        {
+          "pt": "Registos de decisões da direcção sobre recursos e riscos críticos.",
+          "en": "Management decision records on resources and critical risks."
+        }
+      ],
+      "guideline": {
+        "pt": "Separar compromissos da política, papéis com autoridade e mecanismos de consulta. Incluir como sugestões são recebidas, respondidas e fechadas, incluindo trabalhadores de empreiteiros.",
+        "en": "Separate policy commitments, roles with authority, and consultation mechanisms. Include how suggestions are received, answered and closed, including contractor workers."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "hazard-risk-opportunity-register",
+      "clause": "6.1",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Perigos, riscos, oportunidades e mudança",
+        "en": "Hazards, risks, opportunities and change"
+      },
+      "overview": {
+        "pt": "Identificar perigos de SST de rotina e não rotina, avaliar riscos e oportunidades e actualizar a avaliação quando há alterações de projecto, método, equipamento, pessoal ou fase do ciclo de vida.",
+        "en": "Identify routine and non-routine OH&S hazards, assess risks and opportunities, and update the assessment when design, method, equipment, people or lifecycle phase changes."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de perigos por área, tarefa, fase e grupo exposto.",
+          "en": "Hazard register by area, task, phase and exposed group."
+        },
+        {
+          "pt": "Matrizes de risco com controlos existentes, risco residual e responsável.",
+          "en": "Risk matrices with existing controls, residual risk and owner."
+        },
+        {
+          "pt": "Avaliações de mudança para energização, içamentos, escavações, comissionamento e entrada em serviço.",
+          "en": "Management-of-change assessments for energization, lifting, excavation, commissioning and go-live."
+        }
+      ],
+      "guideline": {
+        "pt": "Usar uma ficha por actividade com perigo, evento, consequência, pessoas expostas, controlos pela hierarquia, risco inicial e residual, gatilho de revisão e aprovação. Não limitar a lista a acidentes históricos.",
+        "en": "Use one sheet per activity covering hazard, event, consequence, exposed people, hierarchy-of-controls measures, initial and residual risk, review trigger and approval. Do not limit the list to historical incidents."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "legal-requirements-register",
+      "clause": "6.1.3",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Requisitos legais e outros requisitos de SST",
+        "en": "Legal and other OH&S requirements"
+      },
+      "overview": {
+        "pt": "Manter obrigações aplicáveis identificadas, acessíveis e avaliadas, incluindo requisitos de construção, trabalho eléctrico, incêndio, químicos, equipamentos de elevação, saúde ocupacional e regras de empreiteiros.",
+        "en": "Maintain applicable obligations identified, accessible and evaluated, including construction, electrical work, fire, chemicals, lifting equipment, occupational health and contractor rules."
+      },
+      "evidence": [
+        {
+          "pt": "Registo legal com fonte, jurisdição, tema, aplicabilidade e proprietário.",
+          "en": "Legal register with source, jurisdiction, topic, applicability and owner."
+        },
+        {
+          "pt": "Avaliações de conformidade com evidência e acções abertas.",
+          "en": "Compliance evaluations with evidence and open actions."
+        },
+        {
+          "pt": "Licenças, autorizações, inspecções regulamentares e certificados aplicáveis.",
+          "en": "Applicable permits, authorizations, regulatory inspections and certificates."
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada obrigação escrever: requisito resumido em linguagem própria, local ou actividade afectada, evidência esperada, frequência de verificação e responsável. Registar também compromissos contratuais de SST.",
+        "en": "For each obligation write: plain-language summary, affected location or activity, expected evidence, verification frequency and owner. Also record contractual OH&S commitments."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "ohs-objectives-programme",
+      "clause": "6.2",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objectivos SST e programa de execução",
+        "en": "OH&S objectives and delivery programme"
+      },
+      "overview": {
+        "pt": "Converter riscos prioritários em objectivos mensuráveis, com metas, responsáveis, recursos, prazos e revisão para construção e operação.",
+        "en": "Turn priority risks into measurable objectives with targets, owners, resources, deadlines and review for construction and operations."
+      },
+      "evidence": [
+        {
+          "pt": "Quadro de objectivos e indicadores de SST aprovado.",
+          "en": "Approved OH&S objectives and KPI dashboard."
+        },
+        {
+          "pt": "Planos de acção para energia perigosa, trabalho em altura, içamento, tráfego e empreiteiros.",
+          "en": "Action plans for hazardous energy, work at height, lifting, traffic and contractors."
+        },
+        {
+          "pt": "Revisões mensais de progresso, desvios e recursos.",
+          "en": "Monthly progress, deviation and resource reviews."
+        }
+      ],
+      "guideline": {
+        "pt": "Cada objectivo deve declarar linha de base, fórmula, fonte de dados, meta, prazo, responsável, acção e critério de sucesso; preferir indicadores preventivos além de contagens de acidentes.",
+        "en": "Each objective should state baseline, formula, data source, target, deadline, owner, action and success criterion; prefer leading indicators in addition to accident counts."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "competence-awareness-training",
+      "clause": "7.2–7.3",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, formação e consciencialização",
+        "en": "Competence, training and awareness"
+      },
+      "overview": {
+        "pt": "Garantir que pessoas que afectam a SST são competentes, autorizadas e conscientes dos perigos, controlos, consequências e direitos de paragem ou comunicação.",
+        "en": "Ensure people who affect OH&S are competent, authorized and aware of hazards, controls, consequences and stop-work or reporting rights."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função e actividade crítica.",
+          "en": "Competence matrix by role and critical activity."
+        },
+        {
+          "pt": "Registos de indução, formação, avaliação e autorização.",
+          "en": "Induction, training, assessment and authorization records."
+        },
+        {
+          "pt": "Briefings de mudança, toolbox talks e verificações de compreensão.",
+          "en": "Change briefings, toolbox talks and understanding checks."
+        }
+      ],
+      "guideline": {
+        "pt": "Definir para cada função pré-requisitos, formação inicial, reciclagem, avaliação prática e validade. Incluir equipas de operação, manutenção, segurança, visitantes e contratados.",
+        "en": "Define prerequisites, initial training, refresher, practical assessment and validity for each role. Include operations, maintenance, security, visitors and contractors."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "communication-and-consultation",
+      "clause": "7.4",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação, consulta e informação documentada partilhada",
+        "en": "Communication, consultation and shared documented information"
+      },
+      "overview": {
+        "pt": "Definir o que comunicar, a quem, quando e por que canal, assegurando comunicação bidireccional entre equipas, empreiteiros, ocupantes, emergência e autoridades.",
+        "en": "Define what to communicate, to whom, when and through which channel, ensuring two-way communication among teams, contractors, occupants, emergency responders and authorities."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicação SST e matriz de partes interessadas.",
+          "en": "OH&S communication plan and interested-party matrix."
+        },
+        {
+          "pt": "Registos de briefings, alertas, consultas e respostas.",
+          "en": "Briefing, alert, consultation and response records."
+        },
+        {
+          "pt": "Quadros de obra, canais de escalamento e contactos de emergência actualizados.",
+          "en": "Site boards, escalation channels and current emergency contacts."
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar por público, mensagem, gatilho, canal, responsável, tradução/acessibilidade e registo de retorno. Explicar como informação de risco chega ao turno seguinte e aos subempreiteiros.",
+        "en": "Structure by audience, message, trigger, channel, owner, translation/accessibility and feedback record. Explain how risk information reaches the next shift and subcontractors."
+      },
+      "priority": "medium",
+      "phase": "construction"
+    },
+    {
+      "id": "documented-information-control",
+      "clause": "7.5",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlo de informação documentada e registos",
+        "en": "Documented information and records control"
+      },
+      "overview": {
+        "pt": "Controlar criação, aprovação, revisão, acesso, distribuição, retenção e eliminação de procedimentos, desenhos, avaliações e registos SST, incluindo versões no local.",
+        "en": "Control creation, approval, revision, access, distribution, retention and disposal of OH&S procedures, drawings, assessments and records, including site versions."
+      },
+      "evidence": [
+        {
+          "pt": "Índice mestre com proprietário, revisão, aprovação e retenção.",
+          "en": "Master index with owner, revision, approval and retention."
+        },
+        {
+          "pt": "Registos de distribuição e retirada de versões obsoletas.",
+          "en": "Distribution records and withdrawal of obsolete versions."
+        },
+        {
+          "pt": "Arquivo controlado de permissões, inspecções, incidentes e formação.",
+          "en": "Controlled archive of permits, inspections, incidents and training."
+        }
+      ],
+      "guideline": {
+        "pt": "Usar cabeçalho com código, título, revisão, data, autor, aprovador e estado. Definir repositório oficial, cópias controladas em campo, recuperação após perda e regras para registos electrónicos.",
+        "en": "Use a header with code, title, revision, date, author, approver and status. Define the official repository, controlled field copies, recovery after loss and electronic-record rules."
+      },
+      "priority": "medium",
+      "phase": "strategy"
+    },
+    {
+      "id": "design-risk-control",
+      "clause": "8.1",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Integração da SST no projecto e na conceção técnica",
+        "en": "OH&S integration in design and technical engineering"
+      },
+      "overview": {
+        "pt": "Incorporar a prevenção na conceção do edifício e dos sistemas críticos, reduzindo perigos na origem e verificando manutenção, acesso, isolamento e futuras alterações.",
+        "en": "Embed prevention in building and critical-system design, reducing hazards at source and verifying maintainability, access, isolation and future changes."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de riscos de conceção com decisões e aprovação multidisciplinar.",
+          "en": "Design risk register with decisions and multidisciplinary approval."
+        },
+        {
+          "pt": "Revisões de segurança de layouts, acessos, rotas, salas eléctricas e manutenção.",
+          "en": "Safety reviews of layouts, access, routes, electrical rooms and maintenance."
+        },
+        {
+          "pt": "Critérios de isolamento, bloqueio, ventilação, ergonomia e substituição segura.",
+          "en": "Isolation, lockout, ventilation, ergonomics and safe replacement criteria."
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar perigo de conceção, opção avaliada, princípio de eliminação/substituição/engenharia, risco residual, requisito para desenho e verificação em obra. Ligar cada decisão ao desenho ou especificação.",
+        "en": "Document design hazard, option assessed, elimination/substitution/engineering principle, residual risk, drawing requirement and site verification. Link every decision to a drawing or specification."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "construction-operational-controls",
+      "clause": "8.1",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlos operacionais de construção, comissionamento e operação",
+        "en": "Construction, commissioning and operations controls"
+      },
+      "overview": {
+        "pt": "Planear e controlar trabalhos de alto risco e tarefas operacionais através de métodos, permissões, barreiras, inspecções e critérios de aceitação, incluindo transições e trabalho simultâneo.",
+        "en": "Plan and control high-risk work and operational tasks through methods, permits, barriers, inspections and acceptance criteria, including transitions and simultaneous work."
+      },
+      "evidence": [
+        {
+          "pt": "Planos de método e declarações de risco para actividades críticas.",
+          "en": "Method statements and risk assessments for critical activities."
+        },
+        {
+          "pt": "Sistema de permissões para trabalho a quente, espaço confinado, escavação, altura e energização.",
+          "en": "Permit-to-work system for hot work, confined space, excavation, height and energization."
+        },
+        {
+          "pt": "Inspecções de barreiras, LOTO, andaimes, ferramentas, tráfego e housekeeping.",
+          "en": "Inspections of barriers, LOTO, scaffolds, tools, traffic and housekeeping."
+        },
+        {
+          "pt": "Registos de comissionamento seguro e handover para operação.",
+          "en": "Safe commissioning and handover records to operations."
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever cada procedimento com pré-condições, sequência, perigos e barreiras, autorização, critérios stop/go, resposta a desvios, registo e handover. Distinguir controlos de obra dos controlos permanentes de operação.",
+        "en": "Write each procedure with prerequisites, sequence, hazards and barriers, authorization, stop/go criteria, deviation response, record and handover. Distinguish construction controls from permanent operations controls."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "procurement-and-contractor-control",
+      "clause": "8.1.4",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras, empreiteiros e externalização",
+        "en": "Procurement, contractors and outsourcing"
+      },
+      "overview": {
+        "pt": "Controlar aquisição de equipamentos, serviços e contratados para que requisitos SST sejam especificados, avaliados, comunicados e verificados antes e durante a execução.",
+        "en": "Control purchased equipment, services and contractors so OH&S requirements are specified, assessed, communicated and verified before and during delivery."
+      },
+      "evidence": [
+        {
+          "pt": "Critérios SST em concursos, contratos, ordens de compra e avaliações de fornecedores.",
+          "en": "OH&S criteria in tenders, contracts, purchase orders and supplier evaluations."
+        },
+        {
+          "pt": "Pré-qualificação e auditorias de empreiteiros, incluindo competência e incidentes.",
+          "en": "Contractor prequalification and audits, including competence and incidents."
+        },
+        {
+          "pt": "Reuniões de coordenação, planos de interface e verificação de equipamentos recebidos.",
+          "en": "Coordination meetings, interface plans and received-equipment checks."
+        }
+      ],
+      "guideline": {
+        "pt": "Separar requisitos mínimos, entregáveis, pontos de inspecção, comunicação de alterações e sanções/correcções. Exigir evidência proporcional ao risco, sem presumir que o sistema do fornecedor substitui o sistema da organização.",
+        "en": "Separate minimum requirements, deliverables, inspection points, change communication and sanctions/corrections. Require risk-proportionate evidence; do not assume a supplier's system replaces the organization's system."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "emergency-preparedness-response",
+      "clause": "8.2",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Preparação e resposta a emergências",
+        "en": "Emergency preparedness and response"
+      },
+      "overview": {
+        "pt": "Preparar resposta para incêndio, choque eléctrico, libertação de combustível ou refrigerante, falha de energia, inundação, eventos climáticos, lesão grave e evacuação de trabalhadores e contratados.",
+        "en": "Prepare responses for fire, electric shock, fuel or refrigerant release, power failure, flood, severe weather, serious injury and evacuation of workers and contractors."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de emergência com cenários, papéis, contactos, rotas, pontos de reunião e recursos.",
+          "en": "Emergency plan with scenarios, roles, contacts, routes, assembly points and resources."
+        },
+        {
+          "pt": "Exercícios e simulacros com participação de turnos e empreiteiros.",
+          "en": "Drills and exercises involving shifts and contractors."
+        },
+        {
+          "pt": "Relatórios pós-exercício/incidente com lições e acções de melhoria.",
+          "en": "Post-drill/incident reports with lessons and improvement actions."
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada cenário incluir detecção, alarme, decisão, isolamento, primeiros socorros, comunicação externa, evacuação/abrigo, contagem de pessoas, recuperação e revisão. Indicar condições para não expor socorristas a energia ou atmosferas perigosas.",
+        "en": "For each scenario include detection, alarm, decision, isolation, first aid, external communication, evacuation/shelter, accountability, recovery and review. State conditions preventing responders from exposure to energy or hazardous atmospheres."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "monitoring-incident-performance",
+      "clause": "9.1–10.2",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, incidentes, não conformidades e desempenho",
+        "en": "Monitoring, incidents, nonconformities and performance"
+      },
+      "overview": {
+        "pt": "Medir se os controlos funcionam, investigar incidentes e quase-acidentes, tratar não conformidades e acompanhar indicadores preventivos e reactivos.",
+        "en": "Measure whether controls work, investigate incidents and near misses, address nonconformities and track leading and lagging indicators."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de monitorização com métricas, método, frequência, limites e responsáveis.",
+          "en": "Monitoring plan with metrics, method, frequency, limits and owners."
+        },
+        {
+          "pt": "Registos de inspecções, observações, medições ocupacionais e calibração.",
+          "en": "Inspection, observation, occupational measurement and calibration records."
+        },
+        {
+          "pt": "Investigações de incidentes/quase-acidentes com causas, acções e verificação de eficácia.",
+          "en": "Incident/near-miss investigations with causes, actions and effectiveness checks."
+        },
+        {
+          "pt": "Registo de não conformidades e correcções encerradas.",
+          "en": "Nonconformity register with completed corrections."
+        }
+      ],
+      "guideline": {
+        "pt": "Definir cada indicador com finalidade, fórmula, população, fonte, frequência, limiar e acção quando fora do limite. Nas investigações, separar facto, causa imediata, factores sistémicos, acção, dono, prazo e verificação.",
+        "en": "Define each indicator with purpose, formula, population, source, frequency, threshold and out-of-limit action. In investigations, separate fact, immediate cause, systemic factors, action, owner, deadline and verification."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit-management-review",
+      "clause": "9.2–9.3",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna e revisão pela gestão",
+        "en": "Internal audit and management review"
+      },
+      "overview": {
+        "pt": "Avaliar periodicamente conformidade e eficácia do sistema, com auditores competentes e independentes da actividade auditada, e levar resultados, riscos, desempenho e recursos à direcção.",
+        "en": "Periodically evaluate system conformity and effectiveness with competent auditors independent of the activity audited, and bring results, risks, performance and resources to top management."
+      },
+      "evidence": [
+        {
+          "pt": "Programa de auditoria baseado em risco, critérios, âmbito e planos.",
+          "en": "Risk-based audit programme, criteria, scope and plans."
+        },
+        {
+          "pt": "Relatórios de auditoria, constatações, responsáveis e prazos.",
+          "en": "Audit reports, findings, owners and deadlines."
+        },
+        {
+          "pt": "Actas de revisão pela gestão com decisões, recursos e alterações ao sistema.",
+          "en": "Management review minutes with decisions, resources and system changes."
+        }
+      ],
+      "guideline": {
+        "pt": "O plano deve cobrir fases e interfaces críticas, não apenas documentos. A revisão deve ter entradas rastreáveis e saídas com decisão, responsável e data; ligar acções a riscos e objectivos.",
+        "en": "The plan should cover critical phases and interfaces, not documents alone. The review should have traceable inputs and outputs with decision, owner and date; link actions to risks and objectives."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    },
+    {
+      "id": "continual-improvement",
+      "clause": "10",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Melhoria contínua e aprendizagem operacional",
+        "en": "Continual improvement and operational learning"
+      },
+      "overview": {
+        "pt": "Usar desempenho, participação, auditorias, incidentes, alterações e revisão da gestão para melhorar controlos, cultura, processos e resultados de SST.",
+        "en": "Use performance, participation, audits, incidents, changes and management review to improve OH&S controls, culture, processes and outcomes."
+      },
+      "evidence": [
+        {
+          "pt": "Backlog priorizado de melhorias com benefício e risco residual.",
+          "en": "Prioritized improvement backlog with benefit and residual risk."
+        },
+        {
+          "pt": "Registos de acções correctivas/preventivas e verificação de eficácia.",
+          "en": "Corrective/preventive action records and effectiveness checks."
+        },
+        {
+          "pt": "Lições aprendidas transferidas entre obra, comissionamento e turnos de operação.",
+          "en": "Lessons learned transferred between construction, commissioning and operations shifts."
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever a melhoria como problema observado, causa, mudança aprovada, risco de implementação, evidência de eficácia e decisão de normalização. Fechar o ciclo com comunicação às pessoas afectadas.",
+        "en": "Write improvement as observed problem, cause, approved change, implementation risk, effectiveness evidence and standardization decision. Close the loop by communicating to affected people."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    }
+  ]
+}

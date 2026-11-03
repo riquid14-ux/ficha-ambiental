@@ -1,0 +1,566 @@
+{
+  "id": "iso-42001",
+  "code": "ISO/IEC 42001",
+  "edition": "ISO/IEC 42001:2023",
+  "title": {
+    "pt": "Tecnologias da informação — Inteligência artificial — Sistema de gestão",
+    "en": "Information technology — Artificial intelligence — Management system"
+  },
+  "domain": {
+    "pt": "Sistema de gestão de inteligência artificial e governação responsável de IA",
+    "en": "Artificial intelligence management system and responsible AI governance"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter e melhorar continuamente um sistema de gestão de inteligência artificial (AIMS). Num projecto de data centre, aplica-se à organização e aos sistemas de IA que esta desenvolve, fornece ou utiliza, por exemplo para DCIM, optimização energética, manutenção preditiva, segurança ou controlo de acesso. A certificação incide no sistema de gestão dentro de um âmbito definido, não na qualidade física do edifício nem na certificação automática de cada modelo.",
+    "en": "A requirements standard for establishing, implementing, maintaining and continually improving an artificial intelligence management system (AIMS). In a data centre project it applies to the organisation and the AI systems it develops, provides or uses, for example for DCIM, energy optimisation, predictive maintenance, security or access control. Certification concerns the management system within a defined scope, not the physical quality of the building or automatic certification of every model."
+  },
+  "scopeNote": {
+    "pt": "Definir explicitamente o âmbito: entidades Start Campus abrangidas, fases de concepção, construção e operação, locais, processos, fornecedores e casos de uso de IA. Incluir interfaces com empreiteiros, integradores, operadores e clientes quando influenciam resultados de IA. ISO/IEC 42001 é certificável como sistema de gestão; ISO 14064-1:2018 é para inventários organizacionais de GEE e verificação de declarações, não certificação de sistema de gestão; ISO/IEC 22237 é uma série técnica de instalações e infra-estruturas de data centres, não um certificado de sistema de gestão. Esta ficha é preparação prática e não reproduz nem pretende cobrir exaustivamente o texto normativo.",
+    "en": "Define the scope explicitly: covered Start Campus entities, design, construction and operation phases, sites, processes, suppliers and AI use cases. Include interfaces with contractors, integrators, operators and customers when they influence AI outcomes. ISO/IEC 42001 is certifiable as a management system; ISO 14064-1:2018 addresses organisation-level GHG inventories and verification of statements, not management-system certification; ISO/IEC 22237 is a technical data-centre facilities and infrastructure series, not a management-system certificate. This is a practical preparation checklist, not a reproduction of or exhaustive coverage of the standard."
+  },
+  "sources": [
+    {
+      "title": "ISO/IEC 42001:2023 — AI management systems (ISO official catalogue)",
+      "url": "https://www.iso.org/standard/42001"
+    },
+    {
+      "title": "ISO 14064-1:2018 — Greenhouse gases, Part 1 (ISO official catalogue)",
+      "url": "https://www.iso.org/standard/66453.html"
+    },
+    {
+      "title": "ISO/IEC 22237-1:2021 — Data centre facilities and infrastructures, Part 1 (ISO official catalogue)",
+      "url": "https://www.iso.org/standard/78550.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-scope-ai-system",
+      "clause": "4",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, partes interessadas e âmbito do AIMS",
+        "en": "Context, interested parties and AIMS scope"
+      },
+      "overview": {
+        "pt": "Mapear o contexto interno e externo que pode afectar a IA no ciclo de vida do data centre e estabelecer um âmbito auditável.",
+        "en": "Map the internal and external context that may affect AI across the data-centre life cycle and establish an auditable scope."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração de âmbito aprovada com locais, fases, processos e exclusões justificadas",
+          "en": "Approved scope statement with sites, phases, processes and justified exclusions"
+        },
+        {
+          "pt": "Mapa de partes interessadas e requisitos contratuais, legais e dos clientes",
+          "en": "Interested-party map and contractual, legal and customer requirements"
+        },
+        {
+          "pt": "Registo de sistemas e casos de uso de IA abrangidos",
+          "en": "Register of covered AI systems and use cases"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever uma ficha de âmbito com objectivo, fronteiras organizacionais e tecnológicas, fases do projecto, interfaces e exclusões; anexar um mapa de stakeholders com necessidades, autoridade e evidência esperada.",
+        "en": "Write a scope sheet covering purpose, organisational and technical boundaries, project phases, interfaces and exclusions; attach a stakeholder map with needs, authority and expected evidence."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-policy-accountability",
+      "clause": "5",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, política e responsabilidades",
+        "en": "Leadership, policy and accountability"
+      },
+      "overview": {
+        "pt": "Demonstrar que a direcção patrocina a governação de IA e atribui autoridade para decisões, riscos e escalamento.",
+        "en": "Demonstrate that top management sponsors AI governance and assigns authority for decisions, risks and escalation."
+      },
+      "evidence": [
+        {
+          "pt": "Política de IA responsável assinada e comunicada",
+          "en": "Signed and communicated responsible-AI policy"
+        },
+        {
+          "pt": "Matriz RACI para proprietário do sistema, dados, segurança, operações e fornecedores",
+          "en": "RACI matrix for system owner, data, security, operations and suppliers"
+        },
+        {
+          "pt": "Actas de decisões e escalamento de riscos de IA",
+          "en": "Minutes of AI-risk decisions and escalations"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar a política por princípios, compromissos, autoridade de suspensão, tolerância ao risco e revisão; ligar cada responsabilidade a um cargo e a um registo controlado.",
+        "en": "Structure the policy around principles, commitments, stop authority, risk tolerance and review; link each responsibility to a role and a controlled record."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "ai-risk-impact-assessment",
+      "clause": "6.1",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Risco, impacto e tratamento de IA",
+        "en": "AI risk, impact and treatment"
+      },
+      "overview": {
+        "pt": "Avaliar riscos e impactos previsíveis de cada caso de uso, incluindo segurança, privacidade, enviesamento, explicabilidade, disponibilidade e efeitos operacionais.",
+        "en": "Assess foreseeable risks and impacts for each use case, including security, privacy, bias, explainability, availability and operational effects."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia de avaliação com critérios de probabilidade, impacto e aceitação",
+          "en": "Assessment method with likelihood, impact and acceptance criteria"
+        },
+        {
+          "pt": "Avaliações para manutenção preditiva, energia, segurança e controlo de acesso",
+          "en": "Assessments for predictive maintenance, energy, security and access control"
+        },
+        {
+          "pt": "Plano de tratamento, riscos residuais e aprovação do proprietário",
+          "en": "Treatment plan, residual risks and owner approval"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar uma ficha por sistema com finalidade, utilizadores afectados, dados, ameaças, impactos por cenário, controlos, risco residual, critérios de aceitação e gatilhos de reavaliação.",
+        "en": "Use one sheet per system covering purpose, affected users, data, threats, scenario impacts, controls, residual risk, acceptance criteria and reassessment triggers."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "ai-objectives-and-controls",
+      "clause": "6.2",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objectivos, indicadores e plano de tratamento",
+        "en": "Objectives, metrics and treatment plan"
+      },
+      "overview": {
+        "pt": "Converter riscos e política em objectivos mensuráveis para desempenho, segurança, transparência, eficiência e supervisão humana.",
+        "en": "Translate risks and policy into measurable objectives for performance, security, transparency, efficiency and human oversight."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de objectivos com metas, responsáveis, recursos e prazos",
+          "en": "Objectives plan with targets, owners, resources and deadlines"
+        },
+        {
+          "pt": "Métricas de erro, disponibilidade, deriva, energia e incidentes",
+          "en": "Metrics for error, availability, drift, energy and incidents"
+        },
+        {
+          "pt": "Declarações de aplicabilidade ou justificação dos controlos seleccionados",
+          "en": "Statements of applicability or rationale for selected controls"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada objectivo indicar linha de base, fórmula, fonte, frequência, limiar, responsável e acção quando falhar; manter rastreabilidade entre risco, controlo e métrica.",
+        "en": "For each objective specify baseline, formula, source, frequency, threshold, owner and action on failure; maintain traceability from risk to control to metric."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "competence-awareness-training",
+      "clause": "7.2–7.3",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, sensibilização e supervisão humana",
+        "en": "Competence, awareness and human oversight"
+      },
+      "overview": {
+        "pt": "Garantir que equipas de engenharia, construção, operação, segurança e compras conseguem utilizar, desafiar e desligar sistemas de IA de forma competente.",
+        "en": "Ensure engineering, construction, operations, security and procurement teams can competently use, challenge and disable AI systems."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função e sistema",
+          "en": "Competence matrix by role and system"
+        },
+        {
+          "pt": "Registos de formação, avaliação e autorização de operadores",
+          "en": "Training, assessment and operator-authorisation records"
+        },
+        {
+          "pt": "Procedimento de revisão humana, override e paragem segura",
+          "en": "Human-review, override and safe-stop procedure"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever conhecimentos mínimos, treino inicial e recorrente, cenários de erro e autoridade para rejeitar recomendações; incluir critérios para operar em modo manual.",
+        "en": "Describe minimum knowledge, initial and recurrent training, error scenarios and authority to reject recommendations; include criteria for manual operation."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "data-model-and-system-inventory",
+      "clause": "8.1 / Annex A",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Inventário, dados, modelos e ciclo de vida",
+        "en": "Inventory, data, models and life cycle"
+      },
+      "overview": {
+        "pt": "Manter uma visão controlada dos activos de IA, dados de entrada, modelos, versões, dependências e estado ao longo do ciclo de vida.",
+        "en": "Maintain controlled visibility of AI assets, input data, models, versions, dependencies and status across the life cycle."
+      },
+      "evidence": [
+        {
+          "pt": "Inventário com proprietário, finalidade, criticidade e localização de cada sistema",
+          "en": "Inventory with owner, purpose, criticality and location for each system"
+        },
+        {
+          "pt": "Registos de origem, qualidade, retenção e acesso aos dados",
+          "en": "Records of data provenance, quality, retention and access"
+        },
+        {
+          "pt": "Histórico de versões, testes, alterações e desactivação",
+          "en": "Version, test, change and decommission history"
+        }
+      ],
+      "guideline": {
+        "pt": "Criar um registo único com identificador, fornecedor, arquitectura, entradas/saídas, ambiente, versão, dependências, classificação de dados, proprietário e datas de revisão.",
+        "en": "Create a single register with identifier, vendor, architecture, inputs/outputs, environment, version, dependencies, data classification, owner and review dates."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "communication-transparency",
+      "clause": "7.4 / Annex A",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação, transparência e informação para utilização",
+        "en": "Communication, transparency and use information"
+      },
+      "overview": {
+        "pt": "Definir o que comunicar a operadores, clientes, empreiteiros e partes afectadas sobre propósito, limitações, resultados e escalamento.",
+        "en": "Define what to communicate to operators, customers, contractors and affected parties about purpose, limitations, outputs and escalation."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicação por audiência, canal, responsável e momento",
+          "en": "Communication plan by audience, channel, owner and timing"
+        },
+        {
+          "pt": "Fichas de sistema com finalidade, limitações e interpretação de resultados",
+          "en": "System cards with purpose, limitations and output interpretation"
+        },
+        {
+          "pt": "Registo de notificações, reclamações e respostas",
+          "en": "Log of notifications, complaints and responses"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever uma ficha de transparência em linguagem operacional: o que o sistema faz e não faz, dados usados, nível de confiança, quem decide, como contestar e como contactar suporte.",
+        "en": "Write an operational transparency sheet: what the system does and does not do, data used, confidence level, who decides, how to challenge it and how to contact support."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "document-and-record-control",
+      "clause": "7.5",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Informação documentada e controlo de registos",
+        "en": "Documented information and record control"
+      },
+      "overview": {
+        "pt": "Controlar aprovação, versão, acesso, retenção, integridade e eliminação das evidências do AIMS e dos sistemas de IA.",
+        "en": "Control approval, version, access, retention, integrity and disposal of AIMS and AI-system evidence."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimento de controlo documental e lista-mestra",
+          "en": "Document-control procedure and master list"
+        },
+        {
+          "pt": "Registos imutáveis de treino, validação, alterações e incidentes",
+          "en": "Immutable records of training, validation, changes and incidents"
+        },
+        {
+          "pt": "Matriz de acesso, retenção e cópia de segurança",
+          "en": "Access, retention and backup matrix"
+        }
+      ],
+      "guideline": {
+        "pt": "Em cada documento indicar ID, versão, proprietário, aprovador, data, classificação, alterações e período de retenção; separar documentos de trabalho de registos de prova.",
+        "en": "For each document state ID, version, owner, approver, date, classification, changes and retention period; separate working documents from evidence records."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "operational-ai-controls",
+      "clause": "8",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlo operacional e gestão de alterações",
+        "en": "Operational control and change management"
+      },
+      "overview": {
+        "pt": "Executar os casos de uso sob condições controladas, com validação, limites, monitorização, gestão de alterações e fallback manual.",
+        "en": "Run use cases under controlled conditions with validation, limits, monitoring, change management and manual fallback."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimentos operacionais para ingestão, decisão, intervenção e fallback",
+          "en": "Operating procedures for ingestion, decision, intervention and fallback"
+        },
+        {
+          "pt": "Registos de testes antes de entrada em produção e após alterações",
+          "en": "Pre-production and post-change test records"
+        },
+        {
+          "pt": "Pedidos de mudança com avaliação de impacto e aprovação",
+          "en": "Change requests with impact assessment and approval"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever pré-condições, passos, limites de automatização, alarmes, autorização de mudança, rollback e critérios de retorno ao modo manual para cada sistema crítico.",
+        "en": "Describe preconditions, automation limits, alarms, change authorisation, rollback and manual-mode criteria for each critical system."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "supplier-and-procurement-controls",
+      "clause": "8 / Annex A",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras, fornecedores e serviços de IA",
+        "en": "Procurement, suppliers and AI services"
+      },
+      "overview": {
+        "pt": "Incorporar requisitos de IA responsável na selecção, contratação, aceitação e acompanhamento de fornecedores e integradores.",
+        "en": "Embed responsible-AI requirements in supplier selection, contracting, acceptance and oversight of vendors and integrators."
+      },
+      "evidence": [
+        {
+          "pt": "Critérios de avaliação e due diligence de fornecedores de IA",
+          "en": "AI supplier evaluation and due-diligence criteria"
+        },
+        {
+          "pt": "Cláusulas sobre dados, subcontratação, incidentes, auditoria, versões e saída",
+          "en": "Clauses on data, subcontracting, incidents, audit, versions and exit"
+        },
+        {
+          "pt": "Testes de aceitação e avaliações periódicas do fornecedor",
+          "en": "Acceptance tests and periodic supplier reviews"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar finalidade e limites do serviço, direitos sobre dados e logs, níveis de serviço, notificação de incidentes, acesso para auditoria, controlo de alterações e plano de transição.",
+        "en": "Specify service purpose and limits, data and log rights, service levels, incident notification, audit access, change control and transition plan."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "technical-design-validation",
+      "clause": "8 / Annex A",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Concepção técnica, validação e segurança por desenho",
+        "en": "Technical design, validation and security by design"
+      },
+      "overview": {
+        "pt": "Integrar requisitos de IA no desenho de arquitectura, sensores, interfaces OT/IT, cibersegurança, privacidade, resiliência e validação do data centre.",
+        "en": "Integrate AI requirements into architecture, sensors, OT/IT interfaces, cybersecurity, privacy, resilience and data-centre validation."
+      },
+      "evidence": [
+        {
+          "pt": "Arquitectura e diagramas de fluxos de dados, interfaces e zonas de confiança",
+          "en": "Architecture and data-flow diagrams with interfaces and trust zones"
+        },
+        {
+          "pt": "Especificações de sensores, qualidade de dados e requisitos de cibersegurança",
+          "en": "Sensor, data-quality and cybersecurity specifications"
+        },
+        {
+          "pt": "Relatórios de validação, testes de desempenho e critérios de aceitação",
+          "en": "Validation reports, performance tests and acceptance criteria"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar o dossier por requisitos, arquitectura, ameaças, controlos, testes, resultados, desvios e aprovação; distinguir claramente requisitos 42001 de requisitos técnicos ISO/IEC 22237.",
+        "en": "Organise the dossier by requirements, architecture, threats, controls, tests, results, deviations and approval; clearly distinguish 42001 management requirements from ISO/IEC 22237 technical requirements."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "monitoring-performance-evaluation",
+      "clause": "9.1",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, medição e avaliação de desempenho",
+        "en": "Monitoring, measurement and performance evaluation"
+      },
+      "overview": {
+        "pt": "Acompanhar se os sistemas permanecem eficazes, seguros, explicáveis e adequados ao ambiente operacional, incluindo deriva e degradação.",
+        "en": "Monitor whether systems remain effective, safe, explainable and fit for the operating environment, including drift and degradation."
+      },
+      "evidence": [
+        {
+          "pt": "Painéis e relatórios periódicos com métricas e limiares",
+          "en": "Dashboards and periodic reports with metrics and thresholds"
+        },
+        {
+          "pt": "Registos de deriva, falsos positivos/negativos, indisponibilidade e consumo",
+          "en": "Records of drift, false positives/negatives, unavailability and consumption"
+        },
+        {
+          "pt": "Revisões de adequação dos indicadores e acções desencadeadas",
+          "en": "Reviews of metric suitability and triggered actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir para cada métrica fonte, janela, método de amostragem, limiar, proprietário, tendência e decisão associada; preservar dados brutos e explicação de excepções.",
+        "en": "For each metric define source, window, sampling method, threshold, owner, trend and associated decision; preserve raw data and explanations for exceptions."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit-programme",
+      "clause": "9.2",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna baseada no risco",
+        "en": "Risk-based internal audit"
+      },
+      "overview": {
+        "pt": "Testar de forma independente se o AIMS e os controlos de IA são implementados, mantidos e eficazes no âmbito declarado.",
+        "en": "Independently test whether the AIMS and AI controls are implemented, maintained and effective within the stated scope."
+      },
+      "evidence": [
+        {
+          "pt": "Programa de auditoria com critérios, âmbito, frequência e independência",
+          "en": "Audit programme with criteria, scope, frequency and independence"
+        },
+        {
+          "pt": "Planos, amostras, entrevistas, achados e conclusões",
+          "en": "Plans, samples, interviews, findings and conclusions"
+        },
+        {
+          "pt": "Registo de correcções e verificação de eficácia",
+          "en": "Correction log and effectiveness verification"
+        }
+      ],
+      "guideline": {
+        "pt": "Planear auditorias por criticidade e mudança; declarar critérios e amostragem, separar constatações de recomendações e ligar cada achado a evidência e responsável.",
+        "en": "Plan audits by criticality and change; state criteria and sampling, separate findings from recommendations and link each finding to evidence and an owner."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review-and-compliance",
+      "clause": "9.3 / 4.2",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Revisão pela gestão e conformidade aplicável",
+        "en": "Management review and applicable compliance"
+      },
+      "overview": {
+        "pt": "Dar à direcção uma visão documentada do desempenho, alterações, riscos, conformidade, recursos e decisões necessárias.",
+        "en": "Give management a documented view of performance, changes, risks, compliance, resources and required decisions."
+      },
+      "evidence": [
+        {
+          "pt": "Calendário e actas de revisão pela gestão",
+          "en": "Management-review schedule and minutes"
+        },
+        {
+          "pt": "Registo de requisitos legais, regulamentares, contratuais e éticos aplicáveis",
+          "en": "Register of applicable legal, regulatory, contractual and ethical requirements"
+        },
+        {
+          "pt": "Decisões sobre recursos, alterações de âmbito e acções prioritárias",
+          "en": "Decisions on resources, scope changes and priority actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Preparar uma agenda fixa com entradas, tendências, auditorias, incidentes, feedback, riscos, objectivos e recursos; registar decisão, responsável, prazo e critério de fecho.",
+        "en": "Use a fixed agenda covering inputs, trends, audits, incidents, feedback, risks, objectives and resources; record decision, owner, deadline and closure criterion."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "incident-emergency-continuity",
+      "clause": "8 / Annex A",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Incidentes de IA, emergência e continuidade operacional",
+        "en": "AI incidents, emergency and operational continuity"
+      },
+      "overview": {
+        "pt": "Preparar detecção, contenção, comunicação, recuperação e aprendizagem para falhas ou uso indevido de IA que possam afectar pessoas, activos, energia ou disponibilidade.",
+        "en": "Prepare detection, containment, communication, recovery and learning for AI failures or misuse affecting people, assets, energy or availability."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de resposta a incidentes com níveis, contactos e autoridade de paragem",
+          "en": "Incident-response plan with levels, contacts and stop authority"
+        },
+        {
+          "pt": "Exercícios de falha de modelo, dados comprometidos e perda de conectividade",
+          "en": "Exercises for model failure, compromised data and connectivity loss"
+        },
+        {
+          "pt": "Relatórios pós-incidente, causa e acções preventivas",
+          "en": "Post-incident reports, cause analysis and preventive actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir cenários, sinais, classificação, contenção, modo degradado/manual, comunicação interna/externa, preservação forense, recuperação e revisão pós-evento.",
+        "en": "Define scenarios, signals, classification, containment, degraded/manual mode, internal/external communication, forensic preservation, recovery and post-event review."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "nonconformity-improvement",
+      "clause": "10",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Não conformidade, correcção e melhoria contínua",
+        "en": "Nonconformity, correction and continual improvement"
+      },
+      "overview": {
+        "pt": "Fechar falhas de processo ou de sistema com análise de causa, correcção proporcional, verificação de eficácia e actualização controlada.",
+        "en": "Close process or system failures through cause analysis, proportionate correction, effectiveness checks and controlled updates."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de não conformidades, reclamações e oportunidades de melhoria",
+          "en": "Nonconformity, complaint and improvement-opportunity log"
+        },
+        {
+          "pt": "Análises de causa e planos CAPA com prazos e responsáveis",
+          "en": "Cause analyses and CAPA plans with deadlines and owners"
+        },
+        {
+          "pt": "Verificação documentada de eficácia e lições aprendidas",
+          "en": "Documented effectiveness checks and lessons learned"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada desvio registar requisito, evidência, contenção, causa, risco, acção, proprietário, prazo, verificação e impacto em documentos, treino ou modelo.",
+        "en": "For each deviation record requirement, evidence, containment, cause, risk, action, owner, deadline, verification and impact on documents, training or model."
+      },
+      "priority": "high",
+      "phase": "audit"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "id": "pt-dgeg-consumption-connection-capacity-sines",
+    "title": {
+      "pt": "Procedimento excecional de atribuição de capacidade de ligação para instalações de consumo",
+      "en": "Exceptional connection-capacity procedure for electricity-consuming installations"
+    },
+    "jurisdiction": "PT",
+    "topic": "grid",
+    "authority": "Direção-Geral de Energia e Geologia (DGEG)",
+    "officialUrl": "https://www.dgeg.gov.pt/pt/destaques/atribuicao-de-capacidade-de-ligacao-de-instalacoes-de-consumo/",
+    "summary": {
+      "pt": "A DGEG descreve o procedimento excecional criado pelo Decreto-Lei n.º 80/2023 para atribuição de capacidade de ligação à Rede Elétrica de Serviço Público a instalações de consumo em zonas de grande procura no território continental. As fases indicadas incluem manifestação de interesse, apuramento de capacidade não utilizada, caução, apuramento da procura, disponibilização/cedência e eventual leilão; a página identifica Sines como zona sujeita ao procedimento.",
+      "en": "DGEG describes the exceptional procedure created by Decree-Law 80/2023 for assigning connection capacity to electricity-consuming installations on the Public Electricity Service Network in high-demand areas in mainland Portugal. The stated phases include expression of interest, assessment of unused capacity, security, demand assessment, availability/transfer and a possible auction; the page identifies Sines as a zone subject to the procedure."
+    },
+    "applicability": {
+      "pt": "Relevante para um data centre que pretenda uma ligação de consumo numa zona formalmente abrangida por este regime. A página não confirma capacidade disponível, atribuída ou reservada para qualquer projeto específico.",
+      "en": "Relevant to a data centre seeking a consumer connection in an area formally covered by this regime. The page does not confirm capacity available, assigned or reserved for any specific project."
+    },
+    "legalStatus": "published",
+    "publishedAt": "2024-01-09T00:00:00Z",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Na triagem do local, confirmar com DGEG, REN e o operador de distribuição se a localização está abrangida por procedimento excecional e separar essa verificação de qualquer pedido técnico de ligação; não tratar referências públicas de capacidade não utilizada como uma atribuição ao projeto.",
+      "en": "During site screening, confirm with DGEG, REN and the distribution operator whether the location is covered by an exceptional procedure, and keep that check separate from any technical connection application; do not treat public references to unused capacity as an allocation to the project."
+    },
+    "linkedIsoIds": [
+      "iso-50001",
+      "iso-14001",
+      "iso-31000"
+    ]
+  },
+  {
+    "id": "pt-ren-mat-consumer-rnt-access",
+    "title": {
+      "pt": "Acesso de clientes em MAT à Rede Nacional de Transporte",
+      "en": "Access for high-voltage customers to the National Transmission Network"
+    },
+    "jurisdiction": "PT",
+    "topic": "grid",
+    "authority": "REN, S.A.",
+    "officialUrl": "https://mercado.ren.pt/PT/Electr/AcessoRedes",
+    "summary": {
+      "pt": "A REN indica que, para a ligação de instalações consumidoras em muito alta tensão (MAT), o operador da rede deve criar condições de acesso e os encargos são suportados pelo requisitante; as condições de construção são acordadas entre requisitante e operador. Os utilizadores da RNT devem cumprir o Regulamento da Rede de Transporte e o Regulamento da Qualidade de Serviço e solicitar à REN os requisitos técnicos aplicáveis às instalações.",
+      "en": "REN states that for connection of consuming installations at very high voltage (MAT), the network operator must create access conditions and the requester bears the charges; construction conditions are agreed between requester and operator. RNT users must comply with the Transmission Network Regulation and Quality of Service Regulation and request the applicable technical requirements from REN."
+    },
+    "applicability": {
+      "pt": "Pode ser relevante para um data centre cujo ponto de ligação seja em MAT/RNT. Não substitui a confirmação do nível de tensão, do operador competente, das condições técnicas ou dos encargos para o local concreto.",
+      "en": "May be relevant where a data centre's connection point is at MAT/RNT level. It does not replace confirmation of the voltage level, competent operator, technical conditions or charges for the specific site."
+    },
+    "legalStatus": "guidance",
+    "publishedAt": null,
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Antes de fechar o desenho elétrico, confirmar com a REN se o projeto é cliente MAT/RNT, pedir os requisitos técnicos da instalação e obter uma indicação formal das condições de acesso e dos encargos; verificar separadamente os regulamentos citados na versão vigente.",
+      "en": "Before fixing the electrical design, confirm with REN whether the project is an MAT/RNT customer, request the installation technical requirements, and obtain formal access conditions and charges; separately verify the current versions of the cited regulations."
+    },
+    "linkedIsoIds": [
+      "iso-50001",
+      "iso-22301",
+      "iso-31000"
+    ]
+  },
+  {
+    "id": "pt-e-redes-connection-request-power-threshold",
+    "title": {
+      "pt": "Pedido de ligação à rede e condições para aumento de potência",
+      "en": "Grid-connection request and conditions for a power increase"
+    },
+    "jurisdiction": "PT",
+    "topic": "permit",
+    "authority": "E-REDES, S.A.",
+    "officialUrl": "https://www.e-redes.pt/pt-pt/clientes-e-parceiros/pedido-de-ligacao-rede",
+    "summary": {
+      "pt": "A E-REDES apresenta pedidos de ligação para imóveis, atividades profissionais e instalações coletivas, incluindo aumento de potência. Indica que, quando a potência total é superior a 41,40 kVA, deve ser pedido previamente um Pedido de Condição de Ligação para análise da rede e informação das condições a garantir antes do pedido de ligação. O processo envolve técnico qualificado inscrito na DGEG, submissão pelo Balcão Digital, análise, encargos iniciais e orçamento; a página indica prazo de 15 dias úteis para o orçamento após o pagamento dos encargos iniciais.",
+      "en": "E-REDES describes connection requests for properties, professional activities and collective installations, including power increases. It states that where total power exceeds 41.40 kVA, a prior Connection Conditions Request must be made so the network can be assessed and the conditions to be met before the connection request can be identified. The process involves a qualified technician registered with DGEG, submission through the Digital Desk, review, initial charges and a quotation; the page states a 15-business-day quotation period after payment of initial charges."
+    },
+    "applicability": {
+      "pt": "É uma triagem operacional relevante para um data centre ligado à rede de distribuição ou para uma alteração de potência. O limiar de 41,40 kVA é uma condição apresentada pela E-REDES para o pedido prévio de condições, não uma confirmação de capacidade de rede nem uma licença automática.",
+      "en": "This is operationally relevant for a data centre connecting to the distribution network or changing its power. The 41.40 kVA threshold is an E-REDES condition for a prior conditions request, not confirmation of network capacity or an automatic licence."
+    },
+    "legalStatus": "guidance",
+    "publishedAt": null,
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Definir a potência total e o tipo de ligação com um técnico responsável inscrito na DGEG; se exceder 41,40 kVA, iniciar primeiro o Pedido de Condição de Ligação e reunir a documentação técnica antes de assumir prazos, custos ou viabilidade.",
+      "en": "Define total power and connection type with a responsible technician registered with DGEG; if above 41.40 kVA, start with the Connection Conditions Request and assemble the technical documentation before assuming timing, costs or feasibility."
+    },
+    "linkedIsoIds": [
+      "iso-50001",
+      "iso-22301",
+      "iso-31000",
+      "iso-14001"
+    ]
+  }
+]

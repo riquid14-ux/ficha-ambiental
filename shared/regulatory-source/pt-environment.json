@@ -1,0 +1,97 @@
+[
+  {
+    "id": "pt-apa-aia-dia-dcape-phases",
+    "title": {
+      "pt": "Fases de Avaliação de Impacte Ambiental (AIA), DIA e DCAPE",
+      "en": "Environmental Impact Assessment (AIA) phases, DIA and DCAPE"
+    },
+    "jurisdiction": "PT",
+    "topic": "environment",
+    "authority": "Agência Portuguesa do Ambiente (APA)",
+    "officialUrl": "https://apambiente.pt/avaliacao-e-gestao-ambiental/fases-de-aia",
+    "summary": {
+      "pt": "A APA explica que, para projetos sujeitos a AIA por via objetiva ou subjetiva, o procedimento pode ocorrer em estudo prévio/anteprojeto ou em projeto de execução, podendo ser precedido de definição facultativa do âmbito. Em estudo prévio/anteprojeto, a decisão de viabilidade ambiental é a DIA e a fase posterior de execução é verificada por DCAPE; em projeto de execução, a AIA culmina numa DIA.",
+      "en": "APA explains that projects subject to AIA, whether through objective or subjective criteria, may be assessed at preliminary/design stage or execution-project stage, optionally preceded by scoping. At preliminary/design stage, environmental feasibility is decided by a DIA and execution conformity is subsequently checked by a DCAPE; at execution-project stage, AIA culminates in a DIA."
+    },
+    "applicability": {
+      "pt": "Na triagem de um data centre, confirmar primeiro se a localização, obras associadas, capacidade e demais características enquadram o projeto numa tipologia de AIA e qual a autoridade competente (APA ou CCDR). Esta referência não conclui que um data centre específico esteja sujeito a AIA nem constitui licença.",
+      "en": "For data-centre screening, first check whether location, associated works, capacity and other characteristics place the project within an AIA project category and identify the competent authority (APA or CCDR). This reference does not conclude that any particular data centre is subject to AIA and is not a licence."
+    },
+    "legalStatus": "guidance",
+    "publishedAt": "2021-06-03T00:00:00Z",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Mapear a fase de projeto e os elementos de localização/obra que podem acionar AIA; pedir confirmação formal de enquadramento à entidade competente antes de assumir DIA ou DCAPE necessárias.",
+      "en": "Map the project stage and location/construction features that could trigger AIA; obtain formal scoping or applicability confirmation from the competent authority before assuming that a DIA or DCAPE is required."
+    },
+    "linkedIsoIds": [
+      "iso-14001",
+      "iso-14090",
+      "iso-31000"
+    ]
+  },
+  {
+    "id": "pt-apa-lua-siliamb-tua",
+    "title": {
+      "pt": "Licenciamento Único Ambiental (LUA), TUA e plataforma SILiAmb",
+      "en": "Single Environmental Licensing (LUA), TUA and SILiAmb platform"
+    },
+    "jurisdiction": "PT",
+    "topic": "permit",
+    "authority": "Agência Portuguesa do Ambiente (APA)",
+    "officialUrl": "https://apambiente.pt/avaliacao-e-gestao-ambiental/licenciamento-unico-ambiental",
+    "summary": {
+      "pt": "A APA descreve o LUA como procedimento de emissão de um Título Único Ambiental (TUA) que reúne decisões de licenciamento ambiental e requisitos aplicáveis a estabelecimentos, atividades ou projetos. O regime articula, entre outros, AIA, recursos hídricos, resíduos e emissões, e a APA disponibiliza a plataforma SILiAmb para os pedidos e acompanhamento, conforme o caso.",
+      "en": "APA describes LUA as a procedure for issuing a Título Único Ambiental (TUA) that consolidates environmental licensing decisions and applicable requirements for establishments, activities or projects. The regime interfaces, among others, with AIA, water resources, waste and emissions, and APA provides the SILiAmb platform for applications and tracking where relevant."
+    },
+    "applicability": {
+      "pt": "Para um data centre, usar esta referência como ponto de triagem dos regimes ambientais potencialmente envolvidos, incluindo água, resíduos e emissões, sem presumir que todos se aplicam. A página não substitui a análise do projeto, da atividade económica e da legislação aplicável, nem prova que seja necessária uma licença específica.",
+      "en": "For a data centre, use this as a screening entry point for potentially relevant environmental regimes, including water, waste and emissions, without assuming that all apply. The page does not replace project, economic-activity and applicable-law analysis, and does not establish that any specific licence is required."
+    },
+    "legalStatus": "in_force",
+    "publishedAt": "2026-01-12T00:00:00Z",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Construir uma matriz de regimes ambientais por fase (construção, exploração e desativação) e validar com APA/CCDR quais pedidos, se algum, devem ser submetidos no SILiAmb/LUA.",
+      "en": "Build a phase-by-phase matrix of potentially relevant environmental regimes and validate with APA/CCDR which applications, if any, should be submitted through SILiAmb/LUA."
+    },
+    "linkedIsoIds": [
+      "iso-14001",
+      "iso-14040",
+      "iso-14064",
+      "iso-31000"
+    ]
+  },
+  {
+    "id": "pt-apa-tua-conditions-post-assessment",
+    "title": {
+      "pt": "TUA: decisões, condições ambientais e obrigações de pós-avaliação",
+      "en": "TUA: decisions, environmental conditions and post-assessment duties"
+    },
+    "jurisdiction": "PT",
+    "topic": "environment",
+    "authority": "Agência Portuguesa do Ambiente (APA)",
+    "officialUrl": "https://apambiente.pt/avaliacao-e-gestao-ambiental/titulo-unico-ambiental",
+    "summary": {
+      "pt": "A APA indica que o TUA é um título eletrónico que reúne decisões de licenciamento ou controlo prévio ambiental, com decisões sucessivamente averbadas, e que regista condições para desenvolvimento, licenciamento, construção, exploração e desativação quando aplicáveis. A pós-avaliação acompanha as fases de pré-construção, construção, exploração e desativação através de relatórios, visitas e auditorias, conforme as decisões de AIA.",
+      "en": "APA states that the TUA is an electronic title consolidating environmental licensing or prior-control decisions, with subsequent decisions recorded in it, and that it can state conditions for project development, licensing, construction, operation and decommissioning where applicable. Post-assessment covers pre-construction, construction, operation and decommissioning through reports, site visits and audits, as required by AIA decisions."
+    },
+    "applicability": {
+      "pt": "Na diligência de local e de projeto, verificar se existem decisões ambientais anteriores, condicionantes ou obrigações de monitorização associadas ao estabelecimento e à localização. Não inferir a existência de TUA, DIA, DCAPE ou licença para um projeto não identificado; confirmar sempre no processo oficial e com a autoridade competente.",
+      "en": "During site and project diligence, check whether prior environmental decisions, conditions or monitoring duties are associated with the establishment and location. Do not infer that a TUA, DIA, DCAPE or licence exists for an unidentified project; confirm through the official record and competent authority."
+    },
+    "legalStatus": "guidance",
+    "publishedAt": "2023-04-11T00:00:00Z",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Solicitar e indexar, quando existentes, o TUA e as decisões AIA aplicáveis; transformar condições e monitorização em itens de due diligence sem tratar a referência como autorização automática.",
+      "en": "Request and index the TUA and applicable AIA decisions where they exist; convert their conditions and monitoring requirements into due-diligence items without treating this reference as automatic authorisation."
+    },
+    "linkedIsoIds": [
+      "iso-14001",
+      "iso-14090",
+      "iso-31000",
+      "iso-22301"
+    ]
+  }
+]

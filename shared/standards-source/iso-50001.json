@@ -1,0 +1,537 @@
+{
+  "id": "iso-50001",
+  "code": "ISO 50001",
+  "edition": "ISO 50001:2018 + Amd 1:2024",
+  "title": {
+    "pt": "Sistemas de gestão de energia — Requisitos com orientação para utilização",
+    "en": "Energy management systems — Requirements with guidance for use"
+  },
+  "domain": {
+    "pt": "Gestão de energia e desempenho energético de centros de dados",
+    "en": "Energy management and energy performance of data centres"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Estrutura um sistema de gestão de energia (SGE/EnMS) para controlar usos e consumos de energia, melhorar o desempenho energético e demonstrar melhoria contínua através de dados, indicadores, linhas de base, objectivos e controlos operacionais. É aplicável ao projecto STAND Start Campus desde a definição do âmbito e concepção até à construção, comissionamento e operação.",
+    "en": "Provides an energy management system (EnMS) framework to control energy uses and consumption, improve energy performance, and demonstrate continual improvement through data, indicators, baselines, objectives, and operational controls. It can be applied to the STAND Start Campus from scope and design through construction, commissioning, and operation."
+  },
+  "scopeNote": {
+    "pt": "A ISO 50001:2018 está publicada e foi confirmada pela ISO em 2024; a Amd 1:2024 é uma alteração publicada sobre acção climática e deve ser considerada com a edição base. A norma é certificável por terceira parte, mas a certificação não certifica um edifício, equipamento ou valor de PUE isolado. Esta ficha é orientação de preparação, não reproduz o texto normativo nem constitui uma declaração de conformidade. A ISO 14064-1:2018 pode apoiar inventários de GEE, mas é para quantificação/relato e verificação de declarações, não é certificação de sistema; a ISO/IEC 22237 é uma série técnica de concepção e operação de infra-estruturas de centros de dados, não um certificado de sistema de gestão.",
+    "en": "ISO 50001:2018 is published and was confirmed by ISO in 2024; Amendment 1:2024 is a published climate-action amendment to be used with the base edition. The standard is certifiable by a third party, but certification does not certify a building, item of equipment, or isolated PUE value. This entry is preparation guidance, not normative-text reproduction or a conformity declaration. ISO 14064-1:2018 may support GHG inventories, but it addresses quantification/reporting and verification of statements, not management-system certification; ISO/IEC 22237 is a technical data-centre facilities and infrastructure design/operations series, not a management-system certificate."
+  },
+  "sources": [
+    {
+      "title": "ISO 50001:2018 — Energy management systems (official catalogue; published Edition 2, confirmed 2024)",
+      "url": "https://www.iso.org/standard/69426.html"
+    },
+    {
+      "title": "ISO 50001:2018/Amd 1:2024 — Climate action changes (official catalogue)",
+      "url": "https://www.iso.org/standard/88430.html"
+    },
+    {
+      "title": "ISO 14064-1:2018 — Greenhouse gases, Part 1 (official catalogue)",
+      "url": "https://www.iso.org/standard/66453.html"
+    },
+    {
+      "title": "ISO/IEC 22237-1:2021 — Data centre facilities and infrastructures, Part 1 (official catalogue)",
+      "url": "https://www.iso.org/standard/78550.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-scope-interested-parties",
+      "clause": "4",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, âmbito e partes interessadas",
+        "en": "Context, scope, and interested parties"
+      },
+      "overview": {
+        "pt": "Definir os limites físicos, organizacionais e de controlo do SGE, incluindo campus, edifícios, salas técnicas, utilidades, cargas TI e interfaces com proprietários, clientes e fornecedores.",
+        "en": "Define the physical, organizational, and control boundaries of the EnMS, including campus, buildings, technical rooms, utilities, IT loads, and interfaces with owners, customers, and suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração aprovada do âmbito e fronteiras do SGE",
+          "en": "Approved EnMS scope and boundary statement"
+        },
+        {
+          "pt": "Mapa de partes interessadas, necessidades e requisitos energéticos relevantes",
+          "en": "Interested-party map with relevant energy needs and requirements"
+        },
+        {
+          "pt": "Diagrama de interfaces entre proprietário, operador, clientes e prestadores",
+          "en": "Interface diagram for owner, operator, customers, and service providers"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever uma ficha de âmbito com localizações, activos incluídos/excluídos, actividades sob controlo ou influência, pressupostos e interfaces; registar a justificação de cada exclusão.",
+        "en": "Write a scope sheet listing locations, included/excluded assets, controlled or influenced activities, assumptions, and interfaces; record the rationale for each exclusion."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-energy-policy",
+      "clause": "5",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, política e responsabilidades",
+        "en": "Leadership, policy, and responsibilities"
+      },
+      "overview": {
+        "pt": "Garantir patrocínio executivo, recursos e autoridade para melhorar o desempenho energético, com responsabilidades claras entre construção, facilities, engenharia e operação.",
+        "en": "Ensure executive sponsorship, resources, and authority to improve energy performance, with clear responsibilities across construction, facilities, engineering, and operations."
+      },
+      "evidence": [
+        {
+          "pt": "Política energética assinada e comunicada",
+          "en": "Signed and communicated energy policy"
+        },
+        {
+          "pt": "Organograma/RACI do SGE e nomeação do responsável de energia",
+          "en": "EnMS organization/RACI and energy-manager appointment"
+        },
+        {
+          "pt": "Actas de decisões de investimento e recursos para energia",
+          "en": "Minutes showing energy investment and resource decisions"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar a política em compromisso, informação e recursos, compras e concepção eficientes, conformidade e melhoria; anexar responsáveis, autoridade e método de comunicação.",
+        "en": "Structure the policy around commitment, information and resources, efficient procurement and design, compliance, and improvement; append owners, authority, and communication method."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "energy-review-significant-uses",
+      "clause": "6.3",
+      "familyKey": "inventory",
+      "title": {
+        "pt": "Revisão energética e usos significativos",
+        "en": "Energy review and significant energy uses"
+      },
+      "overview": {
+        "pt": "Construir uma visão rastreável de fontes, fluxos, usos e variáveis relevantes e identificar os usos significativos de energia (USE), como arrefecimento, UPS, distribuição, bombas, iluminação e cargas TI.",
+        "en": "Build a traceable view of sources, flows, relevant variables, and significant energy uses (SEUs), such as cooling, UPS, distribution, pumps, lighting, and IT loads."
+      },
+      "evidence": [
+        {
+          "pt": "Inventário de contadores, fontes, cargas e usos finais",
+          "en": "Inventory of meters, sources, loads, and end uses"
+        },
+        {
+          "pt": "Balanço energético e diagrama unifilar/fluxo de energia",
+          "en": "Energy balance and single-line/energy-flow diagram"
+        },
+        {
+          "pt": "Matriz de USE com critérios de significância e variáveis relevantes",
+          "en": "SEU matrix with significance criteria and relevant variables"
+        }
+      ],
+      "guideline": {
+        "pt": "Documentar período, fronteira, unidade, fonte de dados, incerteza e método de classificação; separar consumo de TI, overhead e perdas para tornar accionável a análise do campus.",
+        "en": "Document period, boundary, unit, data source, uncertainty, and classification method; separate IT load, overhead, and losses so the campus analysis is actionable."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "energy-baseline-enpis",
+      "clause": "6.4–6.5",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Linha de base e indicadores de desempenho energético",
+        "en": "Energy baseline and performance indicators"
+      },
+      "overview": {
+        "pt": "Definir linhas de base e EnPIs que permitam comparar desempenho normalizado e detectar desvios, sem tratar PUE como único indicador de conformidade.",
+        "en": "Define baselines and EnPIs that enable normalized performance comparison and deviation detection, without treating PUE as the sole conformity indicator."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia de linha de base com período e regras de ajuste",
+          "en": "Baseline methodology with period and adjustment rules"
+        },
+        {
+          "pt": "Dicionário de EnPIs, fórmula, unidade, frequência e proprietário",
+          "en": "EnPI dictionary with formula, unit, frequency, and owner"
+        },
+        {
+          "pt": "Série histórica de energia, carga TI, clima e disponibilidade",
+          "en": "Historical series for energy, IT load, weather, and availability"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada EnPI, incluir finalidade, numerador/denominador, fronteira, fonte, qualidade, normalização, limiar e regra de revisão; explicar relações entre PUE, kWh, carga e serviço.",
+        "en": "For each EnPI, include purpose, numerator/denominator, boundary, source, quality, normalization, threshold, and review rule; explain relationships among PUE, kWh, load, and service."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "objectives-targets-action-plans",
+      "clause": "6.2",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objectivos, metas e planos de acção",
+        "en": "Objectives, targets, and action plans"
+      },
+      "overview": {
+        "pt": "Converter a revisão energética em metas mensuráveis, responsáveis, prazos e acções financiadas para concepção, construção e operação.",
+        "en": "Translate the energy review into measurable targets, owners, deadlines, and funded actions for design, construction, and operation."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de objectivos e metas aprovados",
+          "en": "Approved objectives and targets register"
+        },
+        {
+          "pt": "Planos de acção com benefício, custo, risco, prazo e responsável",
+          "en": "Action plans with benefit, cost, risk, deadline, and owner"
+        },
+        {
+          "pt": "Análise de progresso e decisões sobre desvios",
+          "en": "Progress analysis and decisions on deviations"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever cada meta como resultado verificável, com valor de referência, unidade, data, método de medição, recursos, dependências e critério de encerramento.",
+        "en": "Write each target as a verifiable outcome with reference value, unit, date, measurement method, resources, dependencies, and closure criterion."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "energy-design-criteria",
+      "clause": "8.2",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Concepção e alteração de instalações, sistemas e processos",
+        "en": "Design and modification of facilities, systems, and processes"
+      },
+      "overview": {
+        "pt": "Integrar desempenho energético nos requisitos de base, alternativas de engenharia, simulação, revisão de projecto, comissionamento e alterações de capacidade.",
+        "en": "Integrate energy performance into basis-of-design requirements, engineering alternatives, simulation, design review, commissioning, and capacity changes."
+      },
+      "evidence": [
+        {
+          "pt": "Requisitos energéticos de projecto e critérios de aceitação",
+          "en": "Design energy requirements and acceptance criteria"
+        },
+        {
+          "pt": "Comparação documentada de alternativas de arrefecimento, UPS e distribuição",
+          "en": "Documented comparison of cooling, UPS, and distribution alternatives"
+        },
+        {
+          "pt": "Relatórios de modelação, revisão, comissionamento e as-built",
+          "en": "Modelling, review, commissioning, and as-built reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Criar uma ficha por sistema com carga prevista, perfis, eficiência parcial, redundância, controlos, clima, expansão, medição, manutenção e verificação pós-ocupação.",
+        "en": "Create a sheet for each system covering expected load, profiles, part-load efficiency, redundancy, controls, climate, expansion, metering, maintenance, and post-occupancy verification."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "procurement-energy-performance",
+      "clause": "8.3",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras, especificações e ciclo de vida",
+        "en": "Procurement, specifications, and life cycle"
+      },
+      "overview": {
+        "pt": "Incluir desempenho energético e custo de ciclo de vida nas compras que afectam USE, sem prescrever uma tecnologia única.",
+        "en": "Include energy performance and life-cycle cost in procurements affecting SEUs, without prescribing one technology."
+      },
+      "evidence": [
+        {
+          "pt": "Especificações de eficiência para chillers, UPS, geradores, bombas e controlos",
+          "en": "Efficiency specifications for chillers, UPS, generators, pumps, and controls"
+        },
+        {
+          "pt": "Matriz de avaliação técnica, energética, custo de ciclo de vida e risco",
+          "en": "Evaluation matrix for technical, energy, life-cycle cost, and risk criteria"
+        },
+        {
+          "pt": "Contratos com dados de desempenho, testes e obrigações de informação",
+          "en": "Contracts with performance data, testing, and information obligations"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar requisitos mínimos, dados a entregar, método de ensaio, tolerâncias, garantias e consequências; exigir formato que alimente o inventário e a operação.",
+        "en": "Separate minimum requirements, deliverables, test method, tolerances, warranties, and consequences; require a format that feeds inventory and operations."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "operational-controls-seus",
+      "clause": "8.1",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlo operacional dos USE",
+        "en": "Operational control of SEUs"
+      },
+      "overview": {
+        "pt": "Controlar condições operacionais, setpoints, sequências, manutenção e resposta a desvios nos sistemas que determinam o consumo.",
+        "en": "Control operating conditions, setpoints, sequences, maintenance, and deviation response in systems that determine consumption."
+      },
+      "evidence": [
+        {
+          "pt": "Procedimentos e instruções para HVAC, UPS, distribuição, BMS e cargas",
+          "en": "Procedures and instructions for HVAC, UPS, distribution, BMS, and loads"
+        },
+        {
+          "pt": "Registos de setpoints, rondas, alarmes, manutenção e bypass",
+          "en": "Setpoint, rounds, alarm, maintenance, and bypass records"
+        },
+        {
+          "pt": "Critérios de operação normal, carga parcial, teste e contingência",
+          "en": "Criteria for normal, part-load, test, and contingency operation"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever instruções por modo de operação, com pré-condições, limites, sequência, pontos de medição, autoridade para alterar setpoints e registo de retorno ao normal.",
+        "en": "Write instructions by operating mode with preconditions, limits, sequence, measurement points, authority to change setpoints, and return-to-normal records."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "competence-awareness-training",
+      "clause": "7.2–7.3",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, consciencialização e formação",
+        "en": "Competence, awareness, and training"
+      },
+      "overview": {
+        "pt": "Assegurar que equipas próprias, empreiteiros e operadores compreendem impactos energéticos, controlos, medição e resposta a desvios.",
+        "en": "Ensure employees, contractors, and operators understand energy impacts, controls, measurement, and deviation response."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função e USE",
+          "en": "Competence matrix by role and SEU"
+        },
+        {
+          "pt": "Registos de formação, avaliação e autorização de operação",
+          "en": "Training, assessment, and operating authorization records"
+        },
+        {
+          "pt": "Briefings de energia para empreiteiros e equipas de turno",
+          "en": "Energy briefings for contractors and shift teams"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir competência observável, pré-requisitos, conteúdo, formador, avaliação, reciclagem e evidência; ligar cada função aos procedimentos e alarmes que usa.",
+        "en": "Define observable competence, prerequisites, content, trainer, assessment, refresher, and evidence; link each role to the procedures and alarms it uses."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    },
+    {
+      "id": "communication-document-control",
+      "clause": "7.4–7.5",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Comunicação e informação documentada",
+        "en": "Communication and documented information"
+      },
+      "overview": {
+        "pt": "Manter informação controlada, legível e recuperável desde requisitos de projecto até dados de operação, assegurando versões coerentes entre equipas e fornecedores.",
+        "en": "Maintain controlled, legible, retrievable information from design requirements through operating data, keeping versions consistent across teams and suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Índice mestre, controlo de versões e aprovações",
+          "en": "Master index, version control, and approvals"
+        },
+        {
+          "pt": "Plano de comunicação interna/externa e registos de comunicações críticas",
+          "en": "Internal/external communication plan and critical communication records"
+        },
+        {
+          "pt": "Repositório de desenhos, manuais, dados e retenção",
+          "en": "Repository for drawings, manuals, data, and retention"
+        }
+      ],
+      "guideline": {
+        "pt": "Cada documento deve ter identificador, proprietário, revisão, aprovação, aplicabilidade, alterações, distribuição, retenção e regra para documentos obsoletos.",
+        "en": "Each document should have identifier, owner, revision, approval, applicability, changes, distribution, retention, and obsolete-document rules."
+      },
+      "priority": "medium",
+      "phase": "construction"
+    },
+    {
+      "id": "monitoring-measurement-analysis",
+      "clause": "9.1",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorização, medição, análise e qualidade de dados",
+        "en": "Monitoring, measurement, analysis, and data quality"
+      },
+      "overview": {
+        "pt": "Operar uma cadeia de medição proporcional ao risco e aos USE, transformando leituras em informação fiável para EnPIs, metas e decisões.",
+        "en": "Operate a measurement chain proportionate to risk and SEUs, turning readings into reliable information for EnPIs, targets, and decisions."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de medição, pontos, frequência, resolução e responsáveis",
+          "en": "Measurement plan with points, frequency, resolution, and owners"
+        },
+        {
+          "pt": "Certificados/calibração, validações e reconciliação de contadores",
+          "en": "Calibration certificates, validations, and meter reconciliation"
+        },
+        {
+          "pt": "Dashboards e relatórios de tendências, anomalias e acções",
+          "en": "Dashboards and reports on trends, anomalies, and actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar cadeia de dados, timestamp, unidade, estimativas, validações, alarmes, acesso e retenção; definir como uma falha de medição afecta o EnPI.",
+        "en": "Specify the data chain, timestamp, unit, estimates, validations, alarms, access, and retention; define how a measurement failure affects the EnPI."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "legal-compliance-evaluation",
+      "clause": "4.2, 9.1",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Requisitos legais e avaliação de conformidade",
+        "en": "Legal requirements and compliance evaluation"
+      },
+      "overview": {
+        "pt": "Identificar obrigações energéticas aplicáveis ao local, licenças, contratos, contagem, reporte e incentivos, e avaliar periodicamente o seu cumprimento.",
+        "en": "Identify applicable energy obligations for the site, permits, contracts, metering, reporting, and incentives, and periodically evaluate compliance."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de requisitos legais e outras obrigações",
+          "en": "Register of legal and other obligations"
+        },
+        {
+          "pt": "Matriz de aplicabilidade, responsáveis e prazos",
+          "en": "Applicability matrix with owners and deadlines"
+        },
+        {
+          "pt": "Avaliações documentadas e tratamento de incumprimentos",
+          "en": "Documented evaluations and non-compliance treatment"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada obrigação, indicar fonte, versão/data, requisito operacional, evidência esperada, responsável, periodicidade e estado; não confundir conformidade legal com certificação ISO.",
+        "en": "For each obligation, state source, version/date, operational requirement, expected evidence, owner, frequency, and status; do not confuse legal compliance with ISO certification."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit-enms",
+      "clause": "9.2",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna do SGE",
+        "en": "Internal EnMS audit"
+      },
+      "overview": {
+        "pt": "Verificar com independência proporcional se o SGE está implementado, é eficaz e produz melhoria de desempenho, abrangendo projecto, construção e operação quando aplicável.",
+        "en": "Verify with proportionate independence whether the EnMS is implemented, effective, and improving performance, covering design, construction, and operation as applicable."
+      },
+      "evidence": [
+        {
+          "pt": "Programa e plano de auditoria baseado em risco",
+          "en": "Risk-based audit programme and plan"
+        },
+        {
+          "pt": "Listas de verificação, amostras de dados e entrevistas",
+          "en": "Checklists, data samples, and interviews"
+        },
+        {
+          "pt": "Relatórios, constatações, responsáveis e prazos",
+          "en": "Reports, findings, owners, and deadlines"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir critérios, âmbito, amostragem, independência, evidência e classificação; rastrear cada constatação até causa, correcção, verificação e encerramento.",
+        "en": "Define criteria, scope, sampling, independence, evidence, and classification; trace each finding through cause, correction, verification, and closure."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review-improvement",
+      "clause": "9.3–10",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Revisão pela gestão e melhoria",
+        "en": "Management review and improvement"
+      },
+      "overview": {
+        "pt": "Usar resultados, tendências, auditorias, recursos, alterações e oportunidades para decidir melhorias e tratar não conformidades de forma verificável.",
+        "en": "Use results, trends, audits, resources, changes, and opportunities to decide improvements and address nonconformities verifiably."
+      },
+      "evidence": [
+        {
+          "pt": "Agenda e actas de revisão pela gestão",
+          "en": "Management-review agenda and minutes"
+        },
+        {
+          "pt": "Decisões sobre EnPIs, metas, recursos, riscos e alterações",
+          "en": "Decisions on EnPIs, targets, resources, risks, and changes"
+        },
+        {
+          "pt": "Registo de não conformidades, causas, acções e eficácia",
+          "en": "Nonconformity, cause, action, and effectiveness register"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar entradas por desempenho, auditorias, conformidade, recursos e oportunidades; para cada decisão registar proprietário, prazo, recurso, impacto esperado e confirmação de eficácia.",
+        "en": "Organize inputs by performance, audits, compliance, resources, and opportunities; for each decision record owner, deadline, resource, expected impact, and effectiveness confirmation."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "emergency-energy-continuity",
+      "clause": "8.1",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Emergência, continuidade e recuperação energética",
+        "en": "Emergency, continuity, and energy recovery"
+      },
+      "overview": {
+        "pt": "Preparar operações anormais que alteram consumo e disponibilidade, incluindo falha de rede, geradores, ilhas, calor extremo, perda de arrefecimento e recuperação após incidente.",
+        "en": "Prepare for abnormal operations affecting consumption and availability, including grid failure, generators, islanding, extreme heat, cooling loss, and post-incident recovery."
+      },
+      "evidence": [
+        {
+          "pt": "Cenários, critérios de activação e matriz de responsabilidades",
+          "en": "Scenarios, activation criteria, and responsibility matrix"
+        },
+        {
+          "pt": "Procedimentos de load shedding, arranque, recuperação e comunicação",
+          "en": "Load-shedding, start-up, recovery, and communication procedures"
+        },
+        {
+          "pt": "Registos de testes, exercícios, incidentes e lições aprendidas",
+          "en": "Test, exercise, incident, and lessons-learned records"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada cenário indicar gatilho, prioridades de carga, limites de segurança, sequência, autorização, medição durante o evento, retorno e revisão pós-evento.",
+        "en": "For each scenario state trigger, load priorities, safety limits, sequence, authorization, event measurement, return, and post-event review."
+      },
+      "priority": "medium",
+      "phase": "operation"
+    }
+  ]
+}

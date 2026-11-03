@@ -1,0 +1,537 @@
+{
+  "id": "iso-22301",
+  "code": "ISO 22301",
+  "edition": "ISO 22301:2019 + Amd 1:2024",
+  "title": {
+    "pt": "Segurança e resiliência — Sistemas de gestão da continuidade do negócio — Requisitos",
+    "en": "Security and resilience — Business continuity management systems — Requirements"
+  },
+  "domain": {
+    "pt": "Continuidade do negócio, resiliência organizacional e recuperação de serviços de centro de dados",
+    "en": "Business continuity, organizational resilience, and recovery of data centre services"
+  },
+  "kind": "certifiable",
+  "summary": {
+    "pt": "Norma de requisitos para estabelecer, implementar, manter, operar, monitorizar, rever e melhorar continuamente um sistema de gestão da continuidade do negócio (SGCN/BCMS). Para um centro de dados, organiza a capacidade de prevenir ou reduzir interrupções e continuar ou recuperar serviços críticos dentro de níveis e tempos previamente definidos. Pode ser usada para certificação por um organismo de certificação competente; esta ficha é uma orientação de preparação e não substitui a norma nem uma auditoria.",
+    "en": "Requirements standard for establishing, implementing, maintaining, operating, monitoring, reviewing, and continually improving a business continuity management system (BCMS). For a data centre, it organizes the ability to prevent or reduce disruptions and continue or recover critical services within predefined levels and times. It can be used for certification by a competent certification body; this fiche is preparation guidance and does not replace the standard or an audit."
+  },
+  "scopeNote": {
+    "pt": "Aplicar ao SGCN e aos serviços, processos, locais, pessoas, ativos e interfaces sob controlo ou influência da organização STAND Start Campus, definindo claramente limites e exclusões justificadas. Abrange estratégia, projeto, construção, comissionamento e operação do centro de dados, incluindo dependências de energia, água, telecomunicações, fornecedores, pessoal, segurança física e tecnologia. A ISO/CD 22301:3 é uma revisão em curso e não deve ser tratada como requisito certificado; confirmar sempre o texto comprado, a emenda aplicável e requisitos legais, contratuais e do cliente.",
+    "en": "Apply to the BCMS and to services, processes, sites, people, assets, and interfaces under the STAND Start Campus organization’s control or influence, with clear boundaries and justified exclusions. It covers data-centre strategy, design, construction, commissioning, and operation, including dependencies on power, water, telecommunications, suppliers, personnel, physical security, and technology. ISO/CD 22301:3 is an ongoing revision and must not be treated as a certifiable requirement; always confirm the purchased text, applicable amendment, and legal, contractual, and customer requirements."
+  },
+  "sources": [
+    {
+      "title": "ISO 22301:2019 — Business continuity management systems",
+      "url": "https://www.iso.org/standard/75106.html"
+    },
+    {
+      "title": "ISO 22301:2019/Amd 1:2024 — Climate action changes",
+      "url": "https://www.iso.org/standard/88412.html"
+    },
+    {
+      "title": "ISO/CD 22301 — Business continuity management systems (under development)",
+      "url": "https://www.iso.org/standard/93606.html"
+    },
+    {
+      "title": "ISO management system standards list",
+      "url": "https://www.iso.org/management-system-standards-list.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-scope-interested-parties",
+      "clause": "4",
+      "familyKey": "context",
+      "title": {
+        "pt": "Contexto, partes interessadas e âmbito do SGCN",
+        "en": "Context, interested parties, and BCMS scope"
+      },
+      "overview": {
+        "pt": "Determinar questões internas e externas, partes interessadas e requisitos relevantes, incluindo o contexto climático, e estabelecer um âmbito coerente para o SGCN.",
+        "en": "Determine internal and external issues, interested parties and relevant requirements, including climate context, and establish a coherent BCMS scope."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração de âmbito com edifícios, salas, serviços e fases cobertos",
+          "en": "Scope statement covering buildings, rooms, services, and phases"
+        },
+        {
+          "pt": "Mapa de partes interessadas, necessidades contratuais e requisitos legais",
+          "en": "Interested-party map, contractual needs, and legal requirements"
+        },
+        {
+          "pt": "Análise de contexto com riscos climáticos e dependências externas",
+          "en": "Context analysis with climate risks and external dependencies"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever uma ficha de contexto com propósito, limites geográficos e organizacionais, serviços abrangidos, interfaces, exclusões justificadas, partes interessadas e revisão prevista.",
+        "en": "Write a context sheet covering purpose, geographic and organizational boundaries, included services, interfaces, justified exclusions, interested parties, and planned review."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "leadership-policy-accountability",
+      "clause": "5",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Liderança, política e responsabilidades",
+        "en": "Leadership, policy, and responsibilities"
+      },
+      "overview": {
+        "pt": "A direção deve orientar o SGCN, aprovar política e objetivos e atribuir autoridade para a continuidade dos serviços.",
+        "en": "Top management should direct the BCMS, approve policy and objectives, and assign authority for service continuity."
+      },
+      "evidence": [
+        {
+          "pt": "Política de continuidade aprovada e comunicada",
+          "en": "Approved and communicated continuity policy"
+        },
+        {
+          "pt": "Matriz RACI para crise, recuperação, operação e escalamento",
+          "en": "RACI matrix for crisis, recovery, operations, and escalation"
+        },
+        {
+          "pt": "Registos de nomeação do responsável e suplentes",
+          "en": "Appointment records for the responsible owner and deputies"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir a política com compromisso, princípios, autoridade de ativação, prioridades de serviço, obrigações de conformidade e revisão pela direção.",
+        "en": "Draft the policy with commitment, principles, activation authority, service priorities, compliance obligations, and management review."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "risk-impact-analysis",
+      "clause": "6",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Riscos, ameaças e análise de impacto",
+        "en": "Risks, threats, and impact analysis"
+      },
+      "overview": {
+        "pt": "Identificar cenários disruptivos e analisar os impactos no negócio para fundamentar prioridades, tempos e capacidades de continuidade.",
+        "en": "Identify disruptive scenarios and analyze business impacts to set continuity priorities, times, and capacities."
+      },
+      "evidence": [
+        {
+          "pt": "Metodologia aprovada de avaliação de risco e impacto",
+          "en": "Approved risk and impact assessment methodology"
+        },
+        {
+          "pt": "BIA por serviço com MTPD, RTO, RPO, capacidade mínima e dependências",
+          "en": "Service BIA with MTPD, RTO, RPO, minimum capacity, and dependencies"
+        },
+        {
+          "pt": "Registo de cenários como falha elétrica, incêndio, inundação, ciberincidente e perda de fornecedor",
+          "en": "Scenario register including power failure, fire, flood, cyber incident, and supplier loss"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar cada análise por serviço e cenário: impacto temporal, clientes afetados, dependências, pressupostos, capacidade mínima, RTO/RPO, proprietário e data de revisão.",
+        "en": "Structure each analysis by service and scenario: time impact, affected customers, dependencies, assumptions, minimum capacity, RTO/RPO, owner, and review date."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "continuity-objectives-strategy",
+      "clause": "6–8",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Objetivos e estratégias de continuidade",
+        "en": "Continuity objectives and strategies"
+      },
+      "overview": {
+        "pt": "Converter a análise de impacto em objetivos mensuráveis e estratégias viáveis para manter ou recuperar os serviços do centro de dados.",
+        "en": "Translate impact analysis into measurable objectives and feasible strategies to maintain or recover data-centre services."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de objetivos com indicador, meta, responsável e prazo",
+          "en": "Objective plan with indicator, target, owner, and due date"
+        },
+        {
+          "pt": "Estudo de estratégias de redundância, capacidade e recuperação",
+          "en": "Study of redundancy, capacity, and recovery strategies"
+        },
+        {
+          "pt": "Aprovação de prioridades de clientes e serviços",
+          "en": "Approval of customer and service priorities"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada objetivo, indicar serviço, métrica, valor-alvo, tolerância, recursos, responsável, dependências e método de verificação; ligar cada escolha a um cenário da BIA.",
+        "en": "For each objective, state the service, metric, target, tolerance, resources, owner, dependencies, and verification method; link each choice to a BIA scenario."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "competence-awareness-resources",
+      "clause": "7",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Competência, sensibilização e recursos",
+        "en": "Competence, awareness, and resources"
+      },
+      "overview": {
+        "pt": "Assegurar pessoas competentes, disponibilidade de recursos e consciência das funções de continuidade, incluindo turnos e substituições.",
+        "en": "Ensure competent people, resource availability, and awareness of continuity roles, including shifts and substitutions."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências por função crítica e turno",
+          "en": "Competence matrix by critical role and shift"
+        },
+        {
+          "pt": "Registos de formação, exercícios e avaliação de eficácia",
+          "en": "Training, exercise, and effectiveness-evaluation records"
+        },
+        {
+          "pt": "Plano de recursos e listas de contacto de suplentes",
+          "en": "Resource plan and deputy contact lists"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever perfis de função com competências mínimas, autoridade em incidente, formação exigida, frequência de reciclagem e evidência de avaliação.",
+        "en": "Write role profiles with minimum competence, incident authority, required training, refresher frequency, and assessment evidence."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "communication-warning-notification",
+      "clause": "7–8",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicação, alerta e notificação",
+        "en": "Communication, warning, and notification"
+      },
+      "overview": {
+        "pt": "Definir comunicações internas e externas antes, durante e depois de uma interrupção, com canais alternativos e regras de aprovação.",
+        "en": "Define internal and external communications before, during, and after a disruption, with alternate channels and approval rules."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicação de crise com porta-vozes",
+          "en": "Crisis communication plan with spokespersons"
+        },
+        {
+          "pt": "Árvore de chamadas e listas de contacto testadas",
+          "en": "Tested call tree and contact lists"
+        },
+        {
+          "pt": "Modelos de mensagem para clientes, autoridades e fornecedores",
+          "en": "Message templates for customers, authorities, and suppliers"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por evento, audiência, responsável, canal primário e alternativo, prazo de notificação, mensagem aprovada e registo da decisão.",
+        "en": "Organize by event, audience, owner, primary and alternate channel, notification deadline, approved message, and decision log."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "documented-information-control",
+      "clause": "7.5",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Informação documentada e controlo de versões",
+        "en": "Documented information and version control"
+      },
+      "overview": {
+        "pt": "Controlar criação, aprovação, acesso, distribuição, retenção e alteração de informação necessária ao SGCN.",
+        "en": "Control creation, approval, access, distribution, retention, and change of information needed by the BCMS."
+      },
+      "evidence": [
+        {
+          "pt": "Índice mestre de documentos e registos",
+          "en": "Master document and record index"
+        },
+        {
+          "pt": "Histórico de revisões e aprovações",
+          "en": "Revision and approval history"
+        },
+        {
+          "pt": "Cópias controladas de procedimentos, desenhos e planos em local alternativo",
+          "en": "Controlled copies of procedures, drawings, and plans at an alternate location"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar cabeçalho com código, versão, proprietário, aprovador, data, classificação e próxima revisão; separar documentos controlados de registos imutáveis.",
+        "en": "Use a header with code, version, owner, approver, date, classification, and next review; separate controlled documents from immutable records."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "technical-resilience-design",
+      "clause": "8",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Resiliência técnica no projeto e comissionamento",
+        "en": "Technical resilience in design and commissioning"
+      },
+      "overview": {
+        "pt": "Traduzir os objetivos de continuidade em requisitos verificáveis para arquitetura, energia, climatização, incêndio, segurança, redes, controlo e recuperação.",
+        "en": "Translate continuity objectives into verifiable requirements for architecture, power, cooling, fire, security, networks, controls, and recovery."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de requisitos de continuidade ligada a desenhos e especificações",
+          "en": "Continuity requirements matrix linked to drawings and specifications"
+        },
+        {
+          "pt": "Cálculos e estudos de capacidade, redundância e autonomia",
+          "en": "Capacity, redundancy, and autonomy calculations and studies"
+        },
+        {
+          "pt": "Planos e relatórios de FAT, SAT, integração e comissionamento",
+          "en": "FAT, SAT, integration, and commissioning plans and reports"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar requisito, cenário coberto, critério de aceitação, método de teste, evidência esperada, responsável e estado; não confundir disponibilidade de equipamento com capacidade do SGCN.",
+        "en": "Specify the requirement, covered scenario, acceptance criterion, test method, expected evidence, owner, and status; do not confuse equipment availability with BCMS capability."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "operational-plans-incident-response",
+      "clause": "8",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Planos operacionais, resposta e recuperação",
+        "en": "Operational plans, response, and recovery"
+      },
+      "overview": {
+        "pt": "Manter procedimentos acionáveis para detetar, avaliar, ativar, responder, recuperar e desativar a resposta a incidentes.",
+        "en": "Maintain actionable procedures to detect, assess, activate, respond, recover, and stand down incident response."
+      },
+      "evidence": [
+        {
+          "pt": "Planos de continuidade e recuperação por serviço e cenário",
+          "en": "Continuity and recovery plans by service and scenario"
+        },
+        {
+          "pt": "Procedimentos de ativação, comando, transferência e retorno à normalidade",
+          "en": "Activation, command, handover, and return-to-normal procedures"
+        },
+        {
+          "pt": "Checklists de sala de crise e registos de incidentes",
+          "en": "Crisis-room checklists and incident records"
+        }
+      ],
+      "guideline": {
+        "pt": "Escrever passos numerados com gatilho, autoridade, pré-condições, ações por tempo, critérios RTO/RPO, segurança das pessoas, comunicações, fornecedores e encerramento.",
+        "en": "Write numbered steps with trigger, authority, preconditions, timed actions, RTO/RPO criteria, people safety, communications, suppliers, and closure."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "supplier-procurement-continuity",
+      "clause": "8",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Compras, fornecedores e continuidade da cadeia",
+        "en": "Procurement, suppliers, and supply-chain continuity"
+      },
+      "overview": {
+        "pt": "Controlar fornecedores críticos, requisitos de continuidade, subcontratados e dependências de peças, combustível, telecomunicações e serviços especializados.",
+        "en": "Control critical suppliers, continuity requirements, subcontractors, and dependencies on parts, fuel, telecommunications, and specialist services."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de fornecedores críticos e avaliação de dependências",
+          "en": "Critical supplier register and dependency assessment"
+        },
+        {
+          "pt": "Cláusulas contratuais de continuidade, notificação e recuperação",
+          "en": "Contract clauses for continuity, notification, and recovery"
+        },
+        {
+          "pt": "Avaliações, auditorias ou exercícios com fornecedores",
+          "en": "Supplier assessments, audits, or exercises"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir no requisito de compra serviço afetado, capacidade mínima, tempos, contactos 24/7, substituição, evidência de teste, cibersegurança e notificação de alteração.",
+        "en": "Include in the purchase requirement the affected service, minimum capacity, times, 24/7 contacts, substitution, test evidence, cybersecurity, and change notification."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "exercise-testing-evaluation",
+      "clause": "8",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Exercícios, testes e avaliação de desempenho",
+        "en": "Exercises, testing, and performance evaluation"
+      },
+      "overview": {
+        "pt": "Exercitar planos e capacidades, medir resultados contra objetivos e corrigir falhas antes de uma interrupção real.",
+        "en": "Exercise plans and capabilities, measure results against objectives, and correct failures before a real disruption."
+      },
+      "evidence": [
+        {
+          "pt": "Programa anual de exercícios baseado em risco",
+          "en": "Risk-based annual exercise programme"
+        },
+        {
+          "pt": "Guiões, participantes, observações e resultados dos testes",
+          "en": "Test scripts, participants, observations, and results"
+        },
+        {
+          "pt": "Plano de ações corretivas com revalidação",
+          "en": "Corrective-action plan with revalidation"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada exercício indicar objetivo, cenário, pressupostos, limites de segurança, participantes, critérios de sucesso, tempos observados, falhas e ações com prazo.",
+        "en": "For each exercise state the objective, scenario, assumptions, safety limits, participants, success criteria, observed times, failures, and due-dated actions."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "performance-monitoring-compliance",
+      "clause": "9.1",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Monitorização, medição e obrigações de conformidade",
+        "en": "Monitoring, measurement, and compliance obligations"
+      },
+      "overview": {
+        "pt": "Acompanhar desempenho do SGCN e avaliar periodicamente requisitos legais, regulamentares, contratuais e de clientes relevantes para a continuidade.",
+        "en": "Monitor BCMS performance and periodically evaluate legal, regulatory, contractual, and customer requirements relevant to continuity."
+      },
+      "evidence": [
+        {
+          "pt": "Painel de indicadores de continuidade, incidentes, testes e RTO/RPO",
+          "en": "Dashboard of continuity, incident, test, and RTO/RPO indicators"
+        },
+        {
+          "pt": "Registo de obrigações e avaliações de conformidade",
+          "en": "Obligations register and compliance evaluations"
+        },
+        {
+          "pt": "Relatórios de desempenho e decisões de tratamento",
+          "en": "Performance reports and treatment decisions"
+        }
+      ],
+      "guideline": {
+        "pt": "Manter uma matriz com obrigação, fonte, aplicabilidade, evidência, responsável, periodicidade, estado e ação para lacunas; definir fórmula, fonte e limiar de cada indicador.",
+        "en": "Maintain a matrix with obligation, source, applicability, evidence, owner, frequency, status, and gap action; define the formula, source, and threshold for each indicator."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "internal-audit",
+      "clause": "9.2",
+      "familyKey": "audit",
+      "title": {
+        "pt": "Auditoria interna do SGCN",
+        "en": "BCMS internal audit"
+      },
+      "overview": {
+        "pt": "Verificar de forma independente e planeada se o SGCN cumpre critérios definidos, é implementado e se mantém eficaz.",
+        "en": "Verify through planned, independent auditing whether the BCMS meets defined criteria, is implemented, and remains effective."
+      },
+      "evidence": [
+        {
+          "pt": "Programa e plano de auditorias baseado em risco",
+          "en": "Risk-based audit programme and plan"
+        },
+        {
+          "pt": "Listas de verificação, amostras e relatórios",
+          "en": "Checklists, samples, and reports"
+        },
+        {
+          "pt": "Registo de constatações, responsáveis e encerramento",
+          "en": "Findings, owners, and closure records"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir critérios, âmbito, evidência, independência, método de amostragem e classificação; ligar cada constatação a requisito, risco, ação, prazo e verificação de eficácia.",
+        "en": "Define criteria, scope, evidence, independence, sampling method, and grading; link each finding to a requirement, risk, action, due date, and effectiveness check."
+      },
+      "priority": "high",
+      "phase": "audit"
+    },
+    {
+      "id": "management-review",
+      "clause": "9.3",
+      "familyKey": "management-review",
+      "title": {
+        "pt": "Revisão pela direção",
+        "en": "Management review"
+      },
+      "overview": {
+        "pt": "A direção deve rever a adequação, suficiência e eficácia do SGCN e decidir mudanças e recursos.",
+        "en": "Top management should review BCMS suitability, adequacy, and effectiveness and decide changes and resources."
+      },
+      "evidence": [
+        {
+          "pt": "Agenda com entradas de desempenho, auditorias, incidentes, riscos e mudanças",
+          "en": "Agenda with performance, audit, incident, risk, and change inputs"
+        },
+        {
+          "pt": "Ata com decisões, recursos, responsáveis e prazos",
+          "en": "Minutes with decisions, resources, owners, and due dates"
+        },
+        {
+          "pt": "Acompanhamento de ações de revisões anteriores",
+          "en": "Follow-up of prior review actions"
+        }
+      ],
+      "guideline": {
+        "pt": "Usar uma ata orientada a decisões: entrada, análise, decisão, impacto no SGCN, recurso aprovado, responsável, prazo e método de acompanhamento.",
+        "en": "Use a decision-oriented record: input, analysis, decision, BCMS impact, approved resource, owner, due date, and follow-up method."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    },
+    {
+      "id": "nonconformity-improvement-change",
+      "clause": "10",
+      "familyKey": "improvement",
+      "title": {
+        "pt": "Não conformidade, ações corretivas e melhoria",
+        "en": "Nonconformity, corrective action, and improvement"
+      },
+      "overview": {
+        "pt": "Tratar falhas e incidentes, eliminar causas e melhorar continuamente a capacidade de continuidade, incluindo alterações de projeto e operação.",
+        "en": "Address failures and incidents, remove causes, and continually improve continuity capability, including design and operational changes."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de não conformidades, incidentes e oportunidades de melhoria",
+          "en": "Register of nonconformities, incidents, and improvement opportunities"
+        },
+        {
+          "pt": "Análise de causa e plano de ação corretiva",
+          "en": "Root-cause analysis and corrective-action plan"
+        },
+        {
+          "pt": "Evidência de eficácia e atualização de documentos afetados",
+          "en": "Effectiveness evidence and updates to affected documents"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever facto, requisito ou objetivo afetado, impacto, contenção, causa, ação, responsável, prazo, verificação de eficácia e alteração documental necessária.",
+        "en": "Describe the fact, affected requirement or objective, impact, containment, cause, action, owner, due date, effectiveness check, and required document change."
+      },
+      "priority": "high",
+      "phase": "operation"
+    }
+  ]
+}

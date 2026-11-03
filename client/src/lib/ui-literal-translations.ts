@@ -2577,5 +2577,6 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Peças": "Components",
   "Requisitos LEED": "LEED requirements",
   "Produtos registados neste sistema": "Products registered in this system",
-  "Abrir requisito": "Open requirement"
+  "Abrir requisito": "Open requirement",
+  "Standards": "Standards"
 };

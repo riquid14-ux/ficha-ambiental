@@ -1,0 +1,459 @@
+{
+  "id": "iso-14090",
+  "code": "ISO 14090",
+  "edition": "ISO 14090:2019",
+  "title": {
+    "pt": "Adaptação às alterações climáticas — Princípios, requisitos e orientações",
+    "en": "Adaptation to climate change — Principles, requirements and guidelines"
+  },
+  "domain": {
+    "pt": "Adaptação às alterações climáticas e resiliência organizacional e de infraestruturas",
+    "en": "Climate change adaptation and organizational and infrastructure resilience"
+  },
+  "kind": "guidance",
+  "summary": {
+    "pt": "Norma internacional que estabelece princípios, requisitos e orientações para planear, integrar, implementar, monitorizar e melhorar a adaptação às alterações climáticas. Pode apoiar decisões de projeto, construção e operação de um centro de dados, mas não é uma norma de sistema de gestão para certificação independente.",
+    "en": "International Standard specifying principles, requirements and guidelines for planning, integrating, implementing, monitoring and improving climate change adaptation. It can support data-centre design, construction and operation decisions, but it is not a management-system standard for independent certification."
+  },
+  "scopeNote": {
+    "pt": "Aplicar como checklist de preparação proporcional ao contexto, aos riscos e às decisões do projeto STAND Start Campus. A norma é abrangente e não substitui legislação, licenças, códigos de construção, requisitos de segurança, continuidade, energia, água ou normas técnicas setoriais. Esta ficha é orientação original, não reproduz o texto normativo nem pretende demonstrar conformidade completa.",
+    "en": "Use as a proportionate preparation checklist for the context, risks and decisions of the STAND Start Campus project. The standard is broad and does not replace law, permits, building codes, safety, continuity, energy, water or sector technical standards. This is original guidance, not normative-text reproduction or a claim of complete conformity."
+  },
+  "sources": [
+    {
+      "title": "ISO 14090:2019 — Adaptation to climate change (official ISO catalog record)",
+      "url": "https://www.iso.org/standard/68507.html"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "context-boundaries-and-climate-horizon",
+      "clause": "Context and adaptation planning",
+      "familyKey": "context",
+      "title": {
+        "pt": "Definir contexto, limites e horizontes de decisão",
+        "en": "Define context, boundaries and decision horizons"
+      },
+      "overview": {
+        "pt": "Delimitar o campus, edifícios, sistemas críticos, interfaces de rede, fornecedores e fases do ciclo de vida abrangidos pela adaptação.",
+        "en": "Set the campus, buildings, critical systems, network interfaces, suppliers and lifecycle phases covered by adaptation."
+      },
+      "evidence": [
+        {
+          "pt": "Declaração de contexto e limites do projeto",
+          "en": "Project context and boundary statement"
+        },
+        {
+          "pt": "Mapa de ativos e interfaces críticas",
+          "en": "Critical asset and interface map"
+        },
+        {
+          "pt": "Calendário de fases, vida útil e horizontes climáticos",
+          "en": "Phase, design-life and climate-horizon schedule"
+        }
+      ],
+      "guideline": {
+        "pt": "Redigir com as secções Objetivo, limites físicos e organizacionais, ativos incluídos, exclusões justificadas, fases, vida útil de projeto e pressupostos de interdependência.",
+        "en": "Write sections for purpose, physical and organizational boundaries, included assets, justified exclusions, phases, design life and interdependency assumptions."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "interested-parties-and-leadership",
+      "clause": "Leadership and governance",
+      "familyKey": "leadership",
+      "title": {
+        "pt": "Atribuir liderança, responsabilidades e partes interessadas",
+        "en": "Assign leadership, responsibilities and interested parties"
+      },
+      "overview": {
+        "pt": "Estabelecer quem decide, financia, aprova e mantém as ações de adaptação, incluindo proprietário, projetistas, empreiteiros, operador, utilities, clientes e autoridades.",
+        "en": "Establish who decides, funds, approves and maintains adaptation actions, including owner, designers, contractors, operator, utilities, customers and authorities."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz RACI de adaptação e resiliência",
+          "en": "Adaptation and resilience RACI matrix"
+        },
+        {
+          "pt": "Registo de partes interessadas e necessidades",
+          "en": "Interested-party and needs register"
+        },
+        {
+          "pt": "Ata de aprovação do patrocinador e comité de resiliência",
+          "en": "Sponsor and resilience-committee approval minutes"
+        }
+      ],
+      "guideline": {
+        "pt": "Incluir mandato, autoridade de decisão, responsabilidades por fase, escalamento de conflitos, recursos e frequência de revisão.",
+        "en": "Include mandate, decision authority, phase responsibilities, conflict escalation, resources and review frequency."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "climate-hazards-and-vulnerability",
+      "clause": "Climate impacts, vulnerability and risk assessment",
+      "familyKey": "risk",
+      "title": {
+        "pt": "Identificar perigos climáticos, exposição e vulnerabilidade",
+        "en": "Identify climate hazards, exposure and vulnerability"
+      },
+      "overview": {
+        "pt": "Avaliar perigos relevantes para a localização e para as dependências do centro de dados, como calor extremo, precipitação, inundação, seca, incêndio, tempestade e falhas de rede associadas.",
+        "en": "Assess hazards relevant to the site and data-centre dependencies, such as extreme heat, precipitation, flooding, drought, wildfire, storms and associated network failures."
+      },
+      "evidence": [
+        {
+          "pt": "Base de dados de cenários climáticos e fontes",
+          "en": "Climate-scenario and source dataset"
+        },
+        {
+          "pt": "Mapa de perigos, exposição e vulnerabilidade por ativo",
+          "en": "Hazard, exposure and vulnerability map by asset"
+        },
+        {
+          "pt": "Registo de riscos com incertezas e pressupostos",
+          "en": "Risk register with uncertainties and assumptions"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada perigo, documentar indicador, período de referência, horizonte, localização, exposição, sensibilidade, capacidade adaptativa, incerteza e método de classificação.",
+        "en": "For each hazard, document indicator, baseline period, horizon, location, exposure, sensitivity, adaptive capacity, uncertainty and rating method."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "adaptation-objectives-and-criteria",
+      "clause": "Adaptation objectives and planning",
+      "familyKey": "objectives",
+      "title": {
+        "pt": "Converter riscos em objetivos e critérios de desempenho",
+        "en": "Translate risks into objectives and performance criteria"
+      },
+      "overview": {
+        "pt": "Definir resultados mensuráveis de resiliência para disponibilidade, segurança, conforto térmico, água, energia, recuperação e continuidade dos serviços.",
+        "en": "Set measurable resilience outcomes for availability, safety, thermal conditions, water, energy, recovery and service continuity."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de objetivos, metas e indicadores",
+          "en": "Objectives, targets and indicators register"
+        },
+        {
+          "pt": "Critérios de aceitação de resiliência por sistema",
+          "en": "System-level resilience acceptance criteria"
+        },
+        {
+          "pt": "Rastreabilidade entre risco, objetivo e decisão",
+          "en": "Risk-to-objective-to-decision traceability"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar linha de base, meta, tolerância, prazo, responsável, método de medição e consequência de não atingir cada objetivo.",
+        "en": "Specify baseline, target, tolerance, deadline, owner, measurement method and consequence for missing each objective."
+      },
+      "priority": "high",
+      "phase": "strategy"
+    },
+    {
+      "id": "climate-resilient-technical-design",
+      "clause": "Adaptation options and implementation",
+      "familyKey": "technical-design",
+      "title": {
+        "pt": "Selecionar e justificar opções de projeto resiliente",
+        "en": "Select and justify resilient design options"
+      },
+      "overview": {
+        "pt": "Comparar opções estruturais, passivas, mecânicas, elétricas, de água, drenagem, paisagismo e controlo que reduzam vulnerabilidades presentes e futuras.",
+        "en": "Compare structural, passive, mechanical, electrical, water, drainage, landscape and control options that reduce present and future vulnerabilities."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de opções com custo, benefício e incerteza",
+          "en": "Options matrix with cost, benefit and uncertainty"
+        },
+        {
+          "pt": "Cálculos e simulações térmicas, hidráulicas e energéticas",
+          "en": "Thermal, hydraulic and energy calculations and simulations"
+        },
+        {
+          "pt": "Registo de decisões de projeto e desvios aprovados",
+          "en": "Design-decision and approved-deviation register"
+        }
+      ],
+      "guideline": {
+        "pt": "Estruturar por perigo e ativo, descrevendo alternativa, pressupostos climáticos, modo de falha evitado, desempenho, manutenção, dependências e decisão aprovada.",
+        "en": "Structure by hazard and asset, describing option, climate assumptions, avoided failure mode, performance, maintenance, dependencies and approved decision."
+      },
+      "priority": "high",
+      "phase": "design"
+    },
+    {
+      "id": "climate-information-competence",
+      "clause": "Knowledge, competence and information",
+      "familyKey": "competence",
+      "title": {
+        "pt": "Assegurar competência e utilização controlada de informação climática",
+        "en": "Ensure competence and controlled use of climate information"
+      },
+      "overview": {
+        "pt": "Garantir que equipas de engenharia, ambiente, operações e compras compreendem cenários, incerteza, limites dos modelos e implicações para decisões.",
+        "en": "Ensure engineering, environmental, operations and procurement teams understand scenarios, uncertainty, model limits and decision implications."
+      },
+      "evidence": [
+        {
+          "pt": "Matriz de competências e formações",
+          "en": "Competence and training matrix"
+        },
+        {
+          "pt": "Qualificações dos autores e revisores de avaliações",
+          "en": "Qualifications of assessment authors and reviewers"
+        },
+        {
+          "pt": "Registo de fontes, versões e qualidade dos dados",
+          "en": "Data-source, version and quality register"
+        }
+      ],
+      "guideline": {
+        "pt": "Indicar competência requerida, pessoa responsável, formação, fonte e versão dos dados, limitações e revisão independente quando a decisão for crítica.",
+        "en": "State required competence, responsible person, training, data source and version, limitations and independent review for critical decisions."
+      },
+      "priority": "medium",
+      "phase": "design"
+    },
+    {
+      "id": "adaptation-communication-and-change",
+      "clause": "Communication and integration",
+      "familyKey": "communication",
+      "title": {
+        "pt": "Comunicar riscos, decisões e alterações entre interfaces",
+        "en": "Communicate risks, decisions and changes across interfaces"
+      },
+      "overview": {
+        "pt": "Manter alinhadas as equipas de projeto, construção, operação, emergência, fornecedores, utilities e clientes quanto a pressupostos, barreiras e ações.",
+        "en": "Keep project, construction, operations, emergency, supplier, utility and customer teams aligned on assumptions, barriers and actions."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de comunicação por parte interessada",
+          "en": "Interested-party communication plan"
+        },
+        {
+          "pt": "Atas de revisões de interfaces e alterações",
+          "en": "Interface and change-review minutes"
+        },
+        {
+          "pt": "Registo de decisões comunicadas e ações pendentes",
+          "en": "Communicated-decision and open-action log"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir mensagem, destinatário, canal, momento, responsável, informação necessária para agir e confirmação de receção para cada interface crítica.",
+        "en": "Define message, recipient, channel, timing, owner, action-enabling information and receipt confirmation for each critical interface."
+      },
+      "priority": "medium",
+      "phase": "construction"
+    },
+    {
+      "id": "controlled-adaptation-documentation",
+      "clause": "Documented information and traceability",
+      "familyKey": "document-control",
+      "title": {
+        "pt": "Controlar informação documentada e rastreabilidade",
+        "en": "Control documented information and traceability"
+      },
+      "overview": {
+        "pt": "Preservar a ligação entre dados climáticos, avaliações, requisitos, desenhos, alterações, testes, operação e reavaliações.",
+        "en": "Preserve the link between climate data, assessments, requirements, drawings, changes, tests, operations and reassessments."
+      },
+      "evidence": [
+        {
+          "pt": "Índice de documentos e regras de revisão",
+          "en": "Document index and revision rules"
+        },
+        {
+          "pt": "Matriz de rastreabilidade risco-requisito-teste",
+          "en": "Risk-requirement-test traceability matrix"
+        },
+        {
+          "pt": "Dossiê as-built e registos de configuração",
+          "en": "As-built dossier and configuration records"
+        }
+      ],
+      "guideline": {
+        "pt": "Definir identificador, proprietário, estado, versão, data, aprovação, fonte, retenção e relação com desenhos, modelos, cálculos e registos de teste.",
+        "en": "Define identifier, owner, status, version, date, approval, source, retention and links to drawings, models, calculations and test records."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "resilient-procurement-and-supply-chain",
+      "clause": "Implementation, procurement and external providers",
+      "familyKey": "procurement",
+      "title": {
+        "pt": "Incorporar adaptação em compras e cadeia de fornecimento",
+        "en": "Embed adaptation in procurement and supply chain"
+      },
+      "overview": {
+        "pt": "Transmitir requisitos climáticos e de continuidade a fornecedores de equipamentos, construção, manutenção, energia, água, combustível e serviços críticos.",
+        "en": "Pass climate and continuity requirements to equipment, construction, maintenance, energy, water, fuel and critical-service suppliers."
+      },
+      "evidence": [
+        {
+          "pt": "Especificações técnicas e critérios de concurso",
+          "en": "Technical specifications and tender criteria"
+        },
+        {
+          "pt": "Avaliação de capacidade e exposição de fornecedores",
+          "en": "Supplier capacity and exposure assessment"
+        },
+        {
+          "pt": "Cláusulas de desempenho, contingência e notificação",
+          "en": "Performance, contingency and notification clauses"
+        }
+      ],
+      "guideline": {
+        "pt": "Especificar desempenho verificável, condições climáticas de projeto, redundância, peças sobresselentes, tempos de resposta, dados a fornecer e tratamento de incumprimento.",
+        "en": "Specify verifiable performance, design-climate conditions, redundancy, spares, response times, required data and nonconformance treatment."
+      },
+      "priority": "high",
+      "phase": "construction"
+    },
+    {
+      "id": "construction-and-operational-controls",
+      "clause": "Implementation and operational planning",
+      "familyKey": "operational-control",
+      "title": {
+        "pt": "Controlar execução, comissionamento e operação resilientes",
+        "en": "Control resilient execution, commissioning and operation"
+      },
+      "overview": {
+        "pt": "Transformar as decisões de adaptação em métodos de execução, inspeções, comissionamento, manutenção e procedimentos operacionais controlados.",
+        "en": "Turn adaptation decisions into controlled construction methods, inspections, commissioning, maintenance and operating procedures."
+      },
+      "evidence": [
+        {
+          "pt": "Planos de inspeção e ensaio por barreira crítica",
+          "en": "Inspection and test plans by critical barrier"
+        },
+        {
+          "pt": "Relatórios de comissionamento e testes de failover",
+          "en": "Commissioning and failover-test reports"
+        },
+        {
+          "pt": "Procedimentos de operação e manutenção dependentes do clima",
+          "en": "Climate-dependent operating and maintenance procedures"
+        }
+      ],
+      "guideline": {
+        "pt": "Organizar por sistema e modo de falha, com pré-condições, passos, critérios de aceitação, evidência, responsável, periodicidade e resposta a desvios.",
+        "en": "Organize by system and failure mode, with preconditions, steps, acceptance criteria, evidence, owner, frequency and deviation response."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "monitoring-indicators-and-review",
+      "clause": "Monitoring, evaluation and review",
+      "familyKey": "monitoring",
+      "title": {
+        "pt": "Monitorizar indicadores, limiares e eficácia",
+        "en": "Monitor indicators, thresholds and effectiveness"
+      },
+      "overview": {
+        "pt": "Acompanhar condições climáticas, desempenho de ativos, quase-incidentes, indisponibilidade, consumo de recursos e eficácia das ações, ajustando-as quando necessário.",
+        "en": "Track climate conditions, asset performance, near misses, unavailability, resource use and action effectiveness, adjusting actions when needed."
+      },
+      "evidence": [
+        {
+          "pt": "Plano de monitorização com sensores e fontes",
+          "en": "Monitoring plan with sensors and sources"
+        },
+        {
+          "pt": "Painéis e relatórios de tendências e limiares",
+          "en": "Threshold and trend dashboards and reports"
+        },
+        {
+          "pt": "Revisões periódicas de eficácia e reavaliação climática",
+          "en": "Periodic effectiveness and climate reassessment reviews"
+        }
+      ],
+      "guideline": {
+        "pt": "Para cada indicador indicar definição, unidade, origem, qualidade, limiar, frequência, responsável, ação desencadeada e regra de recalibração.",
+        "en": "For each indicator state definition, unit, origin, quality, threshold, frequency, owner, triggered action and recalibration rule."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "emergency-and-continuity-response",
+      "clause": "Adaptation implementation and emergency preparedness",
+      "familyKey": "emergency",
+      "title": {
+        "pt": "Preparar resposta a eventos extremos e recuperação",
+        "en": "Prepare for extreme-event response and recovery"
+      },
+      "overview": {
+        "pt": "Ligar perigos climáticos a planos de emergência, continuidade, comunicação, abrigo, proteção de pessoas, recuperação de capacidade e retorno seguro ao serviço.",
+        "en": "Connect climate hazards to emergency, continuity, communication, people-protection, capacity-recovery and safe-return-to-service plans."
+      },
+      "evidence": [
+        {
+          "pt": "Cenários de emergência e árvores de decisão",
+          "en": "Emergency scenarios and decision trees"
+        },
+        {
+          "pt": "Contactos, responsabilidades e acordos de assistência",
+          "en": "Contacts, responsibilities and mutual-aid arrangements"
+        },
+        {
+          "pt": "Registos de exercícios, incidentes e ações corretivas",
+          "en": "Exercise, incident and corrective-action records"
+        }
+      ],
+      "guideline": {
+        "pt": "Descrever gatilho, autoridade, sequência de resposta, proteção de pessoas, cargas críticas, comunicação, recursos, critérios de recuperação e lições aprendidas.",
+        "en": "Describe trigger, authority, response sequence, people protection, critical loads, communication, resources, recovery criteria and lessons learned."
+      },
+      "priority": "high",
+      "phase": "operation"
+    },
+    {
+      "id": "compliance-and-independent-review",
+      "clause": "Evaluation, compliance and improvement",
+      "familyKey": "compliance",
+      "title": {
+        "pt": "Verificar obrigações, desempenho e melhoria",
+        "en": "Verify obligations, performance and improvement"
+      },
+      "overview": {
+        "pt": "Manter obrigações legais e contratuais identificadas, avaliar implementação e eficácia, tratar não conformidades e atualizar o plano com base em mudanças e experiência operacional.",
+        "en": "Maintain identified legal and contractual obligations, assess implementation and effectiveness, address nonconformities and update the plan from changes and operational experience."
+      },
+      "evidence": [
+        {
+          "pt": "Registo de legislação, licenças e requisitos contratuais",
+          "en": "Register of laws, permits and contractual requirements"
+        },
+        {
+          "pt": "Relatórios de auditoria ou revisão independente",
+          "en": "Audit or independent-review reports"
+        },
+        {
+          "pt": "Registo de não conformidades, ações e verificação de eficácia",
+          "en": "Nonconformity, action and effectiveness-verification log"
+        }
+      ],
+      "guideline": {
+        "pt": "Separar requisito externo, evidência, estado, responsável, prazo, lacuna e ação. Declarar que a revisão apoia a preparação e não constitui certificação ISO 14090.",
+        "en": "Separate external requirement, evidence, status, owner, deadline, gap and action. State that the review supports readiness and is not ISO 14090 certification."
+      },
+      "priority": "medium",
+      "phase": "audit"
+    }
+  ]
+}

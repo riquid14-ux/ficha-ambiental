@@ -1,0 +1,83 @@
+[
+  {
+    "id": "eu-eed-2023-1791-data-centres",
+    "title": {
+      "pt": "Diretiva (UE) 2023/1791 — reporte energético e sustentabilidade de centros de dados",
+      "en": "Directive (EU) 2023/1791 — data-centre energy and sustainability reporting"
+    },
+    "jurisdiction": "EU",
+    "topic": "energy",
+    "authority": "Parlamento Europeu e Conselho da União Europeia",
+    "officialUrl": "https://eur-lex.europa.eu/eli/dir/2023/1791/oj/eng",
+    "summary": {
+      "pt": "O artigo 12 exige que os Estados-Membros obriguem proprietários e operadores de centros de dados no seu território, com potência de procura de TI instalada igual ou superior a 500 kW, a disponibilizar publicamente a informação do anexo VII todos os anos. A obrigação cobre desempenho energético, pegada hídrica e flexibilidade da procura; a base de dados europeia publica informação agregada. Estão excluídos centros usados exclusivamente para defesa e proteção civil.",
+      "en": "Article 12 requires Member States to require owners and operators of data centres in their territory with installed IT power demand of at least 500 kW to make Annex VII information publicly available each year. The framework covers energy performance, water footprint and demand-side flexibility, while the European database publishes information in aggregated form. Data centres used exclusively for defence and civil protection are excluded."
+    },
+    "applicability": {
+      "pt": "Relevante para centros de dados na UE que atinjam o limiar de 500 kW de potência de TI instalada, incluindo espaços e equipamento que sirvam principalmente funções de dados; não trate automaticamente esta diretiva como obrigação direta em Portugal sem confirmar a transposição e o mecanismo nacional aplicável.",
+      "en": "Relevant to EU data centres meeting the 500 kW installed-IT-power threshold, including spaces and equipment primarily serving data functions; do not treat the directive as automatically directly mandatory in Portugal without checking national transposition and the applicable national reporting route."
+    },
+    "legalStatus": "in_force",
+    "publishedAt": "2023-09-13T00:00:00Z",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Identificar instalações próprias e de colocation com pelo menos 500 kW de TI, delimitar o perímetro reportável e verificar a legislação portuguesa de transposição, autoridade competente e calendário nacional antes de preparar o primeiro reporte.",
+      "en": "Identify owned and colocation facilities at or above 500 kW IT power, define the reportable perimeter, and verify Portuguese transposition, competent authority and national timetable before preparing a submission."
+    },
+    "linkedIsoIds": ["iso-50001", "iso-14001", "iso-14064", "iso-14090"]
+  },
+  {
+    "id": "eu-2024-1364-data-centre-rating",
+    "title": {
+      "pt": "Regulamento Delegado (UE) 2024/1364 — esquema comum de classificação de sustentabilidade",
+      "en": "Delegated Regulation (EU) 2024/1364 — common data-centre sustainability rating scheme"
+    },
+    "jurisdiction": "EU",
+    "topic": "energy",
+    "authority": "Comissão Europeia",
+    "officialUrl": "https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj/eng",
+    "summary": {
+      "pt": "O regulamento define a informação, os indicadores-chave de desempenho e a metodologia de medição/cálculo a comunicar à base de dados europeia por operadores de centros de dados com potência de TI instalada de pelo menos 500 kW. Abrange, entre outros, consumo de energia e água e indicadores PUE, WUE, ERF e REF; exige conservar registos dos pontos e dispositivos de medição por pelo menos 10 anos. O reporte ocorre via esquema nacional quando existente, ou diretamente na base de dados.",
+      "en": "The regulation defines the information, key performance indicators and measurement/calculation methodology to be communicated to the European database by operators of data centres with installed IT power demand of at least 500 kW. It covers, among other matters, energy and water consumption and PUE, WUE, ERF and REF indicators; measurement-point and device records must be kept for at least 10 years. Reporting is through a national scheme where established, or directly to the database."
+    },
+    "applicability": {
+      "pt": "Aplica-se ao operador do centro de dados que atinja 500 kW, sujeito às exclusões e regras de confidencialidade da Diretiva 2023/1791. A organização deve confirmar se Portugal dispõe de esquema nacional e quais campos são exigidos no ciclo aplicável; o regulamento não transforma automaticamente todos os indicadores em divulgação individual pública.",
+      "en": "Applies to the operator of a data centre reaching 500 kW, subject to the exclusions and confidentiality rules in Directive 2023/1791. The organisation should confirm whether Portugal has a national scheme and which fields are required for the applicable cycle; the regulation does not automatically make every indicator individually public."
+    },
+    "legalStatus": "in_force",
+    "publishedAt": "2024-03-14T00:00:00Z",
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Criar um inventário de medidores e fontes para energia, água e indicadores PUE/WUE/ERF/REF; atribuir responsáveis pela qualidade dos dados e conservar a evidência de medição durante 10 anos.",
+      "en": "Build an inventory of meters and data sources for energy, water and PUE/WUE/ERF/REF indicators; assign data-quality owners and retain measurement evidence for 10 years."
+    },
+    "linkedIsoIds": ["iso-50001", "iso-14001", "iso-14064", "iso-14040", "iso-14060"]
+  },
+  {
+    "id": "ec-data-centres-reporting-implementation",
+    "title": {
+      "pt": "Comissão Europeia — desempenho energético e reporte de centros de dados",
+      "en": "European Commission — data-centre energy-performance reporting and sustainability screening"
+    },
+    "jurisdiction": "EU",
+    "topic": "energy",
+    "authority": "Comissão Europeia — Direção-Geral da Energia",
+    "officialUrl": "https://energy.ec.europa.eu/topics/energy-efficiency/energy-efficiency-targets-directive-and-rules/energy-efficiency-directive/energy-performance-data-centres_en",
+    "summary": {
+      "pt": "A página oficial consolida a implementação do regime: a base de dados europeia recolhe e publica dados relevantes para desempenho energético e pegada hídrica de centros de dados com consumo significativo, e a Comissão avalia regularmente eficiência e sustentabilidade. Explica que o Regulamento Delegado (UE) 2024/1364 fixa informação e indicadores e disponibiliza manuais, FAQ, pontos de contacto nacionais e dados agregados.",
+      "en": "The Commission’s official page consolidates implementation: the European database collects and publishes data relevant to energy performance and water footprint for data centres with significant energy consumption, and the Commission regularly assesses reported efficiency and sustainability data. It explains that Delegated Regulation (EU) 2024/1364 sets the information and indicators and provides manuals, FAQs, national contact points and aggregated data."
+    },
+    "applicability": {
+      "pt": "É orientação operacional da Comissão para entidades sujeitas ao reporte e para autoridades nacionais, não substitui a diretiva, o regulamento delegado nem a transposição portuguesa. Pode apoiar uma triagem inicial de sustentabilidade, mas a confirmação do perímetro e dos requisitos deve ser feita com a autoridade nacional competente.",
+      "en": "This is operational Commission guidance for reporting entities and national authorities; it does not replace the directive, delegated regulation or Portuguese transposition. It can support an initial sustainability screening, but scope and requirements should be confirmed with the competent national authority."
+    },
+    "legalStatus": "guidance",
+    "publishedAt": null,
+    "reviewedAt": "2026-11-03",
+    "actionHints": {
+      "pt": "Usar a FAQ, o guia do reportante e o ponto de contacto nacional indicados pela Comissão para validar o fluxo de submissão, os campos e a interpretação operacional antes de fechar o dossiê interno.",
+      "en": "Use the Commission’s FAQ, reporter guide and listed national contact point to validate the submission route, fields and operational interpretation before closing the internal dossier."
+    },
+    "linkedIsoIds": ["iso-50001", "iso-14001", "iso-14064", "iso-14090", "iso-31000"]
+  }
+]

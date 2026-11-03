@@ -1453,6 +1453,26 @@ export const standardsEvidence = mysqlTable("standards_evidence", {
 export type StandardsEvidenceRow = typeof standardsEvidence.$inferSelect;
 export type InsertStandardsEvidence = typeof standardsEvidence.$inferInsert;
 
+// One internal preparation goal per ISO; no project, candidate filing or certificate.
+export const standardsPlans = mysqlTable("standards_plans", {
+  id: int("id").autoincrement().primaryKey(),
+  scopeKey: varchar("scopeKey", { length: 80 }).default("corporate").notNull(),
+  standardId: varchar("standardId", { length: 80 }).notNull(),
+  mode: mysqlEnum("mode", ["now", "year", "date", "unscheduled"]).notNull(),
+  targetYear: int("targetYear"),
+  targetAt: bigint("targetAt", { mode: "number" }),
+  responsible: varchar("responsible", { length: 255 }),
+  notes: text("notes"),
+  startedAt: bigint("startedAt", { mode: "number" }),
+  updatedBy: int("updatedBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  scopeStandardUnique: uniqueIndex("standards_plans_scope_standard_uq").on(table.scopeKey, table.standardId),
+}));
+export type StandardsPlanRow = typeof standardsPlans.$inferSelect;
+export type InsertStandardsPlan = typeof standardsPlans.$inferInsert;
+
 // ─── Manual planning, permits, obligations, grid and regulatory register ───────
 // Dossiers are curated dated references, not continuous monitoring. Linked ISO
 // IDs are metadata only and never change ISO assessment status or progress.

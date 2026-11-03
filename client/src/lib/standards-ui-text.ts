@@ -22,7 +22,7 @@ export const standardsUIText = {
   closure: pair("Plano de fecho", "Closure plan"),
   portfolio: pair("Todos os projetos", "All projects"),
   corporateScope: pair(
-    "Corporate · Todos os Projetos",
+    "Corporativo · Todos os Projetos",
     "Corporate · All Projects"
   ),
   corporateAccessTitle: pair(

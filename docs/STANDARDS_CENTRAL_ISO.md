@@ -21,6 +21,16 @@ O catálogo reúne 15 referências ISO e 221 checkpoints práticos originais, bi
 
 Não são inseridas avaliações ou documentos demonstrativos. A ausência de informação começa em 0% e não é uma aprovação.
 
+## Metas e preparação por etapas
+
+Em cada norma, a Administração pode definir uma **meta interna de preparação**: preparar agora, escolher um ano (por exemplo 2027), escolher uma data futura concreta ou deixar a meta por definir. A meta é única e corporativa, com responsável e notas; pode ser ajustada sem apagar documentos, avaliações ou ações em curso. Escolher um ano não inventa uma data de auditoria. Escolher «agora» regista o início da preparação, não uma candidatura enviada ou uma certificação obtida.
+
+O Dono de Obra mantém o acesso à revisão de requisitos, mas a alteração da meta é reservada a administradores. As metas são guardadas em `standards_plans`, introduzida pela migração aditiva `drizzle/0074_quiet_spirit.sql`. O objetivo e os prazos de cada checkpoint são independentes: mudar a meta não substitui os prazos já atribuídos. Não são criados eventos de calendário, e-mails, candidaturas externas ou lembretes automáticos.
+
+O detalhe da norma apresenta a última avaliação e etapas expansíveis, com requisitos verificados, em aberto e ainda por rever. As etapas usam as referências de cláusula ou famílias já existentes no catálogo; não são novas cláusulas oficiais. Para cada ponto, o utilizador pode consultar o requisito, a orientação, as evidências e a avaliação/ação de fecho separadamente. Lacunas de preparação não são classificadas automaticamente como não conformidades menores ou maiores de uma auditoria formal. As percentagens mantêm as regras conservadoras de evidência e revisão humana.
+
+O CSV e o relatório imprimível incluem a meta como informação de planeamento, separada da prontidão verificada. Continuam a conter apenas o âmbito corporativo autorizado, sem duplicar requisitos por edifício.
+
 ## Progresso e documentos comuns
 
 O progresso é `checkpoints corporativos verificados / checkpoints corporativos aplicáveis`, calculado uma única vez por norma. Não se somam os mesmos requisitos pelos vários projetos.

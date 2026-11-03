@@ -1,0 +1,325 @@
+import { useId, useState } from "react";
+import { CalendarDays, Flag, Loader2, Pencil } from "lucide-react";
+import { toast } from "sonner";
+import type {
+  StandardPlan,
+  StandardPlanInput,
+  StandardPlanMode,
+} from "@shared/standards-types";
+import { STANDARD_PLAN_MODES } from "@shared/standards-types";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { trpc } from "@/lib/trpc";
+import { standardsText } from "@/lib/standards-ui-text";
+import {
+  standardPlanLabel,
+  standardPlanModeText,
+  standardsWorkflowText,
+} from "@/lib/standards-workflow-text";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+/** Date-only preparation goals persist as UTC midnight, not the local due-date convention. */
+export function goalDateTimestamp(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const timestamp = Date.UTC(year, month - 1, day);
+  const date = new Date(timestamp);
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    year >= 2026 &&
+    year <= 2100
+    ? timestamp
+    : null;
+}
+export function goalDateInput(value: number | null | undefined): string {
+  return value == null || !Number.isFinite(value)
+    ? ""
+    : new Date(value).toISOString().slice(0, 10);
+}
+
+function PlanEditor({
+  standardId,
+  plan,
+  onCancel,
+  onSaved,
+}: {
+  standardId: string;
+  plan?: StandardPlan;
+  onCancel: () => void;
+  onSaved: () => Promise<unknown>;
+}) {
+  const { language } = useLanguage();
+  const text = standardsText(language);
+  const flow = standardsWorkflowText(language);
+  const id = useId();
+  const currentYear = Math.max(2026, new Date().getUTCFullYear());
+  const today = new Date().toISOString().slice(0, 10);
+  const [mode, setMode] = useState<StandardPlanMode | undefined>(plan?.mode);
+  const [year, setYear] = useState(
+    String(plan?.targetYear ?? Math.min(2100, currentYear + 1))
+  );
+  const [date, setDate] = useState(goalDateInput(plan?.targetAt));
+  const [owner, setOwner] = useState(plan?.responsible || "");
+  const [notes, setNotes] = useState(plan?.notes || "");
+  const [error, setError] = useState("");
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const mutation = trpc.standards.savePlan.useMutation();
+  const hints = {
+    now: "nowHint",
+    year: "yearHint",
+    date: "dateHint",
+    unscheduled: "unscheduledHint",
+  } as const;
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy || mutation.isPending || refreshFailed) return;
+    if (!mode) {
+      setError(flow("chooseMode"));
+      return;
+    }
+    const targetYear = mode === "year" ? Number(year) : null;
+    if (
+      mode === "year" &&
+      (!Number.isInteger(targetYear) ||
+        targetYear! < currentYear ||
+        targetYear! > 2100)
+    ) {
+      setError(flow("yearRange", { year: currentYear }));
+      return;
+    }
+    const targetAt = mode === "date" ? goalDateTimestamp(date) : null;
+    if (mode === "date" && targetAt == null) {
+      setError(flow("dateRequired"));
+      return;
+    }
+    if (mode === "date" && date < today) {
+      setError(flow("futureDateRequired"));
+      return;
+    }
+    const input: StandardPlanInput = {
+      projectId: null,
+      standardId,
+      mode,
+      targetYear,
+      targetAt,
+      responsible: owner.trim() || null,
+      notes: notes.trim() || null,
+    };
+    setBusy(true);
+    setError("");
+    try {
+      await mutation.mutateAsync(input);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : text("saveError"));
+      setBusy(false);
+      return;
+    }
+    try {
+      await onSaved();
+      toast.success(flow("goalSaved"));
+      onCancel();
+    } catch {
+      setError(flow("goalRefreshFailed"));
+      setRefreshFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="std-plan-editor" onSubmit={event => void save(event)}>
+      <fieldset
+        disabled={busy || mutation.isPending || refreshFailed}
+        className="space-y-4"
+      >
+        <legend className="mb-3 font-medium">{flow("goalTiming")}</legend>
+        <div className="std-plan-options">
+          {STANDARD_PLAN_MODES.map(option => (
+            <label
+              className={`std-plan-option ${mode === option ? "is-selected" : ""}`}
+              key={option}
+            >
+              <input
+                type="radio"
+                name={`${id}-mode`}
+                value={option}
+                checked={mode === option}
+                onChange={() => {
+                  setMode(option);
+                  setError("");
+                }}
+              />
+              <span>
+                <strong>{standardPlanModeText[option][language]}</strong>
+                <span>{flow(hints[option])}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {mode === "year" && (
+          <div className="std-plan-field">
+            <label htmlFor={`${id}-year`}>{flow("targetYear")}</label>
+            <Input
+              id={`${id}-year`}
+              type="number"
+              min={currentYear}
+              max={2100}
+              step={1}
+              required
+              value={year}
+              onChange={event => setYear(event.target.value)}
+              aria-describedby={`${id}-year-hint`}
+            />
+            <p id={`${id}-year-hint`} className="text-muted-foreground">
+              {flow("yearRange", { year: currentYear })}
+            </p>
+          </div>
+        )}
+        {mode === "date" && (
+          <div className="std-plan-field">
+            <label htmlFor={`${id}-date`}>{flow("targetDate")}</label>
+            <Input
+              id={`${id}-date`}
+              type="date"
+              min={today}
+              max="2100-12-31"
+              required
+              value={date}
+              onChange={event => setDate(event.target.value)}
+            />
+          </div>
+        )}
+        <div className="std-plan-fields">
+          <div className="std-plan-field">
+            <label htmlFor={`${id}-owner`}>{flow("goalOwner")}</label>
+            <Input
+              id={`${id}-owner`}
+              maxLength={255}
+              placeholder={flow("ownerPlaceholder")}
+              value={owner}
+              onChange={event => setOwner(event.target.value)}
+            />
+          </div>
+          <div className="std-plan-field">
+            <label htmlFor={`${id}-notes`}>{flow("goalNotes")}</label>
+            <Textarea
+              id={`${id}-notes`}
+              maxLength={2000}
+              rows={3}
+              placeholder={flow("notesPlaceholder")}
+              value={notes}
+              onChange={event => setNotes(event.target.value)}
+            />
+          </div>
+        </div>
+      </fieldset>
+      {error && (
+        <p className="standards-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={onCancel}
+        >
+          {text("cancel")}
+        </Button>
+        <Button
+          type="submit"
+          disabled={busy || mutation.isPending || refreshFailed}
+        >
+          {busy && <Loader2 aria-hidden className="size-4 animate-spin" />}
+          {busy ? text("saving") : flow("saveGoal")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function StandardsPlan({
+  standardId,
+  plan,
+  canPlan,
+  onSaved,
+}: {
+  standardId: string;
+  plan?: StandardPlan;
+  canPlan: boolean;
+  onSaved: () => Promise<unknown>;
+}) {
+  const { language } = useLanguage();
+  const flow = standardsWorkflowText(language);
+  const [editing, setEditing] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
+  const past =
+    !!plan &&
+    ((plan.mode === "date" &&
+      plan.targetAt != null &&
+      goalDateInput(plan.targetAt) < today) ||
+      (plan.mode === "year" &&
+        plan.targetYear != null &&
+        plan.targetYear < new Date().getUTCFullYear()));
+  return (
+    <section className="std-plan-panel" aria-label={flow("goal")}>
+      <div className="std-plan-heading">
+        <div className="flex items-start gap-3">
+          <span className="std-workflow-icon">
+            <Flag aria-hidden className="size-5" />
+          </span>
+          <div>
+            <h3 className="font-semibold">{flow("goal")}</h3>
+            <p className="mt-1 text-muted-foreground">
+              <CalendarDays aria-hidden className="mr-2 inline size-4" />
+              {standardPlanLabel(plan, language)}
+            </p>
+          </div>
+        </div>
+        {canPlan && !editing && (
+          <Button variant="outline" onClick={() => setEditing(true)}>
+            <Pencil aria-hidden className="size-4" />
+            {flow(plan ? "editGoal" : "defineGoal")}
+          </Button>
+        )}
+      </div>
+      {plan && !editing && (
+        <div className="std-plan-metadata">
+          {plan.responsible && (
+            <p>
+              <span className="text-muted-foreground">
+                {flow("goalOwner")}:{" "}
+              </span>
+              {plan.responsible}
+            </p>
+          )}
+          {plan.notes && <p className="whitespace-pre-wrap">{plan.notes}</p>}
+          <p className="text-muted-foreground">
+            {flow("updated")}:{" "}
+            {new Date(plan.updatedAt).toLocaleDateString(
+              language === "en" ? "en-GB" : "pt-PT"
+            )}
+          </p>
+        </div>
+      )}
+      <p className="mt-3 text-muted-foreground">{flow("goalBoundary")}</p>
+      {past && <p className="mt-2 std-attention-text">{flow("goalPast")}</p>}
+      {!canPlan && (
+        <p className="mt-2 text-muted-foreground">{flow("adminOnly")}</p>
+      )}
+      {editing && canPlan && (
+        <PlanEditor
+          standardId={standardId}
+          plan={plan}
+          onCancel={() => setEditing(false)}
+          onSaved={onSaved}
+        />
+      )}
+    </section>
+  );
+}

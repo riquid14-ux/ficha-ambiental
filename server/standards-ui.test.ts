@@ -275,7 +275,7 @@ describe("Standards snapshot", () => {
         language: "pt",
       })
     );
-    expect(html).toContain("Corporate · Todos os Projetos");
+    expect(html).toContain("Corporativo · Todos os Projetos");
     expect(html.match(/Definir âmbito/g)).toHaveLength(1);
     expect(html).not.toContain("Project A");
     expect(
@@ -296,7 +296,7 @@ describe("Corporate ISO workspace UI", () => {
       ui.role = role;
       const html = renderToStaticMarkup(createElement(Standards));
       expect(ui.workspaceQuery).toHaveBeenCalledWith({}, expect.any(Object));
-      expect(html).toContain("Corporate · Todos os Projetos");
+      expect(html).toContain("Corporativo · Todos os Projetos");
       expect(html).toContain("Continuar");
       expect(html).toContain("100%");
       expect(html).not.toContain("Project A");
@@ -351,7 +351,7 @@ describe("Corporate ISO workspace UI", () => {
     );
     await user.click(screen.getByRole("button", { name: /Definir âmbito/ }));
     expect(screen.getByRole("dialog").textContent).toContain(
-      "Corporate · Todos os Projetos"
+      "Corporativo · Todos os Projetos"
     );
     await user.click(screen.getByRole("button", { name: "Guardar avaliação" }));
     await waitFor(() =>

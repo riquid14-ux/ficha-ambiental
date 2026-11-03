@@ -33,6 +33,12 @@ import {
   readinessForStandard,
   requirementIsVerified,
 } from "@shared/standards-progress";
+import {
+  latestStandardReview,
+  nextStandardAction,
+  standardStepRows,
+} from "@shared/standards-steps";
+import { useAuth } from "@/_core/hooks/useAuth";
 import AppLayout from "@/components/AppLayout";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { useBrandImage } from "@/hooks/useBrandImage";
@@ -61,11 +67,18 @@ import {
 import { StandardsReview } from "@/components/standards/StandardsReview";
 import { StandardsDocuments } from "@/components/standards/StandardsDocuments";
 import { StandardsRegister } from "@/components/standards/StandardsRegister";
+import { StandardsPlan } from "@/components/standards/StandardsPlan";
+import { StandardsSteps } from "@/components/standards/StandardsSteps";
+import {
+  standardPlanLabel,
+  standardsWorkflowText,
+} from "@/lib/standards-workflow-text";
 import {
   standardsSnapshotCsv,
   StandardsPrintReport,
 } from "@/components/standards/StandardsSnapshot";
 import "@/components/standards/standards.css";
+import "@/components/standards/standards-workflow.css";
 
 type CheckpointRow = {
   standard: StandardDefinition;
@@ -367,6 +380,15 @@ function StandardsCatalog({
                       {standardKindText[standard.kind][language]}
                     </Badge>
                   </div>
+                  <span className="standards-catalog-goal">
+                    {standardsWorkflowText(language)("goal")}:{" "}
+                    {standardPlanLabel(
+                      workspace.plans?.find(
+                        plan => plan.standardId === standard.id
+                      ),
+                      language
+                    )}
+                  </span>
                   <p className="standards-edition">
                     <span className="mr-1">{text("edition")}:</span>
                     {standard.edition}
@@ -427,6 +449,7 @@ function StandardDetail({
   onSelect,
   onBack,
   onOpen,
+  onSaved,
 }: {
   workspace: StandardWorkspace;
   projectId: number | null;
@@ -437,9 +460,11 @@ function StandardDetail({
     standard: StandardDefinition,
     requirement: StandardRequirement
   ) => void;
+  onSaved: () => Promise<unknown>;
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
+  const flow = standardsWorkflowText(language);
   const ready = readinessForStandard(
     standard,
     workspace.assessments,
@@ -447,172 +472,249 @@ function StandardDetail({
     projectId
   );
   const { tone, Icon } = visualFor(standard);
-  const rows = standard.requirements.map(requirement => ({
+  const rows = standardStepRows(
     standard,
-    requirement,
-    assessment: assessmentFor(
-      workspace.assessments,
-      projectId,
-      standard.id,
-      requirement.id
-    ),
-  }));
+    workspace.assessments,
+    workspace.evidence
+  );
+  const latest = latestStandardReview(rows);
+  const next = nextStandardAction(rows);
+  const reviewed = rows.filter(row => row.reviewed).length;
+  const notReviewed = rows.filter(row => !row.reviewed && !row.excluded).length;
   return (
-    <div className="space-y-4">
-      <Button variant="ghost" onClick={onBack} className="px-0">
-        <ArrowLeft className="size-4" />
-        {text("backCatalog")}
-      </Button>
-      <div className="standards-detail-layout">
-        <aside
-          className="standards-standard-nav"
-          aria-label={text("standards")}
-        >
-          <p className="standards-kicker px-4 pb-3 text-muted-foreground">
-            {text("standards")}
-          </p>
-          {workspace.catalog.map(item => {
-            const itemReady = readinessForStandard(
-              item,
-              workspace.assessments,
-              workspace.evidence,
-              projectId
-            );
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelect(item)}
-                aria-current={item.id === standard.id ? "page" : undefined}
-                className={item.id === standard.id ? "is-active" : ""}
-              >
-                <span className="text-xs font-semibold">{item.code}</span>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {itemReady.percent}%
-                </span>
-              </button>
-            );
-          })}
-        </aside>
-        <div className="min-w-0 space-y-5">
-          <section
-            className={`standards-detail-overview standards-tone-${tone}`}
+    <div className="std-workflow">
+      <div className="std-workflow-toolbar">
+        <Button variant="ghost" onClick={onBack} className="px-0">
+          <ArrowLeft aria-hidden className="size-4" />
+          {text("backCatalog")}
+        </Button>
+        <label className="std-workflow-switch">
+          <span className="text-muted-foreground">
+            {flow("changeStandard")}
+          </span>
+          <select
+            className="standards-select"
+            value={standard.id}
+            onChange={event => {
+              const item = workspace.catalog.find(
+                item => item.id === event.target.value
+              );
+              if (item) onSelect(item);
+            }}
           >
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-3xl">
-                <div className="flex items-center gap-3">
-                  <span className="standards-domain-icon">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <h2 className="text-2xl font-semibold tracking-tight">
-                    {standard.code}
-                  </h2>
-                  <Badge variant="outline" className="standards-kind-badge">
-                    {standardKindText[standard.kind][language]}
-                  </Badge>
-                </div>
-                <p className="mt-3 text-base font-medium leading-7">
-                  {standard.title[language]}
-                </p>
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  {text("edition")}: {standard.edition}
-                </p>
-              </div>
-              <div className="standards-detail-percent">
-                <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                  {ready.percent}
-                  <span className="text-xl">%</span>
-                </span>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {text("readiness")}
-                </p>
-              </div>
-            </div>
-            <div className="mt-5">
-              <ReadinessBar percent={ready.percent} label={text("readiness")} />
-              <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
-                <span>
-                  {ready.verified} / {ready.applicable} {text("applicable")}
-                </span>
-                <span>
-                  {ready.open} {text("open")}
-                </span>
-                <span>
-                  {ready.excluded} {text("excluded")}
-                </span>
-                {ready.applicable === 0 && <span>{text("noApplicable")}</span>}
-              </div>
-            </div>
-          </section>
-          <Tabs defaultValue="requirements" key={standard.id}>
-            <TabsList>
-              <TabsTrigger value="requirements">
-                {text("requirements")}
-                <Badge variant="secondary" className="ml-2">
-                  {standard.requirements.length}
-                </Badge>
-              </TabsTrigger>
-              <TabsTrigger value="overview">{text("overview")}</TabsTrigger>
-              <TabsTrigger value="sources">
-                {text("officialSources")}
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="requirements" className="mt-5">
-              <RequirementList
-                key={standard.id}
-                rows={rows}
-                evidence={workspace.evidence}
-                onOpen={onOpen}
-              />
-            </TabsContent>
-            <TabsContent value="overview" className="mt-5 space-y-5">
-              <section className="standards-content-panel">
-                <h3 className="standards-section-title">{text("overview")}</h3>
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
-                  {standard.summary[language]}
-                </p>
-              </section>
-              <section className="standards-content-panel">
-                <h3 className="standards-section-title">{text("scope")}</h3>
-                <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
-                  {standard.scopeNote[language]}
-                </p>
-              </section>
-            </TabsContent>
-            <TabsContent value="sources" className="mt-5">
-              <div className="standards-content-panel">
-                <h3 className="standards-section-title">
-                  {text("officialSources")}
-                </h3>
-                <div className="mt-4 space-y-3">
-                  {standard.sources.map(source => (
-                    <div key={source.url} className="rounded-xl border p-4">
-                      {isSafeHttps(source.url) ? (
-                        <a
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="standards-source-link text-sm font-medium"
-                        >
-                          <span>{source.title}</span>
-                          <ExternalLink
-                            aria-hidden
-                            className="size-4 shrink-0"
-                          />
-                        </a>
-                      ) : (
-                        <p className="text-sm">{source.title}</p>
-                      )}
-                      <p className="mt-2 break-all text-xs text-muted-foreground">
-                        {source.url}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
+            {workspace.catalog.map(item => (
+              <option value={item.id} key={item.id}>
+                {item.code}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      <section className={`std-workflow-overview standards-tone-${tone}`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="standards-domain-icon">
+                <Icon aria-hidden className="size-5" />
+              </span>
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {standard.code}
+              </h2>
+              <Badge variant="outline" className="standards-kind-badge">
+                {standardKindText[standard.kind][language]}
+              </Badge>
+            </div>
+            <p className="mt-3 text-base font-medium leading-7">
+              {standard.title[language]}
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              {text("edition")}: {standard.edition}
+            </p>
+          </div>
+          <div className="text-right">
+            <strong className="text-3xl font-semibold tabular-nums">
+              {ready.percent}%
+            </strong>
+            <p className="text-muted-foreground">{text("readiness")}</p>
+          </div>
+        </div>
+        <div className="std-workflow-progress">
+          <div className="flex flex-wrap justify-between gap-2">
+            <span className="font-medium">{flow("reviewProgress")}</span>
+            <span className="text-muted-foreground">
+              {flow("reviewedCount", { count: reviewed, total: rows.length })}
+            </span>
+          </div>
+          <ReadinessBar percent={ready.percent} label={text("readiness")} />
+        </div>
+        <div className="std-workflow-counters">
+          <div className="std-workflow-counter">
+            <p>{text("verified")}</p>
+            <strong>
+              {ready.verified} / {ready.applicable}
+            </strong>
+            <span>{flow("verifiedHint")}</span>
+          </div>
+          <div className="std-workflow-counter">
+            <p>{flow("needsAttention")}</p>
+            <strong>{ready.open}</strong>
+            <span>
+              {ready.overdue} {text("overdue").toLocaleLowerCase(language)} ·{" "}
+              {ready.missingEvidence}{" "}
+              {text("missing").toLocaleLowerCase(language)}
+            </span>
+          </div>
+          <div className="std-workflow-counter">
+            <p>{flow("notReviewed")}</p>
+            <strong>{notReviewed}</strong>
+            <span>
+              {ready.excluded} {text("excluded")}
+            </span>
+          </div>
+        </div>
+        <p className="mt-4 text-muted-foreground">
+          {flow("assessmentBoundary")}
+        </p>
+      </section>
+      <StandardsPlan
+        key={`plan-${standard.id}`}
+        standardId={standard.id}
+        plan={workspace.plans?.find(plan => plan.standardId === standard.id)}
+        canPlan={workspace.canRead !== false && workspace.canPlan === true}
+        onSaved={onSaved}
+      />
+      <section className="std-workflow-review">
+        <article>
+          <h3 className="font-semibold">{flow("latestAssessment")}</h3>
+          {latest ? (
+            <>
+              <p className="mt-2 font-medium">
+                {latest.requirement.title[language]}
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {text("latestReview")}:{" "}
+                {localDate(latest.assessment?.reviewedAt, language, true)} ·{" "}
+                {text("reviewBy")}: #{latest.assessment?.reviewedBy}
+              </p>
+              <div className="mt-2">
+                <AssessmentBadge
+                  requirement={latest.requirement}
+                  assessment={latest.assessment}
+                  evidence={workspace.evidence}
+                />
+              </div>
+              <blockquote aria-label={flow("reviewConclusion")}>
+                {latest.assessment?.notes || flow("noConclusion")}
+              </blockquote>
+              <Button
+                variant="ghost"
+                className="mt-2 px-0"
+                onClick={() => onOpen(standard, latest.requirement)}
+              >
+                {flow("openRequirement")}
+              </Button>
+            </>
+          ) : (
+            <p className="mt-2 text-muted-foreground">{flow("noAssessment")}</p>
+          )}
+        </article>
+        <article>
+          <h3 className="font-semibold">{flow("nextAction")}</h3>
+          {next ? (
+            <>
+              <p className="mt-2 font-medium">
+                {next.requirement.title[language]}
+              </p>
+              <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
+                {next.assessment?.gap || flow("reviewNext")}
+              </p>
+              <p className="mt-2 text-muted-foreground">
+                {text("owner")}:{" "}
+                {next.assessment?.responsible || text("unassigned")} ·{" "}
+                {text("due")}:{" "}
+                {next.assessment?.dueAt
+                  ? localDate(next.assessment.dueAt, language)
+                  : text("noDue")}
+              </p>
+              <Button
+                variant="outline"
+                className="mt-3"
+                onClick={() => onOpen(standard, next.requirement)}
+              >
+                {flow("openRequirement")}
+              </Button>
+            </>
+          ) : (
+            <p className="mt-2 text-muted-foreground">
+              {flow(ready.applicable ? "allVerified" : "noApplicable")}
+            </p>
+          )}
+        </article>
+      </section>
+      <Tabs defaultValue="requirements" key={standard.id}>
+        <TabsList>
+          <TabsTrigger value="requirements">
+            {text("requirements")}
+            <Badge variant="secondary" className="ml-2">
+              {standard.requirements.length}
+            </Badge>
+          </TabsTrigger>
+          <TabsTrigger value="overview">{text("overview")}</TabsTrigger>
+          <TabsTrigger value="sources">{text("officialSources")}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="requirements" className="mt-5">
+          <StandardsSteps
+            key={standard.id}
+            standard={standard}
+            rows={rows}
+            evidence={workspace.evidence}
+            onOpen={onOpen}
+          />
+        </TabsContent>
+        <TabsContent value="overview" className="mt-5 space-y-5">
+          <section className="standards-content-panel">
+            <h3 className="standards-section-title">{text("overview")}</h3>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+              {standard.summary[language]}
+            </p>
+          </section>
+          <section className="standards-content-panel">
+            <h3 className="standards-section-title">{text("scope")}</h3>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+              {standard.scopeNote[language]}
+            </p>
+          </section>
+        </TabsContent>
+        <TabsContent value="sources" className="mt-5">
+          <div className="standards-content-panel">
+            <h3 className="standards-section-title">
+              {text("officialSources")}
+            </h3>
+            <div className="mt-4 space-y-3">
+              {standard.sources.map(source => (
+                <div key={source.url} className="rounded-xl border p-4">
+                  {isSafeHttps(source.url) ? (
+                    <a
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="standards-source-link text-sm font-medium"
+                    >
+                      <span>{source.title}</span>
+                      <ExternalLink aria-hidden className="size-4 shrink-0" />
+                    </a>
+                  ) : (
+                    <p className="text-sm">{source.title}</p>
+                  )}
+                  <p className="mt-2 break-all text-xs text-muted-foreground">
+                    {source.url}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
@@ -672,16 +774,20 @@ function CorporateStandardsWorkspace() {
   const { language } = useLanguage();
   const text = standardsText(language);
   const image = useBrandImage("certificacoes");
+  const { user } = useAuth();
+  const authorised = user?.role === "admin" || user?.role === "dono_obra";
   const query = trpc.standards.workspace.useQuery(
     {},
     {
+      enabled: authorised,
       staleTime: 30000,
       refetchOnWindowFocus: true,
       retry: 1,
     }
   );
   const workspace: StandardWorkspace | undefined = query.data;
-  const canRead = !!workspace && workspace.canRead !== false && !query.error;
+  const canRead =
+    authorised && !!workspace && workspace.canRead !== false && !query.error;
   const canWrite = canRead && !!workspace?.canWrite;
   const [tab, setTab] = useState("standards");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -696,7 +802,7 @@ function CorporateStandardsWorkspace() {
       missingEvidence: 0,
       overdue: 0,
     };
-    if (!workspace || workspace.canRead === false) return total;
+    if (!canRead || !workspace) return total;
     // Corporate checkpoints count once, never once per building.
     for (const standard of workspace.catalog) {
       const ready = readinessForStandard(
@@ -711,7 +817,7 @@ function CorporateStandardsWorkspace() {
       total.overdue += ready.overdue;
     }
     return total;
-  }, [workspace]);
+  }, [workspace, canRead]);
   const rows =
     canRead && workspace
       ? workspace.catalog.flatMap(standard =>
@@ -817,7 +923,7 @@ function CorporateStandardsWorkspace() {
             ) : undefined
           }
         />
-        {query.isLoading ? (
+        {authorised && query.isLoading ? (
           <div
             role="status"
             aria-label={text("loading")}
@@ -826,7 +932,7 @@ function CorporateStandardsWorkspace() {
             <Loader2 className="size-4 animate-spin" />
             {text("loading")}
           </div>
-        ) : query.error ? (
+        ) : authorised && query.error ? (
           <div role="alert" className="standards-content-panel">
             <div className="flex items-start gap-3">
               <AlertTriangle
@@ -852,7 +958,7 @@ function CorporateStandardsWorkspace() {
               </div>
             </div>
           </div>
-        ) : workspace?.canRead === false ? (
+        ) : !authorised || workspace?.canRead === false ? (
           <div
             role="note"
             className="standards-content-panel flex items-start gap-3"
@@ -971,12 +1077,14 @@ function CorporateStandardsWorkspace() {
               <TabsContent value="standards" className="mt-6">
                 {selected ? (
                   <StandardDetail
+                    key={selected.id}
                     workspace={workspace}
                     projectId={null}
                     standard={selected}
                     onSelect={standard => setSelectedId(standard.id)}
                     onBack={() => setSelectedId(null)}
                     onOpen={onOpen}
+                    onSaved={refresh}
                   />
                 ) : (
                   <StandardsCatalog

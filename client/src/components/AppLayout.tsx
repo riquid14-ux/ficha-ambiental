@@ -324,7 +324,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
                       <SelectItem value="all">
                         <div className="flex items-center gap-2">
                           <FolderKanban className="h-3 w-3" />
-                          <span>Todos os Projetos</span>
+                          <span>{t("Todos os Projetos")}</span>
                         </div>
                       </SelectItem>
                     )}

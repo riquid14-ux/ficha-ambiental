@@ -1,0 +1,308 @@
+.standards-review-workflow {
+  --review-tint: color-mix(in srgb, var(--primary) 5%, var(--card));
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 32px);
+  max-width: 1120px;
+  height: min(92dvh, 960px);
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.standards-review-workflow .review-heading {
+  padding: 22px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  text-align: left;
+}
+.standards-review-workflow .review-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.standards-review-workflow .review-tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.standards-review-workflow .review-tab-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: auto;
+  height: auto;
+  margin: 16px 28px 0;
+  padding: 4px;
+  gap: 4px;
+  flex-shrink: 0;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.standards-review-workflow .review-tab-list [data-slot="tabs-trigger"] {
+  height: auto;
+  min-height: 44px;
+  padding: 9px 7px;
+  white-space: normal;
+  line-height: 1.4;
+  font-size: 12px;
+  text-align: center;
+}
+.standards-review-workflow .review-tab-list [data-state="active"] {
+  background: var(--card);
+  color: var(--primary);
+  border-color: var(--border);
+}
+.standards-review-workflow .review-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 20px 28px 26px;
+}
+.standards-review-workflow .review-panel {
+  margin: 0;
+  min-width: 0;
+}
+.standards-review-workflow .review-panel[data-state="inactive"] {
+  display: none;
+}
+.standards-review-workflow .review-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.standards-review-workflow .review-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  text-align: left;
+}
+.standards-review-workflow .review-steps button[aria-current="step"] {
+  background: var(--review-tint);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
+}
+.standards-review-workflow .review-steps button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.standards-review-workflow .review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.85fr);
+  align-items: start;
+  gap: 20px;
+}
+.standards-review-workflow .review-evidence-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.standards-review-workflow .review-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.standards-review-workflow .review-card-muted {
+  background: color-mix(in srgb, var(--muted) 35%, var(--card));
+}
+.standards-review-workflow .review-guidance {
+  border-left: 3px solid var(--primary);
+  background: var(--review-tint);
+}
+.standards-review-workflow .review-title {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.standards-review-workflow .review-copy {
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.standards-review-workflow .review-hint {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.standards-review-workflow .review-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.standards-review-workflow .review-meta dt {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.standards-review-workflow .review-meta dd {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.standards-review-workflow .review-summary-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.standards-review-workflow .review-summary-block p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.standards-review-workflow .review-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
+  border-radius: 12px;
+  background: var(--review-tint);
+  color: var(--foreground);
+}
+.standards-review-workflow .review-next > div {
+  flex: 1;
+  min-width: 180px;
+}
+.standards-review-workflow .review-outline summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+.standards-review-workflow .review-outline summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.standards-review-workflow .review-outline ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+  padding-left: 22px;
+  gap: 12px 30px;
+  list-style: decimal;
+}
+.standards-review-workflow .review-document {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.standards-review-workflow .review-document.is-selected {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--review-tint);
+}
+.standards-review-workflow .review-invalid {
+  color: var(--destructive);
+}
+.standards-review-workflow .review-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 10px;
+  padding: 16px 28px;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.standards-review-workflow .review-footer-note {
+  flex: 1;
+  min-width: 180px;
+}
+@media (max-width: 800px) {
+  .standards-review-workflow .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .standards-review-workflow .review-tab-list {
+    gap: 2px;
+  }
+  .standards-review-workflow .review-tab-list [data-slot="tabs-trigger"] svg {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .standards-review-workflow {
+    width: calc(100% - 12px);
+    height: 96dvh;
+    border-radius: 14px;
+  }
+  .standards-review-workflow .review-heading {
+    padding: 16px 18px 12px;
+  }
+  .standards-review-workflow .review-tab-list {
+    margin: 12px 18px 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .standards-review-workflow .review-tab-list [data-slot="tabs-trigger"] {
+    min-height: 38px;
+    padding: 6px;
+    font-size: 11px;
+  }
+  .standards-review-workflow .review-body {
+    padding: 16px 18px 20px;
+  }
+  .standards-review-workflow .review-card {
+    padding: 16px;
+  }
+  .standards-review-workflow .review-footer {
+    padding: 12px 18px;
+    gap: 8px;
+  }
+  .standards-review-workflow .review-footer-note {
+    flex-basis: 100%;
+  }
+  .standards-review-workflow .review-steps {
+    gap: 5px;
+  }
+  .standards-review-workflow .review-steps button {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+  .standards-review-workflow .review-outline ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 650px) {
+  .standards-review-workflow .review-heading {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+  .standards-review-workflow .review-footer {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .standards-review-workflow .animate-spin {
+    animation: none;
+  }
+  .standards-review-workflow [data-slot="tabs-trigger"] {
+    transition: none;
+  }
+}

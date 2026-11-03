@@ -1,5 +1,9 @@
 import type { StandardWorkspace } from "@shared/standards-types";
 import {
+  standardPlanSummary,
+  STANDARD_PLAN_REPORT_TEXT,
+} from "@shared/standards-plan-view";
+import {
   assessmentFor,
   isExcluded,
   readinessForStandard,
@@ -21,6 +25,7 @@ export function standardsSnapshotCsv(
   now = Date.now()
 ) {
   const text = standardsText(language);
+  const goalText = STANDARD_PLAN_REPORT_TEXT[language];
   const rows: unknown[][] = [
     [
       text("generatedAt"),
@@ -48,6 +53,9 @@ export function standardsSnapshotCsv(
       text("missing"),
       text("overdue"),
       text("shortBoundary"),
+      goalText.goal,
+      goalText.goalOwner,
+      goalText.goalNotes,
     ],
   ];
   // ISO has no per-project snapshot. Denied corporate access exports no records.
@@ -104,6 +112,21 @@ export function standardsSnapshotCsv(
           ready.missingEvidence,
           ready.overdue,
           text("boundary"),
+          standardPlanSummary(
+            workspace.plans?.find(
+              plan =>
+                plan.scopeKey === "corporate" && plan.standardId === standard.id
+            ),
+            language
+          ),
+          workspace.plans?.find(
+            plan =>
+              plan.scopeKey === "corporate" && plan.standardId === standard.id
+          )?.responsible || "",
+          workspace.plans?.find(
+            plan =>
+              plan.scopeKey === "corporate" && plan.standardId === standard.id
+          )?.notes || "",
         ]);
       }
     }
@@ -125,6 +148,7 @@ export function StandardsPrintReport({
   language: StandardsLanguage;
 }) {
   const text = standardsText(language);
+  const goalText = STANDARD_PLAN_REPORT_TEXT[language];
   const now = Date.now();
   if (projectId !== null || workspace.canRead === false) return null;
   const evidence = workspace.evidence.filter(item => item.projectId === null);
@@ -153,6 +177,7 @@ export function StandardsPrintReport({
               <th>{text("readiness")}</th>
               <th>{text("open")}</th>
               <th>{text("overdue")}</th>
+              <th>{goalText.goal}</th>
             </tr>
           </thead>
           <tbody>
@@ -174,6 +199,16 @@ export function StandardsPrintReport({
                   <td>{ready.percent}%</td>
                   <td>{ready.open}</td>
                   <td>{ready.overdue}</td>
+                  <td>
+                    {standardPlanSummary(
+                      workspace.plans?.find(
+                        plan =>
+                          plan.scopeKey === "corporate" &&
+                          plan.standardId === standard.id
+                      ),
+                      language
+                    )}
+                  </td>
                 </tr>
               );
             })}
@@ -185,6 +220,17 @@ export function StandardsPrintReport({
               {standard.code} · {standard.title[language]}
             </h3>
             <p>{standard.scopeNote[language]}</p>
+            <p>
+              {goalText.goal}:{" "}
+              {standardPlanSummary(
+                workspace.plans?.find(
+                  plan =>
+                    plan.scopeKey === "corporate" &&
+                    plan.standardId === standard.id
+                ),
+                language
+              )}
+            </p>
             <table>
               <thead>
                 <tr>

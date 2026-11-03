@@ -14,6 +14,11 @@ import {
   persistStandardsEvidence,
 } from "./standards-data";
 import {
+  loadStandardsPlans,
+  persistStandardsPlan,
+  standardPlanInputSchema,
+} from "./standards-plan-data";
+import {
   analyseStandardsDocument,
   extractStandardsPdf,
   MAX_PDF_BYTES,
@@ -72,6 +77,16 @@ const writeProcedure = readProcedure.use(({ ctx, next }) => {
       code: "FORBIDDEN",
       message:
         "Sem acesso às avaliações ISO corporativas / Corporate ISO access forbidden.",
+    });
+  return next({ ctx });
+});
+
+const planProcedure = readProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== "admin")
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message:
+        "Só administradores podem definir metas ISO / Only administrators may set ISO goals.",
     });
   return next({ ctx });
 });
@@ -191,9 +206,9 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
         const canRead = corporateRoles.has(ctx.user.role);
         // PM/RAA retain the public catalogue for their separately authorized
         // project regulatory register, never confidential corporate ISO metadata.
-        const data = canRead
-          ? await loadStandardsWorkspace()
-          : { assessments: [], evidence: [] };
+        const [data, plans] = canRead
+          ? await Promise.all([loadStandardsWorkspace(), loadStandardsPlans()])
+          : [{ assessments: [], evidence: [] }, []];
         const isCorporate = (row: {
           projectId: number | null;
           scopeKey?: string;
@@ -205,8 +220,16 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
           projects: [],
           assessments: data.assessments.filter(isCorporate),
           evidence: data.evidence.filter(isCorporate),
+          plans: plans.filter(row => row.scopeKey === "corporate"),
+          canPlan: ctx.user.role === "admin",
           canWrite: canRead,
         };
+      }),
+    savePlan: planProcedure
+      .input(standardPlanInputSchema)
+      .mutation(async ({ ctx, input }) => {
+        const plan = await persistStandardsPlan(ctx.user, input);
+        return { success: true, plan } as const;
       }),
     saveAssessment: writeProcedure
       .input(assessmentInput)

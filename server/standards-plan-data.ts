@@ -1,0 +1,257 @@
+import { TRPCError } from "@trpc/server";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { standardsPlans, standardsScopes } from "../drizzle/schema";
+import { getDb, insertAuditLog } from "./db";
+import { STANDARD_CATALOG, getStandard } from "../shared/standards-catalog";
+import { STANDARD_PLAN_MODES } from "../shared/standards-types";
+import type {
+  StandardPlan,
+  StandardPlanInput,
+} from "../shared/standards-types";
+
+const CORPORATE_SCOPE = "corporate" as const;
+const LAST_TARGET_DATE = Date.UTC(2100, 11, 31);
+const invalidInput =
+  "Meta de preparação ISO inválida / Invalid ISO preparation goal.";
+
+/** The clock is evaluated for each request, never captured at server startup. */
+export const standardPlanInputSchema = z
+  .strictObject(
+    {
+      projectId: z.null({
+        error:
+          "A meta ISO é corporativa, sem projeto / The ISO goal is corporate, without a project.",
+      }),
+      standardId: z
+        .string({ error: invalidInput })
+        .min(1, { error: invalidInput })
+        .max(80, { error: invalidInput })
+        .refine(id => Boolean(getStandard(id)), {
+          error: "Norma inválida / Invalid standard.",
+        }),
+      mode: z.enum(STANDARD_PLAN_MODES, { error: invalidInput }),
+      targetYear: z
+        .number({ error: invalidInput })
+        .int({ error: invalidInput })
+        .max(2100, { error: invalidInput })
+        .nullable(),
+      targetAt: z
+        .number({ error: invalidInput })
+        .int({ error: invalidInput })
+        .nonnegative({ error: invalidInput })
+        .max(LAST_TARGET_DATE, { error: invalidInput })
+        .nullable(),
+      responsible: z
+        .string({ error: invalidInput })
+        .trim()
+        .max(255, { error: invalidInput })
+        .nullable(),
+      notes: z
+        .string({ error: invalidInput })
+        .trim()
+        .max(2000, { error: invalidInput })
+        .nullable(),
+    },
+    { error: invalidInput }
+  )
+  .superRefine((input, ctx) => {
+    const now = new Date(Date.now());
+    const today = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate()
+    );
+    let message: string | null = null;
+    if (input.mode === "year") {
+      if (
+        input.targetYear === null ||
+        input.targetYear < now.getUTCFullYear() ||
+        input.targetAt !== null
+      )
+        message =
+          "Escolha um ano entre o ano UTC atual e 2100, sem data exata / Choose a year from the current UTC year through 2100, without an exact date.";
+    } else if (input.mode === "date") {
+      const date = input.targetAt === null ? null : new Date(input.targetAt);
+      if (
+        input.targetYear !== null ||
+        !date ||
+        !Number.isFinite(date.getTime()) ||
+        date.getUTCHours() !== 0 ||
+        date.getUTCMinutes() !== 0 ||
+        date.getUTCSeconds() !== 0 ||
+        date.getUTCMilliseconds() !== 0 ||
+        input.targetAt! < today
+      )
+        message =
+          "Escolha uma data à meia-noite UTC, de hoje até 31/12/2100, sem ano separado / Choose a UTC-midnight date from today through 2100-12-31, without a separate year.";
+    } else if (input.targetYear !== null || input.targetAt !== null) {
+      message =
+        "Agora e sem agendamento não aceitam ano ou data / Now and unscheduled do not accept a target year or date.";
+    }
+    if (message) ctx.addIssue({ code: "custom", message });
+  });
+
+type Actor = {
+  id: number;
+  role: string;
+  name?: string | null;
+  email?: string | null;
+  fullName?: string | null;
+};
+async function database() {
+  const db = await getDb();
+  if (!db)
+    throw new TRPCError({
+      code: "SERVICE_UNAVAILABLE",
+      message: "Base de dados indisponível / Database unavailable.",
+    });
+  return db;
+}
+function assertScope(rows: { scopeKey: string }[]) {
+  if (!rows.some(row => row.scopeKey === CORPORATE_SCOPE))
+    throw new TRPCError({
+      code: "SERVICE_UNAVAILABLE",
+      message:
+        "Âmbito ISO corporativo indisponível / Corporate ISO scope unavailable.",
+    });
+}
+function corporatePlan(row: typeof standardsPlans.$inferSelect): StandardPlan {
+  // Explicit projection: no project data, extra columns or document contents.
+  return {
+    id: row.id,
+    scopeKey: CORPORATE_SCOPE,
+    standardId: row.standardId,
+    mode: row.mode,
+    targetYear: row.targetYear,
+    targetAt: row.targetAt,
+    responsible: row.responsible,
+    notes: row.notes,
+    startedAt: row.startedAt,
+    updatedBy: row.updatedBy,
+    updatedAt: row.updatedAt,
+  };
+}
+function metadata(
+  row: typeof standardsPlans.$inferSelect | undefined
+): string | null {
+  return row ? JSON.stringify(corporatePlan(row)) : null;
+}
+
+/** Read-only and router-authorized; absent goals remain absent, never fabricated. */
+export async function loadStandardsPlans(): Promise<StandardPlan[]> {
+  const db = await database();
+  assertScope(
+    await db
+      .select({ scopeKey: standardsScopes.scopeKey })
+      .from(standardsScopes)
+      .where(eq(standardsScopes.scopeKey, CORPORATE_SCOPE))
+      .limit(1)
+  );
+  const rows = await db
+    .select()
+    .from(standardsPlans)
+    .where(eq(standardsPlans.scopeKey, CORPORATE_SCOPE))
+    .limit(STANDARD_CATALOG.length);
+  return rows
+    .filter(
+      row =>
+        row.scopeKey === CORPORATE_SCOPE && Boolean(getStandard(row.standardId))
+    )
+    .map(corporatePlan);
+}
+
+/** Preparation metadata only: this helper never reads or changes assessments. */
+export async function persistStandardsPlan(
+  actor: Actor,
+  input: StandardPlanInput
+): Promise<StandardPlan> {
+  if (actor.role !== "admin")
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message:
+        "Só administradores podem definir metas ISO / Only administrators may set ISO goals.",
+    });
+  const parsed = standardPlanInputSchema.safeParse(input);
+  if (!parsed.success)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: parsed.error.issues[0]?.message || invalidInput,
+    });
+  const fields = parsed.data;
+  const db = await database();
+  return db.transaction(async tx => {
+    // Same parent as corporate assessments: serializes first inserts and updates.
+    assertScope(
+      await tx
+        .select({ scopeKey: standardsScopes.scopeKey })
+        .from(standardsScopes)
+        .where(eq(standardsScopes.scopeKey, CORPORATE_SCOPE))
+        .for("update")
+    );
+    const key = and(
+      eq(standardsPlans.scopeKey, CORPORATE_SCOPE),
+      eq(standardsPlans.standardId, fields.standardId)
+    );
+    const [previous] = await tx
+      .select()
+      .from(standardsPlans)
+      .where(key)
+      .limit(1);
+    const now = Date.now();
+    const next = {
+      scopeKey: CORPORATE_SCOPE,
+      standardId: fields.standardId,
+      mode: fields.mode,
+      targetYear: fields.targetYear,
+      targetAt: fields.targetAt,
+      responsible: fields.responsible,
+      notes: fields.notes,
+      startedAt:
+        fields.mode === "now"
+          ? previous?.scopeKey === CORPORATE_SCOPE &&
+            previous.standardId === fields.standardId &&
+            previous.mode === "now" &&
+            previous.startedAt !== null &&
+            Number.isSafeInteger(previous.startedAt) &&
+            previous.startedAt >= 0 &&
+            previous.startedAt <= now
+            ? previous.startedAt
+            : now
+          : null,
+      updatedBy: actor.id,
+      updatedAt: new Date(now),
+    };
+    await tx
+      .insert(standardsPlans)
+      .values(next)
+      .onDuplicateKeyUpdate({ set: next });
+    const [saved] = await tx.select().from(standardsPlans).where(key).limit(1);
+    if (
+      !saved ||
+      saved.scopeKey !== CORPORATE_SCOPE ||
+      saved.standardId !== fields.standardId
+    )
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message:
+          "Não foi possível confirmar a meta ISO / Could not confirm the ISO goal.",
+      });
+    // Existing audit pattern: audit failure throws and rolls back the goal write.
+    await insertAuditLog(
+      actor.id,
+      actor.fullName || actor.name || actor.email || null,
+      "standards_plan_saved",
+      "standards_plans",
+      saved.id,
+      metadata(
+        previous?.scopeKey === CORPORATE_SCOPE &&
+          previous.standardId === fields.standardId
+          ? previous
+          : undefined
+      ),
+      metadata(saved)
+    );
+    return corporatePlan(saved);
+  });
+}

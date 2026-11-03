@@ -1,0 +1,428 @@
+/* Feature scoped: retains the application's semantic light/dark tokens. */
+.std-workflow,
+.std-plan-panel,
+.std-steps-workspace {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--foreground);
+  min-width: 0;
+}
+.std-workflow {
+  display: grid;
+  gap: 20px;
+}
+.std-workflow-toolbar,
+.std-plan-heading,
+.std-steps-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.std-workflow-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.std-workflow-switch select {
+  max-width: 100%;
+}
+.std-workflow .standards-select,
+.std-steps-workspace .standards-select {
+  font-size: 14px;
+}
+.std-workflow .standards-kind-badge,
+.std-workflow .standards-status,
+.std-workflow .standards-priority {
+  font-size: 14px;
+}
+.std-workflow-overview {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--std-tone, var(--primary));
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-workflow-progress {
+  margin-top: 18px;
+}
+.std-workflow-progress .standards-progress {
+  height: 8px;
+  margin-top: 10px;
+}
+.std-workflow-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.std-workflow-counter {
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--muted) 55%, var(--card));
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.std-workflow-counter p {
+  color: var(--muted-foreground);
+}
+.std-workflow-counter strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.std-workflow-counter span {
+  color: var(--muted-foreground);
+}
+.std-workflow-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.std-workflow-review article + article {
+  border-left: 1px solid var(--border);
+  padding-left: 20px;
+}
+.std-workflow-review blockquote {
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.std-workflow-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 9%, var(--card));
+  color: var(--primary);
+}
+.std-plan-panel {
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-plan-metadata {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.std-plan-editor {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.std-plan-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.std-plan-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  background: var(--background);
+  color: var(--foreground);
+}
+.std-plan-option input {
+  margin-top: 5px;
+  accent-color: var(--primary);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.std-plan-option strong,
+.std-plan-option span > span {
+  display: block;
+}
+.std-plan-option span > span {
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.std-plan-option.is-selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+.std-plan-option:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.std-plan-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 16px;
+}
+.std-plan-field {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+.std-plan-field label {
+  font-weight: 500;
+}
+.std-plan-field input,
+.std-plan-field textarea {
+  font-size: 14px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.std-steps-workspace {
+  display: grid;
+  gap: 14px;
+}
+.std-steps-heading > div:first-child {
+  flex: 1 1 380px;
+}
+.std-step-list {
+  display: grid;
+  gap: 10px;
+}
+.std-step {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-step-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 18px;
+  text-align: left;
+  background: color-mix(in srgb, var(--muted) 28%, var(--card));
+}
+.std-step-toggle:hover {
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+}
+.std-step-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.std-step-title {
+  flex: 1;
+  min-width: 0;
+}
+.std-step-title > strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.std-step-title > span {
+  display: block;
+  color: var(--muted-foreground);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.std-step-chevron {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  color: var(--muted-foreground);
+  transition: transform 160ms ease-out;
+}
+.std-step.is-open .std-step-chevron {
+  transform: rotate(0);
+}
+.std-step-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 14px;
+  max-width: 360px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.std-step-counts > span:first-child {
+  color: var(--foreground);
+}
+.std-step-counts strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.std-checkpoint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 18px;
+  border-top: 1px solid var(--border);
+}
+.std-checkpoint-main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.std-checkpoint-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 18px;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+}
+.std-checkpoint-status {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+.std-checkpoint-status .standards-status {
+  max-width: 100%;
+}
+.std-checkpoint-open {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+}
+.std-attention-text {
+  color: #946018;
+}
+.dark .std-attention-text {
+  color: #e2ba79;
+}
+.standards-catalog-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 7px;
+}
+.standards-root .standards-catalog-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.standards-root .standards-standard-title,
+.standards-root .standards-kind-badge,
+.standards-root .standards-edition,
+.standards-root .standards-card-source {
+  font-size: 14px;
+}
+.standards-root .standards-card-source {
+  min-height: 40px;
+  height: auto;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.standards-root .standards-edition {
+  min-height: 44px;
+}
+.standards-root .standards-standard-title {
+  min-height: 48px;
+}
+.standards-root .standards-standard-select .text-xs,
+.standards-root .standards-standard-select .text-\[11px\] {
+  font-size: 14px;
+}
+.std-workflow [data-slot="tabs-list"] {
+  flex-wrap: wrap;
+  height: auto;
+}
+.std-workflow [data-slot="tabs-trigger"] {
+  font-size: 14px;
+}
+@media (max-width: 1250px) {
+  .std-step-counts {
+    max-width: 240px;
+  }
+  .std-checkpoint {
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 190px);
+  }
+  .std-checkpoint-open {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 800px) {
+  .std-plan-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .std-workflow-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .std-workflow-review article + article {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .std-step-toggle {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .std-step-counts {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+    padding-left: 30px;
+  }
+}
+@media (max-width: 560px) {
+  .std-workflow-counters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .std-workflow-counter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .std-workflow-counter p {
+    flex: 1;
+  }
+  .std-workflow-counter span {
+    flex-basis: 100%;
+  }
+  .std-plan-fields,
+  .std-checkpoint {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .std-checkpoint-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .std-checkpoint-open {
+    grid-column: auto;
+    justify-self: start;
+  }
+  .std-workflow-overview,
+  .std-workflow-review,
+  .std-plan-panel {
+    padding: 18px;
+  }
+  .std-workflow-switch {
+    width: 100%;
+  }
+  .std-workflow-switch select {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .std-step-chevron {
+    transition: none;
+  }
+}

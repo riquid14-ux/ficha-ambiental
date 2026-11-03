@@ -83,4 +83,26 @@ describe("Standards preparation", () => {
     expect(safeCsvCell("=HYPERLINK(\"evil\")")).toContain("'=HYPERLINK");
     expect(safeCsvCell(" report")).toBe('" report"');
   });
+  it("counts corporate ISO once and does not aggregate legacy building scores", () => {
+    const corporateEvidence = { ...evidence, projectId: null, scopeKey: "corporate" };
+    const corporateRow = row({ projectId: null, scopeKey: "corporate" });
+    const legacyRows = [2, 3, 4, 5, 6, 7].map(projectId => row({ projectId, scopeKey: `project-${projectId}` }));
+    const result = readinessForStandard(standard, [corporateRow, ...legacyRows], [corporateEvidence, evidence], null, now);
+    expect(result.total).toBe(standard.requirements.length);
+    expect(result.verified).toBe(1);
+    expect(assessmentFor(legacyRows, null, standard.id, req.id)).toBeUndefined();
+  });
+  it("does not approve corporate ISO using legacy project evidence", () => {
+    const corporateInput = { ...input, projectId: null };
+    expect(validateAssessment(req, corporateInput, [evidence], now)).toBeTruthy();
+    const wrongScope = { ...evidence, projectId: null, scopeKey: "project-2" };
+    expect(validateAssessment(req, corporateInput, [wrongScope], now)).toBeTruthy();
+    expect(requirementIsVerified(req, row({ projectId: null, scopeKey: "project-2" }), [wrongScope], now)).toBe(false);
+  });
+  it("shares a single corporate document without auto-approving another ISO", () => {
+    const corporateEvidence = { ...evidence, projectId: null, scopeKey: "corporate" };
+    const corporateRow = row({ projectId: null, scopeKey: "corporate" });
+    expect(requirementIsVerified(req, corporateRow, [corporateEvidence], now)).toBe(true);
+    expect(readinessForStandard(STANDARD_CATALOG[1], [corporateRow], [corporateEvidence], null, now).verified).toBe(0);
+  });
 });

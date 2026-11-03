@@ -20,8 +20,7 @@ import {
 } from "./standards-analysis";
 
 export type StandardsAccess = {
-  /** Main app passes assertProjectFeatureAccess(user,id,"documentacao") to
-   * enforce the PM's assigned project AND existing module grants. */
+  /** Legacy factory argument only. Corporate ISO access never uses project grants. */
   assertProjectAccess: (user: any, id: number) => Promise<any>;
   getAccessibleProjectIds: (user: any) => Promise<number[]>;
 };
@@ -34,7 +33,7 @@ const timestamp = z
   .nullable();
 const metadata = z.string().trim().max(2000).nullable();
 const assessmentInput = z.strictObject({
-  projectId,
+  projectId: z.null(),
   standardId: z.string().min(1).max(80),
   requirementId: z.string().min(1).max(120),
   status: z.enum(STANDARD_STATUSES),
@@ -48,7 +47,7 @@ const assessmentInput = z.strictObject({
 });
 const evidenceInput = z.strictObject({
   id: projectId.optional(),
-  projectId,
+  projectId: z.null(),
   title: z.string().trim().min(3).max(255),
   familyKey: z.enum(STANDARD_FAMILIES),
   sourceUrl: z.string().trim().min(1).max(2048),
@@ -58,7 +57,7 @@ const evidenceInput = z.strictObject({
   validUntil: timestamp,
 });
 const readRoles = new Set(["admin", "dono_obra", "pm", "raa"]);
-const writeRoles = new Set(["admin", "dono_obra", "pm"]);
+const corporateRoles = new Set(["admin", "dono_obra"]);
 const readProcedure = protectedProcedure.use(({ ctx, next }) => {
   if (!readRoles.has(ctx.user.role))
     throw new TRPCError({
@@ -68,10 +67,11 @@ const readProcedure = protectedProcedure.use(({ ctx, next }) => {
   return next({ ctx });
 });
 const writeProcedure = readProcedure.use(({ ctx, next }) => {
-  if (!writeRoles.has(ctx.user.role))
+  if (!corporateRoles.has(ctx.user.role))
     throw new TRPCError({
       code: "FORBIDDEN",
-      message: "Perfil apenas de leitura / Read-only role.",
+      message:
+        "Sem acesso às avaliações ISO corporativas / Corporate ISO access forbidden.",
     });
   return next({ ctx });
 });
@@ -177,53 +177,40 @@ function checkpoint(standardId: string, requirementId: string) {
   return { standard, requirement };
 }
 
-export function createStandardsRouter(access: StandardsAccess) {
+export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
   return router({
     workspace: readProcedure
       .input(z.strictObject({ projectId: projectId.optional() }))
       .query(async ({ ctx, input }): Promise<StandardWorkspace> => {
-        let ids: number[];
-        if (input.projectId !== undefined) {
-          await access.assertProjectAccess(ctx.user, input.projectId);
-          ids = [input.projectId];
-        } else {
-          const candidates = Array.from(
-            new Set(await access.getAccessibleProjectIds(ctx.user))
-          ).filter(id => Number.isInteger(id) && id > 0);
-          ids = [];
-          // Re-authorize every candidate, including module grants for PM. Never
-          // build aggregates from an unrestricted all-projects data query.
-          for (const id of candidates) {
-            try {
-              await access.assertProjectAccess(ctx.user, id);
-              ids.push(id);
-            } catch (error) {
-              if (
-                !(error instanceof TRPCError) ||
-                !["FORBIDDEN", "NOT_FOUND"].includes(error.code)
-              )
-                throw error;
-            }
-          }
-        }
-        const data = await loadStandardsWorkspace(ids);
-        // Defence in depth if a future persistence query loses its scope filter.
-        const allowed = new Set(ids);
+        if (input.projectId !== undefined)
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              "As avaliações ISO são corporativas, não por projeto / ISO assessments are corporate, not project-specific.",
+          });
+        const canRead = corporateRoles.has(ctx.user.role);
+        // PM/RAA retain the public catalogue for their separately authorized
+        // project regulatory register, never confidential corporate ISO metadata.
+        const data = canRead
+          ? await loadStandardsWorkspace()
+          : { assessments: [], evidence: [] };
+        const isCorporate = (row: {
+          projectId: number | null;
+          scopeKey?: string;
+        }) => row.projectId === null && row.scopeKey === "corporate";
         return {
+          scope: "corporate",
+          canRead,
           catalog: STANDARD_CATALOG,
-          projects: data.projects.filter(row => allowed.has(row.id)),
-          assessments: data.assessments.filter(row =>
-            allowed.has(row.projectId)
-          ),
-          evidence: data.evidence.filter(row => allowed.has(row.projectId)),
-          canWrite:
-            input.projectId !== undefined && writeRoles.has(ctx.user.role),
+          projects: [],
+          assessments: data.assessments.filter(isCorporate),
+          evidence: data.evidence.filter(isCorporate),
+          canWrite: canRead,
         };
       }),
     saveAssessment: writeProcedure
       .input(assessmentInput)
       .mutation(async ({ ctx, input }) => {
-        await access.assertProjectAccess(ctx.user, input.projectId);
         const { requirement } = checkpoint(
           input.standardId,
           input.requirementId
@@ -234,7 +221,6 @@ export function createStandardsRouter(access: StandardsAccess) {
     saveEvidence: writeProcedure
       .input(evidenceInput)
       .mutation(async ({ ctx, input }) => {
-        await access.assertProjectAccess(ctx.user, input.projectId);
         const sourceUrl = validateStandardsSourceUrl(input.sourceUrl);
         const id = await persistStandardsEvidence(ctx.user, {
           ...input,
@@ -245,7 +231,7 @@ export function createStandardsRouter(access: StandardsAccess) {
     analyse: writeProcedure
       .input(
         z.strictObject({
-          projectId,
+          projectId: z.null(),
           standardId: z.string().min(1).max(80),
           requirementId: z.string().min(1).max(120),
           text: z.string().min(1).max(45000),
@@ -253,7 +239,6 @@ export function createStandardsRouter(access: StandardsAccess) {
         })
       )
       .mutation(async ({ ctx, input }) => {
-        await access.assertProjectAccess(ctx.user, input.projectId);
         const { standard, requirement } = checkpoint(
           input.standardId,
           input.requirementId
@@ -269,7 +254,7 @@ export function createStandardsRouter(access: StandardsAccess) {
     extractPdf: writeProcedure
       .input(
         z.strictObject({
-          projectId,
+          projectId: z.null(),
           data: z
             .string()
             .min(1)
@@ -278,7 +263,6 @@ export function createStandardsRouter(access: StandardsAccess) {
         })
       )
       .mutation(async ({ ctx, input }) => {
-        await access.assertProjectAccess(ctx.user, input.projectId);
         consume(ctx.user.id, "pdf");
         return extractStandardsPdf(input.data, input.filename);
       }),

@@ -14,25 +14,43 @@ export const standardsUIText = {
   ),
   title: pair("Standards", "Standards"),
   description: pair(
-    "Da estratégia à revisão: requisitos práticos, documentação partilhada e um plano de fecho por projeto.",
-    "From strategy to review: practical checkpoints, shared documentation and a project-specific closure plan."
+    "Normas ISO corporativas, preenchidas uma única vez em Todos os Projetos: requisitos práticos, documentos comuns e plano de fecho. Licenças e obrigações mantêm-se por projeto.",
+    "Corporate ISO standards, completed once in All Projects: practical checkpoints, shared documents and closure planning. Permits and obligations remain project-specific."
   ),
   standards: pair("Normas", "Standards"),
   documents: pair("Documentos comuns", "Shared documents"),
   closure: pair("Plano de fecho", "Closure plan"),
   portfolio: pair("Todos os projetos", "All projects"),
-  portfolioTitle: pair(
-    "Prontidão por projeto e norma",
-    "Readiness by project and standard"
+  corporateScope: pair(
+    "Corporate · Todos os Projetos",
+    "Corporate · All Projects"
   ),
-  portfolioNote: pair(
-    "Vista de leitura. A evidência e as avaliações são sempre separadas por projeto; selecione um projeto no menu para trabalhar.",
-    "Read-only view. Evidence and assessments are always isolated by project; select a project in the menu to work."
+  corporateAccessTitle: pair(
+    "Acesso ISO corporativo restrito",
+    "Restricted corporate ISO access"
   ),
-  portfolioEmpty: pair(
-    "Ainda não existem projetos acessíveis para comparar.",
-    "There are no accessible projects to compare yet."
+  corporateAccessNotice: pair(
+    "As avaliações e os documentos ISO corporativos são reservados à Administração e ao Dono de Obra. O seu perfil pode consultar o registo regulamentar autorizado; os dados ISO confidenciais não são apresentados.",
+    "Corporate ISO assessments and documents are restricted to Administrators and Project Owners. Your role can use the authorised regulatory register; confidential ISO records are not displayed."
   ),
+  projectDescription: pair(
+    "Planeamento, licenças, obrigações, rede elétrica e radar regulatório deste projeto. As normas ISO são preenchidas uma única vez no âmbito corporativo, em Todos os Projetos.",
+    "Planning, permits, obligations, grid and regulatory radar for this project. ISO standards are completed once at corporate scope, in All Projects."
+  ),
+  corporateRegisterIntro: pair(
+    "Preparação ISO corporativa preenchida uma única vez; registos de licenças e obrigações dos projetos agregados apenas para consulta.",
+    "Corporate ISO preparation completed once; project permits and obligations aggregated for read-only consultation."
+  ),
+  projectRegisterIntro: pair(
+    "Acompanhamento regulamentar deste projeto, com as suas decisões, fontes e prazos. A preparação ISO pertence ao âmbito corporativo.",
+    "Regulatory tracking for this project, with its own decisions, sources and deadlines. ISO preparation belongs to corporate scope."
+  ),
+  corporateIso: pair("Normas ISO corporativas", "Corporate ISO standards"),
+  corporateIsoSummary: pair(
+    "Checkpoints corporativos verificados · contados uma única vez",
+    "Verified corporate checkpoints · counted once"
+  ),
+  continue: pair("Continuar", "Continue"),
   selectProject: pair(
     "Selecione um projeto para começar.",
     "Select a project to get started."
@@ -67,12 +85,12 @@ export const standardsUIText = {
   excluded: pair("excluídos com justificação", "excluded with justification"),
   noApplicable: pair("Sem checkpoints aplicáveis", "No applicable checkpoints"),
   catalogHeading: pair(
-    "O seu referencial de trabalho",
-    "Your working reference"
+    "O seu referencial corporativo",
+    "Your corporate working reference"
   ),
   catalogIntro: pair(
-    "Selecione uma norma para explorar requisitos e construir um dossier rastreável. As avaliações de cada norma são independentes.",
-    "Select a standard to explore checkpoints and build a traceable evidence pack. Each standard is assessed independently."
+    "Selecione uma norma para explorar requisitos e construir um dossier rastreável. As avaliações de cada norma são independentes e corporativas, sem duplicação por edifício.",
+    "Select a standard to explore checkpoints and build a traceable evidence pack. Each standard is assessed independently at corporate scope, without duplication by building."
   ),
   viewStandard: pair("Explorar requisitos", "Explore checkpoints"),
   backCatalog: pair("Todas as normas", "All standards"),
@@ -146,8 +164,8 @@ export const standardsUIText = {
   ),
   reusableEvidence: pair("Referências reutilizáveis", "Reusable references"),
   reuseNote: pair(
-    "Só referências deste projeto e desta família de controlo. A reutilização não transfere aprovação entre normas.",
-    "Only references from this project and control family. Reuse does not transfer approval between standards."
+    "Referências corporativas desta família de controlo, partilhadas entre normas. A reutilização não transfere aprovação entre normas.",
+    "Corporate references from this control family, shared across standards. Reuse does not transfer approval between standards."
   ),
   noEvidence: pair(
     "Ainda não existem referências nesta família. Registe uma em Documentos comuns.",
@@ -230,14 +248,14 @@ export const standardsUIText = {
     "Could not save. The data was not confirmed by the server."
   ),
   documentsIntro: pair(
-    "Registe o original uma vez e associe-o a requisitos relacionados. Documentos comuns, avaliações independentes e evidência isolada por projeto.",
-    "Register the original once and link it to related checkpoints. Shared documents, independent assessments and project-isolated evidence."
+    "Registe o original uma vez e associe-o a requisitos relacionados. Documentos corporativos comuns a todas as ISO, avaliações independentes e sem duplicação por projeto.",
+    "Register the original once and link it to related checkpoints. Corporate documents shared across all ISO standards, independent assessments and no duplication by project."
   ),
   registerDocument: pair("Registar referência", "Register reference"),
   editDocument: pair("Editar referência", "Edit reference"),
   documentEmpty: pair(
-    "Ainda não há documentos registados neste projeto.",
-    "No documents have been registered in this project yet."
+    "Ainda não há documentos corporativos registados.",
+    "No corporate documents have been registered yet."
   ),
   documentEmptyHint: pair(
     "Comece por uma política, um registo de riscos ou uma auditoria existente. O original permanece no seu repositório.",

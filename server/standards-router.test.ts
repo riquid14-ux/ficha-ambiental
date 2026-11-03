@@ -29,6 +29,7 @@ vi.mock("drizzle-orm", async importOriginal => {
     ...actual,
     eq: (column: any, value: any) => ({ column, value, op: "eq" }),
     inArray: (column: any, value: any) => ({ column, value, op: "in" }),
+    isNull: (column: any) => ({ column, op: "null" }),
     and: (...conditions: any[]) => ({ conditions, op: "and" }),
   };
 });
@@ -36,6 +37,7 @@ import {
   projects,
   standardsAssessments,
   standardsEvidence,
+  standardsScopes,
 } from "../drizzle/schema";
 import { STANDARD_CATALOG } from "../shared/standards-catalog";
 import {
@@ -47,25 +49,37 @@ import {
   extractStandardsPdf,
   MAX_PDF_BYTES,
 } from "./standards-analysis";
+import {
+  loadStandardsWorkspace,
+  persistStandardsAssessment,
+  persistStandardsEvidence,
+} from "./standards-data";
 
 const standard = STANDARD_CATALOG[0];
 const requirement = standard.requirements[0];
 const rows = new Map<any, any[]>();
-const operations: { kind: string; table: any; condition?: any }[] = [];
+const operations: {
+  kind: string;
+  table: any;
+  condition?: any;
+  lock?: string;
+  value?: any;
+}[] = [];
 let nextId = 100;
 function matches(row: any, condition: any): boolean {
   if (!condition) return true;
   if (condition.op === "and")
     return condition.conditions.every((item: any) => matches(row, item));
+  if (condition.op === "null") return row[condition.column.name] === null;
   return condition.op === "in"
     ? condition.value.includes(row[condition.column.name])
     : row[condition.column.name] === condition.value;
 }
-function fakeDatabase() {
+function fakeDatabase(ignoreReadFilters = false) {
   const db: any = {
     select: (fields?: any) => ({
       from: (table: any) => {
-        let condition: any, count: number | undefined;
+        let condition: any, count: number | undefined, lock: string | undefined;
         const query: any = {
           where: (value: any) => {
             condition = value;
@@ -75,11 +89,14 @@ function fakeDatabase() {
             count = value;
             return query;
           },
-          for: () => query,
+          for: (value: string) => {
+            lock = value;
+            return query;
+          },
           then: (resolve: any, reject: any) => {
-            operations.push({ kind: "select", table, condition });
-            let result = (rows.get(table) || []).filter(row =>
-              matches(row, condition)
+            operations.push({ kind: "select", table, condition, lock });
+            let result = (rows.get(table) || []).filter(
+              row => ignoreReadFilters || matches(row, condition)
             );
             if (count !== undefined) result = result.slice(0, count);
             result = result.map(row =>
@@ -101,10 +118,10 @@ function fakeDatabase() {
     insert: (table: any) => ({
       values: (value: any) => ({
         onDuplicateKeyUpdate: async ({ set }: any) => {
-          operations.push({ kind: "insert", table });
+          operations.push({ kind: "insert", table, value });
           const existing = (rows.get(table) || []).find(
             row =>
-              row.projectId === value.projectId &&
+              row.scopeKey === value.scopeKey &&
               row.standardId === value.standardId &&
               row.requirementId === value.requirementId
           );
@@ -112,7 +129,7 @@ function fakeDatabase() {
           else rows.get(table)!.push({ id: nextId++, ...value });
         },
         $returningId: async () => {
-          operations.push({ kind: "insert", table });
+          operations.push({ kind: "insert", table, value });
           const id = nextId++;
           rows.get(table)!.push({ id, ...value });
           return [{ id }];
@@ -122,7 +139,7 @@ function fakeDatabase() {
     update: (table: any) => ({
       set: (value: any) => ({
         where: async (condition: any) => {
-          operations.push({ kind: "update", table, condition });
+          operations.push({ kind: "update", table, condition, value });
           rows
             .get(table)!
             .filter(row => matches(row, condition))
@@ -187,10 +204,11 @@ function caller(role = "admin", allowed = [1], candidates = allowed) {
     ctx,
   };
 }
-function reference(id = 10, projectId = 1): StandardEvidence {
+function reference(id = 10, projectId: number | null = null): StandardEvidence {
   return {
     id,
     projectId,
+    scopeKey: projectId === null ? "corporate" : `project-${projectId}`,
     title: "Policy evidence",
     familyKey: requirement.familyKey,
     sourceUrl: "https://tenant.sharepoint.com/policy",
@@ -203,7 +221,7 @@ function reference(id = 10, projectId = 1): StandardEvidence {
 }
 function assessment(overrides: Partial<AssessmentInput> = {}): AssessmentInput {
   return {
-    projectId: 1,
+    projectId: null,
     standardId: standard.id,
     requirementId: requirement.id,
     status: "in_progress",
@@ -234,6 +252,9 @@ beforeEach(() => {
     { id: 1, code: "ONE", name: "Project one" },
     { id: 2, code: "TWO", name: "Project two" },
   ]);
+  rows.set(standardsScopes, [
+    { scopeKey: "corporate", title: "Corporate ISO" },
+  ]);
   rows.set(standardsAssessments, []);
   rows.set(standardsEvidence, [reference(), reference(20, 2)]);
   operations.length = 0;
@@ -257,7 +278,7 @@ describe("Standards authorization and isolation", () => {
         () => c.api.saveEvidence(reference()),
         () =>
           c.api.analyse({
-            projectId: 1,
+            projectId: null,
             standardId: standard.id,
             requirementId: requirement.id,
             text: "policy",
@@ -265,7 +286,7 @@ describe("Standards authorization and isolation", () => {
           }),
         () =>
           c.api.extractPdf({
-            projectId: 1,
+            projectId: null,
             data: pdfData,
             filename: "test.pdf",
           }),
@@ -278,98 +299,123 @@ describe("Standards authorization and isolation", () => {
     }
   );
   it("rejects anonymous access", async () => {
-    const api = createStandardsRouter({
-      assertProjectAccess: vi.fn(),
-      getAccessibleProjectIds: vi.fn(),
-    }).createCaller({ ...context(), user: null });
+    const api = createStandardsRouter().createCaller({
+      ...context(),
+      user: null,
+    });
     await expect(api.workspace({})).rejects.toMatchObject({
       code: "UNAUTHORIZED",
     });
   });
-  it("RAA may read assigned projects and cannot save or approve", async () => {
-    const c = caller("raa");
-    expect((await c.api.workspace({ projectId: 1 })).canWrite).toBe(false);
-    await expect(c.api.saveAssessment(verified())).rejects.toMatchObject({
-      code: "FORBIDDEN",
-    });
-    await expect(
-      c.api.saveEvidence({
-        ...reference(),
-        id: undefined,
-        createdBy: undefined,
-      } as any)
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(
-      c.api.analyse({
-        projectId: 1,
-        standardId: standard.id,
-        requirementId: requirement.id,
-        text: "policy",
-        language: "en",
-      })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(
-      c.api.extractPdf({ projectId: 1, data: pdfData, filename: "test.pdf" })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(c.api.workspace({ projectId: 2 })).rejects.toMatchObject({
-      code: "FORBIDDEN",
-    });
-    expect(mocks.audit).not.toHaveBeenCalled();
-  });
-  it.each([
-    "workspace",
-    "saveAssessment",
-    "saveEvidence",
-    "analyse",
-    "extractPdf",
-  ])("authorizes project before any %s data work", async endpoint => {
-    const c = caller("pm", []);
-    const inputs: any = {
-      workspace: { projectId: 2 },
-      saveAssessment: assessment({ projectId: 2 }),
-      saveEvidence: {
-        ...reference(10, 2),
-        id: undefined,
-        createdBy: undefined,
-      },
-      analyse: {
-        projectId: 2,
-        standardId: standard.id,
-        requirementId: requirement.id,
-        text: "Policy document",
-        language: "en",
-      },
-      extractPdf: { projectId: 2, data: pdfData, filename: "test.pdf" },
-    };
-    delete inputs.saveEvidence.createdBy;
-    await expect(
-      (c.api as any)[endpoint](inputs[endpoint])
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    expect(mocks.getDb).not.toHaveBeenCalled();
-    expect(mocks.llm).not.toHaveBeenCalled();
-    expect(mocks.pdfText).not.toHaveBeenCalled();
-  });
-  it.each(["admin", "dono_obra", "pm", "raa"])(
-    "%s aggregate is scoped, read-only, and rechecks module access",
+  it.each(["pm", "raa"])(
+    "%s sees only the public catalogue, even with project grants",
     async role => {
       const c = caller(role, [1], [1, 2, 1]);
       const result = await c.api.workspace({});
-      expect(result.projects.map(row => row.id)).toEqual([1]);
-      expect(result.evidence.map(row => row.id)).toEqual([10]);
-      expect(result.canWrite).toBe(false);
-      expect(result.catalog[0].scopeNote.en).toBeTruthy();
-      expect(c.assertProjectAccess.mock.calls.map(call => call[1])).toEqual([
-        1, 2,
-      ]);
-      expect(operations.every(op => op.kind === "select")).toBe(true);
+      expect(result).toMatchObject({
+        scope: "corporate",
+        canRead: false,
+        canWrite: false,
+        projects: [],
+        assessments: [],
+        evidence: [],
+      });
+      expect(result.catalog).toEqual(STANDARD_CATALOG);
+      for (const action of [
+        () => c.api.saveAssessment(verified()),
+        () => c.api.saveEvidence(reference()),
+        () =>
+          c.api.analyse({
+            projectId: null,
+            standardId: standard.id,
+            requirementId: requirement.id,
+            text: "policy",
+            language: "en",
+          }),
+        () =>
+          c.api.extractPdf({
+            projectId: null,
+            data: pdfData,
+            filename: "test.pdf",
+          }),
+      ])
+        await expect(action()).rejects.toMatchObject({ code: "FORBIDDEN" });
+      expect(c.assertProjectAccess).not.toHaveBeenCalled();
+      expect(c.getAccessibleProjectIds).not.toHaveBeenCalled();
+      expect(mocks.getDb).not.toHaveBeenCalled();
+      expect(mocks.llm).not.toHaveBeenCalled();
+      expect(mocks.pdfInfo).not.toHaveBeenCalled();
       expect(mocks.audit).not.toHaveBeenCalled();
     }
   );
-  it("empty access does not issue any Standards database read", async () => {
-    const result = await caller("raa", []).api.workspace({});
-    expect(result.projects).toEqual([]);
-    expect(mocks.getDb).not.toHaveBeenCalled();
-  });
+  it.each(["admin", "dono_obra"])(
+    "%s reads and writes corporate ISO with zero projects or grants",
+    async role => {
+      rows.set(projects, []);
+      const c = caller(role, [], []);
+      const result = await c.api.workspace({});
+      expect(result).toMatchObject({
+        scope: "corporate",
+        canRead: true,
+        canWrite: true,
+        projects: [],
+      });
+      expect(result.evidence.map(row => row.id)).toEqual([10]);
+      expect(result.catalog[0].scopeNote.en).toBeTruthy();
+      expect(operations.every(op => op.kind === "select")).toBe(true);
+      expect(mocks.audit).not.toHaveBeenCalled();
+      await expect(c.api.saveAssessment(verified())).resolves.toEqual({
+        success: true,
+      });
+      expect(c.assertProjectAccess).not.toHaveBeenCalled();
+      expect(c.getAccessibleProjectIds).not.toHaveBeenCalled();
+      expect(operations.some(op => op.table === projects)).toBe(false);
+    }
+  );
+  it.each(["admin", "dono_obra", "pm", "raa"])(
+    "%s rejects legacy project workspace requests before any data access",
+    async role => {
+      const c = caller(role);
+      await expect(c.api.workspace({ projectId: 1 })).rejects.toMatchObject({
+        code: "BAD_REQUEST",
+      });
+      expect(c.assertProjectAccess).not.toHaveBeenCalled();
+      expect(c.getAccessibleProjectIds).not.toHaveBeenCalled();
+      expect(mocks.getDb).not.toHaveBeenCalled();
+    }
+  );
+  it.each(["saveAssessment", "saveEvidence", "analyse", "extractPdf"])(
+    "%s requires explicit null projectId and forbids scope overrides",
+    async endpoint => {
+      const c = caller();
+      const { createdBy: _, scopeKey: __, ...evidence } = reference();
+      const inputs: any = {
+        saveAssessment: assessment(),
+        saveEvidence: evidence,
+        analyse: {
+          projectId: null,
+          standardId: standard.id,
+          requirementId: requirement.id,
+          text: "Policy document",
+          language: "en",
+        },
+        extractPdf: { projectId: null, data: pdfData, filename: "test.pdf" },
+      };
+      const { projectId: ___, ...withoutProject } = inputs[endpoint];
+      for (const input of [
+        { ...inputs[endpoint], projectId: 1 },
+        withoutProject,
+        { ...inputs[endpoint], scopeKey: "project-1" },
+        { ...inputs[endpoint], scopeKey: "corporate" },
+      ])
+        await expect((c.api as any)[endpoint](input)).rejects.toMatchObject({
+          code: "BAD_REQUEST",
+        });
+      expect(mocks.getDb).not.toHaveBeenCalled();
+      expect(mocks.llm).not.toHaveBeenCalled();
+      expect(mocks.pdfInfo).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe("Standards assessment lifecycle and audits", () => {
@@ -408,7 +454,7 @@ describe("Standards assessment lifecycle and audits", () => {
     expect(mocks.audit).not.toHaveBeenCalled();
   });
   it("explicit verification records server reviewer, all later edits clear it", async () => {
-    const c = caller("pm");
+    const c = caller();
     expect(await c.api.saveAssessment(verified())).toEqual({ success: true });
     const saved = rows.get(standardsAssessments)![0];
     expect(saved.reviewedBy).toBe(c.ctx.user!.id);
@@ -452,7 +498,7 @@ describe("Standards assessment lifecycle and audits", () => {
       reviewedAt: null,
     });
   });
-  it("evidence edits reset every linked verified assessment, not other projects", async () => {
+  it("evidence edits reset every linked corporate assessment, never legacy rows", async () => {
     const c = caller();
     await c.api.saveAssessment(verified());
     const second = standard.requirements[1];
@@ -462,21 +508,20 @@ describe("Standards assessment lifecycle and audits", () => {
         checkedEvidence: second.evidence.map((_, index) => index),
       })
     );
-    rows
-      .get(standardsAssessments)!
-      .push({
-        id: 300,
-        ...rows.get(standardsAssessments)![0],
-        projectId: 2,
-        evidenceIdsJson: "[10]",
-        status: "verified",
-      });
-    const { createdBy: _, ...input } = reference();
+    rows.get(standardsAssessments)!.push({
+      id: 300,
+      ...rows.get(standardsAssessments)![0],
+      projectId: 2,
+      scopeKey: "project-2",
+      evidenceIdsJson: "[10]",
+      status: "verified",
+    });
+    const { createdBy: _, scopeKey: __, ...input } = reference();
     await c.api.saveEvidence({ ...input, version: "2" });
     expect(
       rows
         .get(standardsAssessments)!
-        .filter(row => row.projectId === 1)
+        .filter(row => row.projectId === null && row.scopeKey === "corporate")
         .every(
           row =>
             row.status === "under_review" &&
@@ -503,8 +548,8 @@ describe("Standards assessment lifecycle and audits", () => {
     );
     expect(rows.get(standardsAssessments)![0].status).toBe("under_review");
   });
-  it("cannot edit an evidence ID from another project", async () => {
-    const { createdBy: _, ...input } = reference(20);
+  it("cannot edit a legacy project evidence ID from corporate scope", async () => {
+    const { createdBy: _, scopeKey: __, ...input } = reference(20);
     await expect(caller().api.saveEvidence(input)).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
@@ -533,7 +578,7 @@ describe("Standards assessment lifecycle and audits", () => {
     expect(rows.get(standardsAssessments)).toEqual([]);
   });
   it("new evidence stores only external metadata and creates no assessment", async () => {
-    const { createdBy: _, id: __, ...input } = reference();
+    const { createdBy: _, id: __, scopeKey: ___, ...input } = reference();
     const result = await caller("dono_obra").api.saveEvidence(input);
     expect(result.id).toBeGreaterThan(0);
     expect(rows.get(standardsAssessments)).toEqual([]);
@@ -558,6 +603,254 @@ describe("Standards assessment lifecycle and audits", () => {
       caller().api.saveAssessment(assessment())
     ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
   });
+});
+
+describe("Corporate persistence regression: scope, legacy isolation and locks", () => {
+  function persistedAssessment(overrides: Record<string, unknown> = {}) {
+    const { checkedEvidence, evidenceIds, ...fields } = verified();
+    return {
+      id: 400,
+      ...fields,
+      scopeKey: "corporate",
+      checkedEvidenceJson: JSON.stringify(checkedEvidence),
+      evidenceIdsJson: JSON.stringify(evidenceIds),
+      reviewedBy: 7,
+      reviewedAt: Date.now(),
+      ...overrides,
+    };
+  }
+  function flatten(condition: any): any[] {
+    return condition?.op === "and"
+      ? condition.conditions.flatMap(flatten)
+      : [condition];
+  }
+  function expectCorporatePredicates() {
+    const metadataQueries = operations.filter(
+      op =>
+        [standardsAssessments, standardsEvidence].includes(op.table) &&
+        ["select", "update"].includes(op.kind)
+    );
+    expect(metadataQueries.length).toBeGreaterThan(0);
+    for (const op of metadataQueries) {
+      const predicates = flatten(op.condition);
+      expect(
+        predicates.some(
+          condition =>
+            condition?.op === "eq" &&
+            condition.column === op.table.scopeKey &&
+            condition.value === "corporate"
+        )
+      ).toBe(true);
+      expect(
+        predicates.some(
+          condition =>
+            condition?.op === "null" && condition.column === op.table.projectId
+        )
+      ).toBe(true);
+    }
+  }
+  it("selects only corporate/null metadata, never a project or malformed legacy scope", async () => {
+    rows.set(standardsAssessments, [
+      persistedAssessment(),
+      persistedAssessment({
+        id: 401,
+        projectId: 2,
+        scopeKey: "project-2",
+        notes: "Confidential legacy",
+      }),
+      persistedAssessment({ id: 402, projectId: null, scopeKey: "project-2" }),
+      persistedAssessment({ id: 403, projectId: 2, scopeKey: "corporate" }),
+      persistedAssessment({ id: 404, projectId: null, scopeKey: undefined }),
+    ]);
+    rows
+      .get(standardsEvidence)!
+      .push(
+        { ...reference(30), scopeKey: "project-2" },
+        { ...reference(40, 2), scopeKey: "corporate" },
+        { ...reference(50), scopeKey: undefined }
+      );
+    const result = await loadStandardsWorkspace();
+    expect(result.projects).toEqual([]);
+    expect(result.assessments.map(row => row.id)).toEqual([400]);
+    expect(result.evidence.map(row => row.id)).toEqual([10]);
+    expect(result.assessments[0].status).toBe("verified");
+    expectCorporatePredicates();
+    expect(operations.some(op => op.table === projects)).toBe(false);
+  });
+  it("defence-in-depth filters legacy metadata if a DB read loses its predicates", async () => {
+    mocks.getDb.mockResolvedValue(fakeDatabase(true));
+    rows.set(standardsAssessments, [
+      persistedAssessment(),
+      persistedAssessment({ id: 401, projectId: 2, scopeKey: "project-2" }),
+      persistedAssessment({ id: 402, projectId: null, scopeKey: "project-2" }),
+      persistedAssessment({ id: 403, projectId: 2, scopeKey: "corporate" }),
+    ]);
+    rows
+      .get(standardsEvidence)!
+      .push(
+        { ...reference(30), scopeKey: "project-2" },
+        { ...reference(40, 2), scopeKey: "corporate" }
+      );
+    const result = await caller().api.workspace({});
+    expect(result.projects).toEqual([]);
+    expect(result.assessments.map(row => row.id)).toEqual([400]);
+    expect(result.evidence.map(row => row.id)).toEqual([10]);
+  });
+  it.each(["assessment", "evidence"])(
+    "%s mutation locks the corporate parent FOR UPDATE before metadata reads or writes",
+    async kind => {
+      rows.set(projects, []);
+      if (kind === "assessment") await caller().api.saveAssessment(verified());
+      else {
+        const { createdBy: _, scopeKey: __, ...input } = reference();
+        await caller().api.saveEvidence({ ...input, version: "2" });
+      }
+      expect(operations[0]).toMatchObject({
+        kind: "select",
+        table: standardsScopes,
+        lock: "update",
+      });
+      expect(operations[0].condition).toMatchObject({
+        column: standardsScopes.scopeKey,
+        value: "corporate",
+        op: "eq",
+      });
+      expectCorporatePredicates();
+      for (const op of operations.filter(op =>
+        ["insert", "update"].includes(op.kind)
+      ))
+        expect(op.value).toMatchObject({
+          projectId: null,
+          scopeKey: "corporate",
+        });
+      expect(operations.some(op => op.table === projects)).toBe(false);
+      const audit = JSON.parse(mocks.audit.mock.calls[0][6]);
+      expect(audit).toMatchObject({ projectId: null, scopeKey: "corporate" });
+    }
+  );
+  it.each(["assessment", "evidence"])(
+    "%s mutation refuses a missing corporate parent, even if a legacy scope exists",
+    async kind => {
+      rows.set(standardsScopes, [{ scopeKey: "project-2", title: "Legacy" }]);
+      const { createdBy: _, scopeKey: __, id: ___, ...input } = reference();
+      await expect(
+        kind === "assessment"
+          ? caller().api.saveAssessment(verified())
+          : caller().api.saveEvidence(input)
+      ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+      expect(operations).toHaveLength(1);
+      expect(operations[0]).toMatchObject({
+        table: standardsScopes,
+        lock: "update",
+      });
+      expect(rows.get(standardsAssessments)).toEqual([]);
+      expect(rows.get(standardsEvidence)).toHaveLength(2);
+      expect(mocks.audit).not.toHaveBeenCalled();
+    }
+  );
+  it("corporate upsert cannot merge or implicitly approve legacy assessments", async () => {
+    const legacy = persistedAssessment({
+      id: 401,
+      projectId: 2,
+      scopeKey: "project-2",
+      notes: "Deployment legacy",
+    });
+    rows.set(standardsAssessments, [legacy]);
+    await caller().api.saveAssessment(assessment());
+    await caller().api.saveAssessment(verified());
+    expect(rows.get(standardsAssessments)).toHaveLength(2);
+    expect(rows.get(standardsAssessments)![0]).toEqual(legacy);
+    expect(rows.get(standardsAssessments)![1]).toMatchObject({
+      projectId: null,
+      scopeKey: "corporate",
+      status: "verified",
+    });
+    expect(JSON.parse(mocks.audit.mock.calls[0][6])).toMatchObject({
+      status: "in_progress",
+      reviewedBy: null,
+    });
+    expect(mocks.audit.mock.calls[0][5]).toBeNull();
+    expectCorporatePredicates();
+  });
+  it("legacy/null evidence cannot be linked, even with current human-reviewed metadata", async () => {
+    rows
+      .get(standardsEvidence)!
+      .push({ ...reference(30), scopeKey: "project-2" });
+    rows.set(standardsAssessments, [
+      persistedAssessment({ evidenceIdsJson: "[30]" }),
+    ]);
+    expect((await caller().api.workspace({})).assessments[0]).toMatchObject({
+      status: "under_review",
+      reviewedBy: null,
+      reviewedAt: null,
+    });
+    await expect(
+      caller().api.saveAssessment(verified({ evidenceIds: [30] }))
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    const { createdBy: _, scopeKey: __, ...input } = reference(30);
+    await expect(caller().api.saveEvidence(input)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(
+      rows.get(standardsEvidence)!.find(row => row.id === 30).scopeKey
+    ).toBe("project-2");
+    expect(mocks.audit).not.toHaveBeenCalled();
+  });
+  it("evidence edits invalidate corrupt corporate links, but leave unrelated and legacy approvals untouched", async () => {
+    rows.get(standardsEvidence)!.push(reference(11));
+    rows.set(standardsAssessments, [
+      persistedAssessment({ id: 400 }),
+      persistedAssessment({ id: 401, evidenceIdsJson: "corrupt" }),
+      persistedAssessment({ id: 402, evidenceIdsJson: "[11]" }),
+      persistedAssessment({ id: 403, projectId: 2, scopeKey: "project-2" }),
+      persistedAssessment({ id: 404, projectId: null, scopeKey: "project-2" }),
+      persistedAssessment({ id: 405, projectId: 2, scopeKey: "corporate" }),
+    ]);
+    const { createdBy: _, scopeKey: __, ...input } = reference();
+    await caller().api.saveEvidence({ ...input, version: "2" });
+    expect(rows.get(standardsAssessments)!.map(row => row.status)).toEqual([
+      "under_review",
+      "under_review",
+      "verified",
+      "verified",
+      "verified",
+      "verified",
+    ]);
+    expectCorporatePredicates();
+    for (const op of operations.filter(op => op.kind === "update"))
+      expect(op.value).toMatchObject({
+        projectId: null,
+        scopeKey: "corporate",
+      });
+    expect(
+      mocks.audit.mock.calls.filter(
+        call => call[2] === "standards_assessment_evidence_invalidated"
+      )
+    ).toHaveLength(2);
+  });
+  it.each(["assessment", "evidence"])(
+    "%s persistence also rejects project IDs and runtime scope injection before accessing the DB",
+    async kind => {
+      const { createdBy: _, scopeKey: __, ...evidence } = reference();
+      for (const extra of [
+        { projectId: 2 },
+        { scopeKey: "project-2" },
+        { scopeKey: "corporate" },
+      ]) {
+        const input = {
+          ...(kind === "assessment" ? verified() : evidence),
+          ...extra,
+        };
+        await expect(
+          kind === "assessment"
+            ? persistStandardsAssessment({ id: 7 }, requirement, input as any)
+            : persistStandardsEvidence({ id: 7 }, input as any)
+        ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      }
+      expect(mocks.getDb).not.toHaveBeenCalled();
+      expect(mocks.audit).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe("External HTTPS references", () => {
@@ -618,9 +911,9 @@ function modelResponse(overrides: any = {}) {
 describe("Bounded document gap analysis", () => {
   it("uses explicit model, schema and only supplied checkpoint; never persists text", async () => {
     mocks.llm.mockResolvedValue(modelResponse());
-    const c = caller("pm");
+    const c = caller();
     const result = await c.api.analyse({
-      projectId: 1,
+      projectId: null,
       standardId: standard.id,
       requirementId: requirement.id,
       text: "Policy establishes review responsibilities.",
@@ -656,7 +949,7 @@ describe("Bounded document gap analysis", () => {
   it("rejects input longer than 45,000 characters", async () => {
     await expect(
       caller().api.analyse({
-        projectId: 1,
+        projectId: null,
         standardId: standard.id,
         requirementId: requirement.id,
         text: "x".repeat(45001),
@@ -722,7 +1015,7 @@ describe("Bounded document gap analysis", () => {
     mocks.llm.mockResolvedValue(modelResponse());
     const c = caller();
     const input = {
-      projectId: 1,
+      projectId: null,
       standardId: standard.id,
       requirementId: requirement.id,
       text: "Policy establishes review responsibilities.",
@@ -742,8 +1035,8 @@ describe("Bounded document gap analysis", () => {
 describe("Memory-only PDF extraction", () => {
   it("returns bounded text and pages; destroys parser without persistence", async () => {
     expect(
-      await caller("pm").api.extractPdf({
-        projectId: 1,
+      await caller().api.extractPdf({
+        projectId: null,
         data: pdfData,
         filename: "test.pdf",
       })

@@ -1,4 +1,100 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import React, { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+const ui = vi.hoisted(() => ({
+  language: "pt",
+  role: "admin",
+  isAllProjects: true,
+  data: undefined as any,
+  workspaceQuery: vi.fn(),
+  registerQuery: vi.fn(),
+  saveAssessment: vi.fn(),
+  saveEvidence: vi.fn(),
+  analyse: vi.fn(),
+  extractPdf: vi.fn(),
+}));
+vi.mock("@/_core/hooks/useAuth", () => ({
+  useAuth: () => ({ user: { role: ui.role } }),
+}));
+vi.mock("@/contexts/LanguageContext", () => ({
+  useLanguage: () => ({ language: ui.language }),
+}));
+vi.mock("@/contexts/ProjectContext", () => ({
+  useProject: () => ({
+    loading: false,
+    isAllProjects: ui.isAllProjects,
+    activeProject: ui.isAllProjects
+      ? null
+      : { id: 1, code: "A", name: "Project A", enabledModules: null },
+    projects: [
+      { id: 1, code: "A", name: "Project A" },
+      { id: 2, code: "B", name: "Project B" },
+    ],
+  }),
+}));
+vi.mock("@/components/AppLayout", () => ({
+  default: ({ children }: any) => children,
+}));
+vi.mock("@/components/stand/StandPageHeader", () => ({
+  StandPageHeader: ({ title, description, context, actions }: any) =>
+    createElement("header", null, title, description, context, actions),
+}));
+vi.mock("@/hooks/useBrandImage", () => ({ useBrandImage: () => ({}) }));
+vi.mock("@/lib/trpc", () => ({
+  trpc: {
+    standards: {
+      workspace: {
+        useQuery: (...args: unknown[]) => {
+          ui.workspaceQuery(...args);
+          return {
+            data: ui.data,
+            isLoading: false,
+            refetch: async () => ({ data: ui.data }),
+          };
+        },
+      },
+      saveAssessment: {
+        useMutation: () => ({
+          isPending: false,
+          mutateAsync: ui.saveAssessment,
+        }),
+      },
+      saveEvidence: {
+        useMutation: () => ({ isPending: false, mutateAsync: ui.saveEvidence }),
+      },
+      analyse: {
+        useMutation: () => ({ isPending: false, mutateAsync: ui.analyse }),
+      },
+      extractPdf: {
+        useMutation: () => ({ isPending: false, mutateAsync: ui.extractPdf }),
+      },
+    },
+    standardsRegister: {
+      workspace: {
+        useQuery: (...args: unknown[]) => {
+          ui.registerQuery(...args);
+          return {
+            data: { records: [], dossiers: [], canWrite: true },
+            isLoading: false,
+            refetch: vi.fn(),
+          };
+        },
+      },
+      save: { useMutation: () => ({ isPending: false, mutate: vi.fn() }) },
+    },
+  },
+}));
+import Standards from "../client/src/pages/Standards";
+import { StandardsPrintReport } from "../client/src/components/standards/StandardsSnapshot";
 import type {
   StandardAssessment,
   StandardDefinition,
@@ -52,7 +148,7 @@ const standard: StandardDefinition = {
 const now = Date.UTC(2026, 10, 3);
 const evidence: StandardEvidence = {
   id: 10,
-  projectId: 1,
+  projectId: null,
   title: "Scope map",
   familyKey: "context",
   sourceUrl: "https://example.org/map",
@@ -63,7 +159,7 @@ const evidence: StandardEvidence = {
   createdBy: 1,
 };
 const assessment: StandardAssessment = {
-  projectId: 1,
+  projectId: null,
   standardId: standard.id,
   requirementId: "scope",
   status: "verified",
@@ -83,10 +179,27 @@ const workspace: StandardWorkspace = {
     { id: 1, code: "A", name: "Project A" },
     { id: 2, code: "B", name: "Project B" },
   ],
-  assessments: [assessment, { ...assessment, projectId: 2 }],
+  scope: "corporate",
+  canRead: true,
+  assessments: [assessment],
   evidence: [evidence],
   canWrite: true,
 };
+
+beforeEach(() => {
+  vi.stubGlobal("React", React);
+  ui.language = "pt";
+  ui.role = "admin";
+  ui.isAllProjects = true;
+  ui.data = workspace;
+  vi.clearAllMocks();
+  ui.analyse.mockResolvedValue({
+    summary: "Support found",
+    findings: [],
+    limitation: "No certification",
+  });
+});
+afterEach(cleanup);
 
 describe("Standards feature vocabulary", () => {
   it("provides both languages for every UI and enum label", () => {
@@ -115,24 +228,197 @@ describe("Standards feature vocabulary", () => {
 });
 
 describe("Standards snapshot", () => {
-  it("escapes formulas and quotes in human-authored fields", () => {
-    const csv = standardsSnapshotCsv(workspace, 1, "en", now);
+  it("escapes formulas and quotes in corporate human-authored fields", () => {
+    const csv = standardsSnapshotCsv(workspace, null, "en", now);
     expect(csv).toContain('"\'=HYPERLINK(""https://example.org"")"');
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv.endsWith("\r\n")).toBe(true);
   });
-  it("never uses one project's evidence to verify another", () => {
-    const csv = standardsSnapshotCsv(workspace, undefined, "en", now);
-    const rows = csv.split("\r\n");
-    expect(rows[1]).toContain('"A — Project A"');
+  it("exports one corporate row per checkpoint, regardless of building count", () => {
+    const mixed = {
+      ...workspace,
+      assessments: [
+        assessment,
+        { ...assessment, projectId: 2, notes: "Project confidential" },
+      ],
+      evidence: [
+        evidence,
+        { ...evidence, id: 11, projectId: 2, title: "Project document" },
+      ],
+    };
+    const csv = standardsSnapshotCsv(mixed, null, "en", now);
+    const rows = csv.trimEnd().split("\r\n");
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toContain('"Corporate · All Projects"');
     expect(rows[1]).toContain('"Verified","Yes"');
-    expect(rows[2]).toContain('"Verified","No"');
-    expect(rows[2]).toContain('"1","1","0","0","0","1","1","0"');
-  });
-  it("filters the snapshot to the current project and translated checkpoint title", () => {
-    const csv = standardsSnapshotCsv(workspace, 1, "pt", now);
-    expect(csv).toContain("Definir âmbito");
+    expect(rows[1]).toContain('"1","1","1","0","100","0","0","0"');
+    expect(csv).not.toContain("Project A");
     expect(csv).not.toContain("Project B");
+    expect(csv).not.toContain("Project confidential");
+    expect(standardsSnapshotCsv(mixed, undefined, "en", now)).toBe(csv);
+  });
+  it("has no individual ISO export or confidential export for denied readers", () => {
+    for (const csv of [
+      standardsSnapshotCsv(workspace, 1, "pt", now),
+      standardsSnapshotCsv({ ...workspace, canRead: false }, null, "pt", now),
+    ]) {
+      expect(csv.trimEnd().split("\r\n")).toHaveLength(1);
+      expect(csv).not.toContain("Definir âmbito");
+      expect(csv).not.toContain("Scope map");
+    }
+  });
+  it("prints a corporate report once, without project sections", () => {
+    const html = renderToStaticMarkup(
+      createElement(StandardsPrintReport, {
+        workspace,
+        projectId: null,
+        language: "pt",
+      })
+    );
+    expect(html).toContain("Corporate · Todos os Projetos");
+    expect(html.match(/Definir âmbito/g)).toHaveLength(1);
+    expect(html).not.toContain("Project A");
+    expect(
+      renderToStaticMarkup(
+        createElement(StandardsPrintReport, {
+          workspace: { ...workspace, canRead: false },
+          language: "pt",
+        })
+      )
+    ).toBe("");
+  });
+});
+
+describe("Corporate ISO workspace UI", () => {
+  it.each(["admin", "dono_obra"])(
+    "shows editable corporate cards for %s and counts checkpoints once",
+    role => {
+      ui.role = role;
+      const html = renderToStaticMarkup(createElement(Standards));
+      expect(ui.workspaceQuery).toHaveBeenCalledWith({}, expect.any(Object));
+      expect(html).toContain("Corporate · Todos os Projetos");
+      expect(html).toContain("Continuar");
+      expect(html).toContain("100%");
+      expect(html).not.toContain("Project A");
+      expect(html).not.toContain("Prontidão por projeto e norma");
+    }
+  );
+  it.each(["admin", "dono_obra", "pm", "raa"])(
+    "keeps only the project regulatory register for %s without any ISO requests",
+    role => {
+      ui.role = role;
+      ui.isAllProjects = false;
+      const html = renderToStaticMarkup(createElement(Standards));
+      expect(ui.workspaceQuery).not.toHaveBeenCalled();
+      expect(ui.registerQuery).toHaveBeenCalledWith(
+        { projectId: 1 },
+        expect.any(Object)
+      );
+      expect(html).toContain("Planeamento");
+      expect(html).toContain("Licenças");
+      expect(html).toContain("Radar regulatório");
+      expect(html).not.toContain("ISO Example");
+      expect(html).not.toContain("Checkpoints verificados");
+      expect(html).not.toContain("Documentos comuns");
+      expect(html).not.toContain("Exportar snapshot CSV");
+      expect(html).not.toContain("Abrir Normas ISO");
+    }
+  );
+  it.each(["pm", "raa"])(
+    "shows an access notice rather than false readiness or records for %s",
+    role => {
+      ui.role = role;
+      ui.data = { ...workspace, canRead: false, canWrite: false };
+      const html = renderToStaticMarkup(createElement(Standards));
+      expect(html).toContain(standardsText("pt")("corporateAccessTitle"));
+      expect(html).not.toContain("ISO Example");
+      expect(html).not.toContain("Scope map");
+      expect(html).not.toContain("0%");
+      expect(html).not.toContain("Checkpoints verificados");
+      expect(html).not.toContain("Exportar snapshot CSV");
+      expect(html).toContain("Planeamento");
+    }
+  );
+  it("opens a corporate checkpoint and saves its assessment with projectId null", async () => {
+    ui.data = {
+      ...workspace,
+      assessments: [{ ...assessment, status: "in_progress" }],
+    };
+    const user = userEvent.setup();
+    render(createElement(Standards));
+    await user.click(
+      screen.getByRole("button", { name: "Explorar requisitos: ISO Example" })
+    );
+    await user.click(screen.getByRole("button", { name: /Definir âmbito/ }));
+    expect(screen.getByRole("dialog").textContent).toContain(
+      "Corporate · Todos os Projetos"
+    );
+    await user.click(screen.getByRole("button", { name: "Guardar avaliação" }));
+    await waitFor(() =>
+      expect(ui.saveAssessment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          projectId: null,
+          standardId: "iso-example",
+          requirementId: "scope",
+        })
+      )
+    );
+  });
+  it("registers a shared document once using corporate projectId null", async () => {
+    const user = userEvent.setup();
+    render(createElement(Standards));
+    await user.click(screen.getByRole("tab", { name: /Documentos comuns/ }));
+    expect(screen.getByText("Scope map")).toBeTruthy();
+    await user.click(
+      screen.getByRole("button", { name: "Registar referência" })
+    );
+    await user.type(
+      screen.getByLabelText("Título do documento"),
+      "Corporate policy"
+    );
+    await user.type(
+      screen.getByLabelText("Ligação ao original (HTTPS)"),
+      "https://example.org/policy"
+    );
+    await user.type(screen.getByLabelText("Sistema de origem"), "SharePoint");
+    await user.click(
+      screen.getByRole("button", { name: "Guardar referência" })
+    );
+    await waitFor(() =>
+      expect(ui.saveEvidence).toHaveBeenCalledWith(
+        expect.objectContaining({ projectId: null, title: "Corporate policy" })
+      )
+    );
+  });
+  it("opens corporate AI analysis and sends projectId null", async () => {
+    const user = userEvent.setup();
+    render(createElement(Standards));
+    await user.click(
+      screen.getByRole("button", { name: "Explorar requisitos: ISO Example" })
+    );
+    await user.click(screen.getByRole("button", { name: /Definir âmbito/ }));
+    await user.click(screen.getByRole("tab", { name: "Analisar conteúdo" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: /Tenho autorização/ })
+    );
+    fireEvent.change(screen.getByLabelText("Texto do documento"), {
+      target: {
+        value:
+          "A complete corporate policy and scope reviewed for this checkpoint.",
+      },
+    });
+    await user.click(
+      screen.getByRole("button", { name: "Analisar suporte e lacunas" })
+    );
+    await waitFor(() =>
+      expect(ui.analyse).toHaveBeenCalledWith(
+        expect.objectContaining({
+          projectId: null,
+          standardId: "iso-example",
+          requirementId: "scope",
+        })
+      )
+    );
   });
 });
 

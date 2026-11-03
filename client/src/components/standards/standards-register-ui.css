@@ -259,3 +259,10 @@
     transition: none;
   }
 }
+
+.register-overview-grid.register-overview-without-iso {
+  grid-template-columns: minmax(0, 1fr);
+}
+.register-overview-without-iso .register-overview-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}

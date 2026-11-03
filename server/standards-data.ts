@@ -1,9 +1,9 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import {
-  projects,
   standardsAssessments,
   standardsEvidence,
+  standardsScopes,
 } from "../drizzle/schema";
 import { getDb, insertAuditLog } from "./db";
 import {
@@ -18,9 +18,10 @@ import type {
   StandardRequirement,
 } from "../shared/standards-types";
 
+const CORPORATE_SCOPE = "corporate";
 export type EvidenceInput = Omit<
   StandardEvidence,
-  "id" | "createdBy" | "updatedAt"
+  "id" | "createdBy" | "updatedAt" | "scopeKey"
 > & { id?: number };
 type Actor = {
   id: number;
@@ -40,6 +41,25 @@ async function database() {
 function actorName(actor: Actor) {
   return actor.fullName || actor.name || actor.email || null;
 }
+function isCorporate(row: { projectId: number | null; scopeKey?: string }) {
+  return row.projectId === null && row.scopeKey === CORPORATE_SCOPE;
+}
+function corporateWhere(
+  table: typeof standardsAssessments | typeof standardsEvidence
+) {
+  return and(eq(table.scopeKey, CORPORATE_SCOPE), isNull(table.projectId));
+}
+function assertCorporateInput(input: { projectId: number | null }) {
+  if (
+    input.projectId !== null ||
+    Object.prototype.hasOwnProperty.call(input, "scopeKey")
+  )
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message:
+        "As avaliações ISO exigem âmbito corporativo sem projeto ou substituição de âmbito / ISO assessments require corporate scope without a project or scope override.",
+    });
+}
 function metadata(
   row: StandardAssessment | StandardEvidence | null
 ): string | null {
@@ -49,6 +69,7 @@ function metadata(
     const {
       id,
       projectId,
+      scopeKey,
       standardId,
       requirementId,
       status,
@@ -65,6 +86,7 @@ function metadata(
     return JSON.stringify({
       id,
       projectId,
+      scopeKey,
       standardId,
       requirementId,
       status,
@@ -82,6 +104,7 @@ function metadata(
   const {
     id,
     projectId,
+    scopeKey,
     title,
     familyKey,
     sourceUrl,
@@ -94,6 +117,7 @@ function metadata(
   return JSON.stringify({
     id,
     projectId,
+    scopeKey,
     title,
     familyKey,
     sourceUrl,
@@ -115,52 +139,40 @@ function linkedIds(value: string | null): number[] | null {
   }
 }
 
-/** Authorization is performed by the router before calling any persistence helper. */
-export async function loadStandardsWorkspace(projectIds: number[]) {
-  if (!projectIds.length)
-    return { projects: [], assessments: [], evidence: [] };
+/** Authorization is performed by the router; legacy project rows stay isolated. */
+export async function loadStandardsWorkspace() {
   const db = await database();
-  const [projectRows, assessmentRows, evidenceRows] = await Promise.all([
-    db
-      .select({ id: projects.id, code: projects.code, name: projects.name })
-      .from(projects)
-      .where(inArray(projects.id, projectIds)),
+  const [assessmentRows, evidenceRows] = await Promise.all([
     db
       .select()
       .from(standardsAssessments)
-      .where(inArray(standardsAssessments.projectId, projectIds)),
+      .where(corporateWhere(standardsAssessments)),
     db
       .select()
       .from(standardsEvidence)
-      .where(inArray(standardsEvidence.projectId, projectIds)),
+      .where(corporateWhere(standardsEvidence)),
   ]);
-  const allowed = new Set(projectIds);
-  const evidence = evidenceRows.filter(row => allowed.has(row.projectId));
-  // Expiry is evaluated at read time, without writing during a read-only aggregate.
-  const assessments = assessmentRows
-    .filter(row => allowed.has(row.projectId))
-    .map(row => {
-      const requirement = getStandard(row.standardId)?.requirements.find(
-        req => req.id === row.requirementId
-      );
-      if (
-        row.status === "verified" &&
-        (!requirement || !requirementIsVerified(requirement, row, evidence))
-      ) {
-        return {
-          ...row,
-          status: "under_review" as const,
-          reviewedBy: null,
-          reviewedAt: null,
-        };
-      }
-      return row;
-    });
-  return {
-    projects: projectRows.filter(row => allowed.has(row.id)),
-    assessments,
-    evidence,
-  };
+  // Defence in depth against a future query accidentally losing either predicate.
+  const evidence = evidenceRows.filter(isCorporate);
+  // Expiry is evaluated at read time, without writing during a read-only workspace.
+  const assessments = assessmentRows.filter(isCorporate).map(row => {
+    const requirement = getStandard(row.standardId)?.requirements.find(
+      req => req.id === row.requirementId
+    );
+    if (
+      row.status === "verified" &&
+      (!requirement || !requirementIsVerified(requirement, row, evidence))
+    ) {
+      return {
+        ...row,
+        status: "under_review" as const,
+        reviewedBy: null,
+        reviewedAt: null,
+      };
+    }
+    return row;
+  });
+  return { projects: [], assessments, evidence };
 }
 
 export async function persistStandardsAssessment(
@@ -168,28 +180,32 @@ export async function persistStandardsAssessment(
   requirement: StandardRequirement,
   input: AssessmentInput
 ): Promise<void> {
+  assertCorporateInput(input);
   const db = await database();
   await db.transaction(async tx => {
-    // A common parent-row lock prevents concurrent approval/evidence-edit races,
-    // including the first assessment insert where no assessment row exists yet.
+    // The shared corporate parent lock serializes approval and evidence edits,
+    // including a first assessment insert where no assessment row exists yet.
     const locked = await tx
-      .select({ id: projects.id })
-      .from(projects)
-      .where(eq(projects.id, input.projectId))
+      .select({ scopeKey: standardsScopes.scopeKey })
+      .from(standardsScopes)
+      .where(eq(standardsScopes.scopeKey, CORPORATE_SCOPE))
       .for("update");
-    if (!locked.length)
+    if (!locked.some(row => row.scopeKey === CORPORATE_SCOPE))
       throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Projeto não encontrado / Project not found.",
+        code: "SERVICE_UNAVAILABLE",
+        message:
+          "Âmbito ISO corporativo indisponível / Corporate ISO scope unavailable.",
       });
-    const evidence = await tx
-      .select()
-      .from(standardsEvidence)
-      .where(eq(standardsEvidence.projectId, input.projectId));
+    const evidence = (
+      await tx
+        .select()
+        .from(standardsEvidence)
+        .where(corporateWhere(standardsEvidence))
+    ).filter(isCorporate);
     const invalid = validateAssessment(requirement, input, evidence);
     if (invalid) throw new TRPCError({ code: "BAD_REQUEST", message: invalid });
     const key = and(
-      eq(standardsAssessments.projectId, input.projectId),
+      corporateWhere(standardsAssessments),
       eq(standardsAssessments.standardId, input.standardId),
       eq(standardsAssessments.requirementId, input.requirementId)
     );
@@ -201,6 +217,8 @@ export async function persistStandardsAssessment(
     const { checkedEvidence, evidenceIds, ...fields } = input;
     const next = {
       ...fields,
+      projectId: null,
+      scopeKey: CORPORATE_SCOPE,
       checkedEvidenceJson: JSON.stringify(checkedEvidence),
       evidenceIdsJson: JSON.stringify(evidenceIds),
       reviewedBy: input.status === "verified" ? actor.id : null,
@@ -216,16 +234,16 @@ export async function persistStandardsAssessment(
       .from(standardsAssessments)
       .where(key)
       .limit(1);
-    if (!saved) throw new Error("Assessment write could not be confirmed");
-    // The app audit helper uses its own connection. Await it before commit: an
-    // audit failure aborts the business write instead of returning false success.
+    if (!saved || !isCorporate(saved))
+      throw new Error("Assessment write could not be confirmed");
+    // Audit failure aborts the business write instead of returning false success.
     await insertAuditLog(
       actor.id,
       actorName(actor),
       "standards_assessment_saved",
       "standards_assessments",
       saved.id,
-      metadata(previous || null),
+      metadata(previous && isCorporate(previous) ? previous : null),
       metadata(saved)
     );
   });
@@ -235,33 +253,37 @@ export async function persistStandardsEvidence(
   actor: Actor,
   input: EvidenceInput
 ): Promise<number> {
+  assertCorporateInput(input);
   const db = await database();
   return db.transaction(async tx => {
     const locked = await tx
-      .select({ id: projects.id })
-      .from(projects)
-      .where(eq(projects.id, input.projectId))
+      .select({ scopeKey: standardsScopes.scopeKey })
+      .from(standardsScopes)
+      .where(eq(standardsScopes.scopeKey, CORPORATE_SCOPE))
       .for("update");
-    if (!locked.length)
+    if (!locked.some(row => row.scopeKey === CORPORATE_SCOPE))
       throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Projeto não encontrado / Project not found.",
+        code: "SERVICE_UNAVAILABLE",
+        message:
+          "Âmbito ISO corporativo indisponível / Corporate ISO scope unavailable.",
       });
-    const { id, ...fields } = input;
+    const { id, ...inputFields } = input;
+    const fields = {
+      ...inputFields,
+      projectId: null,
+      scopeKey: CORPORATE_SCOPE,
+    };
     const key = id
-      ? and(
-          eq(standardsEvidence.projectId, input.projectId),
-          eq(standardsEvidence.id, id)
-        )
+      ? and(corporateWhere(standardsEvidence), eq(standardsEvidence.id, id))
       : undefined;
     const previous = key
       ? (await tx.select().from(standardsEvidence).where(key).limit(1))[0]
       : undefined;
-    if (id && !previous)
+    if (id && (!previous || !isCorporate(previous)))
       throw new TRPCError({
         code: "NOT_FOUND",
         message:
-          "Referência não encontrada neste projeto / Reference not found in this project.",
+          "Referência não encontrada no âmbito corporativo / Reference not found in corporate scope.",
       });
     let savedId = id;
     if (key && id) {
@@ -282,12 +304,13 @@ export async function persistStandardsEvidence(
       .from(standardsEvidence)
       .where(
         and(
-          eq(standardsEvidence.projectId, input.projectId),
+          corporateWhere(standardsEvidence),
           eq(standardsEvidence.id, savedId)
         )
       )
       .limit(1);
-    if (!saved) throw new Error("Evidence write could not be confirmed");
+    if (!saved || !isCorporate(saved))
+      throw new Error("Evidence write could not be confirmed");
     await insertAuditLog(
       actor.id,
       actorName(actor),
@@ -298,21 +321,25 @@ export async function persistStandardsEvidence(
       metadata(saved)
     );
     if (previous) {
-      const verified = await tx
-        .select()
-        .from(standardsAssessments)
-        .where(
-          and(
-            eq(standardsAssessments.projectId, input.projectId),
-            eq(standardsAssessments.status, "verified")
+      const verified = (
+        await tx
+          .select()
+          .from(standardsAssessments)
+          .where(
+            and(
+              corporateWhere(standardsAssessments),
+              eq(standardsAssessments.status, "verified")
+            )
           )
-        );
+      ).filter(isCorporate);
       for (const assessment of verified) {
         const ids = linkedIds(assessment.evidenceIdsJson);
         // Corrupt reference metadata is unsafe and must also lose approval.
         if (ids && !ids.includes(savedId)) continue;
         const next = {
           ...assessment,
+          projectId: null,
+          scopeKey: CORPORATE_SCOPE,
           status: "under_review" as const,
           reviewedBy: null,
           reviewedAt: null,
@@ -321,6 +348,8 @@ export async function persistStandardsEvidence(
         await tx
           .update(standardsAssessments)
           .set({
+            projectId: null,
+            scopeKey: CORPORATE_SCOPE,
             status: next.status,
             reviewedBy: null,
             reviewedAt: null,
@@ -328,7 +357,7 @@ export async function persistStandardsEvidence(
           })
           .where(
             and(
-              eq(standardsAssessments.projectId, input.projectId),
+              corporateWhere(standardsAssessments),
               eq(standardsAssessments.id, assessment.id)
             )
           );

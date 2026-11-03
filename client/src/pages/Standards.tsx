@@ -287,7 +287,7 @@ function StandardsCatalog({
   onSelect,
 }: {
   workspace: StandardWorkspace;
-  projectId: number;
+  projectId: number | null;
   onSelect: (standard: StandardDefinition) => void;
 }) {
   const { language } = useLanguage();
@@ -394,6 +394,10 @@ function StandardsCatalog({
                       </span>
                     </div>
                   </div>
+                  <span className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary">
+                    {text("continue")}
+                    <ChevronRight aria-hidden className="size-4" />
+                  </span>
                 </button>
                 {standard.sources[0] &&
                   isSafeHttps(standard.sources[0].url) && (
@@ -425,7 +429,7 @@ function StandardDetail({
   onOpen,
 }: {
   workspace: StandardWorkspace;
-  projectId: number;
+  projectId: number | null;
   standard: StandardDefinition;
   onSelect: (standard: StandardDefinition) => void;
   onBack: () => void;
@@ -613,131 +617,78 @@ function StandardDetail({
   );
 }
 
-function PortfolioMatrix({ workspace }: { workspace: StandardWorkspace }) {
-  const { language } = useLanguage();
-  const text = standardsText(language);
-  return (
-    <section className="standards-content-panel p-0">
-      <header className="p-6">
-        <h2 className="text-xl font-semibold">{text("portfolioTitle")}</h2>
-        <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">
-          {text("portfolioNote")}
-        </p>
-      </header>
-      {!workspace.projects.length ? (
-        <EmptyState title={text("portfolioEmpty")} />
-      ) : (
-        <div className="standards-matrix-scroll">
-          <table className="standards-matrix">
-            <caption className="sr-only">{text("portfolioTitle")}</caption>
-            <thead>
-              <tr>
-                <th className="standards-matrix-project">{text("project")}</th>
-                {workspace.catalog.map(standard => (
-                  <th key={standard.id}>
-                    <span>{standard.code}</span>
-                    <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
-                      {standardKindText[standard.kind][language]}
-                    </span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {workspace.projects.map(project => {
-                const evidence = workspace.evidence.filter(
-                  item => item.projectId === project.id
-                );
-                const assessments = workspace.assessments.filter(
-                  item => item.projectId === project.id
-                );
-                return (
-                  <tr key={project.id}>
-                    <th scope="row" className="standards-matrix-project">
-                      <span className="block font-semibold">
-                        {project.code}
-                      </span>
-                      <span className="mt-1 block max-w-52 text-xs font-normal text-muted-foreground">
-                        {project.name}
-                      </span>
-                    </th>
-                    {workspace.catalog.map(standard => {
-                      const ready = readinessForStandard(
-                        standard,
-                        assessments,
-                        evidence,
-                        project.id
-                      );
-                      return (
-                        <td key={standard.id}>
-                          <strong
-                            className={`text-xl tabular-nums ${ready.percent === 100 ? "text-emerald-700 dark:text-emerald-300" : ""}`}
-                          >
-                            {ready.percent}%
-                          </strong>
-                          <ReadinessBar
-                            percent={ready.percent}
-                            label={`${project.code} · ${standard.code} · ${text("readiness")}`}
-                          />
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            {ready.verified} / {ready.applicable}
-                          </p>
-                          {ready.overdue > 0 && (
-                            <p className="mt-1 text-[10px] text-amber-700 dark:text-amber-300">
-                              {ready.overdue} {text("overdue")}
-                            </p>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <footer className="border-t p-5 text-xs leading-6 text-muted-foreground">
-        {text("boundary")}
-      </footer>
-    </section>
-  );
-}
+const emptyRegisterWorkspace: StandardWorkspace = {
+  catalog: [],
+  projects: [],
+  assessments: [],
+  evidence: [],
+  scope: "corporate",
+  canRead: false,
+  canWrite: false,
+};
 
-function StandardsWorkspace({
+/** Project licences remain independent: this component makes no ISO requests. */
+function ProjectStandardsWorkspace({
   projectId,
-  isAllProjects,
   context,
 }: {
   projectId?: number;
-  isAllProjects: boolean;
   context: string;
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
   const image = useBrandImage("certificacoes");
-  const input = useMemo(
-    () => (isAllProjects ? {} : { projectId }),
-    [isAllProjects, projectId]
+  return (
+    <div className="standards-root stand-page-enter">
+      <div className="standards-screen space-y-6">
+        <StandPageHeader
+          eyebrow={text("eyebrow")}
+          title={text("title")}
+          description={text("projectDescription")}
+          context={context}
+          tone="governance"
+          image={image.url}
+          imagePosition={image.position}
+          imageMode={image.mode}
+        />
+        {projectId === undefined ? (
+          <EmptyState title={text("selectProject")} />
+        ) : (
+          <StandardsRegister
+            projectId={projectId}
+            isAllProjects={false}
+            workspace={emptyRegisterWorkspace}
+            isoStats={{ verified: 0, applicable: 0 }}
+          >
+            {null}
+          </StandardsRegister>
+        )}
+      </div>
+    </div>
   );
-  const query = trpc.standards.workspace.useQuery(input, {
-    enabled: isAllProjects || !!projectId,
-    staleTime: 30000,
-    refetchOnWindowFocus: true,
-    retry: 1,
-  });
+}
+
+function CorporateStandardsWorkspace() {
+  const { language } = useLanguage();
+  const text = standardsText(language);
+  const image = useBrandImage("certificacoes");
+  const query = trpc.standards.workspace.useQuery(
+    {},
+    {
+      staleTime: 30000,
+      refetchOnWindowFocus: true,
+      retry: 1,
+    }
+  );
   const workspace: StandardWorkspace | undefined = query.data;
+  const canRead = !!workspace && workspace.canRead !== false && !query.error;
+  const canWrite = canRead && !!workspace?.canWrite;
   const [tab, setTab] = useState("standards");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
-  const canWrite = !!workspace?.canWrite && !!projectId && !isAllProjects;
-  const selected = workspace?.catalog.find(
-    standard => standard.id === selectedId
-  );
-  const projects =
-    workspace?.projects.filter(
-      project => isAllProjects || project.id === projectId
-    ) || [];
+  const selected = canRead
+    ? workspace?.catalog.find(standard => standard.id === selectedId)
+    : undefined;
   const stats = useMemo(() => {
     const total = {
       verified: 0,
@@ -745,35 +696,37 @@ function StandardsWorkspace({
       missingEvidence: 0,
       overdue: 0,
     };
-    if (!workspace) return total;
-    for (const project of projects)
-      for (const standard of workspace.catalog) {
-        const ready = readinessForStandard(
-          standard,
-          workspace.assessments,
-          workspace.evidence.filter(item => item.projectId === project.id),
-          project.id
-        );
-        total.verified += ready.verified;
-        total.applicable += ready.applicable;
-        total.missingEvidence += ready.missingEvidence;
-        total.overdue += ready.overdue;
-      }
-    return total;
-  }, [workspace, projectId, isAllProjects]);
-  const rows =
-    workspace?.catalog.flatMap(standard =>
-      standard.requirements.map(requirement => ({
+    if (!workspace || workspace.canRead === false) return total;
+    // Corporate checkpoints count once, never once per building.
+    for (const standard of workspace.catalog) {
+      const ready = readinessForStandard(
         standard,
-        requirement,
-        assessment: assessmentFor(
-          workspace.assessments,
-          projectId || 0,
-          standard.id,
-          requirement.id
-        ),
-      }))
-    ) || [];
+        workspace.assessments,
+        workspace.evidence,
+        null
+      );
+      total.verified += ready.verified;
+      total.applicable += ready.applicable;
+      total.missingEvidence += ready.missingEvidence;
+      total.overdue += ready.overdue;
+    }
+    return total;
+  }, [workspace]);
+  const rows =
+    canRead && workspace
+      ? workspace.catalog.flatMap(standard =>
+          standard.requirements.map(requirement => ({
+            standard,
+            requirement,
+            assessment: assessmentFor(
+              workspace.assessments,
+              null,
+              standard.id,
+              requirement.id
+            ),
+          }))
+        )
+      : [];
   const openRows = rows
     .filter(
       ({ requirement, assessment }) =>
@@ -800,7 +753,7 @@ function StandardsWorkspace({
     requirement: StandardRequirement,
     initialTab?: "review" | "analysis"
   ) {
-    if (!projectId || isAllProjects) return;
+    if (!canRead) return;
     setReviewTarget({ standard, requirement, tab: initialTab });
   }
   async function refresh() {
@@ -809,10 +762,10 @@ function StandardsWorkspace({
     return result;
   }
   function exportCsv() {
-    if (!workspace) return;
+    if (!workspace || !canRead) return;
     const csv = standardsSnapshotCsv(
       workspace,
-      isAllProjects ? undefined : projectId,
+      null,
       language === "en" ? "en" : "pt"
     );
     const url = URL.createObjectURL(
@@ -820,7 +773,7 @@ function StandardsWorkspace({
     );
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `STAND-standards-${projectId || "portfolio"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `STAND-standards-corporate-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -834,58 +787,44 @@ function StandardsWorkspace({
           eyebrow={text("eyebrow")}
           title={text("title")}
           description={text("description")}
-          context={context}
+          context={text("corporateScope")}
           tone="governance"
           image={image.url}
           imagePosition={image.position}
           imageMode={image.mode}
           actions={
-            <>
-              <Button
-                variant="outline"
-                className="bg-card/90"
-                onClick={exportCsv}
-                disabled={!workspace || query.isLoading || !!query.error}
-              >
-                <Download className="size-4" />
-                {text("snapshot")}
-              </Button>
-              <Button
-                variant="outline"
-                className="bg-card/90"
-                onClick={() => window.print()}
-                disabled={!workspace || query.isLoading || !!query.error}
-              >
-                <Printer className="size-4" />
-                {text("print")}
-              </Button>
-            </>
+            canRead ? (
+              <>
+                <Button
+                  variant="outline"
+                  className="bg-card/90"
+                  onClick={exportCsv}
+                  disabled={query.isLoading}
+                >
+                  <Download className="size-4" />
+                  {text("snapshot")}
+                </Button>
+                <Button
+                  variant="outline"
+                  className="bg-card/90"
+                  onClick={() => window.print()}
+                  disabled={query.isLoading}
+                >
+                  <Printer className="size-4" />
+                  {text("print")}
+                </Button>
+              </>
+            ) : undefined
           }
         />
-        {!projectId && !isAllProjects ? (
-          <EmptyState title={text("selectProject")} />
-        ) : query.isLoading ? (
-          <div role="status" aria-label={text("loading")} className="space-y-5">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" />
-              {text("loading")}
-            </div>
-            <div className="standards-stat-grid">
-              {[0, 1, 2, 3].map(index => (
-                <div
-                  key={index}
-                  className="h-28 animate-pulse rounded-2xl border bg-muted/40"
-                />
-              ))}
-            </div>
-            <div className="standards-catalog-grid">
-              {Array.from({ length: 15 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-64 animate-pulse rounded-2xl border bg-muted/30"
-                />
-              ))}
-            </div>
+        {query.isLoading ? (
+          <div
+            role="status"
+            aria-label={text("loading")}
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+          >
+            <Loader2 className="size-4 animate-spin" />
+            {text("loading")}
           </div>
         ) : query.error ? (
           <div role="alert" className="standards-content-panel">
@@ -913,7 +852,24 @@ function StandardsWorkspace({
               </div>
             </div>
           </div>
-        ) : workspace ? (
+        ) : workspace?.canRead === false ? (
+          <div
+            role="note"
+            className="standards-content-panel flex items-start gap-3"
+          >
+            <LockKeyhole
+              aria-hidden
+              className="mt-1 size-5 shrink-0 text-muted-foreground"
+            />
+            <div>
+              <h2 className="font-semibold">{text("corporateAccessTitle")}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {text("corporateAccessNotice")}
+              </p>
+            </div>
+          </div>
+        ) : null}
+        {canRead && workspace && (
           <>
             <div className="standards-stat-grid">
               <div className="standards-stat">
@@ -973,111 +929,101 @@ function StandardsWorkspace({
                   <strong className="font-medium text-foreground">
                     {text("readOnly")}
                   </strong>{" "}
-                  · {text(isAllProjects ? "portfolioNote" : "readOnlyNote")}
+                  · {text("readOnlyNote")}
                 </p>
               </div>
             )}
-            <StandardsRegister
-              projectId={projectId}
-              isAllProjects={isAllProjects}
-              workspace={workspace}
-              isoStats={stats}
-            >
-              {isAllProjects ? (
-                <PortfolioMatrix workspace={workspace} />
-              ) : projectId ? (
-                <Tabs
-                  value={tab}
-                  onValueChange={setTab}
-                  className="standards-main-tabs"
-                >
-                  <TabsList className="standards-top-tabs">
-                    <TabsTrigger value="standards">
-                      <Layers3 className="mr-2 size-4" />
-                      {text("standards")}
-                      <span className="standards-tab-count">
-                        {workspace.catalog.length}
-                      </span>
-                    </TabsTrigger>
-                    <TabsTrigger value="documents">
-                      <FolderOpen className="mr-2 size-4" />
-                      {text("documents")}
-                      <span className="standards-tab-count">
-                        {
-                          workspace.evidence.filter(
-                            item => item.projectId === projectId
-                          ).length
-                        }
-                      </span>
-                    </TabsTrigger>
-                    <TabsTrigger value="closure">
-                      <ClipboardList className="mr-2 size-4" />
-                      {text("closure")}
-                      <span className="standards-tab-count">
-                        {openRows.length}
-                      </span>
-                    </TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="standards" className="mt-6">
-                    {selected ? (
-                      <StandardDetail
-                        workspace={workspace}
-                        projectId={projectId}
-                        standard={selected}
-                        onSelect={standard => setSelectedId(standard.id)}
-                        onBack={() => setSelectedId(null)}
-                        onOpen={onOpen}
-                      />
-                    ) : (
-                      <StandardsCatalog
-                        workspace={workspace}
-                        projectId={projectId}
-                        onSelect={standard => setSelectedId(standard.id)}
-                      />
-                    )}
-                  </TabsContent>
-                  <TabsContent value="documents" className="mt-6">
-                    <StandardsDocuments
-                      projectId={projectId}
-                      catalog={workspace.catalog}
-                      evidence={workspace.evidence}
-                      canWrite={canWrite}
-                      onSaved={refresh}
-                      onRequirement={onOpen}
-                    />
-                  </TabsContent>
-                  <TabsContent value="closure" className="mt-6 space-y-5">
-                    <div>
-                      <h2 className="text-xl font-semibold tracking-tight">
-                        {text("closure")}
-                      </h2>
-                      <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">
-                        {text("closureIntro")}
-                      </p>
-                    </div>
-                    <RequirementList
-                      rows={openRows}
-                      evidence={workspace.evidence}
-                      onOpen={onOpen}
-                      closure
-                    />
-                  </TabsContent>
-                </Tabs>
-              ) : null}
-            </StandardsRegister>
           </>
-        ) : (
-          <EmptyState title={text("error")} />
         )}
-        {reviewTarget && workspace && projectId && !isAllProjects && (
+        <StandardsRegister
+          key={canRead ? "corporate-readable" : "corporate-register"}
+          isAllProjects
+          workspace={canRead && workspace ? workspace : emptyRegisterWorkspace}
+          isoStats={stats}
+        >
+          {canRead && workspace ? (
+            <Tabs
+              value={tab}
+              onValueChange={setTab}
+              className="standards-main-tabs"
+            >
+              <TabsList className="standards-top-tabs">
+                <TabsTrigger value="standards">
+                  <Layers3 className="mr-2 size-4" />
+                  {text("standards")}
+                  <span className="standards-tab-count">
+                    {workspace.catalog.length}
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger value="documents">
+                  <FolderOpen className="mr-2 size-4" />
+                  {text("documents")}
+                  <span className="standards-tab-count">
+                    {workspace.evidence.length}
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger value="closure">
+                  <ClipboardList className="mr-2 size-4" />
+                  {text("closure")}
+                  <span className="standards-tab-count">{openRows.length}</span>
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="standards" className="mt-6">
+                {selected ? (
+                  <StandardDetail
+                    workspace={workspace}
+                    projectId={null}
+                    standard={selected}
+                    onSelect={standard => setSelectedId(standard.id)}
+                    onBack={() => setSelectedId(null)}
+                    onOpen={onOpen}
+                  />
+                ) : (
+                  <StandardsCatalog
+                    workspace={workspace}
+                    projectId={null}
+                    onSelect={standard => setSelectedId(standard.id)}
+                  />
+                )}
+              </TabsContent>
+              <TabsContent value="documents" className="mt-6">
+                <StandardsDocuments
+                  projectId={null}
+                  catalog={workspace.catalog}
+                  evidence={workspace.evidence}
+                  canWrite={canWrite}
+                  onSaved={refresh}
+                  onRequirement={onOpen}
+                />
+              </TabsContent>
+              <TabsContent value="closure" className="mt-6 space-y-5">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight">
+                    {text("closure")}
+                  </h2>
+                  <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">
+                    {text("closureIntro")}
+                  </p>
+                </div>
+                <RequirementList
+                  rows={openRows}
+                  evidence={workspace.evidence}
+                  onOpen={onOpen}
+                  closure
+                />
+              </TabsContent>
+            </Tabs>
+          ) : null}
+        </StandardsRegister>
+        {reviewTarget && canRead && workspace && (
           <StandardsReview
-            key={`${projectId}-${reviewTarget.standard.id}-${reviewTarget.requirement.id}`}
-            projectId={projectId}
+            key={`corporate-${reviewTarget.standard.id}-${reviewTarget.requirement.id}`}
+            projectId={null}
             standard={reviewTarget.standard}
             requirement={reviewTarget.requirement}
             assessment={assessmentFor(
               workspace.assessments,
-              projectId,
+              null,
               reviewTarget.standard.id,
               reviewTarget.requirement.id
             )}
@@ -1089,10 +1035,10 @@ function StandardsWorkspace({
           />
         )}
       </div>
-      {workspace && !query.error && (
+      {canRead && workspace && (
         <StandardsPrintReport
           workspace={workspace}
-          projectId={isAllProjects ? undefined : projectId}
+          projectId={null}
           language={language as StandardsLanguage}
         />
       )}
@@ -1116,17 +1062,14 @@ export default function Standards() {
           <Loader2 className="size-4 animate-spin" />
           {text("loading")}
         </div>
+      ) : isAllProjects ? (
+        <CorporateStandardsWorkspace key="corporate" />
       ) : (
-        <StandardsWorkspace
-          key={isAllProjects ? "portfolio" : activeProject?.id || "no-project"}
-          projectId={isAllProjects ? undefined : activeProject?.id}
-          isAllProjects={isAllProjects}
+        <ProjectStandardsWorkspace
+          key={activeProject?.id || "no-project"}
+          projectId={activeProject?.id}
           context={
-            isAllProjects
-              ? text("portfolio")
-              : activeProject
-                ? `${activeProject.code} · ${activeProject.name}`
-                : ""
+            activeProject ? `${activeProject.code} · ${activeProject.name}` : ""
           }
         />
       )}

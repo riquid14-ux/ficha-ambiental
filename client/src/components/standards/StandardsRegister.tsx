@@ -18,6 +18,7 @@ import { useProject } from "@/contexts/ProjectContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getVisibleNavigationPaths } from "@/lib/role-navigation";
 import { trpc } from "@/lib/trpc";
+import { standardsText } from "@/lib/standards-ui-text";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,14 @@ export const REGISTER_SECTIONS: Section[] = [
   "iso",
   ...REGISTER_KINDS,
 ];
+export function visibleRegisterSections(
+  isAllProjects: boolean,
+  canRead = true
+): Section[] {
+  return REGISTER_SECTIONS.filter(
+    section => section !== "iso" || (isAllProjects && canRead)
+  );
+}
 export function scopedRegisterRecords(
   records: StandardsRegisterRecord[],
   projectId?: number
@@ -178,14 +187,18 @@ export function StandardsRegister({
   isAllProjects: boolean;
   workspace: StandardWorkspace;
   isoStats: { verified: number; applicable: number };
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const { language } = useLanguage();
   const lang = language === "en" ? "en" : "pt";
   const text = registerText(language);
+  const isoText = standardsText(lang);
+  const showIso = isAllProjects && workspace.canRead !== false;
   const { user } = useAuth();
-  const { activeProject } = useProject();
-  const [section, setSection] = useState<Section>("overview");
+  const { activeProject, projects: contextProjects } = useProject();
+  // ISO workspace intentionally has no projects; regulatory labels use authorised context.
+  const registerProjects = contextProjects || workspace.projects;
+  const [section, setSection] = useState<Section>(showIso ? "iso" : "overview");
   const [draft, setDraft] = useState<RegisterInput | null>(null);
   const [manual, setManual] = useState(false);
   const [formError, setFormError] = useState("");
@@ -264,7 +277,7 @@ export function StandardsRegister({
         [
           registerSnapshotCsv(
             records,
-            workspace.projects,
+            registerProjects,
             isAllProjects ? undefined : projectId,
             lang
           ),
@@ -288,7 +301,7 @@ export function StandardsRegister({
     </div>
   );
   function renderRecord(record: StandardsRegisterRecord) {
-    const project = workspace.projects.find(p => p.id === record.projectId);
+    const project = registerProjects.find(p => p.id === record.projectId);
     const summary = registerSummary([record]);
     return (
       <article key={record.id} className="register-record">
@@ -389,11 +402,12 @@ export function StandardsRegister({
               </span>
             </a>
           )}
-          {draftFromRecord(record).linkedIsoIds.map(id => (
-            <Badge variant="outline" key={id}>
-              {workspace.catalog.find(s => s.id === id)?.code || id}
-            </Badge>
-          ))}
+          {showIso &&
+            draftFromRecord(record).linkedIsoIds.map(id => (
+              <Badge variant="outline" key={id}>
+                {workspace.catalog.find(s => s.id === id)?.code || id}
+              </Badge>
+            ))}
           <span>
             {text("updated")}:{" "}
             {localDate(new Date(record.updatedAt).getTime(), lang)}
@@ -411,7 +425,10 @@ export function StandardsRegister({
   return (
     <div className="register-workspace">
       <nav className="register-section-nav" aria-label={text("title")}>
-        {REGISTER_SECTIONS.map(key => (
+        {visibleRegisterSections(
+          isAllProjects,
+          workspace.canRead !== false
+        ).map(key => (
           <button
             key={key}
             aria-current={section === key ? "page" : undefined}
@@ -425,17 +442,19 @@ export function StandardsRegister({
             ) : (
               <span className="register-nav-dot" />
             )}
-            <span>{text(key)}</span>
+            <span>{key === "iso" ? isoText("corporateIso") : text(key)}</span>
             {REGISTER_KINDS.includes(key as RegisterKind) && (
               <span className="register-nav-count">
-                {key === "radar" ? query.data?.dossiers.length ?? 0 : records.filter(r => r.kind === key).length}
+                {key === "radar"
+                  ? (query.data?.dossiers.length ?? 0)
+                  : records.filter(r => r.kind === key).length}
               </span>
             )}
           </button>
         ))}
       </nav>
       <div className="min-w-0 space-y-5">
-        {section === "iso" ? (
+        {section === "iso" && showIso ? (
           children
         ) : (
           <>
@@ -456,13 +475,17 @@ export function StandardsRegister({
                   )}
                 </h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                  {text(
-                    section === "overview"
-                      ? "intro"
-                      : section === "radar"
-                        ? "manual"
-                        : (`${section}Note` as RegisterTextKey)
-                  )}
+                  {section === "overview"
+                    ? isoText(
+                        isAllProjects
+                          ? "corporateRegisterIntro"
+                          : "projectRegisterIntro"
+                      )
+                    : text(
+                        section === "radar"
+                          ? "manual"
+                          : (`${section}Note` as RegisterTextKey)
+                      )}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -514,30 +537,34 @@ export function StandardsRegister({
               <>
                 {section === "overview" && (
                   <>
-                    <div className="register-overview-grid">
-                      <button
-                        className="register-overview-iso"
-                        onClick={() => setSection("iso")}
-                      >
-                        <Layers3 className="size-6 text-indigo-600" />
-                        <h3 className="mt-4 text-lg font-semibold">
-                          {text("iso")}
-                        </h3>
-                        <p className="mt-2 text-xs text-muted-foreground">
-                          {text("isoSummary")}
-                        </p>
-                        <strong className="mt-3 block text-3xl tabular-nums">
-                          {isoStats.verified}
-                          <span className="text-base font-normal text-muted-foreground">
-                            {" "}
-                            / {isoStats.applicable}
+                    <div
+                      className={`register-overview-grid ${showIso ? "" : "register-overview-without-iso"}`}
+                    >
+                      {showIso && (
+                        <button
+                          className="register-overview-iso"
+                          onClick={() => setSection("iso")}
+                        >
+                          <Layers3 className="size-6 text-indigo-600" />
+                          <h3 className="mt-4 text-lg font-semibold">
+                            {isoText("corporateIso")}
+                          </h3>
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            {isoText("corporateIsoSummary")}
+                          </p>
+                          <strong className="mt-3 block text-3xl tabular-nums">
+                            {isoStats.verified}
+                            <span className="text-base font-normal text-muted-foreground">
+                              {" "}
+                              / {isoStats.applicable}
+                            </span>
+                          </strong>
+                          <span className="mt-5 flex items-center gap-2 text-sm font-medium text-indigo-700 dark:text-indigo-200">
+                            {text("openIso")}
+                            <ArrowUpRight className="size-4" />
                           </span>
-                        </strong>
-                        <span className="mt-5 flex items-center gap-2 text-sm font-medium text-indigo-700 dark:text-indigo-200">
-                          {text("openIso")}
-                          <ArrowUpRight className="size-4" />
-                        </span>
-                      </button>
+                        </button>
+                      )}
                       <div className="register-overview-stats">
                         {(
                           [
@@ -582,7 +609,7 @@ export function StandardsRegister({
                                 <strong>{event.record.title}</strong>
                                 <span className="block text-xs text-muted-foreground">
                                   {isAllProjects &&
-                                    `${workspace.projects.find(p => p.id === event.record.projectId)?.code || event.record.projectId} · `}
+                                    `${registerProjects.find(p => p.id === event.record.projectId)?.code || event.record.projectId} · `}
                                   {text(event.label)} ·{" "}
                                   {event.record.responsible || "—"}
                                 </span>
@@ -675,12 +702,13 @@ export function StandardsRegister({
                               {d.actionHints[lang]}
                             </p>
                             <div className="mt-3 flex flex-wrap gap-1">
-                              {d.linkedIsoIds.map(id => (
-                                <Badge variant="outline" key={id}>
-                                  {workspace.catalog.find(s => s.id === id)
-                                    ?.code || id}
-                                </Badge>
-                              ))}
+                              {showIso &&
+                                d.linkedIsoIds.map(id => (
+                                  <Badge variant="outline" key={id}>
+                                    {workspace.catalog.find(s => s.id === id)
+                                      ?.code || id}
+                                  </Badge>
+                                ))}
                             </div>
                             <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
                               {isSafeHttps(d.officialUrl) && (
@@ -956,35 +984,37 @@ export function StandardsRegister({
                     />
                   </label>
                 ))}
-                <div className="col-span-2">
-                  <span className="standards-field-label">
-                    {text("linkedIso")}
-                  </span>
-                  <div className="flex flex-wrap gap-3">
-                    {workspace.catalog.map(standard => (
-                      <label
-                        key={standard.id}
-                        className="flex items-center gap-2 text-xs"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={draft.linkedIsoIds.includes(standard.id)}
-                          onChange={e =>
-                            patch(
-                              "linkedIsoIds",
-                              e.target.checked
-                                ? [...draft.linkedIsoIds, standard.id]
-                                : draft.linkedIsoIds.filter(
-                                    id => id !== standard.id
-                                  )
-                            )
-                          }
-                        />
-                        {standard.code}
-                      </label>
-                    ))}
+                {showIso && (
+                  <div className="col-span-2">
+                    <span className="standards-field-label">
+                      {text("linkedIso")}
+                    </span>
+                    <div className="flex flex-wrap gap-3">
+                      {workspace.catalog.map(standard => (
+                        <label
+                          key={standard.id}
+                          className="flex items-center gap-2 text-xs"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={draft.linkedIsoIds.includes(standard.id)}
+                            onChange={e =>
+                              patch(
+                                "linkedIsoIds",
+                                e.target.checked
+                                  ? [...draft.linkedIsoIds, standard.id]
+                                  : draft.linkedIsoIds.filter(
+                                      id => id !== standard.id
+                                    )
+                              )
+                            }
+                          />
+                          {standard.code}
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
                 {draft.status === "confirmed" && (
                   <label className="standards-check-row col-span-2">
                     <input

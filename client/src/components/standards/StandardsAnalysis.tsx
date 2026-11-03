@@ -20,7 +20,7 @@ export function StandardsAnalysis({
   requirement,
   canWrite,
 }: {
-  projectId: number;
+  projectId: number | null;
   standard: StandardDefinition;
   requirement: StandardRequirement;
   canWrite: boolean;
@@ -41,7 +41,7 @@ export function StandardsAnalysis({
   const extract = trpc.standards.extractPdf.useMutation();
   const busy = analyse.isPending || extract.isPending;
   async function upload(file?: File) {
-    if (!file || !canWrite || !consent || busy) return;
+    if (projectId !== null || !file || !canWrite || !consent || busy) return;
     setError(null);
     setMessage("");
     setResult(null);
@@ -67,7 +67,7 @@ export function StandardsAnalysis({
         reader.readAsDataURL(file);
       });
       const output = await extract.mutateAsync({
-        projectId,
+        projectId: null,
         data,
         filename: file.name,
       });
@@ -82,14 +82,21 @@ export function StandardsAnalysis({
     }
   }
   async function run() {
-    if (!canWrite || !consent || content.trim().length < 30 || busy) return;
+    if (
+      projectId !== null ||
+      !canWrite ||
+      !consent ||
+      content.trim().length < 30 ||
+      busy
+    )
+      return;
     const request = ++generation.current;
     setError(null);
     setResult(null);
     setMessage("");
     try {
       const output = await analyse.mutateAsync({
-        projectId,
+        projectId: null,
         standardId: standard.id,
         requirementId: requirement.id,
         text: content,
@@ -106,6 +113,7 @@ export function StandardsAnalysis({
         <FileSearch aria-hidden className="mt-0.5 size-5 shrink-0" />
         <div>
           <p className="font-semibold">{text("analysisTitle")}</p>
+          <p className="mt-1 text-xs">{text("corporateScope")}</p>
           <p className="mt-2 text-sm leading-6">{text("analysisNotice")}</p>
           <p className="mt-2 text-xs leading-5">{text("analysisLimit")}</p>
         </div>

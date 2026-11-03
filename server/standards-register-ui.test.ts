@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { standardsText } from "../client/src/lib/standards-ui-text";
 import type { StandardsRegisterRecord } from "../shared/standards-register-types";
 import type { StandardWorkspace } from "../shared/standards-types";
 import {
@@ -26,6 +29,10 @@ vi.mock("@/contexts/LanguageContext", () => ({
 vi.mock("@/contexts/ProjectContext", () => ({
   useProject: () => ({
     activeProject: { id: 1, code: "SIN01", enabledModules: null },
+    projects: [
+      { id: 1, code: "A", name: "Alpha" },
+      { id: 2, code: "B", name: "Beta" },
+    ],
   }),
 }));
 vi.mock("@/lib/trpc", () => ({
@@ -45,6 +52,7 @@ vi.mock("@/lib/trpc", () => ({
 import {
   StandardsRegister,
   REGISTER_SECTIONS,
+  visibleRegisterSections,
   registerDraft,
   draftFromRecord,
   scopedRegisterRecords,
@@ -70,6 +78,8 @@ const workspace: StandardWorkspace = {
   assessments: [],
   evidence: [],
   canWrite: true,
+  canRead: true,
+  scope: "corporate",
 };
 beforeEach(() => {
   vi.stubGlobal("React", React);
@@ -77,6 +87,7 @@ beforeEach(() => {
   state.role = "admin";
   state.canWrite = true;
 });
+afterEach(cleanup);
 describe("Standards register UI", () => {
   it("has complete local bilingual vocabulary and distinct proposals", () => {
     for (const vocabulary of [
@@ -101,7 +112,7 @@ describe("Standards register UI", () => {
     expect(registerText("pt")("manual")).toContain("03/11/2026");
     expect(regulatoryStatusText.proposal.en).toContain("not in force");
   });
-  it("renders all explicit section labels in both languages without replacing the ISO area", () => {
+  it("shows only regulatory sections and overview on an individual project", () => {
     for (const language of ["pt", "en"]) {
       state.language = language;
       const html = renderToStaticMarkup(
@@ -116,15 +127,81 @@ describe("Standards register UI", () => {
           "ISO original"
         )
       );
-      for (const section of REGISTER_SECTIONS)
+      for (const section of REGISTER_SECTIONS.filter(key => key !== "iso"))
         expect(html).toContain(registerText(language)(section));
-      expect(html).toContain(registerText(language)("openIso"));
-      expect(html).toContain("221");
+      expect(html).not.toContain(registerText(language)("openIso"));
+      expect(html).not.toContain("221");
+      expect(html).not.toContain("ISO original");
     }
+    expect(visibleRegisterSections(false)).not.toContain("iso");
   });
-  it("renders readonly guidance for RAA and portfolio, never a create CTA", () => {
+  it("opens the editable corporate ISO area by default, with bilingual scope labels", () => {
+    for (const language of ["pt", "en"]) {
+      state.language = language;
+      const html = renderToStaticMarkup(
+        createElement(
+          StandardsRegister,
+          {
+            isAllProjects: true,
+            workspace,
+            isoStats: { verified: 1, applicable: 221 },
+          },
+          "Corporate ISO editor"
+        )
+      );
+      expect(html).toContain(standardsText(language)("corporateIso"));
+      expect(html).toContain("Corporate ISO editor");
+      expect(html).not.toContain(registerText(language)("selectProject"));
+    }
+    expect(visibleRegisterSections(true)).toContain("iso");
+  });
+  it("hides ISO navigation, ISO overview counters and children for denied corporate readers", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        StandardsRegister,
+        {
+          isAllProjects: true,
+          workspace: { ...workspace, canRead: false, canWrite: false },
+          isoStats: { verified: 11, applicable: 221 },
+        },
+        "CONFIDENTIAL ISO"
+      )
+    );
+    expect(html).not.toContain("CONFIDENTIAL ISO");
+    expect(html).not.toContain("221");
+    expect(html).not.toContain(registerText("pt")("openIso"));
+    expect(html).not.toContain(standardsText("pt")("corporateIso"));
+    expect(visibleRegisterSections(true, false)).not.toContain("iso");
+    expect(html).toContain(registerText("pt")("planning"));
+  });
+  it("keeps the global regulatory area read-only while allowing corporate ISO children", async () => {
+    const user = userEvent.setup();
+    render(
+      createElement(
+        StandardsRegister,
+        {
+          isAllProjects: true,
+          workspace,
+          isoStats: { verified: 1, applicable: 221 },
+        },
+        "Corporate ISO editor"
+      )
+    );
+    await user.click(screen.getByRole("button", { name: "Visão geral" }));
+    expect(
+      screen.getByText(registerText("pt")("selectProject"), { exact: false })
+    ).toBeTruthy();
+    expect(
+      screen.getByText(standardsText("pt")("corporateIsoSummary"))
+    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Licenças/ }));
+    expect(
+      screen.queryByRole("button", { name: registerText("pt")("new") })
+    ).toBeNull();
+  });
+  it("renders readonly guidance for RAA project records without an ISO create CTA", () => {
     state.role = "raa";
-    let html = renderToStaticMarkup(
+    const html = renderToStaticMarkup(
       createElement(
         StandardsRegister,
         {
@@ -138,19 +215,7 @@ describe("Standards register UI", () => {
     );
     expect(html).toContain(registerText("pt")("permission"));
     expect(html).not.toContain(registerText("pt")("new"));
-    state.role = "admin";
-    html = renderToStaticMarkup(
-      createElement(
-        StandardsRegister,
-        {
-          isAllProjects: true,
-          workspace,
-          isoStats: { verified: 0, applicable: 442 },
-        },
-        "ISO"
-      )
-    );
-    expect(html).toContain(registerText("pt")("selectProject"));
+    expect(html).not.toContain(registerText("pt")("openIso"));
   });
   it("isolates project scope in records and CSV and escapes formulas", () => {
     const records = [

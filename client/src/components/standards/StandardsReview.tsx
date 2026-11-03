@@ -51,7 +51,7 @@ import {
 import { StandardsAnalysis } from "./StandardsAnalysis";
 
 function makeDraft(
-  projectId: number,
+  projectId: number | null,
   standard: StandardDefinition,
   requirement: StandardRequirement,
   assessment?: StandardAssessment
@@ -81,7 +81,7 @@ export function StandardsReview({
   onSaved,
   initialTab = "review",
 }: {
-  projectId: number;
+  projectId: number | null;
   standard: StandardDefinition;
   requirement: StandardRequirement;
   assessment?: StandardAssessment;
@@ -100,8 +100,8 @@ export function StandardsReview({
   const [tab, setTab] = useState(initialTab);
   const [saveError, setSaveError] = useState(false);
   const save = trpc.standards.saveAssessment.useMutation();
-  const projectEvidence = evidence.filter(e => e.projectId === projectId);
-  const familyEvidence = projectEvidence.filter(
+  const scopeEvidence = evidence.filter(e => e.projectId === projectId);
+  const familyEvidence = scopeEvidence.filter(
     e => e.familyKey === requirement.familyKey
   );
   const otherSelected = draft.evidenceIds.filter(
@@ -113,7 +113,7 @@ export function StandardsReview({
   const sourcesCurrent =
     draft.evidenceIds.length > 0 &&
     draft.evidenceIds.every(id => {
-      const item = projectEvidence.find(e => e.id === id);
+      const item = scopeEvidence.find(e => e.id === id);
       return !!item && evidenceIsCurrent(item);
     });
   const canVerify =
@@ -148,11 +148,13 @@ export function StandardsReview({
     );
   }
   async function persist() {
-    if (!canWrite || !validDraft || save.isPending) return;
+    if (projectId !== null || !canWrite || !validDraft || save.isPending)
+      return;
     setSaveError(false);
     try {
       await save.mutateAsync({
         ...draft,
+        projectId: null,
         notes: draft.notes?.trim() || null,
         gap: draft.gap?.trim() || null,
         responsible: draft.responsible?.trim() || null,
@@ -190,6 +192,7 @@ export function StandardsReview({
                 {requirement.title[language]}
               </DialogTitle>
               <DialogDescription className="mt-2">
+                {text("corporateScope")} ·{" "}
                 {standardPhaseText[requirement.phase][language]} ·{" "}
                 {text("priority")}: {text(requirement.priority)}
               </DialogDescription>
@@ -209,7 +212,7 @@ export function StandardsReview({
             <AssessmentBadge
               requirement={requirement}
               assessment={assessment}
-              evidence={projectEvidence}
+              evidence={scopeEvidence}
             />
             <span className="text-xs text-muted-foreground">
               {text("latestReview")}:{" "}
@@ -350,7 +353,7 @@ export function StandardsReview({
                         </p>
                       )}
                       {otherSelected.map(id => {
-                        const item = projectEvidence.find(e => e.id === id);
+                        const item = scopeEvidence.find(e => e.id === id);
                         return (
                           <label key={id} className="standards-check-row">
                             <Checkbox

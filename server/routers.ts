@@ -1340,10 +1340,7 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
 }
 
 export const appRouter = router({
-  standards: createStandardsRouter({
-    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
-    getAccessibleProjectIds,
-  }),
+  standards: createStandardsRouter(),
   standardsRegister: createStandardsRegisterRouter({
     assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
     getAccessibleProjectIds,

@@ -1399,9 +1399,17 @@ export type InsertLeedTask = typeof leedTasks.$inferInsert;
 // ─── Standards preparation workspace (original guides, not certification) ──────
 // Only checklist/review metadata and external references live here. Documents
 // remain in their source systems; analysis text and PDF bytes are never stored.
+export const standardsScopes = mysqlTable("standards_scopes", {
+  scopeKey: varchar("scopeKey", { length: 80 }).primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+// Corporate rows use projectId=NULL and scopeKey='corporate'. Existing project
+// records retain their original projectId and a project-N legacy scope.
 export const standardsAssessments = mysqlTable("standards_assessments", {
   id: int("id").autoincrement().primaryKey(),
-  projectId: int("projectId").notNull(),
+  projectId: int("projectId"),
+  scopeKey: varchar("scopeKey", { length: 80 }).default("corporate").notNull(),
   standardId: varchar("standardId", { length: 80 }).notNull(),
   requirementId: varchar("requirementId", { length: 120 }).notNull(),
   status: mysqlEnum("status", ["not_started", "in_progress", "under_review", "verified", "not_applicable"]).default("not_started").notNull(),
@@ -1417,6 +1425,7 @@ export const standardsAssessments = mysqlTable("standards_assessments", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({
+  scopeRequirementUnique: uniqueIndex("standards_assessments_scope_requirement_uq").on(table.scopeKey, table.standardId, table.requirementId),
   projectRequirementUnique: uniqueIndex("standards_assessments_project_requirement_uq").on(table.projectId, table.standardId, table.requirementId),
   projectStatusIdx: index("standards_assessments_project_status_idx").on(table.projectId, table.status),
 }));
@@ -1425,7 +1434,8 @@ export type InsertStandardsAssessment = typeof standardsAssessments.$inferInsert
 
 export const standardsEvidence = mysqlTable("standards_evidence", {
   id: int("id").autoincrement().primaryKey(),
-  projectId: int("projectId").notNull(),
+  projectId: int("projectId"),
+  scopeKey: varchar("scopeKey", { length: 80 }).default("corporate").notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   familyKey: mysqlEnum("familyKey", ["context", "leadership", "risk", "objectives", "competence", "communication", "document-control", "operational-control", "procurement", "monitoring", "audit", "management-review", "improvement", "compliance", "emergency", "technical-design", "inventory"]).notNull(),
   sourceUrl: text("sourceUrl").notNull(),
@@ -1437,6 +1447,7 @@ export const standardsEvidence = mysqlTable("standards_evidence", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({
+  scopeFamilyIdx: index("standards_evidence_scope_family_idx").on(table.scopeKey, table.familyKey),
   projectFamilyIdx: index("standards_evidence_project_family_idx").on(table.projectId, table.familyKey),
 }));
 export type StandardsEvidenceRow = typeof standardsEvidence.$inferSelect;

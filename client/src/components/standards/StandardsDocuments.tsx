@@ -45,7 +45,7 @@ import {
 
 type DocumentDraft = {
   id?: number;
-  projectId: number;
+  projectId: number | null;
   title: string;
   familyKey: StandardFamily;
   sourceUrl: string;
@@ -60,7 +60,7 @@ function DocumentEditor({
   onClose,
   onSaved,
 }: {
-  projectId: number;
+  projectId: number | null;
   document?: StandardEvidence;
   onClose: () => void;
   onSaved: () => Promise<unknown>;
@@ -92,12 +92,12 @@ function DocumentEditor({
     setError(false);
   }
   async function persist() {
-    if (!valid || save.isPending) return;
+    if (projectId !== null || !valid || save.isPending) return;
     setError(false);
     try {
       await save.mutateAsync({
         id: draft.id,
-        projectId,
+        projectId: null,
         title: draft.title.trim(),
         familyKey: draft.familyKey,
         sourceUrl: draft.sourceUrl.trim(),
@@ -145,7 +145,7 @@ function DocumentEditor({
             </DialogClose>
           </div>
           <DialogDescription className="leading-6">
-            {text("documentsIntro")}
+            {text("corporateScope")} · {text("documentsIntro")}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -314,7 +314,7 @@ export function StandardsDocuments({
   onSaved,
   onRequirement,
 }: {
-  projectId: number;
+  projectId: number | null;
   catalog: StandardDefinition[];
   evidence: StandardEvidence[];
   canWrite: boolean;
@@ -330,13 +330,13 @@ export function StandardsDocuments({
   const [editor, setEditor] = useState<StandardEvidence | "new" | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
   const [family, setFamily] = useState("all");
-  const projectEvidence = evidence.filter(item => item.projectId === projectId);
+  const scopeEvidence = evidence.filter(item => item.projectId === projectId);
   const groups = STANDARD_FAMILIES.filter(
     key => family === "all" || family === key
   )
     .map(key => ({
       key,
-      documents: projectEvidence.filter(item => item.familyKey === key),
+      documents: scopeEvidence.filter(item => item.familyKey === key),
     }))
     .filter(group => group.documents.length);
   return (
@@ -374,10 +374,10 @@ export function StandardsDocuments({
           </select>
         </label>
         <span className="text-xs text-muted-foreground">
-          {projectEvidence.length} {text("registeredDocs")}
+          {scopeEvidence.length} {text("registeredDocs")}
         </span>
       </div>
-      {!projectEvidence.length ? (
+      {!scopeEvidence.length ? (
         <EmptyState
           title={text("documentEmpty")}
           description={text("documentEmptyHint")}

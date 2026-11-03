@@ -1,0 +1,120 @@
+.leed-explorer {
+  overflow: hidden;
+  box-shadow: 0 20px 65px -45px rgba(0, 28, 31, 0.5);
+}
+.leed-explorer-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+}
+.leed-explorer-scene {
+  position: relative;
+  height: clamp(460px, 44vw, 620px);
+  min-height: 460px;
+}
+.leed-explorer-scene canvas:focus-visible {
+  outline: 3px solid #00b777 !important;
+  outline-offset: -4px;
+}
+.leed-explorer-inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--border);
+}
+.leed-explorer-inspector-body {
+  flex: 1;
+  min-height: 0;
+  height: 390px;
+  max-height: 450px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 14px;
+}
+.leed-explorer-slider {
+  appearance: none;
+  height: 5px;
+  background: #d8e5e6;
+  border-radius: 10px;
+  cursor: pointer;
+  accent-color: #00a970;
+}
+.leed-explorer-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #00ad72;
+  border: 3px solid white;
+  box-shadow:
+    0 0 0 1px #00ad72,
+    0 2px 7px #00ad7233;
+}
+.leed-explorer-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #00ad72;
+  border: 3px solid white;
+}
+.leed-explorer-slider:focus-visible {
+  outline: 2px solid #00ad72;
+  outline-offset: 7px;
+}
+.leed-explorer:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.leed-explorer:fullscreen .leed-explorer-workspace {
+  flex: 1;
+  min-height: 0;
+}
+.leed-explorer:fullscreen .leed-explorer-scene {
+  height: calc(100vh - 215px);
+}
+.leed-explorer:fullscreen .leed-explorer-inspector-body {
+  max-height: none;
+  height: auto;
+}
+@media (max-width: 1150px) {
+  .leed-explorer-workspace {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .leed-explorer-scene {
+    height: 485px;
+  }
+}
+@media (max-width: 840px) {
+  .leed-explorer-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .leed-explorer-scene {
+    min-height: 390px;
+    height: 440px;
+  }
+  .leed-explorer-inspector {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+  .leed-explorer-inspector-body {
+    height: 310px;
+    max-height: 380px;
+  }
+}
+@media (max-width: 460px) {
+  .leed-explorer-scene {
+    height: 410px;
+    min-height: 410px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leed-explorer *,
+  .leed-explorer *::before,
+  .leed-explorer *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

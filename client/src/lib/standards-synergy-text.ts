@@ -4,16 +4,83 @@ const pair = (pt: string, en: string): LocalText => ({ pt, en });
 /** Local feature copy, intentionally not duplicated in global translation dictionaries. */
 export const standardsSynergyText = {
   heading: pair(
-    "Apoio entre normas · revisão explícita",
-    "Cross-standard support · explicit review"
+    "Completar também outra ISO",
+    "Complete another ISO standard too"
   ),
   supports: pair(
     "Pode também apoiar {code} · cláusula {clause}",
     "May also support {code} · clause {clause}"
   ),
   boundary: pair(
-    "A mesma família indica apenas uma oportunidade de revisão, não equivalência de cláusulas nem conformidade automática. Consulte a norma licenciada. Cada requisito exige decisão humana própria.",
-    "A shared family indicates a review opportunity only, not clause equivalence or automatic conformity. Consult the licensed standard. Every checkpoint requires its own human decision."
+    "Escolha a norma de destino, acrescente o que falta, confira as fontes e submeta ambos os requisitos com conclusões independentes.",
+    "Choose the target standard, add what is missing, check the sources and submit both checkpoints with independent conclusions."
+  ),
+  destinationStandard: pair("Norma de destino", "Target standard"),
+  filterHint: pair(
+    "Veja uma norma de cada vez. Mudar o filtro mantém todos os destinos e rascunhos selecionados.",
+    "View one standard at a time. Changing the filter keeps every selected target and draft."
+  ),
+  selectedTargets: pair("Destinos selecionados", "Selected targets"),
+  selectedCount: pair(
+    "Destinos nesta revisão conjunta: {count}",
+    "Targets in this joint review: {count}"
+  ),
+  selectedTarget: pair(
+    "{code} · cláusula {clause}",
+    "{code} · clause {clause}"
+  ),
+  draftPending: pair(
+    "Rascunho · por confirmar",
+    "Draft · confirmation pending"
+  ),
+  personallyConfirmed: pair(
+    "Confirmado pessoalmente · não guardado",
+    "Personally confirmed · not saved"
+  ),
+  hiddenDrafts: pair(
+    "{count} destino(s) selecionado(s) noutra norma. Use a lista acima para continuar a revisão; os rascunhos não foram descartados.",
+    "{count} selected target(s) in another standard. Use the list above to continue reviewing; drafts have not been discarded."
+  ),
+  primaryPreparing: pair(
+    "O que já estás a preparar na principal",
+    "What you are already preparing in the primary standard"
+  ),
+  primaryIdentity: pair(
+    "{code} · cláusula {clause}",
+    "{code} · clause {clause}"
+  ),
+  primaryFallback: pair(
+    "Requisito principal desta revisão",
+    "Primary checkpoint of this review"
+  ),
+  primarySourcesCount: pair(
+    "Fontes selecionadas na principal: {count}. Confira se cobrem também o destino.",
+    "Sources selected in the primary: {count}. Check whether they also cover the target."
+  ),
+  reusableBasis: pair("O que pode ser aproveitado", "What can be reused"),
+  targetAdditions: pair(
+    "O que acrescentar para {code}",
+    "What to add for {code}"
+  ),
+  basisFallback: pair(
+    "Reveja as fontes da principal como ponto de partida. Não há uma ligação direcional identificada aqui; a mesma família ou o mesmo número de cláusula não demonstram equivalência.",
+    "Review the primary sources as a starting point. No directional link is identified here; a shared family or clause number does not demonstrate equivalence."
+  ),
+  additionsFallback: pair(
+    "Confira a checklist e a orientação de {code}. Registe uma conclusão própria e acrescente fontes para os itens que os documentos da principal não cobrem.",
+    "Check the checklist and guidance for {code}. Record an independent conclusion and add sources for items not covered by the primary documents."
+  ),
+  noAutomaticReview: pair(
+    "Selecionar um destino não grava nem aprova nada, nem copia checklist ou conclusão. O aproveitamento é uma hipótese de trabalho, não equivalência ou conformidade automática; consulte a norma licenciada.",
+    "Selecting a target saves or approves nothing and copies no checklist or conclusion. Reuse is a working opportunity, not equivalence or automatic conformity; consult the licensed standard."
+  ),
+  previewDetails: pair(
+    "Ver todos os itens e a orientação de {code}",
+    "View all items and guidance for {code}"
+  ),
+  batchHeading: pair(
+    "Conferir a submissão conjunta",
+    "Check the joint submission"
   ),
   select: pair(
     "Incluir {code} · {title} nesta revisão conjunta",

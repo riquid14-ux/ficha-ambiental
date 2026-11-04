@@ -54,9 +54,10 @@ import {
   isSafeHttps,
   localDate,
 } from "./StandardsPrimitives";
+import { BuildingMaterialReference } from "./BuildingMaterialReference";
 import "./standards-register-ui.css";
 
-type Section = "overview" | "iso" | RegisterKind;
+type Section = "overview" | "iso" | "material-references" | RegisterKind;
 export const REGISTER_SECTIONS: Section[] = [
   "overview",
   "iso",
@@ -66,7 +67,9 @@ export function visibleRegisterSections(
   isAllProjects: boolean,
   canRead = true
 ): Section[] {
-  return REGISTER_SECTIONS.filter(
+  // Material references are a library, not a regulatory record kind or ISO child.
+  const sections: Section[] = [...REGISTER_SECTIONS, "material-references"];
+  return sections.filter(
     section => section !== "iso" || (isAllProjects && canRead)
   );
 }
@@ -230,6 +233,17 @@ export function StandardsRegister({
     enabledModules: activeProject?.enabledModules,
     pmAccessModules: activeProject?.pmAccessModules,
   });
+  // Public supplier guidance follows Standards access, never confidential ISO access.
+  const canReadMaterialReferences = visiblePaths.includes("/standards");
+  const canOpenLeed =
+    !isAllProjects &&
+    !!projectId &&
+    activeProject?.id === projectId &&
+    activeProject.active === 1 &&
+    /^SIN0[2-7]$/.test(activeProject.code) &&
+    visiblePaths.includes("/leed");
+  const materialReferencesLabel =
+    lang === "en" ? "Material references" : "Referenciais de materiais";
   const followPath = activeProject?.code === "SIN01" ? "/fases" : "/timeline";
   const save = trpc.standardsRegister.save.useMutation({
     onSuccess: async () => {
@@ -425,37 +439,92 @@ export function StandardsRegister({
   return (
     <div className="register-workspace">
       <nav className="register-section-nav" aria-label={text("title")}>
-        {visibleRegisterSections(
-          isAllProjects,
-          workspace.canRead !== false
-        ).map(key => (
-          <button
-            key={key}
-            aria-current={section === key ? "page" : undefined}
-            className={section === key ? "is-active" : ""}
-            onClick={() => setSection(key)}
-          >
-            {key === "radar" ? (
-              <Radar className="size-4" />
-            ) : key === "iso" ? (
-              <Layers3 className="size-4" />
-            ) : (
-              <span className="register-nav-dot" />
-            )}
-            <span>{key === "iso" ? isoText("corporateIso") : text(key)}</span>
-            {REGISTER_KINDS.includes(key as RegisterKind) && (
-              <span className="register-nav-count">
-                {key === "radar"
-                  ? (query.data?.dossiers.length ?? 0)
-                  : records.filter(r => r.kind === key).length}
+        {visibleRegisterSections(isAllProjects, workspace.canRead !== false)
+          .filter(
+            key => key !== "material-references" || canReadMaterialReferences
+          )
+          .map(key => (
+            <button
+              key={key}
+              aria-current={section === key ? "page" : undefined}
+              className={section === key ? "is-active" : ""}
+              onClick={() => setSection(key)}
+            >
+              {key === "radar" ? (
+                <Radar className="size-4" />
+              ) : key === "iso" ? (
+                <Layers3 className="size-4" />
+              ) : (
+                <span className="register-nav-dot" />
+              )}
+              <span>
+                {key === "iso"
+                  ? isoText("corporateIso")
+                  : key === "material-references"
+                    ? materialReferencesLabel
+                    : text(key)}
               </span>
-            )}
-          </button>
-        ))}
+              {REGISTER_KINDS.includes(key as RegisterKind) && (
+                <span className="register-nav-count">
+                  {key === "radar"
+                    ? (query.data?.dossiers.length ?? 0)
+                    : records.filter(r => r.kind === key).length}
+                </span>
+              )}
+            </button>
+          ))}
       </nav>
       <div className="min-w-0 space-y-5">
         {section === "iso" && showIso ? (
           children
+        ) : section === "material-references" ? (
+          canReadMaterialReferences && (
+            <section
+              className="space-y-5"
+              aria-labelledby="material-references-heading"
+            >
+              <header className="register-heading">
+                <div>
+                  <p className="standards-kicker text-muted-foreground">
+                    STAND ·{" "}
+                    {isAllProjects
+                      ? isoText("corporateScope")
+                      : activeProject?.code}
+                  </p>
+                  <h2
+                    id="material-references-heading"
+                    className="mt-2 text-2xl font-semibold tracking-tight"
+                  >
+                    {lang === "en"
+                      ? "Material references · not an ISO assessment"
+                      : "Referenciais de materiais · não é uma avaliação ISO"}
+                  </h2>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                    {lang === "en"
+                      ? "Voluntary public guidance from Amazon Sustainability Exchange for supplier data and material evidence. This is not an Orange requirement, an automatic project obligation or an ISO assessment; consulting it does not change ISO scores or LEED credits."
+                      : "Orientações públicas voluntárias da Amazon Sustainability Exchange para dados de fornecedores e evidências de materiais. Não são requisitos da Orange, obrigações automáticas do projeto ou uma avaliação ISO; a consulta não altera pontuações ISO nem créditos LEED."}
+                  </p>
+                  <div className="mt-4 text-sm leading-6">
+                    {canOpenLeed ? (
+                      <Link className="standards-source-link" href="/leed">
+                        {lang === "en"
+                          ? "Open this project's LEED workspace"
+                          : "Ir ao LEED deste projeto"}
+                        <ArrowUpRight className="size-4" aria-hidden />
+                      </Link>
+                    ) : (
+                      <p className="text-muted-foreground">
+                        {lang === "en"
+                          ? "To record product datasheets and EPDs, select a construction project (SIN02–SIN07) and open LEED if your navigation permissions allow it. If LEED is unavailable, ask an authorised project manager."
+                          : "Para registar fichas de produto e EPD, selecione um projeto de construção (SIN02–SIN07) e abra LEED se as suas permissões de navegação o permitirem. Se LEED não estiver disponível, peça apoio a um gestor autorizado do projeto."}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </header>
+              <BuildingMaterialReference />
+            </section>
+          )
         ) : (
           <>
             <header

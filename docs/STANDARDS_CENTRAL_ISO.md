@@ -6,6 +6,8 @@ As ISO são avaliadas **uma única vez, no âmbito corporativo da Start Campus**
 
 Nos projetos individuais, Standards mantém exclusivamente os registos locais de **Planeamento, Licenças, Obrigações, Rede elétrica e Radar regulatório**. Esses processos continuam a respeitar as permissões de cada projeto. Não se apresentam aí percentagens ou formulários ISO. LEED mantém os scorecards próprios de cada edifício e não é alterado por esta correção.
 
+O menu interno **Referenciais de materiais** é uma leitura separada, disponível também no âmbito corporativo. Não está dentro dos separadores de avaliação ISO, não apresenta percentagens ISO e não guarda aprovações ou obrigações automáticas. Quando aplicável e autorizado, liga ao LEED do projeto SIN02–SIN07.
+
 O catálogo reúne 15 referências ISO e 221 checkpoints práticos originais, bilingues PT/EN, com objetivo, evidências esperadas, orientação documental, prioridade e fase. As fontes públicas foram consultadas em 3 de novembro de 2026. A família ISO 14060 é uma família de referências GEE, não uma norma autónoma de certificação net-zero. O catálogo não reproduz normas licenciadas nem constitui uma decomposição exaustiva de todas as cláusulas e controlos.
 
 ## Fluxo ISO corporativo
@@ -40,6 +42,16 @@ A verificação exige todas as evidências esperadas confirmadas, referência do
 **100% significa que os checkpoints aplicáveis desta checklist de preparação estão verificados. Não significa certificação ISO, conformidade legal integral ou auditoria completa à edição licenciada.** A equipa deve confirmar a edição aplicável, limites organizacionais, transições e critérios da entidade certificadora ou verificadora.
 
 As 17 famílias de controlos permitem reutilizar documentos corporativos entre normas: riscos, competência, comunicação, controlo documental, auditoria, revisão pela gestão e outras. Por exemplo, uma ata de revisão pela gestão pode apoiar várias ISO. O documento é registado uma vez; cada checkpoint mantém a sua revisão e decisão independente. Reutilizar uma evidência não aprova automaticamente outra norma.
+
+### Conexões e submissões já existentes
+
+**Conexões ISO** compara origem e destino, estado dos pontos, base partilhável e extras. A lista é expansível por requisito, com filtros para documentos disponíveis e referências já ligadas nos dois pontos. A revisão do destino dispõe do mesmo separador e sinaliza documentos já submetidos noutras normas.
+
+`shared/standards-reuse.ts` contém orientação original concreta para 13 relações bidirecionais ISO 9001–14001. Inventário é uma oportunidade parcial; relações genéricas de outras normas exigem rever a orientação e a checklist completas do destino. A correspondência é feita por identificadores de requisitos e famílias, nunca apenas por números de cláusula.
+
+As ofertas partem da avaliação corporativa efetivamente guardada e dos seus `evidenceIdsJson`. Excluem avaliações legadas de projetos e não aplicabilidade. Só referências corporativas atuais, HTTPS e sem credenciais podem ser associadas. Documentos expirados, indisponíveis ou de outro âmbito são assinalados, nunca reutilizados silenciosamente.
+
+**Utilizar documentos da ISO de origem** altera apenas a lista de referências no rascunho de destino. Não envia uma mutação, não duplica ficheiros, não copia estado, checklist, conclusão ou aprovação e não altera a origem. Guardar o destino mantém as validações existentes. A revisão conjunta continua a exigir decisões e confirmações próprias, com todos os destinos validados antes da transação. Não foi necessária uma nova migração SQL para esta melhoria de leitura e reutilização.
 
 ## Registos de projeto e radar
 

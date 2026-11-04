@@ -1,0 +1,197 @@
+.iso-connections,
+.iso-reuse-sources {
+  min-width: 0;
+  color: var(--foreground);
+}
+.iso-connections-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+.iso-connections-title > svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--primary);
+}
+.iso-connection-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+.iso-direction-arrow {
+  margin-bottom: 0.65rem;
+  color: var(--muted-foreground);
+}
+.iso-connection-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+.iso-connections-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.7rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+.iso-connections-summary strong {
+  color: var(--foreground);
+  font-size: 1.1rem;
+}
+.iso-connection-card,
+.iso-reuse-offer {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.95rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.iso-connection-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.iso-connection-columns > div {
+  min-width: 0;
+}
+.iso-common,
+.iso-extra {
+  padding: 0.95rem;
+  border-radius: 0.65rem;
+  border: 1px solid;
+}
+.iso-common {
+  color: #17583b;
+  background: #eef9f2;
+  border-color: #b3dcca;
+}
+.iso-extra {
+  color: #70451b;
+  background: #fff8eb;
+  border-color: #e8cf9a;
+}
+.iso-source-verified {
+  color: #17583b;
+  background: #eef9f2;
+  border-color: #b3dcca;
+}
+.iso-connection-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.iso-connections-empty {
+  padding: 1.1rem;
+  border-radius: 0.75rem;
+  border: 1px dashed var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+  line-height: 1.65;
+}
+.iso-source-quote {
+  border-left: 3px solid var(--border);
+  padding: 0.7rem 1rem;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.iso-source-document {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  padding: 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.iso-reuse-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  background: var(--muted);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+}
+.dark .iso-common,
+.dark .iso-source-verified {
+  color: #c0f0d6;
+  background: #173c2d;
+  border-color: #4e7e62;
+}
+.dark .iso-extra {
+  color: #ffe3ad;
+  background: #382d19;
+  border-color: #7e683b;
+}
+@media (max-width: 850px) {
+  .iso-connection-action-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .iso-connection-selectors {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .iso-connection-selectors > label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .iso-connection-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iso-connection-card,
+  .iso-reuse-offer {
+    padding: 0.9rem;
+  }
+  .iso-connection-selectors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iso-direction-arrow {
+    display: none;
+  }
+}
+
+.iso-connection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+.iso-connection-summary > div {
+  flex: 1;
+  min-width: 0;
+}
+.iso-connection-summary::-webkit-details-marker {
+  display: none;
+}
+.iso-connection-summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+  border-radius: 0.4rem;
+}
+@media (max-width: 600px) {
+  .iso-connection-summary {
+    flex-wrap: wrap;
+  }
+  .iso-connection-summary > div {
+    flex-basis: 100%;
+  }
+}

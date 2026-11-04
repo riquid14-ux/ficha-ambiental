@@ -1,8 +1,11 @@
+import { useId, useState } from "react";
 import { CheckCircle2, Link2 } from "lucide-react";
 import type {
   StandardAssessment,
+  StandardDefinition,
   StandardEvidence,
   StandardPlan,
+  StandardRequirement,
 } from "@shared/standards-types";
 import {
   MAX_JOINT_ASSESSMENTS,
@@ -10,6 +13,7 @@ import {
   type JointAssessmentRecord,
   type StandardsSynergyCandidate,
 } from "@shared/standards-synergy";
+import { standardsReuseLinks } from "@shared/standards-reuse";
 import { assessmentFor, validateAssessment } from "@shared/standards-progress";
 import { standardPlanSummary } from "@shared/standards-plan-view";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -41,6 +45,9 @@ export function StandardsSynergyPanel({
   onSelect,
   onUpdate,
   onBatchConfirm,
+  sourceStandardId,
+  sourceRequirement,
+  catalog = [],
 }: {
   candidates: StandardsSynergyCandidate[];
   targets: StandardsJointDrafts;
@@ -56,11 +63,55 @@ export function StandardsSynergyPanel({
   onSelect: (candidate: StandardsSynergyCandidate, selected: boolean) => void;
   onUpdate: (key: string, update: Partial<JointAssessmentRecord>) => void;
   onBatchConfirm: (confirmed: boolean) => void;
+  sourceStandardId?: string;
+  sourceRequirement?: StandardRequirement;
+  catalog?: StandardDefinition[];
 }) {
   const { language } = useLanguage();
   const copy = synergyText(language);
   const text = standardsText(language);
+  const filterId = useId();
+  const sourceKey = `${sourceStandardId || ""}:${sourceRequirement?.id || ""}`;
+  const [destinationChoice, setDestinationChoice] = useState<{
+    sourceKey: string;
+    standardId: string;
+  } | null>(null);
   const selected = Object.values(targets);
+  const sourceStandard = catalog.find(item => item.id === sourceStandardId);
+  const destinations = candidates
+    .map(candidate => candidate.standard)
+    .filter(
+      (standard, index, all) =>
+        all.findIndex(item => item.id === standard.id) === index
+    );
+  const preferredDestination =
+    sourceStandardId === "iso-14001"
+      ? "iso-9001"
+      : sourceStandardId === "iso-9001"
+        ? "iso-14001"
+        : undefined;
+  const defaultDestination =
+    destinations.find(standard => standard.id === preferredDestination)?.id ||
+    plans.find(
+      plan =>
+        plan.scopeKey === "corporate" &&
+        plan.selected === true &&
+        destinations.some(standard => standard.id === plan.standardId)
+    )?.standardId ||
+    destinations[0]?.id;
+  const destinationId =
+    destinationChoice?.sourceKey === sourceKey &&
+    destinations.some(item => item.id === destinationChoice.standardId)
+      ? destinationChoice.standardId
+      : defaultDestination;
+  const chooseDestination = (standardId: string) =>
+    setDestinationChoice({ sourceKey, standardId });
+  const visibleCandidates = candidates.filter(
+    candidate => candidate.standard.id === destinationId
+  );
+  const hiddenSelectedCount = selected.filter(
+    record => record.standardId !== destinationId
+  ).length;
   if (!candidates.length) return null;
   return (
     <section className="standards-synergy" aria-label={copy("heading")}>
@@ -72,11 +123,96 @@ export function StandardsSynergyPanel({
           <p className="review-hint mt-2">{copy("limit")}</p>
         </div>
       </div>
+      <div className="synergy-filter mt-4">
+        <label className="standards-field-label" htmlFor={filterId}>
+          {copy("destinationStandard")}
+        </label>
+        <select
+          id={filterId}
+          className="synergy-destination-select"
+          value={destinationId}
+          aria-describedby={`${filterId}-hint`}
+          onChange={event => chooseDestination(event.target.value)}
+        >
+          {destinations.map(standard => (
+            <option key={standard.id} value={standard.id}>
+              {standard.code} · {standard.title[language]}
+            </option>
+          ))}
+        </select>
+        <p id={`${filterId}-hint`} className="review-hint mt-2">
+          {copy("filterHint")}
+        </p>
+      </div>
+      {selected.length > 0 && (
+        <section
+          className="synergy-selected mt-4"
+          aria-label={copy("selectedTargets")}
+        >
+          <h4 className="standards-field-label">
+            {copy("selectedCount", { count: selected.length })}
+          </h4>
+          <ul className="synergy-selected-list">
+            {selected.map(record => {
+              const candidate = candidates.find(
+                item =>
+                  item.standard.id === record.standardId &&
+                  item.requirement.id === record.requirementId
+              );
+              const values = {
+                code: candidate?.standard.code || record.standardId,
+                clause: candidate?.requirement.clause || record.requirementId,
+              };
+              return (
+                <li
+                  key={synergyCandidateKey(
+                    record.standardId,
+                    record.requirementId
+                  )}
+                >
+                  <button
+                    type="button"
+                    className="synergy-selected-link"
+                    aria-current={
+                      record.standardId === destinationId ? "true" : undefined
+                    }
+                    onClick={() => chooseDestination(record.standardId)}
+                  >
+                    {copy("selectedTarget", values)}
+                    <span className="synergy-selected-state">
+                      {copy(
+                        record.humanConfirmed
+                          ? "personallyConfirmed"
+                          : "draftPending"
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {hiddenSelectedCount > 0 && (
+            <p className="review-hint mt-2">
+              {copy("hiddenDrafts", { count: hiddenSelectedCount })}
+            </p>
+          )}
+        </section>
+      )}
       <div className="mt-4 space-y-3">
-        {candidates.map(candidate => {
+        {visibleCandidates.map(candidate => {
           const { standard, requirement } = candidate;
           const key = synergyCandidateKey(standard.id, requirement.id);
           const target = targets[key];
+          // Resolve the incoming links of the destination, then find this primary.
+          // Clause numbers are deliberately not used as an equivalence heuristic.
+          const reuseLink =
+            sourceStandardId && sourceRequirement
+              ? standardsReuseLinks(catalog, standard.id, requirement).find(
+                  link =>
+                    link.sourceStandard.id === sourceStandardId &&
+                    link.sourceRequirement.id === sourceRequirement.id
+                )
+              : undefined;
           const existing = assessmentFor(
             assessments,
             null,
@@ -105,6 +241,53 @@ export function StandardsSynergyPanel({
             title: requirement.title[language],
             clause: requirement.clause,
           };
+          const checklist = (
+            <div className="mt-4">
+              <h5 className="standards-field-label">
+                {copy("allRequired", values)}
+              </h5>
+              <ul className="space-y-2">
+                {requirement.evidence.map((item, index) => {
+                  const extra = candidate.extraEvidence.includes(index);
+                  return (
+                    <li
+                      key={index}
+                      className={`synergy-evidence ${extra ? "is-extra" : ""}`}
+                    >
+                      {target ? (
+                        <label className="flex items-start gap-3">
+                          <Checkbox
+                            className="mt-1"
+                            disabled={disabled}
+                            checked={target.checkedEvidence.includes(index)}
+                            onCheckedChange={checked =>
+                              onUpdate(key, {
+                                checkedEvidence:
+                                  checked === true
+                                    ? [...target.checkedEvidence, index]
+                                    : target.checkedEvidence.filter(
+                                        value => value !== index
+                                      ),
+                              })
+                            }
+                          />
+                          <span className="review-copy">{item[language]}</span>
+                        </label>
+                      ) : (
+                        <p className="review-copy">{item[language]}</p>
+                      )}
+                      <p className="synergy-evidence-label mt-1">
+                        {copy(extra ? "extra" : "same")}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+              {!candidate.extraEvidence.length && (
+                <p className="review-hint mt-2">{copy("noExtras")}</p>
+              )}
+            </div>
+          );
           return (
             <article
               key={key}
@@ -127,6 +310,56 @@ export function StandardsSynergyPanel({
                   evidence={evidence}
                 />
               </div>
+              <div className="synergy-comparison mt-4">
+                <section className="synergy-comparison-block">
+                  <h5 className="standards-field-label">
+                    {copy("primaryPreparing")}
+                  </h5>
+                  {sourceRequirement ? (
+                    <>
+                      <p className="synergy-support mt-2">
+                        {copy("primaryIdentity", {
+                          code:
+                            sourceStandard?.code ||
+                            sourceStandardId ||
+                            copy("primaryFallback"),
+                          clause: sourceRequirement.clause,
+                        })}
+                      </p>
+                      <p className="review-copy mt-1">
+                        {sourceRequirement.title[language]}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="review-copy mt-2">
+                      {copy("primaryFallback")}
+                    </p>
+                  )}
+                  <p className="review-hint mt-2">
+                    {copy("primarySourcesCount", {
+                      count: sharedEvidenceIds.length,
+                    })}
+                  </p>
+                </section>
+                <section className="synergy-comparison-block">
+                  <h5 className="standards-field-label">
+                    {copy("reusableBasis")}
+                  </h5>
+                  <p className="review-copy mt-2">
+                    {reuseLink?.commonBasis[language] || copy("basisFallback")}
+                  </p>
+                </section>
+                <section className="synergy-comparison-block is-additions">
+                  <h5 className="standards-field-label">
+                    {copy("targetAdditions", values)}
+                  </h5>
+                  <p className="review-copy mt-2">
+                    {reuseLink?.targetAdditions[language] ||
+                      copy("additionsFallback", values)}
+                  </p>
+                </section>
+              </div>
+              <p className="review-hint mt-3">{copy("noAutomaticReview")}</p>
               <p className="review-hint mt-3">
                 {copy("plan")}:{" "}
                 {standardPlanSummary(
@@ -154,59 +387,28 @@ export function StandardsSynergyPanel({
                   </span>
                 </label>
               )}
-              <div className="mt-4">
-                <h5 className="standards-field-label">
-                  {copy("allRequired", values)}
-                </h5>
-                <ul className="space-y-2">
-                  {requirement.evidence.map((item, index) => {
-                    const extra = candidate.extraEvidence.includes(index);
-                    return (
-                      <li
-                        key={index}
-                        className={`synergy-evidence ${extra ? "is-extra" : ""}`}
-                      >
-                        {target ? (
-                          <label className="flex items-start gap-3">
-                            <Checkbox
-                              className="mt-1"
-                              disabled={disabled}
-                              checked={target.checkedEvidence.includes(index)}
-                              onCheckedChange={checked =>
-                                onUpdate(key, {
-                                  checkedEvidence:
-                                    checked === true
-                                      ? [...target.checkedEvidence, index]
-                                      : target.checkedEvidence.filter(
-                                          value => value !== index
-                                        ),
-                                })
-                              }
-                            />
-                            <span className="review-copy">
-                              {item[language]}
-                            </span>
-                          </label>
-                        ) : (
-                          <p className="review-copy">{item[language]}</p>
-                        )}
-                        <p className="synergy-evidence-label mt-1">
-                          {copy(extra ? "extra" : "same")}
-                        </p>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {!candidate.extraEvidence.length && (
-                  <p className="review-hint mt-2">{copy("noExtras")}</p>
-                )}
-              </div>
-              <details className="synergy-guidance mt-3" open={!!target}>
-                <summary>{copy("guidance", values)}</summary>
-                <p className="review-copy mt-3 whitespace-pre-wrap">
-                  {requirement.guideline[language]}
-                </p>
-              </details>
+              {target ? (
+                <>
+                  {checklist}
+                  <details className="synergy-guidance mt-3" open>
+                    <summary>{copy("guidance", values)}</summary>
+                    <p className="review-copy mt-3 whitespace-pre-wrap">
+                      {requirement.guideline[language]}
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <details className="synergy-guidance mt-3">
+                  <summary>{copy("previewDetails", values)}</summary>
+                  {checklist}
+                  <h5 className="standards-field-label mt-4">
+                    {copy("guidance", values)}
+                  </h5>
+                  <p className="review-copy mt-3 whitespace-pre-wrap">
+                    {requirement.guideline[language]}
+                  </p>
+                </details>
+              )}
               {target && (
                 <section
                   className="synergy-target mt-4"
@@ -301,7 +503,7 @@ export function StandardsSynergyPanel({
         <section className="synergy-batch mt-4">
           <h4 className="review-title flex items-center gap-2">
             <CheckCircle2 aria-hidden className="size-4" />
-            {copy("heading")}
+            {copy("batchHeading")}
           </h4>
           <p className="review-hint mt-2">{copy("batchHint")}</p>
           <label className="standards-check-row mt-3">

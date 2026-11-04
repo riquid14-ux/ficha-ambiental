@@ -301,10 +301,18 @@ describe("Independent green cross-standard review", () => {
   it("keeps target drafts independent and invalidates all confirmations when shared docs change", async () => {
     mount({ catalog: [source, target, second] });
     await userEvent.click(selection());
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Norma de destino" }),
+      { target: { value: second.id } }
+    );
     await userEvent.click(selection("ISO Second"));
+    expect(ownConfirm("ISO Second").getAttribute("aria-checked")).toBe("false");
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Norma de destino" }),
+      { target: { value: target.id } }
+    );
     await completeTarget();
     expect(ownConfirm().getAttribute("aria-checked")).toBe("true");
-    expect(ownConfirm("ISO Second").getAttribute("aria-checked")).toBe("false");
     await userEvent.click(
       screen.getByRole("tab", { name: "Evidências", exact: true })
     );
@@ -323,6 +331,11 @@ describe("Independent green cross-standard review", () => {
         ) as HTMLTextAreaElement
       ).value
     ).toContain("Independent conclusion for ISO Target");
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Norma de destino" }),
+      { target: { value: second.id } }
+    );
+    expect(ownConfirm("ISO Second").getAttribute("aria-checked")).toBe("false");
     expect(
       (
         within(targetRegion("ISO Second")).getByLabelText(

@@ -15,6 +15,71 @@
   gap: 0.75rem;
   color: var(--synergy-ink);
 }
+.synergy-filter {
+  max-width: 42rem;
+}
+.synergy-destination-select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 2rem 0.625rem 0.75rem;
+  border: 1px solid var(--synergy-line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #183c26;
+  font-size: 0.875rem;
+}
+.synergy-destination-select:focus-visible,
+.synergy-selected-link:focus-visible,
+.synergy-guidance summary:focus-visible {
+  outline: 2px solid var(--synergy-ink);
+  outline-offset: 3px;
+}
+.synergy-selected-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.synergy-selected-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--synergy-line);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--synergy-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.synergy-selected-link[aria-current="true"] {
+  box-shadow: inset 0 0 0 1px var(--synergy-ink);
+}
+.synergy-selected-state {
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+.synergy-comparison {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.synergy-comparison-block {
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid #d1e3d7;
+  border-radius: 0.5rem;
+  background: #f7fbf8;
+  overflow-wrap: anywhere;
+}
+.synergy-comparison-block.is-additions {
+  border-color: #93c9a5;
+  background: #e8f8ed;
+}
 .synergy-candidate {
   border: 1px solid #c3dfce;
   border-radius: 0.75rem;
@@ -105,6 +170,24 @@
 .dark .standards-synergy textarea {
   background: #13271b;
   color: #d5eddf;
+}
+.dark .synergy-destination-select,
+.dark .synergy-selected-link {
+  background: #142a1d;
+  color: #d5eddf;
+}
+.dark .synergy-comparison-block {
+  background: #13271b;
+  border-color: #355741;
+}
+.dark .synergy-comparison-block.is-additions {
+  background: #21432e;
+  border-color: #508664;
+}
+@media (max-width: 1024px) {
+  .synergy-comparison {
+    grid-template-columns: 1fr;
+  }
 }
 @media (max-width: 640px) {
   .standards-synergy {

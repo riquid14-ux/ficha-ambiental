@@ -11,6 +11,7 @@ import {
   FileCheck2,
   FolderOpen,
   Layers3,
+  Link2,
   Loader2,
   LockKeyhole,
   Printer,
@@ -70,7 +71,7 @@ import { StandardsRegister } from "@/components/standards/StandardsRegister";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
 import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
 import { StandardsTraining } from "@/components/standards/StandardsTraining";
-import { BuildingMaterialReference } from "@/components/standards/BuildingMaterialReference";
+import { StandardsConnections } from "@/components/standards/StandardsConnections";
 import { StandardsSteps } from "@/components/standards/StandardsSteps";
 import {
   standardPlanLabel,
@@ -91,7 +92,7 @@ type CheckpointRow = {
 type ReviewTarget = {
   standard: StandardDefinition;
   requirement: StandardRequirement;
-  tab?: "review" | "analysis";
+  tab?: "review" | "analysis" | "connections";
 };
 const priorityRank = { high: 0, medium: 1, low: 2 };
 
@@ -687,6 +688,9 @@ function StandardDetail({
             </Badge>
           </TabsTrigger>
           <TabsTrigger value="overview">{text("overview")}</TabsTrigger>
+          <TabsTrigger value="connections">
+            {language === "en" ? "ISO connections" : "Conexões ISO"}
+          </TabsTrigger>
           <TabsTrigger value="sources">{text("officialSources")}</TabsTrigger>
         </TabsList>
         <TabsContent value="requirements" className="mt-5">
@@ -695,6 +699,14 @@ function StandardDetail({
             standard={standard}
             rows={rows}
             evidence={workspace.evidence}
+            onOpen={onOpen}
+          />
+        </TabsContent>
+        <TabsContent value="connections" className="mt-5">
+          <StandardsConnections
+            key={standard.id}
+            workspace={workspace}
+            standardId={standard.id}
             onOpen={onOpen}
           />
         </TabsContent>
@@ -895,7 +907,7 @@ function CorporateStandardsWorkspace() {
   function onOpen(
     standard: StandardDefinition,
     requirement: StandardRequirement,
-    initialTab?: "review" | "analysis"
+    initialTab?: "review" | "analysis" | "connections"
   ) {
     if (!canRead) return;
     setReviewTarget({ standard, requirement, tab: initialTab });
@@ -1117,6 +1129,10 @@ function CorporateStandardsWorkspace() {
                     {workspace.catalog.length}
                   </span>
                 </TabsTrigger>
+                <TabsTrigger value="connections">
+                  <Link2 className="mr-2 size-4" />
+                  {language === "en" ? "ISO connections" : "Conexões ISO"}
+                </TabsTrigger>
                 <TabsTrigger value="documents">
                   <FolderOpen className="mr-2 size-4" />
                   {text("documents")}
@@ -1132,11 +1148,6 @@ function CorporateStandardsWorkspace() {
                 <TabsTrigger value="training">
                   {language === "en" ? "Training" : "Formação"}
                 </TabsTrigger>
-                <TabsTrigger value="references">
-                  {language === "en"
-                    ? "External references"
-                    : "Referenciais externos"}
-                </TabsTrigger>
               </TabsList>
               <TabsContent value="roadmap" className="mt-6">
                 <StandardsRoadmap
@@ -1151,8 +1162,8 @@ function CorporateStandardsWorkspace() {
               <TabsContent value="training" className="mt-6">
                 <StandardsTraining />
               </TabsContent>
-              <TabsContent value="references" className="mt-6">
-                <BuildingMaterialReference />
+              <TabsContent value="connections" className="mt-6">
+                <StandardsConnections workspace={workspace} onOpen={onOpen} />
               </TabsContent>
               <TabsContent value="standards" className="mt-6">
                 {selected ? (

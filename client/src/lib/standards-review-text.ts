@@ -161,6 +161,7 @@ export type StandardsReviewTab =
   | "guidance"
   | "evidence"
   | "assessment"
+  | "connections"
   | "analysis";
 
 export function reviewText(language: StandardsLanguage) {
@@ -186,7 +187,11 @@ export function guidelineOutline(guideline: string): string[] {
 }
 
 export function reviewInitialTab(
-  tab: "review" | "analysis"
+  tab: "review" | "analysis" | "connections"
 ): StandardsReviewTab {
-  return tab === "analysis" ? "analysis" : "assessment";
+  return tab === "connections"
+    ? "connections"
+    : tab === "analysis"
+      ? "analysis"
+      : "assessment";
 }

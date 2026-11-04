@@ -182,9 +182,9 @@ describe("Review-only bilingual vocabulary and source guidance", () => {
 });
 
 describe("Separated corporate review workflow", () => {
-  it("opens the existing review entry point on assessment, with five accessible tabs", async () => {
+  it("opens the existing review entry point on assessment, with six accessible tabs", async () => {
     mount();
-    expect(screen.getAllByRole("tab")).toHaveLength(5);
+    expect(screen.getAllByRole("tab")).toHaveLength(6);
     expect(
       screen
         .getByRole("tab", { name: "Avaliação e ações" })

@@ -8,6 +8,7 @@ import {
   FileCheck2,
   FileSearch,
   Files,
+  Link2,
   Loader2,
   Save,
   X,
@@ -29,6 +30,10 @@ import {
   type JointAssessmentRecord,
   type StandardsSynergyCandidate,
 } from "@shared/standards-synergy";
+import {
+  standardsReuseOffers,
+  type StandardsReuseOffer,
+} from "@shared/standards-reuse";
 import {
   assessmentFor,
   isStandardsScope,
@@ -79,6 +84,7 @@ import {
   StandardsSynergyPanel,
   type StandardsJointDrafts,
 } from "./StandardsSynergyPanel";
+import { StandardsReuseSources } from "./StandardsReuseSources";
 import "./standards-review-workflow.css";
 
 function makeDraft(
@@ -140,7 +146,7 @@ export function StandardsReview({
   catalog?: StandardDefinition[];
   assessments?: StandardAssessment[];
   plans?: StandardPlan[];
-  initialTab?: "review" | "analysis";
+  initialTab?: "review" | "analysis" | "connections";
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
@@ -175,6 +181,38 @@ export function StandardsReview({
   const familyEvidence = scopeEvidence.filter(
     e => e.familyKey === requirement.familyKey
   );
+  const reuseOffers = useMemo(
+    () =>
+      projectId === null
+        ? standardsReuseOffers(
+            catalog,
+            standard.id,
+            requirement,
+            assessments,
+            evidence
+          )
+        : [],
+    [catalog, standard.id, requirement, assessments, evidence, projectId]
+  );
+  function reuseOffer(offer: StandardsReuseOffer) {
+    if (disabled) return;
+    // References only: preserve source assessment and require a new destination decision.
+    update(
+      "evidenceIds",
+      Array.from(
+        new Set([
+          ...draft.evidenceIds,
+          ...offer.documents.map(document => document.id),
+        ])
+      )
+    );
+    toast.success(
+      language === "en"
+        ? "Documents linked to this draft. Check the target additions before verifying."
+        : "Documentos associados ao rascunho. Confere os extras do destino antes de verificar."
+    );
+    navigate("evidence");
+  }
   const sourceFingerprint = JSON.stringify(
     draft.evidenceIds.map(id => {
       const source = scopeEvidence.find(item => item.id === id);
@@ -600,6 +638,33 @@ export function StandardsReview({
     );
   }
 
+  function jointReviewPanel() {
+    return (
+      <StandardsSynergyPanel
+        candidates={candidates}
+        sourceStandardId={standard.id}
+        sourceRequirement={requirement}
+        catalog={catalog}
+        targets={targets}
+        assessments={assessments}
+        plans={plans}
+        evidence={scopeEvidence}
+        sharedEvidenceIds={draft.evidenceIds}
+        disabled={disabled}
+        editable={editable}
+        batchConfirmed={batchConfirmed}
+        canConfirmBatch={canConfirmBatch}
+        attempted={jointAttempted}
+        onSelect={selectTarget}
+        onUpdate={updateTarget}
+        onBatchConfirm={confirmed => {
+          setBatchConfirmed(confirmed);
+          setJointAttempted(false);
+        }}
+      />
+    );
+  }
+
   return (
     <Dialog
       open
@@ -685,6 +750,10 @@ export function StandardsReview({
               <ClipboardCheck aria-hidden className="size-4" />
               {copy("assessment")}
             </TabsTrigger>
+            <TabsTrigger value="connections">
+              <Link2 aria-hidden className="size-4" />
+              {language === "en" ? "ISO connections" : "Conexões ISO"}
+            </TabsTrigger>
             <TabsTrigger value="analysis">
               <FileSearch aria-hidden className="size-4" />
               {text("analysis")}
@@ -710,6 +779,35 @@ export function StandardsReview({
                 </button>
               ))}
             </nav>
+            {reuseOffers.some(offer => offer.documents.length) &&
+              tab !== "connections" && (
+                <div className="iso-reuse-banner">
+                  <div className="text-sm">
+                    <strong>
+                      {language === "en"
+                        ? "You have documents in another ISO"
+                        : "Já tens documentos noutra ISO"}
+                    </strong>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {Array.from(
+                        new Set(
+                          reuseOffers
+                            .filter(offer => offer.documents.length)
+                            .map(offer => offer.link.sourceStandard.code)
+                        )
+                      ).join(" · ")}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate("connections")}
+                  >
+                    {language === "en" ? "View and reuse" : "Ver e reutilizar"}
+                    <ArrowRight className="size-4" />
+                  </Button>
+                </div>
+              )}
             <TabsContent value="requirement" className="review-panel">
               <div className="review-grid">
                 <div className="space-y-5">
@@ -1070,25 +1168,17 @@ export function StandardsReview({
                   <p className="review-hint">{text("boundary")}</p>
                 </div>
               </div>
-              <StandardsSynergyPanel
-                candidates={candidates}
-                targets={targets}
-                assessments={assessments}
-                plans={plans}
-                evidence={scopeEvidence}
-                sharedEvidenceIds={draft.evidenceIds}
+              {jointReviewPanel()}
+            </TabsContent>
+            <TabsContent value="connections" className="review-panel space-y-6">
+              <StandardsReuseSources
+                offers={reuseOffers}
+                selectedEvidenceIds={draft.evidenceIds}
                 disabled={disabled}
                 editable={editable}
-                batchConfirmed={batchConfirmed}
-                canConfirmBatch={canConfirmBatch}
-                attempted={jointAttempted}
-                onSelect={selectTarget}
-                onUpdate={updateTarget}
-                onBatchConfirm={confirmed => {
-                  setBatchConfirmed(confirmed);
-                  setJointAttempted(false);
-                }}
+                onReuse={reuseOffer}
               />
+              {jointReviewPanel()}
             </TabsContent>
             <TabsContent value="analysis" className="review-panel">
               <StandardsAnalysis

@@ -67,6 +67,7 @@ import { StandardsReview } from "@/components/standards/StandardsReview";
 import { StandardsDocuments } from "@/components/standards/StandardsDocuments";
 import { StandardsRegister } from "@/components/standards/StandardsRegister";
 import ProjectStandardsMatrix from "@/components/standards/ProjectStandardsMatrix";
+import StandardsMatrixEntry from "@/components/standards/StandardsMatrixEntry";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
 import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
 import { StandardsTraining } from "@/components/standards/StandardsTraining";
@@ -822,6 +823,7 @@ function CorporateStandardsWorkspace() {
   return (
     <div className="standards-root std-simple-root stand-page-enter">
       <div className="standards-screen std-simple-screen">
+        <StandardsMatrixEntry />
         <header className="std-simple-page-header">
           <div>
             <h1>{language === "en" ? "ISO standards" : "Normas ISO"}</h1>

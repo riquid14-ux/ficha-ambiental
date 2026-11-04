@@ -13,7 +13,13 @@ const texts = {
     "Reunir manuais, registos de commissioning, formação e evidências de entrega a Operações conforme os créditos e a versão do projeto.",
     "Collect manuals, commissioning records, training and operational handover evidence according to the project’s credits and version.",
   ],
-  title: ["Standards por área", "Standards by area"],
+  title: ["Matriz de Standards por área", "Standards matrix by area"],
+  entryTitle: ["Matrizes de Standards por projeto", "Project standards matrices"],
+  entryHelp: [
+    "LED, BMS, betão e outros elementos × ISO, LEED, standards e requisitos de cliente. Escolha o projeto para abrir a sua matriz. As ISO corporativas mantêm-se abaixo.",
+    "LED, BMS, concrete and other elements × ISO, LEED, standards and customer requirements. Choose a project to open its matrix. Corporate ISO standards remain below.",
+  ],
+  openMatrix: ["Abrir matriz", "Open matrix"],
   subtitle: [
     "Uma matriz do projeto: elementos nas linhas, referenciais nas colunas.",
     "One project matrix: elements in rows, references in columns.",

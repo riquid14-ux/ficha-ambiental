@@ -1,0 +1,1 @@
+ALTER TABLE `leed_tasks` ADD `completionNote` text;

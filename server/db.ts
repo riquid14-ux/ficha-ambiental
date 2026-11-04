@@ -55,8 +55,9 @@ import {
   InsertEepRequestUser,
   InsertWasteSubproject,
 } from "../drizzle/schema";
-import { leedCertifications, leedCredits, leedMaterials, leedMaterialDocuments, leedTasks } from "../drizzle/schema";
+import { leedCertifications, leedCredits, leedMaterials, leedMaterialDocuments, leedMaterialEvents, leedTasks } from "../drizzle/schema";
 import { ENV } from "./_core/env";
+import type { LeedMaterialActor } from "../shared/leed-material-record";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -2460,17 +2461,44 @@ export async function getLeedMaterialById(materialId: number) {
   return rows[0];
 }
 
-export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert) {
+export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert, actor: LeedMaterialActor) {
   const database = await getDb();
   if (!database) throw new Error("DB not available");
-  const inserted = await database.insert(leedMaterials).values(data);
-  return Number(inserted[0].insertId);
+  return database.transaction(async tx => {
+    const inserted = await tx.insert(leedMaterials).values(data);
+    const id = Number(inserted[0].insertId);
+    const [material] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, id)).limit(1);
+    await tx.insert(leedMaterialEvents).values({ materialId: id, certificationId: data.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType: "created", snapshotJson: JSON.stringify({ after: material }) });
+    return id;
+  });
 }
 
-export async function updateLeedMaterial(materialId: number, update: Partial<typeof leedMaterials.$inferInsert>) {
+export async function updateLeedMaterial(
+  materialId: number,
+  update: Partial<typeof leedMaterials.$inferInsert> | ((current: typeof leedMaterials.$inferSelect) => Partial<typeof leedMaterials.$inferInsert>),
+  actor: LeedMaterialActor,
+  eventType: "updated" | "human_reviewed" = "updated",
+  details: Record<string, unknown> = {},
+) {
   const database = await getDb();
   if (!database) throw new Error("DB not available");
-  await database.update(leedMaterials).set(update).where(eq(leedMaterials.id, materialId));
+  return database.transaction(async tx => {
+    const [before] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1).for("update");
+    if (!before) throw new Error("Material not found");
+    const patch = typeof update === "function" ? update(before) : update;
+    // Identity and certification are immutable; only the authorized row changes.
+    const { id: ignoredId, certificationId: ignoredCertification, createdBy: ignoredCreator, createdAt: ignoredCreated, ...safePatch } = patch;
+    await tx.update(leedMaterials).set(safePatch).where(eq(leedMaterials.id, materialId));
+    const [after] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1);
+    await tx.insert(leedMaterialEvents).values({ materialId, certificationId: before.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType, snapshotJson: JSON.stringify({ before, after, ...details }) });
+    return after;
+  });
+}
+
+export async function getLeedMaterialHistory(materialId: number, certificationId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(leedMaterialEvents).where(and(eq(leedMaterialEvents.materialId, materialId), eq(leedMaterialEvents.certificationId, certificationId))).orderBy(desc(leedMaterialEvents.occurredAt), desc(leedMaterialEvents.id));
 }
 
 export async function getLeedMaterialDocuments(materialId: number) {
@@ -2488,17 +2516,73 @@ export async function getLeedMaterialDocumentById(documentId: number) {
   return rows[0];
 }
 
-export async function createLeedMaterialDocument(data: typeof leedMaterialDocuments.$inferInsert) {
+export async function createLeedMaterialDocument(data: typeof leedMaterialDocuments.$inferInsert, actor: LeedMaterialActor) {
   const database = await getDb();
   if (!database) throw new Error("DB not available");
-  const inserted = await database.insert(leedMaterialDocuments).values(data);
-  return Number(inserted[0].insertId);
+  return database.transaction(async tx => {
+    const [before] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, data.materialId)).limit(1).for("update");
+    if (!before) throw new Error("Material not found");
+    const inserted = await tx.insert(leedMaterialDocuments).values(data);
+    const id = Number(inserted[0].insertId);
+    // New evidence needs a new human assessment. The existing human conclusion
+    // remains visible and the prior reviewed state is retained in the event.
+    await tx.update(leedMaterials).set({ technicalStatus: "under_review" }).where(eq(leedMaterials.id, data.materialId));
+    const [after] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, data.materialId)).limit(1);
+    const [document] = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, id)).limit(1);
+    await tx.insert(leedMaterialEvents).values({ materialId: data.materialId, certificationId: before.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType: "document_uploaded", snapshotJson: JSON.stringify({ before, after, document }) });
+    return id;
+  });
 }
 
-export async function updateLeedMaterialDocument(documentId: number, update: Partial<typeof leedMaterialDocuments.$inferInsert>) {
+/** Each attempt is retained in events; failed/queued attempts never erase a
+ * previously completed result. AI never updates the material's human decision. */
+export async function recordLeedMaterialDocumentAnalysis(
+  documentId: number,
+  update: Partial<typeof leedMaterialDocuments.$inferInsert>,
+  actor: LeedMaterialActor,
+  eventType: "analysis_started" | "analysis_completed" | "analysis_failed",
+  details: Record<string, unknown> = {},
+) {
   const database = await getDb();
   if (!database) throw new Error("DB not available");
-  await database.update(leedMaterialDocuments).set(update).where(eq(leedMaterialDocuments.id, documentId));
+  return database.transaction(async tx => {
+    const [ref] = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, documentId)).limit(1);
+    if (!ref) throw new Error("Document not found");
+    // Same lock order as upload/update, to avoid deadlocks.
+    const [material] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, ref.materialId)).limit(1).for("update");
+    if (!material) throw new Error("Material not found");
+    const [beforeDocument] = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, documentId)).limit(1).for("update");
+    const { id: ignoredId, materialId: ignoredMaterial, fileKey: ignoredKey, uploadedBy: ignoredUploader, uploadedAt: ignoredUploadTime, ...safeUpdate } = update;
+    if (eventType !== "analysis_completed") {
+      delete safeUpdate.analysisJson;
+      delete safeUpdate.analysedAt;
+    }
+    await tx.update(leedMaterialDocuments).set(safeUpdate).where(eq(leedMaterialDocuments.id, documentId));
+    const [afterDocument] = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, documentId)).limit(1);
+    await tx.insert(leedMaterialEvents).values({ materialId: material.id, certificationId: material.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType, snapshotJson: JSON.stringify({ material, beforeDocument, afterDocument, ...details }) });
+    return afterDocument;
+  });
+}
+
+
+export async function seedLeedDeliveryChecklist(certificationId: number, templates: Array<{ id: string; stage: "design" | "construction" | "commissioning"; title: { pt: string; en: string }; evidence: { pt: string; en: string }; responsible: { pt: string; en: string } }>, actor: LeedMaterialActor) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  return database.transaction(async tx => {
+    // A certification-level lock serializes all seeds, including different workers.
+    const [certification] = await tx.select().from(leedCertifications).where(eq(leedCertifications.id, certificationId)).limit(1).for("update");
+    if (!certification) throw new Error("Certification not found");
+    const existing = await tx.select().from(leedTasks).where(eq(leedTasks.certificationId, certificationId));
+    const prefixes = new Set(existing.map(task => task.title.match(/^\[LEED-CHECK:[^\]]+\]/)?.[0]).filter(Boolean));
+    let created = 0;
+    for (const item of templates) {
+      const prefix = `[LEED-CHECK:${item.id}]`;
+      if (prefixes.has(prefix)) continue;
+      await tx.insert(leedTasks).values({ certificationId, lifecycleStage: item.stage, title: `${prefix} ${item.title.pt}`.slice(0, 500), description: `PT: ${item.evidence.pt}\n\nEN: ${item.evidence.en}`, cadence: "one_off", responsibleName: item.responsible.pt, createdBy: actor.id, createdByName: actor.name });
+      prefixes.add(prefix); created++;
+    }
+    return { created, existing: existing.length };
+  });
 }
 
 export async function getLeedTasks(certificationId: number) {
@@ -2523,8 +2607,13 @@ export async function createLeedTask(data: typeof leedTasks.$inferInsert) {
   return Number(inserted[0].insertId);
 }
 
-export async function updateLeedTask(taskId: number, update: Partial<typeof leedTasks.$inferInsert>) {
+export async function updateLeedTask(taskId: number, update: Partial<typeof leedTasks.$inferInsert> | ((current: typeof leedTasks.$inferSelect) => Partial<typeof leedTasks.$inferInsert>)) {
   const database = await getDb();
   if (!database) throw new Error("DB not available");
-  await database.update(leedTasks).set(update).where(eq(leedTasks.id, taskId));
+  await database.transaction(async tx => {
+    const [current] = await tx.select().from(leedTasks).where(eq(leedTasks.id, taskId)).limit(1).for("update");
+    if (!current) throw new Error("Task not found");
+    const patch = typeof update === "function" ? update(current) : update;
+    await tx.update(leedTasks).set(patch).where(eq(leedTasks.id, taskId));
+  });
 }

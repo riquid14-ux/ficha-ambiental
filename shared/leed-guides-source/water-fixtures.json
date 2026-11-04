@@ -1,0 +1,305 @@
+{
+  "id": "water-fixtures",
+  "title": {
+    "pt": "Torneiras, duches, sanitas e urinóis — redução do consumo de água interior",
+    "en": "Faucets, showers, toilets and urinals — indoor water use reduction"
+  },
+  "scope": {
+    "pt": "Orientação para equipamentos sanitários e torneiras em LEED BD+C: Data Centers v4 e v4.1, no pré-requisito e crédito WE Indoor Water Use Reduction. Abrange classificação de utilização, caudais, pressões, volumes de descarga, baselines LEED, WaterSense e alternativas internacionais documentadas. Não é orientação de O+M, ID+C ou LEED v5, nem um inventário de equipamentos instalados. O âmbito efetivo depende da adaptação registada, data de registo, edição aplicável, addenda e eventuais substituições ou percursos alternativos autorizados.",
+    "en": "Guidance for plumbing fixtures and fittings under LEED BD+C: Data Centers v4 and v4.1, addressing the WE Indoor Water Use Reduction prerequisite and credit. Covers use classification, flow rates, pressures, flush volumes, LEED baselines, WaterSense and documented international alternatives. This is not O+M, ID+C or LEED v5 guidance, or an inventory of installed products. Actual applicability depends on the registered adaptation, registration date, applicable edition, addenda and any authorized substitutions or alternative compliance paths."
+  },
+  "why": {
+    "pt": "Equipamentos eficientes reduzem a procura de água e, quando reduzem água quente, podem também diminuir a energia de aquecimento. Contudo, a ficha técnica ou o rótulo de um produto apenas fornece entradas e evidência: o cumprimento LEED depende dos equipamentos abrangidos, dos utilizadores, do cálculo agregado e das restantes condições do pré-requisito. Num centro de dados, a poupança sanitária não representa a poupança de água do arrefecimento dos servidores nem demonstra, por si só, desempenho hídrico do edifício inteiro.",
+    "en": "Efficient fixtures reduce water demand and, where hot-water use decreases, may also reduce water-heating energy. However, a product datasheet or label only supplies inputs and evidence: LEED compliance depends on covered fixtures, users, aggregate calculations and the other prerequisite conditions. In a data center, plumbing-fixture savings do not represent server-cooling water savings or independently demonstrate whole-building water performance."
+  },
+  "checks": [
+    {
+      "id": "version-and-addenda",
+      "title": {
+        "pt": "Fixar a versão, a adaptação e as correções aplicáveis",
+        "en": "Establish the version, adaptation and applicable corrections"
+      },
+      "detail": {
+        "pt": "Registar LEED BD+C: Data Centers v4 ou v4.1, data de registo e edição dos formulários e calculador. Os requisitos e addenda anteriores ao registo vinculam o projeto; alterações posteriores podem ser adotadas de acordo com as regras USGBC, sem misturar seletivamente cláusulas. Nas substituições v4.1, projetos registados em ou após 21-04-2023 seguem a edição vigente no registo ou uma edição posterior; projetos anteriores podem escolher uma edição v4.1, identificando-a. Confirmar primeiro que a substituição específica, incluindo qualquer pré-requisito relacionado, está autorizada. A correção v4.1 100002463 de 09-11-2020 afeta a pressão; a correção v4 100002536 de 09-04-2021 elimina a referência a restritores de duche na obrigação específica de rotulagem de acessórios. Normas locais mais recentes continuam a poder ser legalmente obrigatórias, mas não reescrevem automaticamente o baseline de um registo LEED histórico. Fontes S1, S2, S6, S9 e S10.",
+        "en": "Record LEED BD+C: Data Centers v4 or v4.1, registration date and the edition of forms and calculator. Requirements and addenda predating registration govern the project; later changes may be adopted under USGBC rules without selectively combining clauses. For v4.1 substitutions, projects registered on or after 21 April 2023 use the edition effective at registration or a later edition; earlier projects may select a v4.1 edition and identify it. First confirm that the specific substitution, including any related prerequisite, is authorized. Correction 100002463 dated 9 November 2020 affects v4.1 pressure treatment; v4 correction 100002536 dated 9 April 2021 removes shower restrictors from the specific accessory-labeling sentence. Newer local standards may still be legally mandatory, but do not automatically rewrite the baseline of a historical LEED registration. Sources S1, S2, S6, S9 and S10."
+      },
+      "documents": [
+        "Comprovativo de registo e adaptação / Registration and adaptation record",
+        "Lista de addenda e edição adotada / Applicable addenda and adopted edition",
+        "Confirmação de substituição ou CIR, se aplicável / Substitution confirmation or CIR, if applicable"
+      ]
+    },
+    {
+      "id": "fixture-use-and-boundary",
+      "title": {
+        "pt": "Classificar os pontos de utilização e o âmbito",
+        "en": "Classify fixture uses and the calculation boundary"
+      },
+      "detail": {
+        "pt": "Classificar cada ponto como sanita, urinol, torneira de lavatório pública ou privada, torneira de cozinha ou duche. Os lavatórios comuns de trabalhadores de um centro de dados são normalmente públicos para LEED, mesmo com controlo de acesso; privado refere-se sobretudo a habitação e alojamento, não à propriedade privada do edifício. Copas e zonas de refeições de pessoal podem ter torneiras de cozinha. Pias de limpeza e pontos exclusivamente de enchimento ou de processo têm tratamento distinto: justificar exclusões pela função, não apenas pelo nome. Para o pré-requisito, incluir os equipamentos abrangidos pelo âmbito e limite do projeto; para o crédito, incluir também os equipamentos necessários aos ocupantes quando situados fora desse limite. Não transportar automaticamente as exceções de Core and Shell para Data Centers. Fontes S1–S5.",
+        "en": "Classify each point as a toilet, urinal, public or private lavatory faucet, kitchen faucet or shower. Shared employee lavatories in a data center are normally public for LEED, even with access control; private primarily refers to residential and lodging uses, not private ownership of the building. Staff pantries and break rooms may contain kitchen faucets. Janitor sinks and fixtures used exclusively for filling or process tasks receive different treatment: justify exclusions by function, not merely by their name. For the prerequisite, include applicable fixtures within the project scope and boundary; for the credit, also include fixtures needed by occupants when located outside that boundary. Do not automatically transfer Core and Shell exceptions to Data Centers. Sources S1–S5."
+      },
+      "documents": [
+        "Plantas com limite LEED e identificação dos pontos / Plans showing the LEED boundary and fixture locations",
+        "Mapa de equipamentos por função e utilizadores servidos / Fixture schedule by function and users served",
+        "Justificação de exclusões e equipamentos exteriores ao limite / Exclusion rationale and fixtures outside the boundary"
+      ]
+    },
+    {
+      "id": "baseline-rates-and-units",
+      "title": {
+        "pt": "Usar os baselines LEED, não os máximos comerciais",
+        "en": "Use LEED baselines, not product marketing maxima"
+      },
+      "detail": {
+        "pt": "Em v4 e v4.1, os valores SI publicados para comparação são 6 L/descarga nas sanitas, 3,8 L/descarga nos urinóis, 1,9 L/min a 415 kPa nos lavatórios públicos, 8,3 L/min a 415 kPa nos privados e nas torneiras de cozinha abrangidas, e 9,5 L/min a 550 kPa por espaço de duche. Os correspondentes valores IP são 1,6 e 1,0 gpf; 0,5 e 2,2 gpm a 60 psi; e 2,5 gpm a 80 psi. São referências de cálculo, não uma especificação suficiente para adquirir equipamentos conformes. Escolher um sistema de unidades e usar os valores e arredondamentos do calculador aplicável, sem alternar entre conversões próprias e valores SI publicados para favorecer a poupança. Identificar claramente L/min, L/descarga e L/ciclo. Fontes S1 e S2.",
+        "en": "In v4 and v4.1, the published SI comparison values are 6 L/flush for toilets, 3.8 L/flush for urinals, 1.9 L/min at 415 kPa for public lavatories, 8.3 L/min at 415 kPa for private lavatories and covered kitchen faucets, and 9.5 L/min at 550 kPa per shower stall. Corresponding IP values are 1.6 and 1.0 gpf; 0.5 and 2.2 gpm at 60 psi; and 2.5 gpm at 80 psi. These are calculation references, not sufficient specifications for purchasing compliant products. Select one unit system and follow the applicable calculator's values and rounding, without switching between independent conversions and published SI values to improve savings. Clearly distinguish L/min, L/flush and L/cycle. Sources S1 and S2."
+      },
+      "documents": [
+        "Tabela de baseline da edição adotada / Baseline table from the adopted edition",
+        "Fichas técnicas com unidades e condições de ensaio / Datasheets with units and test conditions",
+        "Calculador com sistema de unidades identificado / Calculator with identified unit system"
+      ]
+    },
+    {
+      "id": "pressure-evidence",
+      "title": {
+        "pt": "Vincular cada caudal à pressão e ao método de ensaio",
+        "en": "Tie each flow rate to its pressure and test method"
+      },
+      "detail": {
+        "pt": "Exigir caudal declarado e pressão dinâmica de ensaio, não apenas a pressão estática da rede. Uma ficha a 3 bar não prova diretamente um caudal a 415 ou 550 kPa. Em v4, a orientação internacional admite arejadores compensadores de pressão; não assumir a flexibilidade v4.1 sem percurso autorizado. Em v4.1 com a correção 100002463, a pressão padrão local pode ser usada no caso de projeto. O guia GBCI de fevereiro de 2021 esclarece que, se não houver documentação do fabricante à pressão LEED, pode usar-se a pressão padrão local no caso de projeto mantendo os caudais padrão LEED no baseline. Documentar a pressão padrão local e a indisponibilidade dos dados; não reduzir arbitrariamente o baseline. Para WaterSense, o ensaio de torneiras privadas v1.0 usa ASME A112.18.1/CSA B125.1 e verifica máximo de 5,7 L/min a 60 psi e mínimo de 3,0 L/min a 20 psi; os chuveiros v1.1 são verificados a 20, 45 e 80 psi, incluindo desempenho. Registar a edição normativa indicada no relatório, pois estas especificações incorporam referências atualizáveis. Fontes S2, S5, S9, S11, S12 e S18.",
+        "en": "Require the declared flow rate and flowing test pressure, not just static network pressure. A datasheet at 3 bar does not directly establish flow at 415 or 550 kPa. In v4, international guidance permits pressure-compensating aerators; do not assume v4.1 flexibility without an authorized route. In v4.1 with correction 100002463, local standard pressure may be used in the design case. The February 2021 GBCI guide explains that, where manufacturer documentation at LEED pressure is unavailable, local standard pressure may be used in the design case while retaining standard LEED baseline flow rates. Document the local standard pressure and missing data; do not arbitrarily reduce the baseline. WaterSense private-faucet v1.0 testing uses ASME A112.18.1/CSA B125.1 and checks a maximum of 5.7 L/min at 60 psi and a minimum of 3.0 L/min at 20 psi; showerhead v1.1 testing checks 20, 45 and 80 psi, including performance. Record the standard edition identified in the test report because these specifications incorporate updating references. Sources S2, S5, S9, S11, S12 and S18."
+      },
+      "documents": [
+        "Relatório de ensaio caudal–pressão e norma utilizada / Flow–pressure test report and referenced standard",
+        "Declaração da pressão padrão local / Local standard supply-pressure evidence",
+        "Justificação do percurso de pressão e ficha do regulador / Pressure-path rationale and regulator datasheet"
+      ]
+    },
+    {
+      "id": "watersense-product-evidence",
+      "title": {
+        "pt": "Verificar WaterSense no modelo e conjunto efetivos",
+        "en": "Verify WaterSense for the actual model and assembly"
+      },
+      "detail": {
+        "pt": "Os novos produtos elegíveis das categorias sanitas, urinóis com água, torneiras privadas e cabeças de duche têm de cumprir a obrigação WaterSense ou o percurso internacional aplicável. Confirmar fabricante, referência exata, certificado e listagem EPA; uma declaração genérica de baixo consumo ou parceria da marca com WaterSense não basta. Torneiras públicas e de cozinha não recebem atualmente este rótulo. Nas torneiras privadas, verificar também o arejador ou regulador efetivamente previsto. Nas sanitas de autoclismo, a certificação cobre a combinação específica de bacia e depósito; nos conjuntos com fluxómetro e nos urinóis, confirmar componentes certificados e volumes compatíveis. A antiga lista do guia v4 que exclui sanitas sem depósito não deve ser usada sem verificar a edição e elegibilidade: a EPA publicou a especificação de sanitas com fluxómetro v1.0 em 2015. Fontes S1, S2, S5, S10, S13–S16.",
+        "en": "New eligible products in the toilet, water-using urinal, private-faucet and showerhead categories must meet the WaterSense labeling requirement or the applicable international route. Confirm the manufacturer, exact model, certificate and EPA listing; a generic low-consumption claim or a brand's WaterSense partnership is insufficient. Public lavatory and kitchen faucets do not currently receive this label. For private faucets, also verify the actual specified aerator or regulator. Tank-type toilet certification covers the specific bowl-and-tank combination; for flushometer toilets and urinals, verify certified components and compatible flush volumes. Do not use the older v4 guide's tankless-toilet exclusion without checking the edition and eligibility: EPA issued its flushometer-valve toilet v1.0 specification in 2015. Sources S1, S2, S5, S10 and S13–S16."
+      },
+      "documents": [
+        "Certificado e listagem WaterSense do modelo / Model-specific WaterSense certificate and listing",
+        "Referências da bacia, depósito ou fluxómetro e acessórios / Bowl, tank or flushometer and accessory model references",
+        "Ficha técnica da combinação certificada / Certified assembly datasheet"
+      ]
+    },
+    {
+      "id": "regional-alternatives",
+      "title": {
+        "pt": "Documentar alternativas regionais sem presumir equivalência",
+        "en": "Document regional alternatives without assuming equivalence"
+      },
+      "detail": {
+        "pt": "Consultar a lista USGBC de International Water Labeling Programs para a região e edição aplicáveis. O documento acessível identifica WELS com 4 de 6 estrelas na Austrália e WaterSense no Canadá como substitutos designados; apresenta European Water Label e WELL para a UE como rótulos recomendados, não obrigatórios. Para países sem programa listado, remete para os máximos prescritivos do guia: sanitas 4,8 L/descarga, urinóis 1,9 L/descarga, lavatórios públicos 1,5 L/min, privados 5,7 L/min, cozinha 6,7 L/min e duches 7,6 L/min, usando as condições de pressão aplicáveis. Em Portugal, ANQIP, European Water Label ou outra classificação pode apoiar a evidência técnica, mas não declarar equivalência automática WaterSense apenas por existir o rótulo. Conservar caudais, volumes, condições de ensaio e fundamento do percurso regional; uma norma EN de produto ou marcação CE não demonstra isoladamente a equivalência LEED. Se o percurso proposto não estiver publicado, solicitar decisão específica antes de prometer aceitação. Fontes S5, S6, S7 e S8.",
+        "en": "Consult USGBC's International Water Labeling Programs list for the applicable region and edition. The accessible document identifies WELS with 4 out of 6 stars in Australia and WaterSense in Canada as designated substitutes; it presents European Water Label and WELL in the EU as recommended, nonmandatory labels. For countries without a listed program, it refers to the guide's prescriptive maxima: toilets 4.8 L/flush, urinals 1.9 L/flush, public lavatories 1.5 L/min, private lavatories 5.7 L/min, kitchen faucets 6.7 L/min and showers 7.6 L/min, using applicable pressure conditions. In Portugal, ANQIP, European Water Label or another rating may support technical evidence, but do not claim automatic WaterSense equivalence merely because a label exists. Retain flow rates, flush volumes, test conditions and the regional-path basis; an EN product standard or CE marking does not independently establish LEED equivalence. If the proposed route is unpublished, seek a project-specific ruling before promising acceptance. Sources S5–S8."
+      },
+      "documents": [
+        "Documento USGBC da alternativa regional adotada / USGBC document for the adopted regional alternative",
+        "Certificado regional com categoria e referência / Regional certificate identifying category and model",
+        "Demonstração dos máximos e condições de ensaio / Maximum-rate and test-condition evidence",
+        "CIR ou decisão GBCI quando necessário / CIR or GBCI ruling where necessary"
+      ]
+    },
+    {
+      "id": "flush-cycles-and-multiple-outlets",
+      "title": {
+        "pt": "Tratar corretamente dupla descarga, ciclos e saídas simultâneas",
+        "en": "Handle dual flushes, cycles and simultaneous outlets correctly"
+      },
+      "detail": {
+        "pt": "No cálculo LEED v4, a descarga média de uma sanita de dupla descarga usa uma descarga completa e duas reduzidas: V médio = (V completa + 2 × V reduzida) / 3. Não usar apenas a menor descarga e não confundir esta média de cálculo com os critérios de certificação de cada categoria. A EPA mantém a especificação de sanitas de autoclismo v1.2 em vigor; a entrada em vigor da v2.0 foi suspensa. Para sanitas com fluxómetro, a especificação v1.0 estabelece 3,8–4,8 L por descarga nominal em cada modo, não apenas na média. Torneiras temporizadas declaradas em L/ciclo requerem a duração certificada para obter L/min = L/ciclo × 60 / segundos do ciclo; um sensor não justifica automaticamente reduzir a duração padrão LEED. Nos duches, o baseline é por espaço de duche: contabilizar as saídas que possam funcionar simultaneamente, e provar eventuais interbloqueios. A especificação WaterSense v1.1 trata também modos combinados e painéis, não apenas cada cabeça isoladamente. Fontes S5, S12–S14 e S17.",
+        "en": "In the LEED v4 calculation, a dual-flush toilet's average uses one full flush and two reduced flushes: average V = (full V + 2 × reduced V) / 3. Do not use only the smaller flush or confuse this calculation average with category-specific certification criteria. EPA keeps tank-type toilet specification v1.2 in effect; the effective date of v2.0 has been paused. For flushometer toilets, specification v1.0 requires 3.8–4.8 L per rated flush in each mode, not merely as an average. Metering faucets rated in L/cycle require the certified cycle duration to derive L/min = L/cycle × 60 / cycle seconds; a sensor does not automatically justify shortening LEED's default use duration. For showers, the baseline is per stall: account for outlets capable of simultaneous operation and demonstrate any interlocks. WaterSense v1.1 also addresses combination modes and shower panels, not just each individual head. Sources S5, S12–S14 and S17."
+      },
+      "documents": [
+        "Volumes completo e reduzido e mecanismo instalado / Full and reduced flush volumes and installed mechanism",
+        "Volume e duração do ciclo temporizado / Metered cycle volume and duration",
+        "Esquema de saídas e interbloqueios de duche / Shower-outlet and interlock diagram"
+      ]
+    },
+    {
+      "id": "occupancy-and-calculation",
+      "title": {
+        "pt": "Calcular poupanças ponderadas pela utilização",
+        "en": "Calculate usage-weighted savings"
+      },
+      "detail": {
+        "pt": "Utilizar o calculador oficial correspondente à versão adotada. A metodologia combina consumo por utilização ou caudal, duração, número de utilizadores e frequência de utilização; não é uma média simples da redução de cada produto nem uma ponderação automática pela quantidade de aparelhos. Num centro de dados, documentar trabalhadores por turnos como equivalentes a tempo inteiro, visitantes e acessos a diferentes grupos de equipamentos, mantendo a ocupação coerente com os restantes créditos. Usar os pressupostos padrão de frequência, duração, proporção de utilizadores e dias de operação, justificando qualquer desvio. A ocupação, duração e frequência devem permanecer iguais no baseline e no caso de projeto. Em v4.1, o guia acrescenta orientação para instalações de género neutro ou acessíveis sem urinóis: documentar a percentagem de utilizadores com acesso efetivo a urinóis, em vez de assumir que todos os utilizam. Conservar consumo anual baseline, consumo anual de projeto e redução = (baseline − projeto) / baseline × 100. Fontes S5 e S18.",
+        "en": "Use the official calculator corresponding to the adopted version. The method combines flush consumption or flow rate, duration, user count and frequency; it is neither a simple average of individual product reductions nor automatically weighted by fixture counts. In a data center, document shift staff as full-time equivalents, visitors and access to different fixture groups, maintaining occupancy consistency across credits. Use default frequency, duration, user proportions and operating days, supporting any deviations. Occupancy, duration and frequency must remain identical in the baseline and design cases. In v4.1, the guide adds guidance for gender-neutral or accessible restrooms without urinals: document users' actual access to urinals instead of assuming universal use. Retain annual baseline consumption, annual design consumption and reduction = (baseline − design) / baseline × 100. Sources S5 and S18."
+      },
+      "documents": [
+        "Calculador oficial preenchido e versão / Completed official calculator and version",
+        "Mapa de ocupação média, turnos e visitantes / Average occupancy, shifts and visitors schedule",
+        "Distribuição de utilização por grupo de equipamentos / Use distribution by fixture group",
+        "Justificação de desvios aos pressupostos padrão / Rationale for departures from defaults"
+      ]
+    },
+    {
+      "id": "prerequisite-versus-credit",
+      "title": {
+        "pt": "Separar pré-requisito, crédito e água alternativa",
+        "en": "Separate the prerequisite, credit and alternative water"
+      },
+      "detail": {
+        "pt": "O pré-requisito exige redução agregada mínima de 20% por eficiência dos equipamentos e cumprimento independente das condições de rotulagem e dos requisitos aplicáveis a aparelhos e processos. O guia oferece uma via prescritiva apenas para o pré-requisito, mediante cumprimento de todos os máximos pertinentes; para pontos, é necessário o cálculo baseado na utilização. No crédito BD+C Data Centers v4/v4.1, as reduções de 25%, 30%, 35%, 40%, 45% e 50% correspondem potencialmente a 1, 2, 3, 4, 5 e 6 pontos, sujeitos à revisão do projeto. Água da chuva, água cinzenta ou outra fonte alternativa pode contribuir acima do pré-requisito no crédito, mas não substituir os 20% de eficiência exigidos no pré-requisito. Documentar disponibilidade e distribuição sem dupla contagem com outros usos. Os pontos adicionais de aparelhos e processos reservados a Schools, Retail, Hospitality e Healthcare não se aplicam automaticamente a Data Centers. Estas correspondências não afirmam que este projeto recebeu pontos. Fontes S1–S5.",
+        "en": "The prerequisite requires at least 20% aggregate reduction through fixture efficiency, with independent compliance with labeling conditions and applicable appliance and process requirements. The guide offers a prescriptive route for the prerequisite only, requiring all relevant maxima to be met; credit points require the usage-based calculation. For BD+C Data Centers v4/v4.1, reductions of 25%, 30%, 35%, 40%, 45% and 50% potentially correspond to 1, 2, 3, 4, 5 and 6 points, subject to project review. Rainwater, graywater or other alternative sources may contribute beyond the prerequisite in the credit, but cannot replace its required 20% fixture-efficiency reduction. Document available supply and allocation without double counting other uses. Additional appliance and process points reserved for Schools, Retail, Hospitality and Healthcare do not automatically apply to Data Centers. These mappings do not assert that this project has been awarded points. Sources S1–S5."
+      },
+      "documents": [
+        "Demonstração separada do pré-requisito e do crédito / Separate prerequisite and credit compliance evidence",
+        "Balanço de água alternativa e distribuição por uso / Alternative-water balance and allocation by end use",
+        "Formulário LEED e estado de revisão real / LEED form and actual review status"
+      ]
+    },
+    {
+      "id": "installed-evidence-and-process-separation",
+      "title": {
+        "pt": "Confirmar o conjunto instalado e não omitir os processos",
+        "en": "Verify the installed assembly and do not omit process requirements"
+      },
+      "detail": {
+        "pt": "Conciliar fichas técnicas, projeto, aprovações e evidência final da instalação, distinguindo explicitamente equipamento proposto, aprovado e efetivamente instalado. Registar referência do arejador, cabeça de duche, bacia, depósito ou válvula e respetiva configuração; uma troca de acessório pode invalidar o caudal usado. Verificações no local e instruções de manutenção ajudam a preservar os valores de projeto, mas não substituem os ensaios ou certificados exigidos. Num centro de dados, o pré-requisito inclui condições independentes para aparelhos e processos, incluindo a proibição de arrefecimento de passagem única com água potável e condições aplicáveis às torres de arrefecimento. Não incluir o consumo das torres no cálculo de torneiras e descargas, nem concluir cumprimento integral do pré-requisito apenas com esta ficha de equipamentos sanitários. Campos de carbono são dados complementares para análise própria, não requisitos nem reduções de emissões certificadas por este crédito WE. Fontes S1, S2, S5 e S13–S15.",
+        "en": "Reconcile datasheets, design, approvals and final installation evidence, explicitly distinguishing proposed, approved and actually installed equipment. Record the aerator, showerhead, bowl, tank or valve model and configuration; an accessory change can invalidate the calculated flow rate. Field checks and maintenance instructions help preserve design values but do not replace required tests or certificates. In a data center, the prerequisite includes independent appliance and process conditions, including prohibiting once-through cooling with potable water and requirements for applicable cooling towers. Do not include tower consumption in the faucet-and-flush calculation or infer full prerequisite compliance from this plumbing-fixture guide alone. Carbon fields are supplementary inputs for a separate analysis, not requirements or emission reductions certified by this WE credit. Sources S1, S2, S5 and S13–S15."
+      },
+      "documents": [
+        "Mapa final e fichas dos equipamentos efetivamente instalados / Final schedule and actual installed-product datasheets",
+        "Registos de aprovação e de substituição / Approval and substitution records",
+        "Registos de verificação e manutenção / Verification and maintenance records",
+        "Demonstração separada dos requisitos de aparelhos e arrefecimento / Separate appliance and cooling compliance evidence"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "WE Prerequisite — Indoor Water Use Reduction | LEED BD+C: Data Centers v4/v4.1 | obrigatório, sem pontos / required, no points",
+    "WE Credit — Indoor Water Use Reduction | LEED BD+C: Data Centers v4/v4.1 | potencial de 1–6 pontos pelo desempenho agregado, não pelo produto / potential 1–6 points for aggregate performance, not for an individual product"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Classificar um lavatório de pessoal como privado para usar o baseline de 8,3 L/min em vez do público de 1,9 L/min.",
+      "en": "Classifying a staff lavatory as private to use the 8.3 L/min baseline instead of the public 1.9 L/min baseline."
+    },
+    {
+      "pt": "Confundir baseline, máximo prescritivo, limite WaterSense e valor efetivo do produto; cumprem funções diferentes.",
+      "en": "Confusing the baseline, prescriptive maximum, WaterSense limit and actual product rating; they serve different purposes."
+    },
+    {
+      "pt": "Comparar um caudal a pressão não identificada ou a 3 bar diretamente com os valores LEED, sem documentar o percurso de pressão aplicável.",
+      "en": "Comparing an unspecified-pressure or 3-bar flow directly with LEED values without documenting the applicable pressure route."
+    },
+    {
+      "pt": "Prometer WaterSense para torneiras públicas ou de cozinha, ou apresentar um rótulo europeu, CE ou ANQIP como equivalência automaticamente aprovada.",
+      "en": "Promising WaterSense for public lavatory or kitchen faucets, or presenting a European, CE or ANQIP label as automatically approved equivalence."
+    },
+    {
+      "pt": "Usar apenas a descarga reduzida, ignorar saídas de duche simultâneas ou contar o sensor como redução automática da duração LEED.",
+      "en": "Using only the reduced flush, ignoring simultaneous shower outlets or treating a sensor as an automatic reduction in LEED use duration."
+    },
+    {
+      "pt": "Tratar o rascunho EPA v2.0 de torneiras privadas de 2024, que propõe 1,2 gpm e está suspenso, como limite final vigente; ou aplicar automaticamente a v2.0 de sanitas de autoclismo cuja entrada em vigor está suspensa. Fontes S16 e S17.",
+      "en": "Treating EPA's paused 2024 private-faucet v2.0 draft proposing 1.2 gpm as an effective final limit, or automatically applying tank-type toilet v2.0 while its effective date is paused. Sources S16 and S17."
+    },
+    {
+      "pt": "Usar água não potável para compensar o mínimo de eficiência do pré-requisito ou confundir poupança sanitária com poupança global do centro de dados.",
+      "en": "Using nonpotable water to offset the prerequisite's minimum fixture efficiency or confusing plumbing savings with whole-data-center savings."
+    },
+    {
+      "pt": "Inventar quantidades instaladas, resultados do calculador ou pontos atribuídos a partir de um catálogo ou de uma seleção preliminar.",
+      "en": "Inventing installed quantities, calculator results or awarded points from a catalogue or preliminary selection."
+    }
+  ],
+  "carbonFields": [
+    "product_model_and_materials / modelo e materiais do produto",
+    "verified_installed_quantity_and_status / quantidade instalada verificada e estado",
+    "EPD_reference_declared_unit_and_lifecycle_modules_if_available / referência DAP, unidade declarada e módulos do ciclo de vida, se disponíveis",
+    "baseline_and_design_water_m3_per_year_with_assumptions / água baseline e de projeto em m3/ano com pressupostos",
+    "hot_water_fraction_and_temperature_rise / fração de água quente e aumento de temperatura",
+    "water_heating_energy_source_efficiency_and_kWh_per_year / fonte e eficiência de aquecimento e energia em kWh/ano",
+    "water_supply_and_wastewater_emission_factors_geography_year_and_source / fatores de emissão de abastecimento e saneamento, geografia, ano e fonte",
+    "energy_emission_factor_year_and_source / fator de emissão energético, ano e fonte",
+    "service_life_replacement_and_maintenance_assumptions / vida útil, substituição e pressupostos de manutenção",
+    "separate_carbon_calculation_boundary_and_uncertainty_not_LEED_WE_points / limite e incerteza do cálculo de carbono separado, não pontos LEED WE"
+  ],
+  "sources": [
+    {
+      "title": "S1 — USGBC: LEED v4 Indoor Water Use Reduction prerequisite, including BD+C Data Centers",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-data-centers-new-construction-warehouse-and-distribution"
+    },
+    {
+      "title": "S2 — USGBC: LEED v4.1 Indoor Water Use Reduction prerequisite, including BD+C Data Centers",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-data-centers-new-construction-warehouse-and-distribution-0"
+    },
+    {
+      "title": "S3 — USGBC: LEED v4 Indoor Water Use Reduction credit, including BD+C Data Centers",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-data-centers-new-construction-warehouse-and-distribution-cen"
+    },
+    {
+      "title": "S4 — USGBC: LEED v4.1 Indoor Water Use Reduction credit, including BD+C Data Centers",
+      "url": "https://www.usgbc.org/credits/new-construction-data-centers-new-construction-warehouse-and-distribution-centers-new"
+    },
+    {
+      "title": "S5 — USGBC: LEED v4 BD+C reference-guide guidance for Indoor Water Use Reduction prerequisite",
+      "url": "https://www.usgbc.org/node/2751242"
+    },
+    {
+      "title": "S6 — USGBC Help Center: LEED requirements, addenda, interpretations and substitution edition rules",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "S7 — USGBC: International Water Labeling Programs, designated equivalents and nonmandatory labels",
+      "url": "https://www.usgbc.org/sites/default/files/GBC_016%20WaterSense%20Rd3-1.pdf"
+    },
+    {
+      "title": "S8 — USGBC: Table 6, maximum installed flush or flow rates for the prescriptive path",
+      "url": "https://www.usgbc.org/node/2751245"
+    },
+    {
+      "title": "S9 — USGBC addendum 100002463, v4.1 pressure correction, 9 November 2020",
+      "url": "https://www.usgbc.org/leedaddenda/100002463"
+    },
+    {
+      "title": "S10 — USGBC addendum 100002536, v4 private-lavatory accessory correction, 9 April 2021",
+      "url": "https://www.usgbc.org/leedaddenda/100002536"
+    },
+    {
+      "title": "S11 — EPA WaterSense High-Efficiency Lavatory Faucet Specification, version 1.0, 1 October 2007",
+      "url": "https://www.epa.gov/sites/production/files/2017-01/documents/ws-products-spec-faucets.pdf"
+    },
+    {
+      "title": "S12 — EPA WaterSense Specification for Showerheads, version 1.1, 26 July 2018",
+      "url": "https://www.epa.gov/sites/production/files/2018-07/documents/ws-products-specification-showerheads-v1-1.pdf"
+    },
+    {
+      "title": "S13 — EPA WaterSense Specification for Tank-Type Toilets, version 1.2, 2 June 2014",
+      "url": "https://www.epa.gov/sites/production/files/2017-01/documents/ws-products-spec-toilets.pdf"
+    },
+    {
+      "title": "S14 — EPA WaterSense Specification for Flushometer-Valve Water Closets, version 1.0, 17 December 2015",
+      "url": "https://www.epa.gov/sites/production/files/2017-01/documents/ws-products-spec-fv-toilets.pdf"
+    },
+    {
+      "title": "S15 — EPA WaterSense Specification for Flushing Urinals, version 1.0, effective date printed as 14 August 2009",
+      "url": "https://www.epa.gov/sites/production/files/2017-01/documents/ws-products-spec-urinals.pdf"
+    },
+    {
+      "title": "S16 — EPA Bathroom Faucets: eligible uses, final specification and paused draft version 2.0, updated June 2026",
+      "url": "https://www.epa.gov/watersense/bathroom-faucets"
+    },
+    {
+      "title": "S17 — EPA Residential Toilets: version 1.2 remains effective; version 2.0 effective date paused, updated May 2026",
+      "url": "https://www.epa.gov/watersense/residential-toilets"
+    },
+    {
+      "title": "S18 — USGBC LEED v4.1 BD+C Guide, February 2021, hosted by GBCI; Indoor Water Use Reduction international pressure guidance and occupancy",
+      "url": "https://certificationwiki.gbci.org/images/9/9b/LEED_v4.1_BD_C_Guide_February_2021.pdf"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

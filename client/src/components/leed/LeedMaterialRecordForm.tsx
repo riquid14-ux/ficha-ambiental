@@ -1,0 +1,91 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { leedMaterialMetadataSchema, readLeedMaterialMetadata } from "@shared/leed-material-record";
+import type { LeedMaterialTemplate } from "@shared/leed-material-library";
+import { materialCreditIds, safeHttps, templateLabel, workbenchAreas, workbenchText as text, type WorkbenchLanguage } from "./leed-material-workbench-text";
+
+type RecordStatus = "installed" | "proposed" | "to_verify";
+type Draft = { buildingArea: string; elementName: string; materialFamily: string; productName: string; manufacturer: string; supplier: string; recordStatus: RecordStatus; quantity: string; quantityUnit: string; sourceSystem: string; sourceReferenceUrl: string; creditIds: number[] };
+const metadataSections = [
+  { title: "traceability", help: "statusHelp", keys: ["installationDate", "location", "batchReference", "productGrade"] },
+  { title: "carbon", help: "carbonHelp", keys: ["epdNumber", "epdValidUntil", "declaredUnit", "gwpA1A3", "gwpIndicator", "epdSourceUrl", "serviceLifeYears", "verificationNote"] },
+  { title: "voc", help: "vocHelp", keys: ["vocContentGL", "vocCategory", "vocStandard", "emissionsTestReference"] },
+] as const;
+type MetadataKey = typeof metadataSections[number]["keys"][number];
+const metadataFields: MetadataKey[] = metadataSections.flatMap(section => [...section.keys]);
+export function WorkbenchField({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="lmw-field"><span>{label}</span>{children}</label>;
+}
+export function LeedMaterialRecordForm({ certificationId, activeArea, material, seed, credits, language, onClose, onSaved }: {
+  certificationId: number; activeArea: string; material?: any; seed?: LeedMaterialTemplate | null; credits: any[]; language: WorkbenchLanguage; onClose: () => void; onSaved: (id: number) => void;
+}) {
+  const t = (key: keyof typeof text) => text[key][language];
+  const baseMetadata = readLeedMaterialMetadata(material?.metadataJson) ?? material?.metadata ?? {};
+  const [draft, setDraft] = useState<Draft>(() => ({
+    buildingArea: material?.buildingArea ?? seed?.area ?? (activeArea === "all" ? "estrutura" : activeArea),
+    elementName: material?.elementName ?? (seed ? templateLabel(seed, language) : ""),
+    materialFamily: material?.materialFamily ?? (language === "en" ? seed?.materialFamilyEn ?? seed?.materialFamily : seed?.materialFamily) ?? "", productName: material?.productName ?? "",
+    manufacturer: material?.manufacturer ?? "", supplier: material?.supplier ?? "", recordStatus: material?.recordStatus ?? "to_verify",
+    quantity: String(material?.quantity ?? ""), quantityUnit: material?.quantityUnit ?? "", sourceSystem: material?.sourceSystem ?? "",
+    sourceReferenceUrl: material?.sourceReferenceUrl ?? "", creditIds: material ? materialCreditIds(material) : [],
+  }));
+  const [metadata, setMetadata] = useState<Record<MetadataKey, string>>(() => Object.fromEntries(metadataFields.map(key => [key, String(baseMetadata[key] ?? "")])) as Record<MetadataKey, string>);
+  const [validation, setValidation] = useState("");
+  const utils = trpc.useUtils();
+  const completed = (id: number) => { toast.success(t("saved")); void utils.leed.workspace.invalidate(); void utils.leed.materialHistory.invalidate({ materialId: id }); onSaved(id); };
+  const create = trpc.leed.createMaterial.useMutation({ onSuccess: result => completed(result.id), onError: error => setValidation(error.message) });
+  const update = trpc.leed.updateMaterial.useMutation({ onSuccess: () => completed(material.id), onError: error => setValidation(error.message) });
+  const pending = create.isPending || update.isPending;
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft(current => ({ ...current, [key]: value }));
+  const inputFields: { key: Exclude<keyof Draft, "recordStatus" | "creditIds" | "buildingArea">; max: number; type?: string }[] = [
+    { key: "elementName", max: 255 }, { key: "materialFamily", max: 255 }, { key: "productName", max: 500 },
+    { key: "manufacturer", max: 255 }, { key: "supplier", max: 255 }, { key: "quantity", max: 100 }, { key: "quantityUnit", max: 40 },
+    { key: "sourceSystem", max: 80 }, { key: "sourceReferenceUrl", max: 2000, type: "url" },
+  ];
+  function submit(event: FormEvent) {
+    event.preventDefault(); setValidation("");
+    if (draft.sourceReferenceUrl.trim() && !safeHttps(draft.sourceReferenceUrl)) { setValidation(t("invalidUrl")); return; }
+    const fields = { ...draft, elementName: draft.elementName.trim(), sourceReferenceUrl: draft.sourceReferenceUrl.trim() || null };
+    if (!material) { create.mutate({ ...fields, sourceReferenceUrl: fields.sourceReferenceUrl || undefined, certificationId }); return; }
+    const raw: Record<string, unknown> = { ...baseMetadata };
+    metadataFields.forEach(key => {
+      delete raw[key]; const value = metadata[key].trim();
+      if (value) raw[key] = ["gwpA1A3", "serviceLifeYears", "vocContentGL"].includes(key) ? Number(value) : value;
+    });
+    const hasFactor = metadata.gwpA1A3.trim() !== "";
+    if (hasFactor && (!safeHttps(metadata.epdSourceUrl) || !metadata.verificationNote.trim() || !metadata.declaredUnit.trim())) { setValidation(t("invalidCarbon")); return; }
+    const parsed = leedMaterialMetadataSchema.safeParse(raw);
+    if (!parsed.success) { setValidation(t("invalidMetadata")); return; }
+    update.mutate({ ...fields, materialId: material.id, metadata: parsed.data });
+  }
+  return <Dialog open onOpenChange={open => { if (!open && !pending) onClose(); }}><DialogContent className="lmw-form-dialog max-h-[90vh] overflow-y-auto sm:max-w-3xl" showCloseButton={false}><DialogHeader>
+    <DialogTitle>{t(material ? "edit" : "new")}</DialogTitle><DialogDescription>{t(material ? "editHelp" : "newHelp")}</DialogDescription>
+  </DialogHeader><form onSubmit={submit} className="lmw space-y-5">
+    <div className="lmw-form-grid"><WorkbenchField label={t("area")}><select value={draft.buildingArea} onChange={event => set("buildingArea", event.target.value)}>
+      {!workbenchAreas[draft.buildingArea] && <option value={draft.buildingArea}>{draft.buildingArea}</option>}
+      {Object.entries(workbenchAreas).map(([id, label]) => <option key={id} value={id}>{label[language]}</option>)}
+    </select></WorkbenchField><WorkbenchField label={t("recordStatus")}><select value={draft.recordStatus} onChange={event => set("recordStatus", event.target.value as RecordStatus)}>
+      {(["to_verify", "proposed", "installed"] as const).map(status => <option key={status} value={status}>{t(status)}</option>)}
+    </select></WorkbenchField>{inputFields.map(field => <WorkbenchField key={field.key} label={t(field.key)}><Input value={draft[field.key]} type={field.type ?? "text"} maxLength={field.max}
+      required={field.key === "elementName"} minLength={field.key === "elementName" ? 2 : undefined} onChange={event => set(field.key, event.target.value)} /></WorkbenchField>)}</div>
+    <p className="lmw-muted">{t("statusHelp")}</p>
+    <fieldset className="lmw-credit-options"><legend>{t("creditLinks")}</legend>{!credits.length ? <p className="lmw-muted">{t("noCredits")}</p> : credits.map(credit => <label key={credit.id}>
+      <input type="checkbox" checked={draft.creditIds.includes(credit.id)} disabled={!draft.creditIds.includes(credit.id) && draft.creditIds.length >= 20}
+        onChange={event => set("creditIds", event.target.checked ? [...draft.creditIds, credit.id] : draft.creditIds.filter(id => id !== credit.id))} />
+      <span>{credit.itemCode} {credit.title}</span>
+    </label>)}</fieldset>
+    {material && metadataSections.map(section => <section key={section.title} className="lmw-panel"><h3>{t(section.title)}</h3><p className="lmw-muted">{t(section.help)}</p><div className="lmw-form-grid">
+      {section.keys.map(key => <WorkbenchField key={key} label={t(key)}>{key === "verificationNote" ? <Textarea value={metadata[key]} maxLength={4000} onChange={event => setMetadata(current => ({ ...current, [key]: event.target.value }))} /> :
+        <Input type={key === "installationDate" || key === "epdValidUntil" ? "date" : ["gwpA1A3", "serviceLifeYears", "vocContentGL"].includes(key) ? "number" : key === "epdSourceUrl" ? "url" : "text"}
+          step={["gwpA1A3", "serviceLifeYears", "vocContentGL"].includes(key) ? "any" : undefined} min={key === "gwpA1A3" ? -1e12 : key === "vocContentGL" ? 0 : key === "serviceLifeYears" ? 0.001 : undefined}
+          max={key === "gwpA1A3" ? 1e12 : key === "serviceLifeYears" ? 1000 : undefined} maxLength={key === "epdSourceUrl" ? 2000 : key === "declaredUnit" ? 100 : key === "emissionsTestReference" ? 1000 : 255}
+          value={metadata[key]} onChange={event => setMetadata(current => ({ ...current, [key]: event.target.value }))} />}</WorkbenchField>)}
+    </div></section>)}
+    {validation && <p role="alert" className="lmw-warning">{validation}</p>}<div className="lmw-actions"><Button type="button" variant="outline" disabled={pending} onClick={onClose}>{t("cancel")}</Button><Button type="submit" disabled={pending || draft.elementName.trim().length < 2}>{t(pending ? "saving" : "save")}</Button></div>
+  </form></DialogContent></Dialog>;
+}

@@ -1,0 +1,384 @@
+{
+  "id": "hvac",
+  "title": {
+    "pt": "AVAC para Data Centers: refrigerantes, chillers, bombas, torres, ventilação, filtros e commissioning",
+    "en": "Data center HVAC: refrigerants, chillers, pumps, towers, ventilation, filters and commissioning"
+  },
+  "scope": {
+    "pt": "Orientação prática para LEED BD+C: Data Centers v4 e v4.1, limitada ao âmbito de construção nova ou grande renovação e às opções e adendas aplicáveis ao registo. Abrange energia e atmosfera (EA), qualidade ambiental interior (EQ) e as interfaces com eficiência hídrica (WE). Os exemplos de requisitos distinguem v4 histórico, atualização energética v4 de 2024 e texto v4.1 consultado em 04-11-2026. Não constitui inventário instalado, cálculo do projeto, parecer vinculativo de GBCI ou atribuição de pontos; também não aplica automaticamente LEED v5, O+M ou normas e legislação mais recentes a um registo histórico.",
+    "en": "Practical guidance for LEED BD+C: Data Centers v4 and v4.1, limited to new construction or major renovation and to the options and addenda applicable to registration. Covers Energy and Atmosphere (EA), Indoor Environmental Quality (EQ) and interfaces with Water Efficiency (WE). Requirement examples distinguish historical v4, the 2024 v4 energy update and v4.1 language reviewed on November 4, 2026. This is not an installed inventory, project calculation, binding GBCI ruling or award of points; it does not automatically apply LEED v5, O+M, or newer standards and regulations to historical registrations."
+  },
+  "why": {
+    "pt": "Num Data Center, o arrefecimento dos equipamentos de tecnologias de informação (IT) e as perdas da distribuição elétrica podem dominar o consumo, apesar da baixa ocupação humana. Um refrigerante de baixo impacto, um chiller eficiente ou um filtro ensaiado fornece evidência de produto, mas o contributo LEED depende do conjunto dos sistemas, das cargas e horários, do modelo de referência, da ventilação dos espaços abrangidos e dos ensaios de funcionamento. Avaliar conjuntamente energia, emissões diretas de refrigerantes, água e segurança evita melhorar um indicador à custa dos restantes. [1] [3] [5] [8]",
+    "en": "In a data center, cooling information technology (IT) equipment and electrical distribution losses can dominate consumption despite low human occupancy. A low-impact refrigerant, efficient chiller or tested filter provides product evidence, but its LEED contribution depends on the combined systems, loads and schedules, baseline model, ventilation of applicable spaces and functional testing. Evaluating energy, direct refrigerant emissions, water and safety together avoids improving one indicator at the expense of others. [1] [3] [5] [8]"
+  },
+  "checks": [
+    {
+      "id": "hvac-version-boundary",
+      "title": {
+        "pt": "Fixar adaptação, data de registo e caminho de conformidade",
+        "en": "Lock the adaptation, registration date and compliance pathway"
+      },
+      "detail": {
+        "pt": "Registar versão, área bruta, espaços IT-ready e capacidade eletromecânica efetivamente entregue, incluindo fases futuras e sistemas partilhados. A seleção Data Centers versus Core and Shell depende do âmbito concluído, não da presença dos servidores; a orientação USGBC considera apropriado BD+C: Data Centers quando pelo menos 60% da área está concluída. O v4 histórico exige, no caminho Data Centers de simulação, 5% de melhoria do custo energético, com pelo menos 2 pontos percentuais provenientes da infraestrutura elétrica e de arrefecimento; a LI 10494 permite 2% para colocation elegível com pelo menos 40% de área bruta dessa utilização. Para registos abrangidos a partir de 01-03-2024, o caminho v4 atualizado apresenta 8% para Data Centers, na métrica de custo, energia primária ou gases com efeito de estufa escolhida. O v4.1 usa ASHRAE 90.1-2016 ou equivalente aprovado e admite os caminhos publicados. Não misturar limiares nem regras de renováveis. Documentar substituições v4.1 e a edição das adendas: registos desde 21-04-2023 usam a versão vigente no registo ou uma posterior; os anteriores podem escolher uma edição v4.1 permitida. [1] [2] [3] [4] [6] [7] [18] [25]",
+        "en": "Record version, gross floor area, IT-ready spaces and mechanical/electrical capacity actually delivered, including future phases and shared systems. Data Centers versus Core and Shell selection depends on completed scope, not whether servers are installed; USGBC guidance considers BD+C: Data Centers appropriate when at least 60% of floor area is complete. Under the historical v4 Data Centers simulation path, energy cost improvement is 5%, with at least 2 percentage points from power and cooling infrastructure; LI 10494 allows 2% for eligible colocation projects with at least 40% gross colocation area. For registrations subject to the update beginning March 1, 2024, the updated v4 path specifies 8% for Data Centers using the selected cost, source energy or greenhouse gas metric. v4.1 uses ASHRAE 90.1-2016 or an approved equivalent and allows its published pathways. Do not mix thresholds or renewable energy rules. Document v4.1 substitutions and addenda editions: registrations from April 21, 2023 use requirements effective at registration or later; earlier registrations may select a permitted v4.1 edition. [1] [2] [3] [4] [6] [7] [18] [25]"
+      },
+      "documents": [
+        "Registo LEED e matriz de créditos, versões, opções e adendas / LEED registration and credit, version, option and addenda matrix",
+        "Plantas de áreas concluídas e incompletas e âmbito MEP por fase / Completed and incomplete area plans and phased MEP scope",
+        "Justificação de colocation e interpretações ou CIR aplicáveis / Colocation justification and applicable interpretations or CIRs"
+      ]
+    },
+    {
+      "id": "hvac-loads-energy-model",
+      "title": {
+        "pt": "Compatibilizar cargas IT, cálculo térmico e modelo energético",
+        "en": "Reconcile IT loads, thermal calculations and the energy model"
+      },
+      "detail": {
+        "pt": "Separar potência IT, perdas UPS e distribuição, iluminação, ocupação e consumos auxiliares, para evitar omissões ou dupla contagem. No v4 histórico Data Centers, documentar os cenários de carga IT máxima estimada e de arranque esperado no commissioning, os modelos de edifício e IT e o PUE proposto. PUE é a razão entre energia total do Data Center e energia IT dentro de fronteiras e período coerentes; não é um limiar LEED universal. Para v4.1 Option 1, calcular PCI e PCIt segundo Appendix G 90.1-2016 e avaliar custo e emissões separadamente para o crédito. Justificar as cargas não regulamentadas e os cálculos excecionais quando aplicáveis. Nos cálculos de projeto, verificar calor sensível e latente, condições exteriores, temperaturas de água e ar, caudais e redundância. Q = ṁ × cp × ΔT é um balanço térmico de engenharia, não a fórmula do crédito: declarar unidades, propriedades do fluido e ponto de medição. Atualizar o modelo com as seleções finais de chillers, bombas, ventiladores, torres e sequências de controlo; potência nominal ou COP isolado não demonstra poupança anual. [3] [5] [7] [19]",
+        "en": "Separate IT power, UPS and distribution losses, lighting, occupancy and auxiliary uses to prevent omissions or double counting. For historical v4 Data Centers, document maximum estimated IT and expected commissioning startup load scenarios, building and IT models, and proposed PUE. PUE is total data center energy divided by IT energy using consistent boundaries and periods; it is not a universal LEED threshold. For v4.1 Option 1, calculate PCI and PCIt under 90.1-2016 Appendix G and evaluate cost and emissions separately for the credit. Justify unregulated loads and exceptional calculations where applicable. For design calculations, verify sensible and latent heat, outdoor conditions, water and air temperatures, flow rates and redundancy. Q = ṁ × cp × ΔT is an engineering heat balance, not the credit formula: state units, fluid properties and measurement location. Update the model with final chiller, pump, fan and tower selections and control sequences; nameplate power or a standalone COP does not demonstrate annual savings. [3] [5] [7] [19]"
+      },
+      "documents": [
+        "Programa IT com cargas de arranque, finais e horários / IT program with startup and ultimate loads and schedules",
+        "Memória de cálculo térmico, hidráulico e aeráulico / Thermal, hydraulic and airflow calculations",
+        "Modelos de referência e proposto, relatórios por uso e calculadoras LEED da edição escolhida / Baseline and proposed models, end-use reports and LEED calculators for the selected edition",
+        "Curvas de desempenho a carga parcial e condições de seleção dos equipamentos / Part-load performance curves and equipment selection conditions"
+      ]
+    },
+    {
+      "id": "hvac-data-center-system-option",
+      "title": {
+        "pt": "Escolher corretamente a otimização de sistemas Data Centers",
+        "en": "Select the data center systems optimization route correctly"
+      },
+      "detail": {
+        "pt": "O v4.1 Optimize Energy Performance dispõe de Option 4 específica: comparar a soma dos componentes mecânico e elétrico de projeto MLC e ELC com o valor máximo global definido por ASHRAE 90.4-2016, secções 6.2, 8.2 e 11. No texto consultado, as melhorias são 10%, 20% e 30%; para colocation, 6%, 12% e 18%. São limiares de uma opção de crédito do projeto, não classes de produto nem um compromisso de pontos. Confirmar a ligação ao caminho prescritivo do pré-requisito e usar os valores tabelados quando o projeto elétrico está incompleto, conforme a opção. A Option 3 genérica exclui edifícios com mais de 2 000 ft² de espaço Data Center; não a apresentar como alternativa geral. A LI 10497 aceita ELC 90.4-2016 em vez da eficiência elétrica da calculadora Data Center, mas restringe a aplicação aos cenários de carga indicados para UPS single-feed e dual-feed; não autoriza substituir todo o modelo energético por 90.4. Avaliar free cooling, contenção de corredores, variação de velocidade e recuperação de calor nas condições reais de carga e clima, incluindo energia de bombas e ventiladores. [5] [6] [17]",
+        "en": "v4.1 Optimize Energy Performance has a dedicated Option 4: compare the sum of design mechanical and electrical components MLC and ELC against the maximum overall value defined by ASHRAE 90.4-2016, Sections 6.2, 8.2 and 11. The reviewed language uses improvements of 10%, 20% and 30%; for colocation, 6%, 12% and 18%. These are thresholds for a project credit option, not product classes or a points commitment. Confirm the link to the prescriptive prerequisite pathway and use tabulated values for an incomplete electrical design as required by the option. Generic Option 3 excludes buildings with more than 2,000 ft² of data center space; do not present it as a general alternative. LI 10497 accepts 90.4-2016 ELC instead of electrical efficiency in the Data Center Calculator but restricts its use to stated load scenarios for single-feed and dual-feed UPS configurations; it does not authorize replacing the entire energy model with 90.4. Evaluate free cooling, aisle containment, variable speed and heat recovery at actual load and climate conditions, including pump and fan energy. [5] [6] [17]"
+      },
+      "documents": [
+        "Declaração do caminho energético escolhido e respetiva elegibilidade / Selected energy pathway and eligibility statement",
+        "Cálculo MLC/ELC com tabelas e edição ASHRAE identificadas / MLC/ELC calculation identifying ASHRAE tables and edition",
+        "Esquemas elétricos e perdas UPS/distribuição sustentadas por ensaios do fabricante / Electrical diagrams and UPS/distribution losses supported by manufacturer testing",
+        "Comparação de estratégias AVAC com energia, água e custo / HVAC strategy comparison covering energy, water and cost"
+      ]
+    },
+    {
+      "id": "hvac-fundamental-refrigerants",
+      "title": {
+        "pt": "Verificar refrigerantes novos, existentes e sistemas partilhados",
+        "en": "Check refrigerants in new, existing and shared systems"
+      },
+      "detail": {
+        "pt": "Solicitar um inventário a preencher pela equipa do projeto: equipamento, circuito, localização, fabricante, modelo, quantidade, refrigerante, carga total real incluindo tubagem de campo e capacidade de arrefecimento certificada. O pré-requisito v4 histórico e o guia v4.1 inicial proíbem CFC em sistemas novos e exigem conversão dos existentes reutilizados, salvo exceções documentadas. O texto v4.1 atual consultado inclui CFC e HCFC; confirmar se essa adenda se aplica ao registo ou foi adotada. Não tratar automaticamente um HCFC como conforme porque um guia antigo apenas menciona CFC, nem aplicar a alteração retroativamente sem verificação. Identificar os equipamentos que servem o projeto, incluindo centrais comuns e sistemas de inquilinos. Exceções para pequenas cargas e planos de eliminação posteriores à conclusão têm condições próprias e não constituem autorização genérica. Recolher declaração e prova de recuperação/destino do refrigerante quando houver substituição. Cumprir legislação de segurança e gases fluorados aplicável de forma independente do percurso LEED. [18] [20] [26] [27]",
+        "en": "Request an inventory to be completed by the project team: equipment, circuit, location, manufacturer, model, quantity, refrigerant, actual total charge including field piping, and certified cooling capacity. Historical v4 and the initial v4.1 guide prohibit CFCs in new systems and require conversion of reused existing systems, subject to documented exceptions. The current reviewed v4.1 language includes both CFCs and HCFCs; confirm whether that addendum applies to registration or was adopted. Do not automatically accept an HCFC because an old guide mentions only CFCs, or apply the change retroactively without checking. Identify equipment serving the project, including shared plants and tenant systems. Small-charge exemptions and phase-out plans extending beyond completion have specific conditions and are not blanket permission. Obtain declarations and evidence of refrigerant recovery and destination when replacing equipment. Comply with applicable safety and fluorinated-gas legislation independently of the LEED route. [18] [20] [26] [27]"
+      },
+      "documents": [
+        "Inventário de refrigerantes do projeto, com estado previsto/instalado/verificado / Project refrigerant inventory identifying planned/installed/verified status",
+        "Fichas técnicas, fichas de dados de segurança e cargas finais dos circuitos / Technical data, safety data sheets and final circuit charges",
+        "Plano de eliminação de CFC/HCFC e comprovativos de recuperação, quando aplicável / CFC/HCFC phase-out plan and recovery records where applicable",
+        "Declaração de âmbito das centrais e dos inquilinos / Shared plant and tenant scope statement"
+      ]
+    },
+    {
+      "id": "hvac-enhanced-refrigerants",
+      "title": {
+        "pt": "Calcular o impacto dos refrigerantes no conjunto do projeto",
+        "en": "Calculate refrigerant impact across the project"
+      },
+      "detail": {
+        "pt": "Para Enhanced Refrigerant Management, distinguir a opção sem refrigerantes ou apenas com ODP zero e GWP inferior a 50 da opção de cálculo. GWP é potencial de aquecimento global e ODP é potencial de destruição do ozono. No cálculo, a carga por capacidade, fuga anual, perdas no fim de vida e vida útil determinam o impacto anualizado; a média é ponderada pela capacidade dos equipamentos abrangidos, não pelo número de chillers. O limite combinado publicado é 13 no sistema SI e 100 no sistema IP, com unidades próprias: nenhum destes números é um limite GWP do fluido. Usar as hipóteses da edição LEED e sustentar desvios dos valores por defeito; não inserir taxas de fuga comerciais ou fatores GWP de outra edição sem justificação. Na Option 2 v4.1 atual, demonstrar segurança ASHRAE 15-2019 ou equivalente aprovado e implementar plano para deteção de fugas, retrofit e fim de vida nos sistemas com mais de 0,5 lb/225 g. A adenda de guia 100002407 relaciona também ASHRAE 34-2019 e responsabilidades, registos e formação. Uma declaração de baixo GWP ou um certificado AHRI/Eurovent apoia o cálculo, mas não demonstra sozinho o crédito. [8] [9]",
+        "en": "For Enhanced Refrigerant Management, distinguish the no-refrigerant or exclusively zero-ODP and below-50-GWP option from the calculation option. GWP is global warming potential and ODP is ozone depletion potential. In the calculation, charge per capacity, annual leakage, end-of-life losses and service life determine annualized impact; the average is weighted by capacity of applicable equipment, not chiller count. The published combined limit is 13 in SI and 100 in IP, with their respective units: neither number is a refrigerant GWP limit. Use assumptions from the selected LEED edition and substantiate departures from defaults; do not insert marketing leakage rates or GWP factors from another edition without justification. Current v4.1 Option 2 requires ASHRAE 15-2019 safety compliance or an approved equivalent and an implemented leak detection, retrofit and end-of-life plan for systems containing more than 0.5 lb/225 g. Guide addendum 100002407 also addresses ASHRAE 34-2019, responsibilities, records and training. A low-GWP declaration or AHRI/Eurovent certification supports the calculation but does not independently demonstrate the credit. [8] [9]"
+      },
+      "documents": [
+        "Calculadora de refrigerantes da versão escolhida e cálculo ponderado por capacidade / Selected-version refrigerant calculator and capacity-weighted calculation",
+        "Fontes e edição dos valores GWP/ODP, vida útil e perdas / Sources and editions for GWP/ODP, service life and losses",
+        "Plano de gestão e declaração de segurança dos sistemas / Management plan and system safety compliance statement",
+        "Capacidades AHRI/Eurovent e carga por circuito, reconciliadas com a instalação / AHRI/Eurovent capacities and circuit charges reconciled with installation"
+      ]
+    },
+    {
+      "id": "hvac-towers-water",
+      "title": {
+        "pt": "Verificar torres, água de reposição e interação energia–água",
+        "en": "Check towers, makeup water and energy–water interactions"
+      },
+      "detail": {
+        "pt": "Confirmar primeiro os requisitos WE de processo: no texto v4 consultado, não usar arrefecimento de passagem única com água potável; torres e condensadores evaporativos exigem contador de reposição, controlo de condutividade, alarme de transbordo e separadores de gotículas com desempenho adequado. Os limites v4 de arraste são 0,002% para contracorrente e 0,005% para fluxo cruzado, referidos ao caudal recirculado, não ao consumo de reposição. Para o crédito v4 Cooling Tower Water Use ou v4.1 Optimize Process Water Use, identificar edição e opção. Na opção de ciclos, analisar cálcio, alcalinidade, sílica, cloretos e condutividade da água e determinar o parâmetro limitante pela razão entre concentração admissível e concentração de reposição. Não assumir seis ciclos para qualquer água. Justificar tratamento, purga, água alternativa e materiais compatíveis. Na opção v4.1 de redução do consumo de arrefecimento, a elegibilidade depende de o sistema de referência Appendix G incluir torre; eliminar uma torre não garante o crédito. Avaliar o consumo elétrico e a rejeição de calor em paralelo e coordenar controlo microbiológico e segurança sanitária, sem apresentar um tratamento comercial como certificação LEED. [10] [20]",
+        "en": "First check WE process requirements: the reviewed v4 language disallows once-through cooling with potable water; towers and evaporative condensers require makeup metering, conductivity control, overflow alarms and suitable drift eliminators. v4 drift limits are 0.002% for counterflow and 0.005% for crossflow, referenced to recirculating flow rather than makeup consumption. For v4 Cooling Tower Water Use or v4.1 Optimize Process Water Use, identify edition and option. Under the cycles option, test makeup calcium, alkalinity, silica, chloride and conductivity, and determine the limiting parameter from allowed concentration divided by makeup concentration. Do not assume six cycles for all water sources. Substantiate treatment, blowdown, alternative water and compatible materials. Eligibility for the v4.1 cooling water reduction option depends on the Appendix G baseline including a tower; eliminating a tower does not guarantee the credit. Assess electrical consumption and heat rejection in parallel and coordinate microbial control and water safety without presenting a commercial treatment as LEED certification. [10] [20]"
+      },
+      "documents": [
+        "Análise da água de reposição e cálculo de ciclos de concentração / Makeup water analysis and cycles-of-concentration calculation",
+        "Balanço anual e mensal de evaporação, purga, arraste e reposição / Annual and monthly evaporation, blowdown, drift and makeup balance",
+        "Fichas das torres, separadores de gotículas, contadores e controlos / Tower, drift eliminator, meter and control data",
+        "Plano de tratamento, manutenção e segurança sanitária / Treatment, maintenance and water safety plan",
+        "Cálculo comparativo água–energia e prova da elegibilidade da referência / Water–energy comparison and baseline eligibility evidence"
+      ]
+    },
+    {
+      "id": "hvac-ventilation-comfort",
+      "title": {
+        "pt": "Dimensionar ventilação humana e distinguir conforto de arrefecimento IT",
+        "en": "Size human ventilation and distinguish comfort from IT cooling"
+      },
+      "detail": {
+        "pt": "Classificar cada sala por utilização, área, ocupação e horário. Não concluir que todo o edifício está dispensado de ar novo por ter poucos ocupantes, nem confundir grande caudal de recirculação para servidores com ventilação exterior. O v4 referencia ASHRAE 62.1-2010; o v4.1 atual referencia 62.1-2016, com as secções e equivalentes mais exigentes indicados no pré-requisito. Apresentar cálculo por zona e sistema, incluindo eficiência de distribuição e ventilação multizona quando aplicável, e verificar localização de tomadas de ar face a descargas de torres e geradores. No v4.1, a monitorização direta aplica-se aos sistemas mecânicos com admissão exterior superior a 1 000 cfm/472 L/s, com precisão de ±10% e alarme para desvio de pelo menos 15%; existe alternativa específica para sistemas de volume constante sem controlo por procura. O v4 tem regras próprias VAV/CAV, não este mesmo gatilho. Para Thermal Comfort Data Centers, avaliar os espaços regularmente ocupados: ASHRAE 55-2010 ou opção ISO/CEN publicada no v4, e 55-2017 no v4.1, com controlos individuais e partilhados exigidos. Condições admissíveis de entrada dos servidores não demonstram conforto humano. [11] [12] [20]",
+        "en": "Classify each room by use, area, occupancy and schedule. Do not exempt the whole building from outdoor air because occupancy is low, or confuse high server recirculation airflow with outdoor ventilation. v4 references ASHRAE 62.1-2010; current v4.1 references 62.1-2016 with the sections and more stringent equivalents stated in the prerequisite. Provide zone and system calculations, including distribution effectiveness and multizone ventilation where applicable, and check intake locations relative to tower and generator discharges. In v4.1, direct monitoring applies to mechanical systems with outdoor intake above 1,000 cfm/472 L/s, with ±10% accuracy and an alarm for deviations of at least 15%; a specific alternative exists for constant-volume systems without demand-controlled ventilation. v4 has its own VAV/CAV rules rather than this same trigger. For Data Centers Thermal Comfort, evaluate regularly occupied spaces: ASHRAE 55-2010 or the published ISO/CEN option in v4, and 55-2017 in v4.1, with required individual and shared controls. Acceptable server inlet conditions do not demonstrate human comfort. [11] [12] [20]"
+      },
+      "documents": [
+        "Matriz de utilização, ocupação e zonas térmicas / Space-use, occupancy and thermal-zone matrix",
+        "Calculadora de ventilação e plantas de distribuição e tomadas de ar / Ventilation calculator and distribution/intake drawings",
+        "Fichas, calibração e testes dos sensores, registos de equilíbrio e alarmes / Sensor data, calibration and tests, balancing records and alarms",
+        "Cálculo de conforto, pressupostos de atividade e vestuário e cobertura dos controlos / Comfort calculation, activity and clothing assumptions and control coverage"
+      ]
+    },
+    {
+      "id": "hvac-filters-construction-iaq",
+      "title": {
+        "pt": "Comprovar filtros e proteger os sistemas durante a obra",
+        "en": "Substantiate filters and protect systems during construction"
+      },
+      "detail": {
+        "pt": "No v4.1 atual Data Centers, as estratégias de filtragem exterior e de recirculação são distintas e aplicam-se aos sistemas que servem espaços regularmente ocupados. Quando escolhidas, usam MERV ≥13 segundo ASHRAE 52.2-2017 ou ePM1 ≥50% segundo ISO 16890-2016; não impor HEPA como requisito LEED universal. O crédito exige uma combinação de estratégias, pelo que comprar um filtro não equivale a obter o crédito. No v4 histórico, a opção inclui filtragem de ar exterior MERV ≥13/52.2-2007 ou F7/EN 779-2002; não converter F7 em ePM1 por tabela comercial sem a evidência exigida. Verificar relatório de ensaio do modelo exato, caudal, perda de carga, espaço de montagem e vedação; incorporar a resistência na seleção de ventiladores e no modelo energético. Para o plano EQ de obra, aplicar SMACNA 2.ª edição 2007 e proteger condutas e materiais absorventes. Se os equipamentos definitivos funcionarem em obra, a filtragem temporária tem requisitos próprios: no v4.1 consultado, MERV ≥8 ou ISO coarse ≥90%, sem bypass nos retornos e entradas abrangidos, seguida de substituição pelos filtros finais antes da ocupação. Um teste funcional AVAC não substitui o plano de obra nem o crédito separado de avaliação do ar, por flush-out ou ensaios. [13] [14] [15] [20] [21]",
+        "en": "In current v4.1 Data Centers, outdoor and recirculated-air filtration are separate strategies applying to systems serving regularly occupied spaces. When selected, they require MERV ≥13 under ASHRAE 52.2-2017 or ePM1 ≥50% under ISO 16890-2016; do not impose HEPA as a universal LEED requirement. The credit requires a combination of strategies, so purchasing a filter does not earn the credit. Historical v4 includes outdoor-air filtration at MERV ≥13/52.2-2007 or F7/EN 779-2002; do not convert F7 to ePM1 using a marketing table without required evidence. Check the exact model's test report, airflow, pressure drop, installation space and sealing; include resistance in fan selection and the energy model. For the EQ construction plan, apply SMACNA's second edition, 2007, and protect ducts and absorptive materials. If permanent equipment operates during construction, temporary filtration has distinct requirements: reviewed v4.1 language specifies MERV ≥8 or ISO coarse ≥90%, without bypass at applicable returns and inlets, followed by final-filter replacement before occupancy. HVAC functional testing does not replace the construction plan or the separate air assessment credit using flush-out or testing. [13] [14] [15] [20] [21]"
+      },
+      "documents": [
+        "Relatórios de ensaio ASHRAE 52.2 ou ISO 16890 por referência de filtro / ASHRAE 52.2 or ISO 16890 test reports by filter model",
+        "Mapa de sistemas e espaços servidos e estratégias EQ escolhidas / Systems and served-space schedule and selected EQ strategies",
+        "Cálculo de perda de carga e inspeção de vedação e bypass / Pressure-drop calculation and sealing/bypass inspection",
+        "Plano IAQ de obra, fotografias datadas e registos de substituição de filtros / Construction IAQ plan, dated photos and filter replacement records",
+        "Se o crédito for prosseguido, protocolo e resultados da avaliação do ar pré-ocupação / If pursued, preoccupancy air assessment protocol and results"
+      ]
+    },
+    {
+      "id": "hvac-commissioning",
+      "title": {
+        "pt": "Contratar commissioning desde o projeto e ensaiar sistemas integrados",
+        "en": "Engage commissioning during design and test integrated systems"
+      },
+      "detail": {
+        "pt": "Preparar requisitos do dono de obra (OPR), base de projeto (BOD), plano Cx e requisitos nos documentos de construção segundo ASHRAE Guideline 0-2013 e Guideline 1.1-2007, nas versões LEED abrangidas. Designar a autoridade Cx (CxA) até ao fim do desenvolvimento do projeto, comprovar experiência e aplicar as regras de independência e exceções da edição/adaptação escolhida; não assumir que o instalador pode sempre desempenhar esta função. Verificar chillers, bombas, torres, CRAC/CRAH ou outras unidades previstas, ventilação, válvulas, sensores, contadores e interfaces elétricas. Definir ensaios a partir do OPR: arranque e carga parcial, sequenciação, reset, economizadores, redundância e recuperação após falha quando pertinentes; não apresentar uma certificação de disponibilidade ou ensaio de fábrica como equivalente automático ao Cx LEED. Documentar execução, deficiências, correções, repetição de ensaios e relatório ao dono de obra. Enhanced Commissioning acrescenta tarefas como revisão de submissões, manual, formação, ensaios sazonais e revisão operacional aos dez meses; o caminho de monitorização exige procedimentos adicionais. O ensaio completo do invólucro pertence à opção específica, não ao âmbito mínimo do pré-requisito. [16] [22] [23]",
+        "en": "Prepare Owner's Project Requirements (OPR), Basis of Design (BOD), a Cx plan and construction-document requirements under ASHRAE Guideline 0-2013 and Guideline 1.1-2007 for the covered LEED versions. Appoint the commissioning authority (CxA) by the end of design development, substantiate experience and apply independence rules and exceptions for the chosen edition/adaptation; do not assume the installer can always perform this role. Verify chillers, pumps, towers, proposed CRAC/CRAH or other units, ventilation, valves, sensors, meters and electrical interfaces. Define tests from the OPR: startup and part load, staging, reset, economizers, redundancy and recovery after failure where relevant; do not present an availability certification or factory test as automatically equivalent to LEED Cx. Document execution, deficiencies, corrections, retesting and reporting to the owner. Enhanced Commissioning adds tasks such as submittal review, manuals, training, seasonal testing and a ten-month operational review; the monitoring-based path requires additional procedures. Full enclosure testing belongs to its specific option, not the minimum prerequisite scope. [16] [22] [23]"
+      },
+      "documents": [
+        "OPR e BOD aprovados e registos da revisão de projeto / Approved OPR and BOD and design review records",
+        "Contrato CxA, qualificações, declaração de independência e plano Cx / CxA contract, qualifications, independence statement and Cx plan",
+        "Checklists, relatórios TAB e guiões/resultados de ensaios funcionais / Checklists, TAB reports and functional test scripts/results",
+        "Registo de deficiências, provas de correção e relatório final Cx / Issues log, correction evidence and final Cx report",
+        "Manual de sistemas, formação e contrato para tarefas sazonais/pós-ocupação, quando aplicável / Systems manual, training and seasonal/postoccupancy task contract where applicable"
+      ]
+    },
+    {
+      "id": "hvac-metering-monitoring",
+      "title": {
+        "pt": "Medir energia e água e verificar o desempenho em operação",
+        "en": "Meter energy and water and verify operating performance"
+      },
+      "detail": {
+        "pt": "Distinguir o pré-requisito de medição global de energia do crédito Advanced Energy Metering. Para este crédito em v4/v4.1 Data Centers, abranger todas as fontes globais e os usos individuais com pelo menos 10% do consumo anual total; contadores permanentes registam em intervalos de uma hora ou inferiores, permitem transmissão e acesso remoto e retenção de pelo menos 36 meses. Os contadores elétricos registam consumo e potência de procura. Separar IT, arrefecimento e perdas de distribuição em fronteiras úteis sem afirmar que cada pequeno motor exige contador LEED. Selecionar medição térmica com caudal e temperaturas coerentes, calibrar e ensaiar toda a cadeia até à base de dados. Água de reposição e purga apoiam o controlo das torres. Para Enhanced and Monitoring-Based Commissioning, definir pontos, frequência e duração dos históricos, limites de aceitação, responsáveis, correções e análises pelo menos trimestrais no primeiro ano. Comparar consumos reais com o modelo sob carga e clima equivalentes e documentar alterações de setpoints. Manter separados valores previstos, medidos e verificados; um gráfico PUE ou ligação BMS por si só não comprova estes créditos. [16] [24] [20]",
+        "en": "Distinguish the whole-building energy metering prerequisite from Advanced Energy Metering. For that credit in v4/v4.1 Data Centers, cover all whole-building sources and individual end uses representing at least 10% of total annual consumption; permanent meters record at intervals of one hour or less, support transmission and remote access, and retain at least 36 months of data. Electrical meters record consumption and demand. Separate IT, cooling and distribution losses at useful boundaries without claiming LEED requires a meter on every small motor. Select thermal metering with consistent flow and temperatures, calibrate it and test the complete chain through to the database. Makeup and blowdown water data support tower control. For Enhanced and Monitoring-Based Commissioning, define points, trend frequency and duration, acceptance limits, responsibilities, corrections and at least quarterly analysis in the first year. Compare actual consumption with the model at equivalent load and climate and document setpoint changes. Keep predicted, measured and verified values distinct; a PUE chart or BMS connection alone does not demonstrate these credits. [16] [24] [20]"
+      },
+      "documents": [
+        "Plano de contagem e esquemas de fronteiras energéticas e hídricas / Metering plan and energy/water boundary diagrams",
+        "Estimativa anual por uso e justificação dos usos abrangidos pelo limiar / Annual end-use estimate and threshold coverage justification",
+        "Fichas dos contadores, calibração, testes de comunicação e política de retenção / Meter data, calibration, communication tests and retention policy",
+        "Lista de pontos BMS, históricos exportáveis e plano de análise e ação / BMS point list, exportable trends and analysis/action plan",
+        "Registos operacionais com carga IT, clima, energia, água e alterações de controlo / Operating records covering IT load, climate, energy, water and control changes"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "EA prerequisite: Fundamental Commissioning and Verification — pré-requisito do projeto / project prerequisite",
+    "EA prerequisite: Minimum Energy Performance — versão e caminho específicos / version- and pathway-specific",
+    "EA prerequisite: Building-Level Energy Metering — medição global / whole-building metering",
+    "EA prerequisite: Fundamental Refrigerant Management — equipamentos abrangidos e adendas / applicable equipment and addenda",
+    "EA credit: Optimize Energy Performance — avaliação do projeto; inclui Option 4 Data Centers v4.1 / project assessment; includes v4.1 Data Centers Option 4",
+    "EA credit: Enhanced Commissioning — tarefas adicionais e opção escolhida / additional tasks and selected option",
+    "EA credit: Advanced Energy Metering — cobertura e capacidade do sistema de dados / coverage and data-system capability",
+    "EA credit: Enhanced Refrigerant Management — cálculo ou opção de baixo impacto do conjunto / combined-system calculation or low-impact option",
+    "EQ prerequisite: Minimum Indoor Air Quality Performance — ventilação e monitorização / ventilation and monitoring",
+    "EQ credit: Enhanced Indoor Air Quality Strategies — combinação de estratégias, não filtro isolado / strategy combination, not a standalone filter",
+    "EQ credit: Construction Indoor Air Quality Management Plan — execução documentada em obra / documented construction implementation",
+    "EQ credit: Indoor Air Quality Assessment — opção própria de flush-out ou ensaios / separate flush-out or testing option",
+    "EQ credit: Thermal Comfort — espaços humanos regularmente ocupados Data Centers / regularly occupied human spaces in Data Centers",
+    "WE prerequisite: Indoor Water Use Reduction — requisitos de água de processo também aplicáveis / process-water requirements also apply",
+    "WE credit: Cooling Tower Water Use (v4); Optimize Process Water Use (v4.1 atual; anteriormente Cooling Tower and Process Water Use) — opção e edição a confirmar / confirm option and edition"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Um produto não é certificado LEED e não tem pontos próprios. Fichas, ensaios e certificados apoiam a candidatura do projeto, cuja conformidade e pontuação dependem da análise GBCI.",
+      "en": "A product is not LEED-certified and does not own points. Data sheets, tests and certificates support the project application, whose compliance and scoring depend on GBCI review."
+    },
+    {
+      "pt": "Misturar o mínimo histórico v4 de 5%/2%, o limiar v4 atualizado de 8%, PCI/PCIt v4.1 ou tabelas de colocation produz conclusões incorretas. Uma substituição energética deve respeitar a ligação entre pré-requisito e crédito.",
+      "en": "Mixing historical v4 5%/2% requirements, the updated v4 8% threshold, v4.1 PCI/PCIt or colocation tables produces incorrect conclusions. Energy substitution must respect the prerequisite–credit linkage."
+    },
+    {
+      "pt": "O guia v4.1 inicial não contém todas as adendas posteriores. O texto atual consultado inclui HCFC no pré-requisito de refrigerantes e estratégias EQ reformuladas; confirmar a edição aplicável em vez de aplicar retroativamente normas ou legislação atuais.",
+      "en": "The initial v4.1 guide does not include all later addenda. Current reviewed language includes HCFCs in the refrigerant prerequisite and restructured EQ strategies; confirm the applicable edition rather than retroactively applying current standards or regulations."
+    },
+    {
+      "pt": "Carga nominal, potência de reserva e carga IT real não são intercambiáveis. Omitir perdas elétricas ou contá-las simultaneamente como calor IT e como consumo adicional distorce o modelo, os caudais e o PUE.",
+      "en": "Nameplate load, standby capacity and actual IT load are not interchangeable. Omitting electrical losses or counting them simultaneously as IT heat and additional energy distorts the model, flow rates and PUE."
+    },
+    {
+      "pt": "GWP baixo não comprova o limite de impacto combinado dos equipamentos. ODP zero não garante GWP baixo, segurança do refrigerante ou cumprimento das regras legais de carga e instalação.",
+      "en": "Low GWP does not demonstrate the combined equipment impact limit. Zero ODP does not guarantee low GWP, refrigerant safety or legal charge and installation compliance."
+    },
+    {
+      "pt": "MERV, F7 e ePM1 pertencem a métodos e edições diferentes; não são rótulos universalmente convertíveis. Maior filtragem sem verificar perda de carga e vedação pode reduzir ventilação e aumentar consumo.",
+      "en": "MERV, F7 and ePM1 belong to different methods and editions; their labels are not universally convertible. Higher filtration without checking pressure drop and sealing can reduce ventilation and increase energy use."
+    },
+    {
+      "pt": "Ausência de torre não equivale a crédito de água. Água alternativa, ciclos e tratamento exigem análise, balanço e elegibilidade; otimização hídrica pode aumentar o consumo elétrico.",
+      "en": "Absence of a tower does not equal a water credit. Alternative water, cycles and treatment require analysis, a balance and eligibility; water optimization can increase electrical consumption."
+    },
+    {
+      "pt": "TAB, arranque do fabricante, ensaio de fábrica, certificação de redundância e commissioning LEED não são equivalentes automáticos. A conformidade exige processo, âmbito, competência, testes e fecho documentado de deficiências.",
+      "en": "TAB, manufacturer startup, factory testing, redundancy certification and LEED commissioning are not automatically equivalent. Compliance requires the process, scope, competence, testing and documented closure of deficiencies."
+    },
+    {
+      "pt": "As condições térmicas dos servidores não demonstram conforto dos ocupantes. A exceção Data Centers de filtragem para espaços regularmente ocupados não elimina os restantes pré-requisitos EQ.",
+      "en": "Server thermal conditions do not demonstrate occupant comfort. The Data Centers filtration exception for regularly occupied spaces does not waive other EQ prerequisites."
+    }
+  ],
+  "carbonFields": [
+    "leed_version_registration_date_selected_path_addenda",
+    "equipment_id_model_quantity_location_scope_status_planned_installed_verified",
+    "refrigerant_designation_total_charge_kg_including_field_piping",
+    "refrigerant_gwp_odp_source_edition_and_assessment_horizon",
+    "certified_cooling_capacity_kW_and_rating_conditions",
+    "refrigerant_annual_leakage_fraction_end_of_life_loss_fraction_service_life_years_basis",
+    "refrigerant_capacity_weighted_leed_impact_result_and_unit_system",
+    "refrigerant_actual_refills_recovery_and_disposal_kg_period",
+    "it_startup_and_design_load_kW_operating_profile_and_boundary",
+    "annual_it_cooling_pumps_fans_heat_rejection_and_electrical_losses_kWh",
+    "annual_facility_energy_by_source_kWh_baseline_proposed_measured",
+    "peak_electrical_demand_kW_and_measurement_interval",
+    "pue_value_boundary_period_and_planned_or_measured_status",
+    "pci_pcit_cost_and_ghg_results_selected_standard_edition",
+    "mlc_elc_overall_systems_value_load_scenario_and_standard_edition",
+    "energy_ghg_factor_kgCO2e_per_kWh_source_geography_year_method",
+    "operational_energy_emissions_kgCO2e_per_year_separate_from_refrigerant_emissions",
+    "cooling_makeup_blowdown_alternative_water_m3_per_year_and_peak_month",
+    "water_treatment_energy_and_pumping_kWh_boundary",
+    "filter_airflow_m3_per_s_pressure_drop_Pa_replacement_basis",
+    "equipment_embodied_carbon_kgCO2e_if_available_epd_declared_unit_modules_pcr_and_exclusions_not_automatic_leed_credit",
+    "commissioning_test_date_operating_conditions_issues_closed_and_data_quality"
+  ],
+  "sources": [
+    {
+      "title": "[1] USGBC — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "[2] USGBC — Applying the LEED v4 energy update to your project, updated October 29, 2026",
+      "url": "https://usgbc.my.site.com/support/s/article/Applying-the-LEED-v4-energy-update-to-your-project"
+    },
+    {
+      "title": "[3] USGBC — v4 Data Centers Minimum energy performance, historical registrations",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v4/ea103"
+    },
+    {
+      "title": "[4] USGBC — Minimum Energy Performance, v4 2024 Update",
+      "url": "https://www.usgbc.org/credits/BDC/v4/ea403/2024update"
+    },
+    {
+      "title": "[5] USGBC — v4.1 Data Centers Optimize Energy Performance, including Option 4",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea104"
+    },
+    {
+      "title": "[6] USGBC — BD+C LEED v4 2024 Energy Update and v4.1 paths, March 1, 2024",
+      "url": "https://www.usgbc.org/sites/default/files/2024-03/BD%2BC%20-%20LEED%20v4%202024%20Energy%20Update%20and%20v4.1%20paths.pdf"
+    },
+    {
+      "title": "[7] USGBC — v4.1 Minimum Energy Performance, current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-21?view=language"
+    },
+    {
+      "title": "[8] USGBC — v4.1 Enhanced Refrigerant Management, current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-24"
+    },
+    {
+      "title": "[9] USGBC — Addendum 100002407, v4.1 refrigerant safety and management guidance, November 9, 2020",
+      "url": "https://www.usgbc.org/leedaddenda/100002407"
+    },
+    {
+      "title": "[10] USGBC — v4.1 Optimize Process Water Use, current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-schools-new-construction-retail-new-construction-data-centers-new-1"
+    },
+    {
+      "title": "[11] USGBC — v4.1 Minimum Indoor Air Quality Performance, current prerequisite language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-cen-10"
+    },
+    {
+      "title": "[12] USGBC — v4.1 Data Centers Thermal Comfort",
+      "url": "https://www.usgbc.org/node/11963891"
+    },
+    {
+      "title": "[13] USGBC — v4.1 Data Centers Enhanced Indoor Air Quality Strategies",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/eq110"
+    },
+    {
+      "title": "[14] USGBC — v4.1 Construction Indoor Air Quality Management Plan",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-cen-12"
+    },
+    {
+      "title": "[15] ASHRAE — ANSI/ASHRAE Standard 52.2-2017, filter test method; consulted and paraphrased, not reproduced",
+      "url": "https://www.ashrae.org/File%20Library/Technical%20Resources/COVID-19/52_2_2017_COVID-19_20200401.pdf"
+    },
+    {
+      "title": "[16] USGBC — v4.1 Enhanced Commissioning, current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthc-173"
+    },
+    {
+      "title": "[17] USGBC — LEED Interpretation 10497, ASHRAE 90.4 Data Centers Ruling, October 14, 2019",
+      "url": "https://www.usgbc.org/leedaddenda/10497"
+    },
+    {
+      "title": "[18] USGBC — LEED requirements and other guidance, registration, addenda and substitutions",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "[19] U.S. Department of Energy — ASHRAE Standard 90.1 Performance Based Compliance and edition-specific PRM manuals",
+      "url": "https://www.energycodes.gov/technical-assistance/software-tools/performance-based-compliance"
+    },
+    {
+      "title": "[20] USGBC — LEED v4 BD+C rating system, July 25, 2019 addenda edition",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "[21] USGBC — v4.1 Indoor Air Quality Assessment, current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-schools-new-construction-retail-new-construction-healthcare-data-centers-17"
+    },
+    {
+      "title": "[22] USGBC — v4.1 Data Centers Fundamental Commissioning and Verification",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea101"
+    },
+    {
+      "title": "[23] ASHRAE — Commissioning resources, including Guideline 1.1-2007 and Guideline 0 context",
+      "url": "https://www.ashrae.org/technical-resources/bookstore/commissioning"
+    },
+    {
+      "title": "[24] USGBC — v4.1 Advanced Energy Metering",
+      "url": "https://www.usgbc.org/credits/new-construction-schools-new-construction-retail-new-construction-healthcare-data-centers-15"
+    },
+    {
+      "title": "[25] USGBC — LEED Interpretation 10494, historical v4 colocation thresholds, July 25, 2019",
+      "url": "https://www.usgbc.org/leedaddenda/10494"
+    },
+    {
+      "title": "[26] USGBC — v4.1 Fundamental Refrigerant Management, current CFC and HCFC prerequisite language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-36"
+    },
+    {
+      "title": "[27] USGBC — Initial LEED v4.1 BD+C beta guide; historical context, later addenda require separate checks",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "ASHRAE — Standards and Guidelines preview index, including historical 90.1-2010, 90.1-2016, 90.4-2016 and 62.1-2016 editions",
+      "url": "https://www.ashrae.org/technical-resources/standards-and-guidelines/read-only-versions-of-ashrae-standards"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

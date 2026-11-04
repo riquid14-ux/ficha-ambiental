@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -1328,6 +1328,8 @@ export const leedMaterials = mysqlTable("leed_materials", {
   quantityUnit: varchar("quantityUnit", { length: 40 }),
   sourceSystem: varchar("sourceSystem", { length: 80 }),
   sourceReferenceUrl: text("sourceReferenceUrl"),
+  // Bounded metadata only; GWP is kgCO2e per declaredUnit, never a project total.
+  metadataJson: text("metadataJson"),
   creditIdsJson: text("creditIdsJson").notNull(),
   requirementsSnapshot: text("requirementsSnapshot"),
   technicalStatus: mysqlEnum("technicalStatus", ["not_assessed", "evidence_pending", "under_review", "conform", "non_conform", "not_applicable"]).notNull().default("not_assessed"),
@@ -1342,6 +1344,23 @@ export const leedMaterials = mysqlTable("leed_materials", {
 }));
 export type LeedMaterial = typeof leedMaterials.$inferSelect;
 export type InsertLeedMaterial = typeof leedMaterials.$inferInsert;
+
+// Append-only by application contract; snapshots retain prior evidence and
+// human conclusions. No update/delete helper or API is exposed for events.
+export const leedMaterialEvents = mysqlTable("leed_material_events", {
+  id: int("id").primaryKey().autoincrement(),
+  materialId: int("materialId").notNull(),
+  certificationId: int("certificationId").notNull(),
+  actorId: int("actorId").notNull(),
+  actorName: varchar("actorName", { length: 255 }),
+  occurredAt: bigint("occurredAt", { mode: "number" }).notNull(),
+  eventType: mysqlEnum("eventType", ["created", "updated", "document_uploaded", "analysis_started", "analysis_completed", "analysis_failed", "human_reviewed"]).notNull(),
+  snapshotJson: mediumtext("snapshotJson").notNull(),
+}, table => ({
+  materialTimeIdx: index("leed_material_events_material_time_idx").on(table.materialId, table.occurredAt, table.id),
+  certificationIdx: index("leed_material_events_certification_idx").on(table.certificationId),
+}));
+export type LeedMaterialEvent = typeof leedMaterialEvents.$inferSelect;
 
 export const leedMaterialDocuments = mysqlTable("leed_material_documents", {
   id: int("id").primaryKey().autoincrement(),
@@ -1385,6 +1404,7 @@ export const leedTasks = mysqlTable("leed_tasks", {
   createdByName: varchar("createdByName", { length: 255 }),
   completedAt: bigint("completedAt", { mode: "number" }),
   completedBy: int("completedBy"),
+  completionNote: text("completionNote"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({

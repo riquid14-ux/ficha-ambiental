@@ -1,0 +1,328 @@
+{
+  "id": "ev-mobility",
+  "title": {
+    "pt": "Carregamento elétrico e mobilidade: LEED v4 e v4.1",
+    "en": "Electric charging and mobility: LEED v4 and v4.1"
+  },
+  "scope": {
+    "pt": "Orientação para LEED BD+C: Data Centers v4 e v4.1, limitada aos créditos LT Green Vehicles, Electric Vehicles e Bicycle Facilities. Compara a linguagem v4 de julho de 2019, a edição beta v4.1 de abril de 2019, o guia v4.1 de fevereiro de 2021 e as páginas oficiais consultadas em 4 de novembro de 2026. A versão de registo, a edição dos addenda aplicáveis e qualquer substituição autorizada devem ser identificadas antes de usar os limiares. Não se aplicam automaticamente opções de Schools, Retail, Warehouses, O+M, ID+C ou LEED v5. As fontes não constituem um inventário de equipamentos nem uma decisão de certificação.",
+    "en": "Guidance for LEED BD+C: Data Centers v4 and v4.1, limited to LT Green Vehicles, Electric Vehicles and Bicycle Facilities. It compares July 2019 v4 language, the April 2019 v4.1 beta edition, the February 2021 v4.1 guide and official pages accessed on November 4, 2026. The registered version, applicable addenda edition and any authorized substitution must be identified before using thresholds. Schools, Retail, Warehouses, O+M, ID+C or LEED v5 options do not automatically apply. The sources are neither an equipment inventory nor a certification decision."
+  },
+  "why": {
+    "pt": "Um carregador pode comprovar características técnicas, mas o crédito depende também da quantidade de lugares, do denominador correto, da instalação e das regras de utilização do projeto. EV-ready não significa carregamento disponível. Para bicicletas, suportes isolados não substituem uma rede ciclável elegível, estacionamento utilizável e duches com vestiário. Estas medidas podem apoiar a redução de emissões de deslocação; o número de lugares ou um crédito LEED não demonstra, por si só, uma redução quantificada de carbono.",
+    "en": "A charger can substantiate technical characteristics, but the credit also depends on project parking quantities, the correct denominator, installation and operating rules. EV-ready does not mean charging is available. For bicycles, racks alone do not replace a qualifying bicycle network, usable storage and showers with changing facilities. These measures can support lower travel emissions; parking counts or a LEED credit do not by themselves establish a quantified carbon reduction."
+  },
+  "checks": [
+    {
+      "id": "registration-version-addenda",
+      "title": {
+        "pt": "Fixar a versão, a edição e a opção do crédito",
+        "en": "Fix the credit version, edition and option"
+      },
+      "detail": {
+        "pt": "Confirmar a adaptação BD+C: Data Centers e a data de registo. As exigências e os addenda anteriores ao registo vinculam o projeto; a adoção de addenda posteriores deve ser declarada. Numa substituição de v4 por v4.1, substituir o crédito completo, sem combinar percentagens antigas com condições novas. Segundo a regra específica das substituições, projetos registados antes de 21 de abril de 2023 podem selecionar uma edição v4.1 anterior ou posterior e identificá-la; os registados nessa data ou depois usam a edição vigente no registo ou addenda posteriores escolhidos. A edição beta de abril de 2019 de Electric Vehicles previa 2% de EVSE, com mínimo de dois lugares, e 6% de preparação, com mínimo de seis; incluía condições técnicas diferentes. O guia de fevereiro de 2021 e a biblioteca consultada usam 5% e 10%. Não apresentar 6% como regra universal v4.1 nem presumir que a legislação ou norma mais recente altera retroativamente o registo.",
+        "en": "Confirm BD+C: Data Centers adaptation and registration date. Requirements and addenda issued before registration bind the project; adoption of later addenda should be declared. When substituting v4.1 for v4, replace the entire credit rather than combining old percentages with new conditions. Under the specific substitution rule, projects registered before April 21, 2023 may select an earlier or later v4.1 edition and identify it; projects registered on or after that date use the edition in effect at registration or elected later addenda. The April 2019 Electric Vehicles beta edition used 2% EVSE with a two-space minimum and 6% readiness with a six-space minimum, with different technical conditions. The February 2021 guide and accessed library use 5% and 10%. Do not present 6% as a universal v4.1 rule or assume that newer legislation or standards retroactively change registration requirements."
+      },
+      "documents": [
+        "Registo LEED, adaptação e data / LEED registration, adaptation and date",
+        "Texto e guia do crédito com edição e addenda identificados / Credit language and guide with identified edition and addenda",
+        "Registo da substituição no LEED Online e eventuais CIR específicos / LEED Online substitution record and any project-specific CIRs"
+      ]
+    },
+    {
+      "id": "parking-denominator",
+      "title": {
+        "pt": "Contar os lugares utilizados pelo projeto, não os carregadores",
+        "en": "Count project-used parking spaces, not charger units"
+      },
+      "detail": {
+        "pt": "Usar como base os lugares fora da via pública disponibilizados aos utilizadores do edifício, novos e existentes, incluindo a parcela atribuída ao projeto em parques partilhados e lugares exteriores ao limite LEED. O guia v4 exclui estacionamento na via pública, lugares de motociclos e bicicletas e lugares de frota ou inventário, exceto quando os veículos também são usados regularmente para deslocações dos funcionários. O guia v4.1 remete para essa orientação v4 salvo alterações expressas. Documentar a atribuição em campus e parques comuns; não limitar o denominador aos lugares novos, aos lugares próximos dos carregadores ou aos funcionários que já conduzem veículos elétricos. Aplicar a percentagem e o mínimo absoluto da opção escolhida e satisfazer o resultado com lugares inteiros, arredondando para cima. Um posto com várias tomadas não prova automaticamente vários lugares elegíveis: demonstrar os lugares efetivamente servidos e a capacidade requerida para cada um. A ausência de estacionamento não permite reclamar automaticamente Green Vehicles ou Electric Vehicles; o guia v4 exclui essa situação de Green Vehicles, e o crédito separado Reduced Parking Footprint tem uma via própria.",
+        "en": "Use off-street spaces available to building users, both new and existing, including the project allocation of shared parking and spaces outside the LEED boundary. The v4 guide excludes public on-street parking, motorbike and bicycle spaces, and fleet or inventory spaces unless the vehicles are also regularly used for employee commuting. The v4.1 guide refers back to this v4 guidance unless expressly modified. Document allocation in campuses and pooled parking; do not restrict the denominator to new spaces, spaces near chargers or employees already driving electric vehicles. Apply the selected option's percentage and absolute minimum and meet the result with whole spaces, rounding upward. A multi-outlet unit does not automatically establish multiple qualifying spaces: demonstrate the spaces actually served and the required capacity for each. No parking does not automatically earn Green Vehicles or Electric Vehicles; v4 guidance excludes that situation from Green Vehicles, while the separate Reduced Parking Footprint credit has its own pathway."
+      },
+      "documents": [
+        "Planta geral e mapa de lugares por tipo e utilizador / Overall plan and parking schedule by type and user",
+        "Contratos de utilização e cálculo da parcela de estacionamento partilhado / Use agreements and shared-parking allocation calculation",
+        "Memória de cálculo do denominador, exclusões e arredondamentos / Denominator, exclusions and rounding calculation narrative"
+      ]
+    },
+    {
+      "id": "v4-green-vehicles",
+      "title": {
+        "pt": "Em v4, combinar estacionamento preferencial e abastecimento",
+        "en": "In v4, combine preferred parking and fueling"
+      },
+      "detail": {
+        "pt": "Para Data Centers, Green Vehicles v4 exige 5% dos lugares como estacionamento preferencial para veículos elegíveis, além de cumprir uma opção de abastecimento. A opção elétrica exige EVSE instalado em 2% dos lugares; estes lugares são separados e adicionais aos preferenciais. A linguagem v4 não estabelece o mínimo absoluto de dois lugares introduzido em v4.1. A elegibilidade dos veículos usa pontuação ACEEE mínima de 45 ou equivalente local; na Europa existe uma ACP que permite veículos conformes aos limites Euro 6 do Regulamento (CE) n.º 715/2007. Identificar a ACP utilizada, sem assumir que qualquer híbrido é elegível. O estacionamento preferencial deve favorecer a proximidade à entrada, sem deslocar lugares para pessoas com deficiência, e ser identificado e controlado. Um desconto permanente de pelo menos 20%, publicitado e disponível a todos os veículos elegíveis, pode substituir os lugares preferenciais, mas não o abastecimento. A alternativa de combustível líquido, gasoso ou troca de baterias é uma opção v4 distinta. Exemplo exclusivamente hipotético: com 60 lugares, a via elétrica requer três preferenciais e dois com EVSE, sem sobreposição; não descreve qualquer instalação real.",
+        "en": "For Data Centers, v4 Green Vehicles requires 5% preferred parking for qualifying vehicles plus a fueling option. The electric option requires installed EVSE for 2% of spaces; these spaces are separate from and additional to preferred spaces. The v4 language does not impose the absolute two-space minimum introduced in v4.1. Vehicle eligibility uses a minimum ACEEE score of 45 or a local equivalent; a Europe ACP allows vehicles complying with Euro 6 limits under Regulation (EC) No 715/2007. Identify the ACP used rather than assuming every hybrid qualifies. Preferred parking should favor entrance proximity, without displacing accessible spaces, and be identified and enforced. A permanent discount of at least 20%, publicly posted and available to every eligible vehicle, can replace preferred spaces, not fueling. Liquid or gas alternative fueling or battery swapping is a separate v4 option. Purely hypothetical example: with 60 spaces, the electric pathway needs three preferred spaces and two EVSE spaces without overlap; this does not describe an actual installation."
+      },
+      "documents": [
+        "Planta de lugares preferenciais e EVSE sem sobreposição / Plan of non-overlapping preferred and EVSE spaces",
+        "Critérios de elegibilidade, ACP e política de fiscalização / Eligibility criteria, ACP and enforcement policy",
+        "Sinalética permanente ou política e divulgação do desconto / Permanent signage or discount policy and public posting"
+      ]
+    },
+    {
+      "id": "v41-installed-evse",
+      "title": {
+        "pt": "Em v4.1, comprovar a opção de EVSE instalado",
+        "en": "In v4.1, substantiate the installed EVSE option"
+      },
+      "detail": {
+        "pt": "Na edição de fevereiro de 2021 e na linguagem atual consultada, Electric Vehicles, opção 1, exige lugares com EVSE instalado correspondentes a pelo menos 5% de todos os lugares utilizados pelo projeto, ou dois lugares, se esse número for maior. Identificar e reservar os lugares para veículos elétricos recarregáveis externamente e demonstrar capacidade de carregamento Level 2, 208–240 V, ou superior em cada lugar exigido. Não transportar para v4.1 a obrigação v4 de mais 5% de estacionamento preferencial, a pontuação ACEEE ou a substituição por desconto. As opções 1 e 2 são alternativas para um crédito de um ponto possível, não dois pontos cumulativos. Num exemplo hipotético de 60 lugares, a opção 1 exige três lugares com EVSE; a simples encomenda de três equipamentos não demonstra a execução. Em configurações com vários conectores ou gestão dinâmica de carga, justificar a correspondência entre equipamento, lugar e capacidade efetivamente disponibilizada segundo a edição aplicável.",
+        "en": "In the February 2021 edition and accessed current language, Electric Vehicles Option 1 requires installed EVSE spaces covering at least 5% of all project-used parking or two spaces, whichever is greater. Identify and reserve spaces for plug-in electric vehicles and demonstrate Level 2 charging capacity, 208–240 V, or greater for each required space. Do not carry over the v4 requirement for an additional 5% preferred parking, the ACEEE score or the discount substitution. Options 1 and 2 are alternatives for one possible credit point, not two cumulative points. In a hypothetical 60-space example, Option 1 requires three EVSE spaces; ordering three units alone does not establish completion. For multiple connectors or dynamic load management, justify the relationship between equipment, spaces and available capacity under the applicable edition."
+      },
+      "documents": [
+        "Planta final dos lugares reservados e dos postos / Final plan of reserved spaces and charging units",
+        "Fichas técnicas com saídas, tensão e capacidade por lugar / Technical sheets showing outputs, voltage and per-space capacity",
+        "Telas finais, fotografias e ensaios de funcionamento / As-built drawings, photographs and functional tests"
+      ]
+    },
+    {
+      "id": "v41-ev-ready",
+      "title": {
+        "pt": "Separar EV-ready de pré-instalação incompleta e de EVSE",
+        "en": "Separate EV-ready from incomplete preparation and EVSE"
+      },
+      "detail": {
+        "pt": "Na opção 2 da edição de fevereiro de 2021 e da biblioteca consultada, preparar pelo menos 10% dos lugares, ou seis lugares se esse número for maior. EV-ready exige circuito elétrico dedicado com capacidade adequada para cada lugar, tubagem e condutores dimensionados para Level 2 ou superior, terminando numa caixa ou invólucro junto ao lugar. Uma reserva abstrata de potência, tubagem vazia ou compromisso de instalar cabos no futuro não demonstra esta opção. Não é necessário declarar EVSE instalado quando apenas se comprova a infraestrutura preparada. O esquema elétrico deve demonstrar a capacidade a montante e relacionar cada circuito com o respetivo lugar. Não transformar o mínimo de 40 A e a tubagem nominal de uma polegada da edição beta de abril de 2019 numa exigência universal da opção posterior: essa edição histórica tinha uma definição de preparação diferente. Com 60 lugares, o exemplo hipotético posterior exige seis lugares EV-ready; a quantidade real só pode ser preenchida após verificação documental e física.",
+        "en": "For Option 2 in the February 2021 edition and accessed library, make at least 10% of spaces EV-ready or six spaces, whichever is greater. EV-ready requires a dedicated circuit with adequate capacity for each space, conduit and conductors sized for Level 2 or greater, ending in a box or enclosure near the space. An abstract power allowance, empty conduit or a promise to install wiring later does not demonstrate this option. Do not declare installed EVSE when only ready infrastructure is substantiated. The electrical design should demonstrate upstream capacity and map every circuit to its space. Do not turn the April 2019 beta edition's 40 A minimum and nominal one-inch raceway into a universal requirement for the later option: that historical edition defined preparation differently. With 60 spaces, the later hypothetical example requires six EV-ready spaces; actual quantities can only be entered after documentary and physical verification."
+      },
+      "documents": [
+        "Esquema unifilar, balanço de potência e identificação dos circuitos / Single-line diagram, capacity assessment and circuit identification",
+        "Dimensionamento de tubagem, cabos, proteções e caixas terminais / Conduit, wiring, protection and terminal-box sizing",
+        "Telas finais e fotografias dos circuitos e lugares EV-ready / As-built drawings and photographs of EV-ready circuits and spaces"
+      ]
+    },
+    {
+      "id": "connectors-connected-controls",
+      "title": {
+        "pt": "Verificar conectores e funcionalidade de gestão de carga",
+        "en": "Verify connectors and connected load-control functionality"
+      },
+      "detail": {
+        "pt": "O EVSE deve cumprir a norma regional ou local relevante para conectores; LEED dá como exemplos SAE J1772 e IEC 62196 para projetos fora dos EUA. Identificar a parte e a edição realmente ensaiadas e aceites, em vez de equiparar uma marcação comercial à conformidade integral. Em v4, comprovar ligação em rede ou endereçamento pela Internet e capacidade de participar em resposta à procura ou tarifação horária. Na versão v4.1 de fevereiro de 2021 e atual consultada, comprovar os critérios de funcionalidade conectada ENERGY STAR e resposta a sinais de mercado horários. Uma certificação ENERGY STAR genérica não prova essa funcionalidade: a secção de conectividade é opcional no programa de produto. Verificar comunicação para resposta à procura, interfaces abertas, possibilidade de intervenção do utilizador e documentação das capacidades. O texto LEED exige estes critérios, não a certificação integral do produto como condição adicional. A exigência V2G/ISO 15118 da edição beta de abril de 2019 não deve ser imposta automaticamente à opção posterior. Se também for prosseguido EA Grid Harmonization, coordenar o EVSE com a estratégia do projeto.",
+        "en": "EVSE must comply with the relevant regional or local connector standard; LEED gives SAE J1772 and IEC 62196 for projects outside the US as examples. Identify the part and edition actually tested and accepted rather than treating a marketing label as full compliance. For v4, substantiate networking or Internet addressability and the ability to participate in demand response or time-of-use pricing. For February 2021 v4.1 and accessed current language, substantiate ENERGY STAR connected-functionality criteria and response to time-of-use market signals. Generic ENERGY STAR certification does not establish these features: connectivity is optional within the product program. Check demand-response communications, open interfaces, consumer override and capability documentation. LEED requires these criteria, not full product certification as an additional condition. The April 2019 beta edition's V2G/ISO 15118 requirement should not automatically be imposed on the later option. If EA Grid Harmonization is also pursued, coordinate EVSE with the project strategy."
+      },
+      "documents": [
+        "Declaração e relatórios de conformidade de conectores por parte e edição / Connector compliance declaration and reports by part and edition",
+        "Matriz dos critérios ENERGY STAR de conectividade e prova do modelo / ENERGY STAR connected-criteria matrix and model evidence",
+        "Manual de controlo, interfaces, configuração e ensaio de resposta a sinais / Control manual, interfaces, configuration and signal-response test",
+        "Estratégia de resposta à procura, quando aplicável / Demand-response strategy where applicable"
+      ]
+    },
+    {
+      "id": "bicycle-network",
+      "title": {
+        "pt": "Demonstrar uma rede ciclável utilizável e destinos elegíveis",
+        "en": "Demonstrate a usable bicycle network and qualifying destinations"
+      },
+      "detail": {
+        "pt": "Para um centro de dados não residencial, a rede tem de estar acessível a partir de uma entrada funcional ou do estacionamento de bicicletas num percurso pedonal ou ciclável de até 180 m. A rede deve ligar a pelo menos dez usos diversos elegíveis ou a uma paragem de autocarro de trânsito rápido, estação ferroviária de passageiros ou terminal de ferry. A alternativa de escola ou centro de emprego exige que pelo menos metade da área do projeto seja residencial e não é uma dispensa para um centro de dados comum. Os destinos ficam até 4 800 m de percurso ciclável do limite do projeto. Medir percursos reais, seguros e contínuos, não raios em linha reta; considerar portões, acessos condicionados e horários de um campus seguro. Na linguagem v4 consultada, vias planeadas têm financiamento integral até à licença de utilização e conclusão prevista dentro de um ano; em v4.1 esse prazo é três anos. Identificar a edição e provar financiamento e calendário, não apenas uma proposta municipal. Qualquer ACP para contexto urbano histórico necessita de condições e documentação próprias.",
+        "en": "For a nonresidential data center, the network must be accessible within a 180 m walking or cycling route from a functional entry or bicycle storage. It must connect to at least ten qualifying diverse uses or a bus rapid transit stop, passenger rail station or ferry terminal. The school or employment-center alternative requires at least half the project floor area to be residential and is not an exemption for an ordinary data center. Destinations must be within a 4,800 m cycling route of the project boundary. Measure actual safe, continuous routes, not straight-line radii; account for gates, access restrictions and secure-campus operating hours. In the accessed v4 language, planned routes must be fully funded by the certificate of occupancy and scheduled for completion within one year; v4.1 allows three years. Identify the edition and prove funding and schedule rather than relying on a municipal proposal. Any historic urban context ACP requires its own conditions and documentation."
+      },
+      "documents": [
+        "Mapa de percursos medidos, rede e destinos com categorias de usos / Measured-route map, network and destinations with use categories",
+        "Fotografias e regras de acesso aos percursos e portões / Photographs and route/gate access rules",
+        "Confirmação de financiamento e calendário das vias planeadas / Funding confirmation and planned-route schedule",
+        "Memória da ACP regional ou de contexto histórico, se utilizada / Regional or historic-context ACP narrative if used"
+      ]
+    },
+    {
+      "id": "bicycle-storage",
+      "title": {
+        "pt": "Dimensionar e localizar os lugares de bicicletas",
+        "en": "Size and locate bicycle storage spaces"
+      },
+      "detail": {
+        "pt": "No caso comercial ou institucional aplicável a Data Centers, tanto v4 como v4.1 exigem curta duração para 2,5% dos visitantes de pico, com mínimo de quatro lugares por edifício, e longa duração para 5% dos ocupantes regulares, também com mínimo de quatro lugares adicionais por edifício. Manter bases de ocupação justificadas e consistentes: funcionários a tempo inteiro e parcial, segurança e técnicos habituais contam segundo a metodologia aplicável; explicar turnos e não inferir ausência de pessoas a partir da classificação da sala de servidores. Arredondar as quantidades para cima. Em v4, ambos os tipos ficam até 30 m de percurso, da entrada principal para curta duração e da entrada funcional para longa duração; em v4.1, os limites são 60 m e 90 m, respetivamente. A longa duração deve ter proteção meteorológica e acesso utilizável. Contar bicicletas acomodadas com folgas e possibilidade de trancar o quadro e uma roda, não simplesmente o número de suportes. O guia v4.1 referencia APBP Essentials of Bike Parking, revisão 1.0 de setembro de 2015, para seleção de suportes. Não duplicar lugares atribuídos a outros edifícios. Em v4.1, estações de bicicletas partilhadas dentro do limite podem contribuir até 50% das necessidades de cada tipo, sob as condições do crédito.",
+        "en": "For the commercial or institutional case applicable to Data Centers, both v4 and v4.1 require short-term storage for 2.5% of peak visitors, with at least four spaces per building, and long-term storage for 5% of regular occupants, with at least four additional spaces per building. Keep justified, consistent occupancy bases: full- and part-time employees, security and habitual technicians count under the applicable method; explain shifts and do not infer an absence of people from the server-room classification. Round quantities upward. In v4, both storage types are within a 30 m walking route, from a main entrance for short-term storage and a functional entry for long-term storage; v4.1 allows 60 m and 90 m respectively. Long-term storage needs weather protection and usable access. Count bicycles accommodated with clearance and the ability to lock frame and a wheel, not merely rack units. The v4.1 guide references APBP Essentials of Bike Parking, Revision 1.0, September 2015, for rack selection. Do not double-count spaces allocated to other buildings. In v4.1, bicycle-sharing stations within the boundary may contribute up to 50% of each storage type's needs, subject to credit conditions."
+      },
+      "documents": [
+        "Quadro de ocupantes regulares, visitantes de pico e turnos / Regular-occupant, peak-visitor and shift schedule",
+        "Cálculo separado de curta e longa duração por edifício / Separate short- and long-term calculations per building",
+        "Planta com percursos, cobertura, folgas e lugares efetivamente utilizáveis / Plan showing routes, cover, clearances and actually usable spaces",
+        "Fichas dos suportes, detalhes de fixação e acordos de partilha / Rack sheets, anchoring details and sharing agreements"
+      ]
+    },
+    {
+      "id": "showers-cyclist-support",
+      "title": {
+        "pt": "Prever duches, vestiário e acesso em todos os turnos",
+        "en": "Provide showers, changing facilities and access across shifts"
+      },
+      "detail": {
+        "pt": "Na regra comercial ou institucional v4 e v4.1, disponibilizar um duche com vestiário para os primeiros 100 ocupantes regulares e outro por cada bloco adicional de 150, incluindo um bloco parcial: um até 100, dois até 250 e três até 400. O baixo número de ocupantes de um centro de dados não elimina automaticamente o primeiro duche ou os mínimos de estacionamento de bicicletas. Para ocupações elevadas, a orientação v4.1 Data Centers passa a incrementos de um duche por 500 ocupantes adicionais na faixa de 1 000–4 999 e por 1 000 na faixa de 5 000 ou mais; aplicar a edição e o cálculo por faixas, sem importar as taxas específicas Core and Shell. Instalações partilhadas devem ter capacidade para todos os utilizadores com acesso ou reserva comprovada para o projeto. Demonstrar disponibilidade durante os horários de funcionamento, incluindo turnos noturnos, e acesso efetivo ao vestiário. Bombas, ferramentas, informação de percursos e carregamento de bicicletas elétricas são apoios úteis, mas não substituem rede, lugares ou duches e não são, por si só, exigências gerais do crédito Data Centers. Não importar automaticamente a obrigação específica de assistência a bicicletas do caso Retail.",
+        "en": "Under the v4 and v4.1 commercial or institutional rule, provide one shower with changing facilities for the first 100 regular occupants and another for each additional block of 150, including a partial block: one up to 100, two up to 250 and three up to 400. A data center's low occupancy does not automatically remove the first shower or minimum bicycle-storage quantities. For high occupancy, v4.1 Data Centers guidance changes to one shower per additional 500 occupants in the 1,000–4,999 range and per 1,000 in the 5,000-plus range; apply the edition and banded calculation without importing Core and Shell-specific rates. Shared facilities need capacity for all users with access or a documented project reservation. Demonstrate availability during operating hours, including night shifts, and practical access to changing facilities. Pumps, tools, route information and e-bike charging are useful support but do not replace the network, storage or showers and are not in themselves general Data Centers credit requirements. Do not automatically import Retail-specific bicycle assistance obligations."
+      },
+      "documents": [
+        "Cálculo de duches e vestiários com base nos ocupantes / Shower and changing-facility calculation based on occupants",
+        "Plantas, fotografias e especificações das instalações / Facility plans, photographs and specifications",
+        "Acordos de utilização, capacidade partilhada e horários de acesso / Use agreements, shared capacity and access hours"
+      ]
+    },
+    {
+      "id": "evidence-project-carbon",
+      "title": {
+        "pt": "Separar evidência do produto, execução e desempenho do projeto",
+        "en": "Separate product evidence, implementation and project performance"
+      },
+      "detail": {
+        "pt": "Classificar cada informação como característica declarada do produto, medida prevista, execução verificada ou resultado de revisão GBCI. A ficha técnica de um carregador demonstra apenas as características que identifica; não prova a quantidade instalada, a reserva dos lugares, os circuitos EV-ready ou a obtenção do crédito. Um suporte APBP recomendado também não certifica a totalidade das instalações de bicicletas. Solicitar prova específica do modelo, documentos finais e evidência da instalação; registar quantidades desconhecidas como por confirmar, não como zero ou como instaladas. Os créditos aqui descritos têm um ponto possível cada no âmbito aplicável, mas nenhum ponto deve ser apresentado como atribuído sem decisão de revisão. Para carbono, guardar consumo de carregamento, perdas e consumo em espera, fatores de emissão com local e ano e dados de deslocação e mudança modal. Uma estimativa de emissões evitadas precisa de cenário de referência, fronteira e método explícitos; não converter potência nominal, EV-ready ou lugares de bicicletas em poupança garantida nem atribuir toda a energia do centro de dados à mobilidade.",
+        "en": "Classify each item as a declared product characteristic, planned measure, verified implementation or GBCI review result. A charger sheet establishes only the characteristics it identifies; it does not prove installed quantity, reserved spaces, EV-ready circuits or credit achievement. An APBP-recommended rack likewise does not certify the entire bicycle installation. Request model-specific evidence, final documents and installation proof; record unknown quantities as unconfirmed, not as zero or installed. The credits described each have one possible point within the applicable scope, but no point should be presented as awarded without a review decision. For carbon, retain charging consumption, losses and standby use, emission factors with location and year, and travel and modal-shift data. An avoided-emissions estimate requires an explicit baseline, boundary and method; do not turn rated power, EV-readiness or bicycle spaces into guaranteed savings or attribute all data-center electricity to mobility."
+      },
+      "documents": [
+        "Matriz de evidências: produto, projeto, instalação e revisão / Evidence matrix: product, project, installation and review",
+        "Inventário verificado com modelo, estado, localização e data / Verified inventory with model, status, location and date",
+        "Formulário do crédito e decisão GBCI, quando disponíveis / Credit form and GBCI decision where available",
+        "Medições de energia e estudo de deslocações com metodologia de carbono / Energy measurements and travel study with carbon methodology"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "LEED BD+C: Data Centers v4 — LT Green Vehicles: 1 ponto possível, sujeito à conformidade e revisão / 1 possible point, subject to compliance and review",
+    "LEED BD+C: Data Centers v4.1 — LT Electric Vehicles: 1 ponto possível por uma opção completa, não por produto / 1 possible point for a complete option, not per product",
+    "LEED BD+C: Data Centers v4/v4.1 — LT Bicycle Facilities: 1 ponto possível para o conjunto de requisitos / 1 possible point for the complete requirements",
+    "LT Reduced Parking Footprint e EA Grid Harmonization: relações de coordenação, com requisitos próprios; não são resultados automáticos desta ficha / coordination links with independent requirements; not automatic outcomes of this guide"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Usar o rótulo v4.1 sem edição: 2%/6% e 5%/10% pertencem a linguagens diferentes, com condições técnicas diferentes.",
+      "en": "Using the v4.1 label without an edition: 2%/6% and 5%/10% belong to different language editions with different technical conditions."
+    },
+    {
+      "pt": "Em v4, sobrepor os lugares EVSE aos 5% preferenciais; em v4.1, impor esses lugares preferenciais adicionais por engano.",
+      "en": "In v4, overlapping EVSE spaces with the 5% preferred allocation; in v4.1, mistakenly imposing those additional preferred spaces."
+    },
+    {
+      "pt": "Contar postos, tomadas, lugares de bicicletas ou apenas estacionamento novo em vez do denominador correto de lugares automóveis.",
+      "en": "Counting charging units, outlets, bicycle spaces or only new parking instead of the correct vehicle-space denominator."
+    },
+    {
+      "pt": "Confundir tubagem vazia ou reserva de potência com EV-ready na opção posterior, ou declarar carregadores instalados com base numa encomenda.",
+      "en": "Confusing empty conduit or a power allowance with EV-ready under the later option, or declaring installed chargers based on an order."
+    },
+    {
+      "pt": "Tratar certificação ENERGY STAR, conectividade Wi-Fi ou uma menção OCPP como prova suficiente de todos os critérios de funcionalidade conectada.",
+      "en": "Treating ENERGY STAR certification, Wi-Fi connectivity or an OCPP mention as sufficient evidence of all connected-functionality criteria."
+    },
+    {
+      "pt": "Aplicar uma edição nova SAE, IEC, APBP ou legislação local automaticamente a uma certificação histórica, sem distinguir conformidade legal atual da referência LEED aplicável.",
+      "en": "Automatically applying a newer SAE, IEC, APBP edition or local law to historical certification without distinguishing current legal compliance from the applicable LEED reference."
+    },
+    {
+      "pt": "Usar a área da sala de servidores como prova de ocupação nula, omitir segurança e técnicos habituais ou ignorar os mínimos de quatro lugares de cada tipo e o primeiro duche.",
+      "en": "Using server-room area as proof of zero occupancy, omitting security and habitual technicians, or ignoring the four-space minimum for each storage type and first shower."
+    },
+    {
+      "pt": "Contar uma rota em linha reta através de vedações, lugares partilhados já atribuídos a outros edifícios ou duches sem acesso durante os turnos do projeto.",
+      "en": "Counting a straight-line route through fences, shared spaces already allocated to other buildings or showers unavailable during project shifts."
+    },
+    {
+      "pt": "Apresentar um produto como certificado LEED, acumular pontos das duas opções Electric Vehicles ou afirmar emissões evitadas sem dados e cenário de referência.",
+      "en": "Presenting a product as LEED-certified, adding points from both Electric Vehicles options or claiming avoided emissions without data and a baseline."
+    }
+  ],
+  "carbonFields": [
+    "leed_rating_system_adaptation_version",
+    "project_registration_date",
+    "credit_edition_addenda_option_and_substitution",
+    "project_boundary_and_shared_parking_allocation",
+    "eligible_total_parking_spaces_and_exclusions",
+    "verified_installed_evse_served_spaces_separate_from_ev_ready_spaces",
+    "equipment_model_outputs_voltage_current_kw_and_verification_date",
+    "dedicated_circuits_upstream_capacity_and_load_management",
+    "charging_metered_kwh_period_and_meter_boundary",
+    "charging_losses_and_standby_kwh_method",
+    "electricity_emission_factor_kgco2e_per_kwh_location_year_and_source",
+    "regular_occupants_peak_visitors_shifts_and_count_method",
+    "verified_short_term_long_term_bicycle_spaces_and_showers",
+    "commuting_distance_mode_share_vehicle_occupancy_and_survey_period",
+    "baseline_transport_emission_factors_and_counterfactual",
+    "estimated_or_measured_modal_shift_and_avoided_vehicle_km",
+    "mobility_ghg_boundary_method_uncertainty_and_no_double_counting",
+    "product_evidence_installation_status_and_gbci_review_status"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — Green vehicles, LEED BD+C v4: requirements and Europe ACP",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction-2"
+    },
+    {
+      "title": "USGBC — Green vehicles v4: GBCI submittal tips",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction-2?view=resources"
+    },
+    {
+      "title": "USGBC — Electric Vehicles, LEED BD+C v4.1: accessed requirement language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction-1?view=language"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C rating system, July 25, 2019 addenda edition; Data Centers applicability",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C beta guide, April 2019; historical 2% EVSE and 6% preparation options",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC guide hosted by GBCI — LEED v4.1 BD+C, February 2021; Electric Vehicles and Bicycle Facilities guidance",
+      "url": "https://certificationwiki.gbci.org/images/9/9b/LEED_v4.1_BD_C_Guide_February_2021.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C guide: total parking capacity, route distances and occupancy methodology",
+      "url": "https://www.usgbc.org/guide/bdc"
+    },
+    {
+      "title": "USGBC — Bicycle facilities, LEED BD+C v4",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-hospitality-new-construction-data-centers-new-construction-0"
+    },
+    {
+      "title": "USGBC — Bicycle Facilities, LEED BD+C v4.1",
+      "url": "https://www.usgbc.org/credits/new-construction-data-centers-new-construction-warehouse-and-distribution-centers-new-0"
+    },
+    {
+      "title": "USGBC — Bicycle facilities v4: GBCI tips on shower thresholds, shared facilities and access",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-hospitality-new-construction-data-centers-new-construction-0?view=resources"
+    },
+    {
+      "title": "USGBC Help Center — LEED requirements and other guidance; registration, addenda and substitution rules",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Starting April 21: New guidelines for LEED v4.1 credit substitutions, March 23, 2023",
+      "url": "https://www.usgbc.org/articles/starting-april-21-new-guidelines-leed-v41-credit-substitutions?language=en"
+    },
+    {
+      "title": "USGBC — Using credit substitutions in LEED Online, May 9, 2022; whole-credit substitution",
+      "url": "https://www.usgbc.org/articles/using-credit-substitutions-leed-online-video"
+    },
+    {
+      "title": "USGBC Help Center — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "EPA ENERGY STAR — EVSE Key Product Criteria: optional Connected Functionality section; effective June 20, 2023",
+      "url": "https://www.energystar.gov/products/evse_key_product_criteria"
+    },
+    {
+      "title": "EPA ENERGY STAR — EVSE Version 1.0 Program Requirements, revised April 2017; section 3.6 Connected Functionality",
+      "url": "https://www.energystar.gov/sites/default/files/Version%201.0%20EVSE%20Program%20Requirements%20%28Rev.%20Apr-2017%29_0.pdf"
+    },
+    {
+      "title": "EPA ENERGY STAR — EVSE Version 1 specification history, including Versions 1.0, 1.1 and 1.2",
+      "url": "https://www.energystar.gov/products/spec/electric_vehicle_supply_equipment_pd"
+    },
+    {
+      "title": "SAE International — J1772_201710 official historical-standard scope and edition history",
+      "url": "https://www.sae.org/standards/j1772_201710-sae-electric-vehicle-plug-hybrid-electric-vehicle-conductive-charge-coupler"
+    },
+    {
+      "title": "IEC — IEC 62196-1:2022 official scope and lifecycle; illustrative edition, not a universal LEED edition requirement",
+      "url": "https://webstore.iec.ch/en/publication/59922"
+    },
+    {
+      "title": "APBP — Essentials of Bike Parking: Selecting and Installing Bicycle Parking That Works, Revision 1.0, September 2015",
+      "url": "https://www.apbp.org/assets/docs/EssentialsofBikeParking_FINA.pdf"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

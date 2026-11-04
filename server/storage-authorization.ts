@@ -34,7 +34,7 @@ const PUBLIC_BRANDING_KEYS = new Set([
 const ADMIN_ROLES = new Set(["admin", "dono_obra"]);
 const OPERATION_PROJECT_CODE = "SIN01";
 
-type ProjectModule = "ficha" | "timeline" | "planos" | "operacao";
+type ProjectModule = "ficha" | "timeline" | "planos" | "operacao" | "documentacao";
 
 export function isPublicBrandingKey(key: string) {
   // Apenas administradores podem criar objetos com o prefixo branding/. O
@@ -129,6 +129,21 @@ async function findRows(query: ReturnType<typeof sql>) {
  */
 export async function authorizeStorageRead(user: User, key: string) {
   if (!isSafeStorageKey(key)) return false;
+
+  // LEED files are never public assets. Resolve the exact persisted key;
+  // a project number or a guessed filename in the URL is not authorization.
+  if (key.startsWith("leed/")) {
+    if (!ADMIN_ROLES.has(user.role) && user.role !== "pm") return false;
+    const rows = await findRows(sql`
+      SELECT certification.projectId FROM leed_material_documents document
+        INNER JOIN leed_materials material ON material.id = document.materialId
+        INNER JOIN leed_certifications certification ON certification.id = material.certificationId
+      WHERE document.fileKey = ${key}
+      UNION ALL
+      SELECT projectId FROM leed_certifications WHERE sourceFileKey = ${key}
+    `);
+    return rows.length === 1 && canAccessProject(user, Number(rows[0].projectId), "documentacao");
+  }
 
   const submissionRows = await findRows(sql`
     SELECT ws.projectId, ws.companyId FROM evidence_images ei

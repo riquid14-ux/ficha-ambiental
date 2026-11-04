@@ -1,0 +1,338 @@
+{
+  "id": "timber-furniture",
+  "title": {
+    "pt": "Madeira, portas, mobiliário e acústica",
+    "en": "Timber, doors, furniture and acoustics"
+  },
+  "scope": {
+    "pt": "Orientação de especificação e recolha de evidência para LEED BD+C: Data Centers v4/v4.1: madeira estrutural e não estrutural, derivados de madeira, carpintarias fixas, portas, mobiliário e revestimentos ou isolamentos acústicos. O âmbito MR, o âmbito EQ e os espaços sujeitos a avaliação acústica são diferentes. Aplicar a versão registada, a opção escolhida, as adendas obrigatórias e as vias alternativas efetivamente adotadas. As páginas de crédito consultadas podem apresentar New Construction no cabeçalho; a aplicabilidade a Data Centers foi confirmada nos documentos BD+C e nas adendas indicadas. Não é um inventário de produtos instalados, uma declaração de conformidade de um produto específico nem uma atribuição de pontos.",
+    "en": "Specification and evidence-gathering guidance for LEED BD+C: Data Centers v4/v4.1: structural and nonstructural timber, composite wood, built-in millwork, doors, furniture, and acoustic finishes or insulation. MR scope, EQ scope and spaces requiring acoustic assessment differ. Apply the registered version, selected option, mandatory addenda and alternative pathways actually adopted. Consulted credit pages may display New Construction in their heading; applicability to Data Centers was confirmed through the BD+C documents and listed addenda. This is not an installed-product inventory, a compliance declaration for any specific product or an award of points."
+  },
+  "why": {
+    "pt": "A mesma porta ou peça de mobiliário pode ter uma origem FSC rastreável, uma declaração ambiental e informação química, mas continuar sem prova adequada de emissões ou de desempenho acústico instalado. Cada atributo exige documentos próprios. A contribuição de um produto só ganha significado no cálculo completo do projeto, com os denominadores, fabricantes e categorias corretos e com revisão pelo GBCI.",
+    "en": "The same door or furniture item may have traceable FSC sourcing, an environmental declaration and chemical information while still lacking adequate emissions or installed acoustic performance evidence. Each attribute needs its own documents. A product contribution becomes meaningful only within the complete project calculation, using the correct denominators, manufacturers and categories and subject to GBCI review."
+  },
+  "checks": [
+    {
+      "id": "version-and-scope",
+      "title": {
+        "pt": "Fixar versão, opção, adendas e âmbito antes de pedir certificados",
+        "en": "Lock version, option, addenda and scope before requesting certificates"
+      },
+      "detail": {
+        "pt": "Registar LEED BD+C: Data Centers v4 ou v4.1, data de registo e edição de cada crédito utilizado. Uma substituição v4 por v4.1 deve adotar o crédito completo, não combinar o limiar de uma edição com ensaios ou multiplicadores de outra. Segundo a orientação USGBC de substituições de 2023, projetos registados em ou após 21 de abril de 2023 usam a redação v4.1 vigente no registo, podendo adotar adendas posteriores; projetos anteriores que utilizem substituições v4.1 podem escolher uma edição anterior e devem identificá-la. Confirmar separadamente as adendas aplicáveis. Em BD+C, mobiliário é opcional nos créditos MR de produtos, mas, quando usado em EPD ou ingredientes, deve integrar também o custo de materiais de Sourcing of Raw Materials. Em EQ, incluir o mobiliário que pertença ao âmbito dos trabalhos, independentemente dessa escolha MR. Equipamento informático e sistemas técnicos não se tornam mobiliário por estarem no edifício. A orientação USGBC para centros de dados distingue edifícios completos de Core and Shell; não importar limiares CS para MR apenas por o centro ser colocation, pois a permissão citada para limiares CS diz respeito a energia.",
+        "en": "Record LEED BD+C: Data Centers v4 or v4.1, registration date and the edition of each credit used. A v4-to-v4.1 substitution must adopt the entire credit, not combine one edition's threshold with another edition's tests or multipliers. Under USGBC's 2023 substitution guidance, projects registered on or after April 21, 2023 use the v4.1 language in effect at registration and may adopt later addenda; earlier projects using v4.1 substitutions may select an earlier edition and must identify it. Check applicable addenda separately. In BD+C, furniture is optional in the MR product credits, but furniture used for EPD or ingredients must also enter the material cost for Sourcing of Raw Materials. In EQ, include furniture within the scope of work regardless of that MR choice. IT equipment and building services do not become furniture merely because they are inside the building. USGBC's data-center guidance distinguishes complete buildings from Core and Shell; do not import CS thresholds into MR merely because a center is colocation, since the cited permission to use CS thresholds concerns energy."
+      },
+      "documents": [
+        "Comprovativo de registo, adaptação e data / Registration record, adaptation and date",
+        "Matriz de créditos, opções, edições, adendas e ACP adotados / Matrix of credits, options, editions, addenda and adopted ACPs",
+        "Mapa de âmbito MR/EQ e mobiliário contratado / MR/EQ scope map and furniture scope of work"
+      ]
+    },
+    {
+      "id": "fsc-chain-of-custody",
+      "title": {
+        "pt": "Verificar a cadeia de custódia e a alegação FSC da compra",
+        "en": "Verify chain of custody and the purchase's FSC claim"
+      },
+      "detail": {
+        "pt": "Consultar o certificado FSC do fornecedor direto, a sua validade na transação e os grupos de produtos abrangidos. O certificado da empresa não prova que todos os seus produtos são certificados. Pedir fatura do último detentor de cadeia de custódia com código CoC, identificação e quantidade do produto, alegação FSC exata, destinatário e ligação ao projeto. Distinguir o código CoC do código de licença de marca; um logótipo na embalagem não substitui a fatura. Para portas e carpintarias fabricadas fora da obra, verificar que a transformação, mistura e revenda não interrompem a cadeia. O FSC-STD-40-004 V3-1 exige controlo dos componentes florestais funcionais; certificar a embalagem não certifica a porta. Prestadores que apenas instalam em obra não necessitam automaticamente de CoC, mas fabricantes e revendedores que tomem propriedade e transmitam alegações FSC têm requisitos diferentes. Não aceitar apenas o certificado da floresta ou da chapa inicial para uma peça acabada revendida sem documentação válida.",
+        "en": "Check the direct supplier's FSC certificate, its validity for the transaction and the covered product groups. A company's certificate does not prove that every product it sells is certified. Obtain the final chain-of-custody holder's invoice showing the CoC code, product identification and quantity, exact FSC claim, recipient and connection to the project. Distinguish the CoC code from a trademark license code; a package logo does not replace the invoice. For off-site manufactured doors and millwork, verify that processing, mixing and resale do not break the chain. FSC-STD-40-004 V3-1 requires control of functional forest-based components; certifying packaging does not certify the door. Service providers who only install on site do not automatically need CoC, but manufacturers and resellers taking ownership and passing on FSC claims face different requirements. Do not accept only a forest or original panel certificate for a finished item resold without valid documentation."
+      },
+      "documents": [
+        "Certificado CoC e consulta da base FSC para validade e âmbito / CoC certificate and FSC database check for validity and scope",
+        "Fatura com alegação FSC por produto e código CoC / Invoice with product-level FSC claim and CoC code",
+        "Guias de entrega, lotes e rastreabilidade da fabricação / Delivery records, batches and manufacturing traceability"
+      ]
+    },
+    {
+      "id": "responsible-sourcing-costs",
+      "title": {
+        "pt": "Converter FSC, reutilização e conteúdo reciclado em contribuição MR correta",
+        "en": "Convert FSC, reuse and recycled content into the correct MR contribution"
+      },
+      "detail": {
+        "pt": "A madeira FSC contribui para Sourcing of Raw Materials, não para um crédito autónomo de madeira certificada nesta versão. Na v4, a opção 2 utiliza um limiar global de 25% por custo; na redação v4.1 verificada, os patamares são 15% com pelo menos três fabricantes e 30% com pelo menos cinco. São percentagens do valor dos produtos de construção abrangidos no projeto, não percentagens apenas da madeira. FSC 100% e FSC Mix Credit podem contribuir pelo custo integral; FSC Mix com percentagem contribui pela percentagem faturada, sem inferir uma percentagem a partir do logótipo. Não duplicar a mesma fração como FSC e conteúdo reciclado. Para um pacote personalizado não faturável integralmente como FSC, a alternativa USGBC exige carpinteiro CoC certificado que também instale, fatura com custos de produto separados da instalação, documento com madeira FSC e total de madeira, e cálculo proporcional auditável; a mão de obra de montagem pode integrar o produto, mas a de obra é excluída. Aplicar apenas multiplicadores demonstrados: proximidade exige extração, fabrico e compra dentro de 160 km, não apenas fornecedor local. A redação v4.1 limita a contribuição de um produto a 200% do custo. Para mobiliário transferido de instalações do proprietário, o guia MR de 2022 pede prova de aquisição pelo menos dois anos antes do registo, condição distinta da regra EQ de idade superior a um ano.",
+        "en": "FSC timber contributes to Sourcing of Raw Materials, not a standalone certified-wood credit in these versions. In v4, Option 2 uses a project-wide 25% cost threshold; in the verified v4.1 language, the thresholds are 15% with at least three manufacturers and 30% with at least five. These percentages use the value of in-scope building products across the project, not timber cost alone. FSC 100% and FSC Mix Credit can contribute their full cost; percentage-based FSC Mix contributes the invoiced percentage, without inferring a percentage from the logo. Do not count the same fraction as both FSC and recycled content. For a custom package that cannot be invoiced entirely as FSC, USGBC's alternative requires a CoC-certified woodworker who also installs it, an invoice separating product and installation costs, a statement of FSC wood and total wood, and an auditable proportional calculation; assembly labor can form part of the product, but on-site labor is excluded. Apply only demonstrated multipliers: proximity requires extraction, manufacture and purchase within 160 km, not simply a nearby vendor. The v4.1 language caps a product contribution at 200% of cost. For furniture moved from the owner's previous facilities, the 2022 MR guide requires evidence of purchase at least two years before registration, a different condition from EQ's more-than-one-year age rule."
+      },
+      "documents": [
+        "Custos de materiais e denominador global com inclusões coerentes / Material costs and project-wide denominator with consistent inclusions",
+        "Mapa de componentes FSC, reciclados ou reutilizados sem duplicação / Component schedule for FSC, recycled or reused fractions without duplication",
+        "Documentação da alternativa de carpintaria personalizada, se usada / Custom millwork alternative documentation, if used",
+        "Provas de origem e distâncias de extração, fabrico e compra, se reclamadas / Origin and extraction, manufacturing and purchasing distances, if claimed"
+      ]
+    },
+    {
+      "id": "epd-and-carbon-optimization",
+      "title": {
+        "pt": "Confirmar a EPD do produto acabado e separar divulgação de otimização",
+        "en": "Confirm the finished-product EPD and separate disclosure from optimization"
+      },
+      "detail": {
+        "pt": "Pedir a EPD ou ACV pública correspondente ao modelo, espessura, fábrica, região e configuração fornecidos; uma EPD de MDF não é automaticamente a EPD de uma porta acabada com revestimento, núcleo e ferragens. Verificar operador, identificador, validade na compra, regras de categoria de produto, unidade funcional ou declarada, cobertura mínima do berço à porta da fábrica e verificação exigida. Para EPD Tipo III, confirmar ISO 14025 e as referências aplicáveis a produtos de construção, ISO 21930 ou EN 15804; o guia USGBC de produtos de novembro de 2022 assinala que esta última condição de construção não se aplica ao mobiliário. Numa EPD setorial, o fabricante deve ser participante reconhecido pelo operador. A opção 1 v4 BD+C pede uma contagem ponderada de 20 produtos de cinco fabricantes: ACV criticamente revista vale 0,25, EPD setorial 0,5 e EPD específica Tipo III 1. No guia v4.1 de 2022, ACV e EPD setorial qualificadas valem 1 e EPD específica com ACV e EPD externamente verificadas vale 1,5; para Data Centers mantém-se o patamar geral de 20 e cinco, não a exceção CS/Warehouses. A opção 2 v4 é uma avaliação global por custo e melhorias multicritério, enquanto a opção 2 v4.1 documentada nesse guia usa cinco produtos de três fabricantes com planos ou relatórios de otimização ponderados. Uma EPD isolada divulga impactos, mas não demonstra redução: a comparação de otimização exige referência elegível, regras compatíveis e verificação. Não criar produtos adicionais por cor, componentes de uma unidade funcional indivisível ou impactos combinados num único documento.",
+        "en": "Request the public EPD or LCA matching the supplied model, thickness, factory, region and configuration; an MDF EPD is not automatically an EPD for a finished door with facing, core and hardware. Check the operator, identifier, validity at purchase, product category rules, functional or declared unit, minimum cradle-to-gate scope and required verification. For a Type III EPD, confirm ISO 14025 and applicable building-product references, ISO 21930 or EN 15804; USGBC's November 2022 product guide notes that this building-product requirement does not apply to furniture. For an industry-wide EPD, the manufacturer must be a participant recognized by the operator. BD+C v4 Option 1 requires a weighted count of 20 products from five manufacturers: a critically reviewed LCA is worth 0.25, an industry-wide EPD 0.5 and a product-specific Type III EPD 1. In the 2022 v4.1 guide, qualifying LCAs and industry-wide EPDs are worth 1 and a product-specific EPD with both LCA and EPD externally verified is worth 1.5; Data Centers retains the general 20/five threshold, not the CS/Warehouses exception. V4 Option 2 is a project-wide cost assessment with multiple-impact improvements, whereas v4.1 Option 2 documented in that guide uses five products from three manufacturers with weighted optimization plans or reports. An EPD alone discloses impacts but does not demonstrate reduction: optimization comparisons need an eligible baseline, compatible rules and verification. Do not create extra products from colors, components of an indivisible functional unit or combined impacts reported in a single document."
+      },
+      "documents": [
+        "EPD integral ou ACV pública, PCR e declaração de verificação / Full EPD or public LCA, PCR and verification statement",
+        "Correspondência entre produto fornecido e produtos cobertos / Match between supplied product and covered products",
+        "Relatório de otimização, referência e plano elegíveis, se usados / Eligible optimization report, baseline and action plan, if used",
+        "Calculadora MR de produtos da edição adotada / MR building products calculator for the adopted edition"
+      ]
+    },
+    {
+      "id": "ingredient-disclosure",
+      "title": {
+        "pt": "Obter informação química adequada, não apenas ficha de segurança",
+        "en": "Obtain suitable chemical information, not just a safety data sheet"
+      },
+      "detail": {
+        "pt": "Para Material Ingredients, identificar o produto final e a formulação abrangida pelo inventário. Uma HPD publicada e completa, um inventário de fabricante ou outro programa admitido devem satisfazer a via escolhida; na opção 1, a divulgação chega pelo menos a 0,1% ou 1000 ppm, com os perigos conhecidos e tratamento documentado dos segredos comerciais. Uma ficha de dados de segurança costuma omitir constituintes e não substitui este inventário. Na opção 1 v4.1 verificada, o cálculo global exige 20 produtos de cinco fabricantes e a verificação externa do inventário permite valorização de 1,5 produtos; uma certificação genérica não prova que o conteúdo foi verificado. A opção 2 v4.1 exige cinco produtos de três fabricantes e critérios adicionais de avaliação ou otimização, com patamares de inventário que podem chegar a 100 ppm; uma HPD de divulgação não é automaticamente elegível para otimização. Para mobiliário, pedir o scorecard e a edição ANSI/BIFMA e3 que demonstrem os critérios químicos admitidos pela redação do crédito, não apenas LEVEL 1, 2 ou 3. A via REACH de otimização para projetos fora dos EUA requer inventário e avaliação das listas especificadas, não uma frase comercial genérica de conformidade legal. Estes documentos não substituem ensaios EQ de emissões nem uma EPD.",
+        "en": "For Material Ingredients, identify the final product and formulation covered by the inventory. A published, complete HPD, manufacturer inventory or another accepted program must satisfy the selected pathway; Option 1 disclosure reaches at least 0.1% or 1,000 ppm, with known hazards and documented handling of trade secrets. A safety data sheet usually omits constituents and does not replace this inventory. In the verified v4.1 Option 1, the project-wide calculation requires 20 products from five manufacturers and external verification of the inventory supports a 1.5-product valuation; a generic certification does not prove content verification. V4.1 Option 2 requires five products from three manufacturers and additional assessment or optimization criteria, with inventory thresholds that can reach 100 ppm; a disclosure HPD is not automatically eligible for optimization. For furniture, request the scorecard and ANSI/BIFMA e3 edition demonstrating the chemical criteria accepted by the credit language, not merely LEVEL 1, 2 or 3. The REACH optimization pathway for projects outside the US requires inventory and screening against the specified lists, not a generic commercial statement of legal compliance. These documents do not replace EQ emissions testing or an EPD."
+      },
+      "documents": [
+        "HPD válida e pública ou inventário/programa admitido / Valid public HPD or accepted inventory/program",
+        "Identificação de formulação, limiar de inventário e avaliação de perigos / Formulation identification, inventory threshold and hazard screening",
+        "Relatório de verificação, scorecard BIFMA ou relatório de otimização conforme a via / Verification report, BIFMA scorecard or optimization report appropriate to the pathway"
+      ]
+    },
+    {
+      "id": "composite-wood-formaldehyde",
+      "title": {
+        "pt": "Distinguir formaldeído dos painéis, alternativas estruturais e produto acabado",
+        "en": "Distinguish panel formaldehyde, structural alternatives and the finished product"
+      },
+      "detail": {
+        "pt": "Na categoria própria de Composite Wood da v4.1, verificar pelo menos 75% por custo ou área segundo a via adotada e excluir os produtos já abrangidos por pavimentos, tetos, painéis de parede ou mobiliário. MDF, aglomerado e contraplacado de folhosas sujeitos à via norte-americana precisam de prova NAF ou ULEF segundo EPA TSCA Title VI ou CARB ATCM; conformidade geral TSCA/CARB Phase 2 não demonstra automaticamente esse estatuto. A EPA distingue expressamente estas aprovações e eventuais isenções do regime normal. Para Portugal, a ACP v4.1 100002474, criada em 1 de fevereiro de 2021 e atualizada em 9 de abril de 2021 para incluir EN 16516, permite classe E1 ensaiada segundo EN 717-1 ou EN 16516. Esta aceitação é regional e específica desta via: a redação v4 verificada para projetos fora dos EUA usa um limite de 0,05 ppm com métodos e condições próprios, não uma aceitação genérica de E1. Madeira estrutural tem vias específicas por normas de produto e classificação de ligação, incluindo EN 636 3S na alternativa europeia; usar a edição e as condições da adenda adotada, considerando também LI 10466 para v4. Uma porta classificada em Wall panels ou uma secretária em Furniture continua a precisar da avaliação de emissões dessa categoria; o certificado do painel interior não basta para o conjunto.",
+        "en": "Within the separate v4.1 Composite Wood category, verify at least 75% by cost or area under the adopted pathway and exclude products already covered by flooring, ceilings, wall panels or furniture. MDF, particleboard and hardwood plywood using the North American pathway need evidence of NAF or ULEF status under EPA TSCA Title VI or CARB ATCM; general TSCA/CARB Phase 2 compliance does not automatically demonstrate that status. EPA explicitly distinguishes these approvals and possible exemptions from the ordinary regime. For Portugal, v4.1 ACP 100002474, created February 1, 2021 and updated April 9, 2021 to include EN 16516, allows E1 emission class tested under EN 717-1 or EN 16516. This acceptance is regional and specific to that pathway: the verified v4 language for projects outside the US uses a 0.05 ppm limit with its own methods and conditions, not general acceptance of E1. Structural timber has specific pathways based on product standards and bond classifications, including EN 636 3S in the European alternative; use the edition and conditions of the adopted addendum, also considering LI 10466 for v4. A door categorized under Wall panels or a desk under Furniture still needs that category's emissions evaluation; the internal panel certificate is insufficient for the assembly."
+      },
+      "documents": [
+        "Identificação dos painéis, colas, revestimentos e fabricantes / Identification of panels, adhesives, finishes and manufacturers",
+        "Aprovação NAF/ULEF ou relatório E1 segundo a ACP adotada / NAF/ULEF approval or E1 report under the adopted ACP",
+        "Certificação estrutural e classificação de ligação, quando aplicáveis / Structural certification and bond classification, where applicable",
+        "Mapa de atribuição EQ sem contagem duplicada / EQ category assignment without double counting"
+      ]
+    },
+    {
+      "id": "finished-product-emissions",
+      "title": {
+        "pt": "Atribuir portas e produtos acústicos à categoria EQ e provar emissões",
+        "en": "Assign doors and acoustic products to the EQ category and prove emissions"
+      },
+      "detail": {
+        "pt": "Na redação v4.1 consultada, portas interiores e exteriores pertencem a Wall panels, enquanto ferragens são excluídas; painéis e nuvens acústicas de teto pertencem a Ceilings e mantas ou placas de isolamento acústico a Insulation. Para estas categorias, os patamares consultados são respetivamente 75%, 90% e 75% por custo ou área. Não aplicar a definição histórica de interior v4 como se bastasse para excluir portas na redação v4.1 atualizada. Pela via geral v4.1, pedir ensaio CDPH Standard Method v1.2-2017, cenário de escritório privado fora das escolas, conformidade com os compostos individuais e indicação da gama TVOC aos 14 dias; a gama TVOC é informação reportada, não um limite universal único de aprovação. Confirmar laboratório ISO/IEC 17025 para o método e, na redação atual consultada, resumo laboratorial com menos de três anos para declarações de fabricante. Para projetos fora dos EUA, a ACP 100002473 permite EN 16516:2017 com atualizações de 2018 e AgBB 2018, mas acrescenta critérios próprios, incluindo formaldeído de 10 µg/m³ aos 28 dias e os critérios TVOC e de razões R: um rótulo A+ ou AgBB isolado não prova todos estes requisitos. Madeira maciça só é inerentemente não emissora quando não tratada nem acabada e sem ligantes, selantes ou revestimentos orgânicos abrangidos. Madeira envernizada ou um painel colado não beneficia automaticamente dessa exceção.",
+        "en": "In the consulted v4.1 language, interior and exterior doors belong to Wall panels, while door hardware is excluded; acoustic ceiling panels and clouds belong to Ceilings and acoustic insulation batts or boards to Insulation. The consulted category thresholds are respectively 75%, 90% and 75% by cost or area. Do not use v4's historical interior definition as sufficient grounds to exclude doors under updated v4.1 language. Under the general v4.1 pathway, obtain testing to CDPH Standard Method v1.2-2017, the private-office scenario outside schools, compliance for individual compounds and the reported TVOC range at 14 days; that TVOC range is reported information, not a single universal pass limit. Confirm ISO/IEC 17025 laboratory accreditation for the method and, under the consulted current language, a laboratory summary less than three years old for manufacturer statements. For projects outside the US, ACP 100002473 allows EN 16516:2017 with 2018 updates and AgBB 2018 but adds specific criteria, including formaldehyde at 10 µg/m³ after 28 days and the TVOC and R-ratio criteria: an A+ or AgBB label alone does not demonstrate all of them. Solid wood is inherently nonemitting only when unfinished or untreated and without the relevant organic binders, sealants or coatings. Varnished timber or a bonded panel does not automatically qualify for that exemption."
+      },
+      "documents": [
+        "Relatório de emissões do produto acabado e certificado com âmbito / Finished-product emissions report and scoped certificate",
+        "Método, edição, cenário, datas, compostos e TVOC / Method, edition, scenario, dates, compounds and TVOC",
+        "Acreditação laboratorial e evidência completa da ACP, se usada / Laboratory accreditation and full ACP evidence, if used",
+        "Declaração de ausência de tratamento/ligantes para exceção inerentemente não emissora / No-treatment/binder declaration for inherently nonemitting exemption"
+      ]
+    },
+    {
+      "id": "furniture-emissions",
+      "title": {
+        "pt": "Verificar emissões de mobiliário, cenários e ponderações BIFMA",
+        "en": "Verify furniture emissions, scenarios and BIFMA weightings"
+      },
+      "detail": {
+        "pt": "Em EQ v4.1, avaliar todo o mobiliário do âmbito por custo: a categoria exige pelo menos 75% de contribuição conforme a avaliação de mobiliário, a exceção inerentemente não emissora ou a reutilização elegível. Inclui assentos, mesas, armazenamento, armários autónomos e divisórias móveis/desmontáveis; componentes de armários fixos e os respetivos laminados devem seguir a atribuição específica do crédito, não uma classificação comercial arbitrária. A redação consultada incorpora ANSI/BIFMA M7.1-2011 (R2016) e e3-2014e ou e3-2019e: a secção 7.6.1 vale metade do custo, 7.6.2 o custo integral e 7.6.2 juntamente com 7.6.3 vale 1,25 vezes o custo na contribuição EQ, não pontos LEED atribuídos ao produto. Confirmar o cenário de assentos para cadeiras e o cenário open-plan ou private-office adequado para outros itens. O nome GREENGUARD, LEVEL ou BIFMA sem edição, cenário e critérios efetivamente demonstrados não basta. Na v4, a opção por categorias consultada exige 90% do mobiliário por custo e remete para e3-2011; a opção de orçamento tem cálculo próprio, pelo que não se transfere automaticamente a ponderação adicional v4.1. Mobiliário reutilizado há mais de um ano pode ser elegível em EQ, mas novos acabamentos aplicados em obra continuam sujeitos a avaliação. Normas BIFMA mais recentes disponíveis no mercado não substituem automaticamente as edições incorporadas no crédito adotado.",
+        "en": "For EQ v4.1, assess all in-scope furniture by cost: the category requires at least 75% contribution under the furniture evaluation, inherently nonemitting exemption or eligible reuse. It includes seating, tables, storage, freestanding cabinetry and movable/demountable partitions; built-in cabinet components and their laminates must follow the credit's specific assignment, not an arbitrary commercial classification. The consulted language incorporates ANSI/BIFMA M7.1-2011 (R2016) and e3-2014e or e3-2019e: Section 7.6.1 contributes half the cost, 7.6.2 the full cost and 7.6.2 together with 7.6.3 contributes 1.25 times the cost toward EQ, not LEED points awarded to a product. Confirm the seating scenario for chairs and the appropriate open-plan or private-office scenario for other items. The GREENGUARD, LEVEL or BIFMA name without an edition, scenario and demonstrated criteria is insufficient. In v4, the consulted category option requires 90% of furniture by cost and references e3-2011; its budget option has a separate calculation, so v4.1's additional weighting cannot automatically be transferred. Furniture reused for more than one year can qualify in EQ, but newly applied on-site finishes remain subject to evaluation. Newer BIFMA standards available in the market do not automatically replace editions incorporated in the adopted credit."
+      },
+      "documents": [
+        "Lista completa de mobiliário no âmbito e custos / Complete in-scope furniture list and costs",
+        "Relatório ANSI/BIFMA com edição, cenário e secções cumpridas / ANSI/BIFMA report with edition, scenario and achieved sections",
+        "Certificado específico e acreditação de ensaio/verificação / Product-specific certificate and testing/verification accreditation",
+        "Prova de idade e utilização anterior para mobiliário reutilizado / Age and previous-use evidence for reused furniture"
+      ]
+    },
+    {
+      "id": "onsite-finishes",
+      "title": {
+        "pt": "Tratar colas, selantes e acabamentos de obra separadamente",
+        "en": "Treat on-site adhesives, sealants and finishes separately"
+      },
+      "detail": {
+        "pt": "Identificar vernizes, tintas, velaturas, colas e selantes aplicados em obra, incluindo retoques de portas ou mobiliário. A sua documentação é separada da avaliação do produto acabado em fábrica. Em v4.1 consultada, tintas/revestimentos e colas/selantes precisam de 75% por volume ou área para emissões e 100% para conteúdo de COV, admitindo o orçamento de COV previsto para este último requisito. A v4 consultada usa 90% por volume para emissões e 100% para conteúdo. O conteúdo em g/L não mede as concentrações libertadas em câmara nem prova a avaliação de formaldeído. Usar a categoria e a edição regulamentar incorporadas no crédito; na via base v4.1, as referências consultadas incluem CARB SCM 2007 ou SCAQMD Rule 1113 com a alteração de 2016 para revestimentos e Rule 1168 alterada em 2017 para colas/selantes. Em Portugal, a ACP 100002475 permite a Diretiva Decopaint para revestimentos e colas/selantes sem solventes segundo TRGS 610; esta alternativa de conteúdo não elimina a prova de emissões. Registar preparação, mistura e diluição exigidas pelo método aplicável, sem apresentar um único limite de COV para todos os produtos.",
+        "en": "Identify varnishes, paints, stains, adhesives and sealants applied on site, including door or furniture touch-ups. Their documentation is separate from evaluation of the factory-finished product. In the consulted v4.1 language, paints/coatings and adhesives/sealants require 75% by volume or area for emissions and 100% for VOC content, with the specified VOC budget allowed for the latter requirement. The consulted v4 language uses 90% by volume for emissions and 100% for content. Content in g/L does not measure chamber emission concentrations or prove formaldehyde evaluation. Use the category and regulatory edition incorporated in the credit; the consulted base v4.1 references include CARB SCM 2007 or SCAQMD Rule 1113 with the 2016 amendment for coatings and Rule 1168 amended in 2017 for adhesives/sealants. In Portugal, ACP 100002475 allows the Decopaint Directive for coatings and solvent-free adhesives/sealants under TRGS 610; this content alternative does not remove emissions evidence requirements. Record preparation, mixing and dilution required by the applicable method, without presenting one VOC limit for every product."
+      },
+      "documents": [
+        "Fichas técnicas com categoria, COV e preparação aplicável / Technical data with category, VOC content and applicable preparation",
+        "Declaração de conformidade com edição regulamentar ou ACP / Declaration of compliance with regulatory edition or ACP",
+        "Certificados de emissões e quantidades aplicadas em obra / Emissions certificates and on-site application quantities",
+        "Orçamento de COV, apenas quando permitido e usado / VOC budget, only where allowed and used"
+      ]
+    },
+    {
+      "id": "acoustic-assembly-and-rooms",
+      "title": {
+        "pt": "Provar acústica de conjuntos e espaços, não apenas da folha de porta",
+        "en": "Prove assembly and room acoustics, not just the door leaf"
+      },
+      "detail": {
+        "pt": "Acoustic Performance é um crédito de espaços, não um rótulo do produto. A v4 consultada exige, para todos os espaços ocupados e conforme aplicável, ruído AVAC, isolamento, reverberação e requisitos de reforço/mascaramento sonoro. A v4.1 consultada permite escolher dois de três aspetos — ruído AVAC, transmissão sonora e reverberação — e prevê desempenho exemplar ao cumprir os três, com confirmação por cálculo, medição representativa ou documentação de profissional experiente. Fazer um mapa real de ocupação de escritórios, salas de controlo, reunião e outras áreas; não excluir uma sala apenas por se chamar data hall nem estender a todos os espaços a regra de outro crédito sobre ocupação regular. Para isolamento, verificar o conjunto parede/porta/caixilho/vedantes, juntas, passagens técnicas e transmissões marginais: o STC de laboratório de uma folha de porta não é o STC composto da separação nem o NIC medido no local. A redação v4.1 admite NIC ensaiado segundo ASTM E336-17a ou ANSI S12.60-2010, Anexo A.3; não converter Rw em STC ou NIC sem justificação da equivalência permitida. Para reverberação, obter absorção por frequência da montagem real, área, espessura, plenum e acabamento; um único NRC ou αw não demonstra o T60 da sala. Coordenar a absorção acústica com emissões, reação ao fogo e limpeza, e tratar ruído de salas técnicas como fonte para os espaços adjacentes. Não aplicar a Data Centers o pré-requisito Minimum Acoustic Performance reservado a Schools.",
+        "en": "Acoustic Performance is a space-level credit, not a product label. The consulted v4 language requires HVAC noise, isolation, reverberation and sound reinforcement/masking requirements for all occupied spaces, as applicable. The consulted v4.1 language allows selection of two of three aspects—HVAC noise, sound transmission and reverberation—and provides exemplary performance for all three, confirmed by calculations, representative measurements or documentation from an experienced professional. Prepare an actual occupancy map for offices, control rooms, meeting rooms and other areas; do not exclude a room merely because it is called a data hall or extend another credit's regularly occupied rule to every space. For isolation, verify the wall/door/frame/seal assembly, joints, service penetrations and flanking paths: a laboratory STC for a door leaf is not the partition's composite STC or field-measured NIC. The v4.1 language allows NIC testing under ASTM E336-17a or ANSI S12.60-2010, Annex A.3; do not convert Rw to STC or NIC without justification of an allowed equivalent. For reverberation, obtain frequency-dependent absorption for the actual assembly, area, thickness, plenum and finish; a single NRC or αw does not establish the room's T60. Coordinate acoustic absorption with emissions, fire performance and cleaning, and treat technical-room noise as a source affecting adjacent spaces. Do not apply the Schools-only Minimum Acoustic Performance prerequisite to Data Centers."
+      },
+      "documents": [
+        "Mapa de espaços ocupados, usos, adjacências e objetivos acústicos / Occupied-space, use, adjacency and acoustic-target map",
+        "Ensaios do conjunto de porta/parede e detalhes de instalação / Door/wall assembly tests and installation details",
+        "Dados de absorção por frequência e montagem dos painéis / Frequency-dependent absorption and panel mounting data",
+        "Cálculos ou medições de ruído, isolamento e T60 e relatório do especialista / Noise, isolation and T60 calculations or measurements and specialist report"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "MR — Building Product Disclosure and Optimization: Sourcing of Raw Materials, v4 Option 2; Sourcing of Raw Materials, v4.1",
+    "MR — Building Product Disclosure and Optimization: Environmental Product Declarations, v4; Environmental Product Declarations, v4.1",
+    "MR — Building Product Disclosure and Optimization: Material Ingredients, v4; Material Ingredients, v4.1",
+    "EQ — Low-Emitting Materials, v4/v4.1",
+    "EQ — Acoustic Performance, v4/v4.1",
+    "MR — Building Life-Cycle Impact Reduction, apenas quando os elementos integram a opção e o modelo global aplicáveis / only where elements fall within the applicable option and whole-building model"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Certificado CoC do fornecedor, certificado do painel e logótipo FSC não são substitutos da alegação válida na fatura do produto entregue. FSC Controlled Wood sozinho não deve ser apresentado como FSC 100% ou FSC Mix elegível.",
+      "en": "A supplier's CoC certificate, panel certificate and FSC logo are not substitutes for a valid claim on the delivered product's invoice. FSC Controlled Wood alone must not be presented as eligible FSC 100% or FSC Mix."
+    },
+    {
+      "pt": "EPD divulga impactos; HPD divulga ingredientes; aprovação NAF/ULEF ou ensaio E1 trata a via de formaldeído; ensaio CDPH/BIFMA trata emissões. Nenhum destes documentos demonstra automaticamente todos os restantes atributos.",
+      "en": "An EPD discloses impacts; an HPD discloses ingredients; NAF/ULEF approval or E1 testing addresses the formaldehyde pathway; CDPH/BIFMA testing addresses emissions. None of these documents automatically demonstrates all other attributes."
+    },
+    {
+      "pt": "Contar só as compras conformes, excluir mobiliário não conforme do denominador ou duplicar portas em Wall panels e Composite Wood produz um cálculo enganador. As inclusões opcionais MR não alteram o âmbito EQ dos trabalhos.",
+      "en": "Counting only compliant purchases, excluding noncompliant furniture from the denominator or double-counting doors in Wall panels and Composite Wood creates a misleading calculation. Optional MR inclusions do not change EQ's scope of work."
+    },
+    {
+      "pt": "Não confundir a ACP E1 para formaldeído de madeira composta com a ACP EN 16516/AgBB para emissões gerais: esta última exige critérios adicionais e avalia outra questão. Não aceitar E1, A+ ou TSCA genérico como prova universal.",
+      "en": "Do not confuse the E1 ACP for composite-wood formaldehyde with the EN 16516/AgBB ACP for general emissions: the latter adds criteria and addresses a different question. Do not accept E1, A+ or generic TSCA compliance as universal evidence."
+    },
+    {
+      "pt": "A restrição REACH introduzida pelo Regulamento UE 2023/1464 aplica-se à colocação no mercado após 6 de agosto de 2026, com condições de ensaio e exclusões próprias. Verificar a obrigação legal atual para a compra concreta; não a transformar numa alteração retroativa da versão LEED registada nem presumir que o uso profissional de um centro de dados elimina todas as condições legais.",
+      "en": "The REACH restriction introduced by EU Regulation 2023/1464 applies to placing articles on the market after August 6, 2026, with its own test conditions and exclusions. Check the current legal obligation for the specific purchase; do not turn it into a retroactive amendment of the registered LEED version or assume professional data-center use removes every legal condition."
+    },
+    {
+      "pt": "GWP negativo do berço à porta da fábrica para madeira não prova neutralidade carbónica: confirmar contabilização do carbono biogénico, vida útil, fim de vida e módulos declarados. Não somar o módulo D a A1–A3 como se fosse a mesma fronteira.",
+      "en": "Negative cradle-to-gate GWP for timber does not prove carbon neutrality: check biogenic-carbon accounting, service life, end of life and declared modules. Do not add Module D to A1–A3 as though they shared the same boundary."
+    },
+    {
+      "pt": "Um produto com STC, NRC ou αw declarado não garante o crédito acústico. A montagem, as fugas, a área absorvente, o ruído AVAC e os restantes espaços ocupados têm de ser demonstrados.",
+      "en": "A product with a declared STC, NRC or αw does not guarantee the acoustic credit. Installation, leakage, absorptive area, HVAC noise and the other occupied spaces must be demonstrated."
+    },
+    {
+      "pt": "Os limiares e ponderações apresentados são orientação vinculada às fontes e edições identificadas, não uma confirmação de todas as adendas até 2026 para um registo desconhecido. Sem quantidades, custos, âmbito e documentos reais, a contribuição e os pontos permanecem por avaliar pelo projeto e pelo GBCI.",
+      "en": "The thresholds and weightings presented are guidance bound to the identified sources and editions, not confirmation of every addendum through 2026 for an unknown registration. Without actual quantities, costs, scope and documents, contributions and points remain to be assessed by the project and GBCI."
+    }
+  ],
+  "carbonFields": [
+    "productId_and_supplied_configuration",
+    "manufacturer_factory_and_geographic_scope",
+    "installed_quantity_unit_and_conversion_factor",
+    "wood_species_density_moisture_and_mass",
+    "epdId_operator_url_issueDate_expiryDate",
+    "pcrId_version_and_reference_standard",
+    "declared_or_functional_unit",
+    "lifecycle_modules_reported",
+    "GWP_total_A1_A3_kgCO2e_per_unit",
+    "GWP_fossil_biogenic_and_landUse_where_reported",
+    "biogenic_carbon_content_and_accounting_method",
+    "transport_A4_distance_mode_and_scenario",
+    "installation_A5_waste_and_energy_scenario",
+    "service_life_replacements_and_B_modules",
+    "endOfLife_C1_C4_scenarios_and_assumptions",
+    "module_D_separately_reported",
+    "optimization_baselineId_comparability_and_verifier",
+    "FSC_claim_CoC_code_and_invoice_reference",
+    "reuse_and_recycled_fraction_without_double_counting"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — LEED v4 for Building Design and Construction, updated July 25, 2019",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Product Compliance Checklists & Tips, November 2022",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Low-Emitting Materials, credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"
+    },
+    {
+      "title": "USGBC — LEED v4 Low-emitting materials, credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction?return=%2Fcredits"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Sourcing of Raw Materials, credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-26"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Material Ingredients, credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-20"
+    },
+    {
+      "title": "USGBC — Starting April 21: New guidelines for LEED v4.1 credit substitutions, March 23, 2023",
+      "url": "https://www.usgbc.org/articles/starting-april-21-new-guidelines-leed-v41-credit-substitutions?return=%2Farticles"
+    },
+    {
+      "title": "USGBC Help Center — LEED requirements and other guidance; registration and substitution guidance sections",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Applying LEED to data center projects, modified October 29, 2026",
+      "url": "https://usgbc.my.site.com/support/s/article/Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "FSC International — FSC-STD-40-004 V3-1 Chain of Custody Certification, approved January 14, 2021",
+      "url": "https://connect.fsc.org/document-centre/documents/retrieve/0229b10e-ebf8-4df1-b184-c0121051ad0c"
+    },
+    {
+      "title": "FSC US — Understanding FSC-certified wood in construction, for builders and general contractors, 2025",
+      "url": "https://us.fsc.org/sites/default/files/2025-06/FSC%20and%20Green%20Building_Info%20for%20GC%27s%20v02_12_25.pdf"
+    },
+    {
+      "title": "USGBC — ACP 100002474 Regional ACPs for LEM Formaldehyde Emissions Evaluation, February 2021 with April 2021 and July 2022 updates",
+      "url": "https://www.usgbc.org/leedaddenda/100002474"
+    },
+    {
+      "title": "USGBC — ACP 100002473 Regional ACP for LEM VOC Emissions Evaluation, February 2021 with April 2023 update",
+      "url": "https://www.usgbc.org/leedaddenda/100002473"
+    },
+    {
+      "title": "USGBC — ACP 100002475 Regional ACPs for LEM VOC Content Evaluation, February 2021",
+      "url": "https://www.usgbc.org/leedaddenda/100002475"
+    },
+    {
+      "title": "USGBC — LEED Interpretation 10466, structural wood; October 2017 with April 2021 update",
+      "url": "https://www.usgbc.org/leedaddenda/10466"
+    },
+    {
+      "title": "California Department of Public Health — Standard Method for testing and evaluation of VOC emissions, Version 1.2, January 2017",
+      "url": "https://www.cdph.ca.gov/programs/ccdphp/deodc/ehlb/iaq/cdph%20document%20library/cdph-iaq_standardmethod_v1_2_2017_ada.pdf"
+    },
+    {
+      "title": "BIFMA — ANSI/BIFMA e3-2019 Furniture Sustainability Standard",
+      "url": "https://cdn.ymaws.com/www.bifma.org/resource/resmgr/standards/ANSI-BIFMA-e3-2019.pdf"
+    },
+    {
+      "title": "BIFMA — Standards descriptions; publication and reaffirmation editions",
+      "url": "https://www.bifma.org/page/StandardsShortDesc"
+    },
+    {
+      "title": "US EPA — Frequent questions for regulated stakeholders about formaldehyde standards; NAF and ULEF section",
+      "url": "https://www.epa.gov/formaldehyde/frequent-questions-regulated-stakeholders-about-implementing-formaldehyde-standards"
+    },
+    {
+      "title": "USGBC — LEED v4 Acoustic performance, credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-data-centers-new-construction-warehouse-and-distribution-centers-new-2"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Acoustic Performance, credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-data-centers-new-construction-warehouse-and-distribution-centers-new-1"
+    },
+    {
+      "title": "EUR-Lex — Commission Regulation EU 2023/1464, formaldehyde restriction, Annex XVII entry 77 and Appendix 14",
+      "url": "https://eur-lex.europa.eu/eli/reg/2023/1464/oj/eng"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

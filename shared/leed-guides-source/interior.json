@@ -1,0 +1,249 @@
+{
+  "id": "interior",
+  "title": {
+    "pt": "Tintas, colas, selantes e acabamentos interiores",
+    "en": "Paints, adhesives, sealants and interior finishes"
+  },
+  "scope": {
+    "pt": "Produtos de acabamento instalados no interior de projetos LEED BD+C: Data Centers v4 ou v4.1: tintas, primários, vernizes, revestimentos de pavimento aplicados em obra, colas, selantes, pavimentos, painéis de parede e tetos. Confirmar o limite do interior, normalmente dentro da membrana de impermeabilização, e a categoria de cada produto na versão do crédito adotada. Esta ficha não classifica automaticamente equipamentos mecânicos, elétricos, de canalização ou equipamentos especializados como produtos MR elegíveis.",
+    "en": "Finishing products installed inside LEED BD+C: Data Centers v4 or v4.1 projects: paints, primers, varnishes, site-applied floor coatings, adhesives, sealants, flooring, wall panels and ceilings. Confirm the interior boundary, normally inside the waterproofing membrane, and each product category under the adopted credit version. This guide does not automatically classify mechanical, electrical, plumbing or specialty equipment as eligible MR products."
+  },
+  "why": {
+    "pt": "O fornecedor deve demonstrar separadamente emissões para o ar interior, teor de compostos orgânicos voláteis (COV), divulgação de ingredientes e impactos de ciclo de vida. Esses documentos podem apoiar os créditos pretendidos, mas não certificam o produto como LEED nem garantem pontos: a equipa do projeto valida o âmbito, as quantidades, os denominadores, os fabricantes e os limiares aplicáveis, sujeitos à revisão GBCI. A declaração ambiental de produto (EPD) também pode fornecer dados para uma futura modelação de carbono, sem substituir o cálculo do edifício.",
+    "en": "The supplier should separately demonstrate indoor-air emissions, volatile organic compound (VOC) content, ingredient disclosure and life-cycle impacts. These documents may support attempted credits, but do not make a product LEED-certified or guarantee points: the project team validates scope, quantities, denominators, manufacturers and applicable thresholds, subject to GBCI review. An environmental product declaration (EPD) can also provide data for future carbon modelling without replacing the building-level calculation."
+  },
+  "checks": [
+    {
+      "id": "identity-and-credit-version",
+      "title": {
+        "pt": "Identificar o produto e fixar a versão do crédito",
+        "en": "Identify the product and establish the credit version"
+      },
+      "detail": {
+        "pt": "Pedir fabricante, nome comercial, referência/SKU, formulação, base e acabamento, componentes de sistemas bicomponentes, local de fabrico e uso previsto. Relacionar primário, cola, selante e acabamento com o local de aplicação. A equipa LEED deve registar BD+C: Data Centers, v4 ou v4.1, data de registo, opção do crédito, adendos e eventuais substituições autorizadas. O v4 permite cálculos por categorias ou por orçamento de conjuntos; o v4.1 reorganiza as categorias e altera os critérios de cálculo. Não misturar os critérios mais favoráveis das duas versões. Falta evidência quando o certificado cobre outra formulação ou quando a versão aplicável ainda não está definida.",
+        "en": "Request the manufacturer, trade name, reference/SKU, formulation, base and finish, components of two-part systems, manufacturing location and intended use. Link the primer, adhesive, sealant and finish to their installation location. The LEED team should record BD+C: Data Centers, v4 or v4.1, registration date, credit option, addenda and any permitted substitutions. v4 allows category calculations or an assembly budget approach; v4.1 reorganises categories and changes calculation criteria. Do not combine the most favourable requirements from both versions. Evidence is incomplete if a certificate covers another formulation or the applicable version has not been established."
+      },
+      "documents": [
+        "Ficha técnica e lista de referências/formulações / Technical data sheet and reference/formulation list",
+        "Mapa de acabamentos e declaração de correspondência do fabricante / Finish schedule and manufacturer matching statement",
+        "Registo da versão, opção e adendos do crédito pela equipa LEED / Project team's credit version, option and addenda record"
+      ]
+    },
+    {
+      "id": "voc-content",
+      "title": {
+        "pt": "Comprovar o teor de COV dos produtos aplicados húmidos",
+        "en": "Document VOC content of wet-applied products"
+      },
+      "detail": {
+        "pt": "Para tintas e revestimentos, colas e selantes aplicados em obra, pedir declaração do fabricante com teor de COV em g/L, categoria regulamentar, norma e edição utilizadas, método de determinação e base de cálculo. Incluir a condição pronta a usar: mistura, diluição e tintagem, quando aplicáveis. O crédito referencia CARB SCM/SCAQMD Rule 1113 para tintas e revestimentos e SCAQMD Rule 1168 para colas e selantes; verificar as edições e alternativas aceites no projeto. Para requisitos regionais, documentar também substâncias e compostos isentos quando exigido. Uma ficha de segurança ou a alegação 'zero COV' sem categoria, método e valor verificável não fecha esta verificação. Registar volumes ou áreas para o cálculo adotado, sem assumir que um produto isolado satisfaz o orçamento do projeto.",
+        "en": "For site-applied paints and coatings, adhesives and sealants, request a manufacturer statement giving VOC content in g/L, regulatory category, referenced standard and edition, determination method and calculation basis. Include the ready-to-use condition: mixing, thinning and tinting where applicable. The credit references CARB SCM/SCAQMD Rule 1113 for paints and coatings and SCAQMD Rule 1168 for adhesives and sealants; verify editions and accepted alternatives for the project. Also document substances and exempt compounds where regional requirements call for them. A safety data sheet or a 'zero VOC' claim without a category, method and verifiable value does not complete this check. Record volumes or areas for the adopted calculation without assuming that one product satisfies the project budget."
+      },
+      "documents": [
+        "Declaração de teor de COV por produto e categoria / Product and category-specific VOC content statement",
+        "Relatório de ensaio ou cálculo segundo o método aplicável / Test report or calculation using the applicable method",
+        "Ficha de segurança, instruções de mistura e tintagem / Safety data sheet, mixing and tinting instructions"
+      ]
+    },
+    {
+      "id": "voc-emissions",
+      "title": {
+        "pt": "Comprovar emissões de COV, não apenas o conteúdo",
+        "en": "Demonstrate VOC emissions, not just content"
+      },
+      "detail": {
+        "pt": "Pedir certificado ou declaração de conformidade baseada em ensaio de emissões em câmara para o produto ou família efetivamente abrangida. O texto base v4 referencia CDPH Standard Method v1.1-2010; o v4.1 referencia v1.2-2017 e requer informação adicional, incluindo o intervalo de COV totais após 14 dias. Confirmar métodos e caminhos alternativos aceites pelos adendos do projeto. O documento deve identificar cenário de exposição, laboratório e acreditação ISO/IEC 17025 para o método, data do ensaio e, para produtos húmidos, quantidade aplicada por área. No v4.1, as declarações do fabricante devem incluir o resumo laboratorial com a atualidade exigida pelo crédito. Verificar também acreditação do certificador quando aplicável. Falta evidência se houver apenas logótipo de certificação, certificado expirado ou relatório sem ligação à formulação instalada. Uma EPD ou um baixo teor de COV não substituem esta prova.",
+        "en": "Request a certificate or compliance statement based on chamber emissions testing for the product or family actually covered. The v4 base text references CDPH Standard Method v1.1-2010; v4.1 references v1.2-2017 and requires additional information, including the total VOC range after 14 days. Confirm methods and alternative paths accepted under the project's addenda. Documentation should identify the exposure scenario, laboratory and ISO/IEC 17025 accreditation for the method, test date and, for wet-applied products, application quantity per area. In v4.1, manufacturer statements should include the laboratory summary meeting the credit's recency requirement. Also check certification-body accreditation where applicable. Evidence is incomplete with only a certification logo, an expired certificate or a report not linked to the installed formulation. An EPD or low VOC content does not replace this evidence."
+      },
+      "documents": [
+        "Certificado de emissões com âmbito, referência e validade / Emissions certificate with scope, reference and validity",
+        "Declaração de conformidade e resumo laboratorial CDPH / Compliance statement and CDPH laboratory summary",
+        "Prova de acreditação e condições de aplicação do ensaio / Accreditation evidence and test application conditions"
+      ]
+    },
+    {
+      "id": "dry-finishes-and-composite-wood",
+      "title": {
+        "pt": "Verificar acabamentos secos e madeira composta",
+        "en": "Check dry finishes and composite wood"
+      },
+      "detail": {
+        "pt": "Para pavimentos, painéis e tetos, pedir composição, camadas, revestimentos de fábrica e certificado que cubra o produto acabado. A cola ou o selante aplicado em obra continua a exigir a sua própria documentação. A isenção de ensaio por material inerentemente não emissor só deve ser usada quando a composição e a ausência de ligantes, revestimentos ou selantes orgânicos cumprem a definição do crédito. Para madeira composta, identificar a rota de avaliação de formaldeído aplicável; no v4.1, produtos já classificados noutras categorias não são automaticamente repetidos na categoria de madeira composta. Para material reutilizado, demonstrar idade e tratamento e verificar separadamente qualquer novo acabamento. Falta evidência se só o substrato estiver documentado, se o revestimento de fábrica for omitido ou se 'natural' for usado como substituto de uma avaliação.",
+        "en": "For flooring, panels and ceilings, request composition, layers, factory finishes and a certificate covering the finished product. Site-applied adhesive or sealant still needs its own documentation. An inherently nonemitting testing exemption should only be used when composition and the absence of organic binders, coatings or sealants meet the credit definition. For composite wood, identify the applicable formaldehyde evaluation path; in v4.1, products already classified in other categories are not automatically counted again in composite wood. For reused material, document age and treatment and separately check any new finish. Evidence is incomplete if only the substrate is documented, factory finishes are omitted or 'natural' is substituted for an evaluation."
+      },
+      "documents": [
+        "Composição e lista de camadas do produto acabado / Finished-product composition and layer schedule",
+        "Certificado de emissões ou declaração justificada de material inerentemente não emissor / Emissions certificate or substantiated inherently nonemitting statement",
+        "Documentação da rota de formaldeído ou prova de reutilização, quando aplicável / Formaldehyde-path documentation or reuse evidence where applicable"
+      ]
+    },
+    {
+      "id": "epd-quality-and-applicability",
+      "title": {
+        "pt": "Obter uma EPD verificável e ligada ao produto",
+        "en": "Obtain a verifiable EPD linked to the product"
+      },
+      "detail": {
+        "pt": "Pedir a EPD completa e pública, preferencialmente específica do produto, com número de registo, titular, operador de programa, produto/formulações abrangidos, fábricas, região, PCR e versão, datas de publicação/revisão e validade. Uma EPD Tipo III segue ISO 14025; para produtos de construção, verificar também EN 15804, incluindo a edição, ou ISO 21930 conforme a rota LEED. Identificar o verificador independente e o âmbito da verificação por terceira parte da declaração e da ACV subjacente. O v4 e o v4.1 distinguem as modalidades de divulgação e atribuem-lhes valores diferentes; a verificação externa pode alterar a valorização no v4.1. Uma EPD setorial/genérica pode apoiar divulgação apenas quando cumpre a rota aplicável e o fabricante está reconhecido pelo operador como participante. Não gera automaticamente créditos nem representa necessariamente a formulação ou fábrica comprada. Confirmar validade relevante para a compra e estado no registo do operador. Falta evidência quando existe apenas um resumo comercial, não há ligação pública ao documento ou o produto/fabricante não está abrangido.",
+        "en": "Request the full public EPD, preferably product-specific, with registration number, declaration holder, programme operator, covered products/formulations, factories, region, PCR and version, publication/revision dates and validity. A Type III EPD follows ISO 14025; for construction products also check EN 15804, including its edition, or ISO 21930 under the applicable LEED path. Identify the independent verifier and the scope of third-party verification of the declaration and underlying LCA. v4 and v4.1 distinguish disclosure types and assign different values; external verification can change valuation in v4.1. An industry-wide/generic EPD may support disclosure only where it meets the applicable path and the programme operator recognises the manufacturer as a participant. It does not automatically earn credits or necessarily represent the purchased formulation or factory. Confirm validity relevant to purchase and status in the operator's registry. Evidence is incomplete with only a marketing summary, no public link to the declaration or an uncovered product/manufacturer."
+      },
+      "documents": [
+        "EPD completa e ligação ao registo público do operador / Full EPD and link to the operator's public registry",
+        "Declaração de verificação independente e referências PCR/normas / Independent verification statement and PCR/standard references",
+        "Correspondência entre EPD, produto fornecido, fábrica e data de compra / Match between EPD, supplied product, factory and purchase date",
+        "Lista de fabricantes participantes para EPD setorial / Participating manufacturer list for an industry-wide EPD"
+      ]
+    },
+    {
+      "id": "ingredients-and-sourcing",
+      "title": {
+        "pt": "Separar ingredientes e origem responsável da EPD",
+        "en": "Separate ingredients and responsible sourcing from the EPD"
+      },
+      "detail": {
+        "pt": "Se o projeto tentar MR Material Ingredients, pedir uma HPD publicada e completa, Declare ou inventário do fabricante que cumpra a rota adotada, com produto, validade, profundidade de inventário, ingredientes e avaliação/divulgação de perigos exigidos. Uma ficha de segurança normalmente não constitui inventário completo; um documento de divulgação não prova, por si só, otimização química. Para MR Sourcing of Raw Materials, pedir apenas atributos efetivamente alegados, como percentagens pré e pós-consumo do próprio produto, certificação FSC com cadeia de custódia para componentes de madeira ou programa de responsabilidade alargada do produtor que cubra esse produto. A reciclabilidade da embalagem e a política ambiental da empresa não demonstram automaticamente origem responsável do acabamento instalado. Falta evidência se os dados forem corporativos, não quantificados ou não rastreáveis ao produto adquirido.",
+        "en": "If the project attempts MR Material Ingredients, request a published complete HPD, Declare label or manufacturer inventory meeting the adopted path, with product identity, validity, inventory depth, ingredients and required hazard assessment/disclosure. A safety data sheet is normally not a complete inventory; a disclosure document does not by itself prove chemical optimisation. For MR Sourcing of Raw Materials, request only attributes actually claimed, such as pre- and post-consumer percentages in the product itself, FSC certification with chain of custody for wood components or an extended producer responsibility programme covering the product. Recyclable packaging and a corporate environmental policy do not automatically demonstrate responsible sourcing of the installed finish. Evidence is incomplete if data are corporate-level, unquantified or not traceable to the purchased product."
+      },
+      "documents": [
+        "HPD, Declare ou inventário químico conforme a rota adotada / HPD, Declare or chemical inventory under the adopted path",
+        "Relatório de otimização verificado, quando essa opção for tentada / Verified optimisation report when that option is attempted",
+        "Declaração de conteúdo reciclado, FSC/cadeia de custódia ou programa de retoma, se alegados / Recycled-content statement, FSC/chain of custody or take-back programme if claimed"
+      ]
+    },
+    {
+      "id": "carbon-data",
+      "title": {
+        "pt": "Preparar dados para futura modelação de carbono",
+        "en": "Prepare data for future carbon modelling"
+      },
+      "detail": {
+        "pt": "Extrair da EPD a unidade declarada ou funcional e os valores de potencial de aquecimento global (GWP) em kg CO2e por essa unidade, mantendo indicador, método e edição da norma. Guardar A1-A3, produção; A4, transporte; A5, instalação; módulos B declarados, uso/manutenção/substituição; C1-C4, fim de vida; e D, benefícios/cargas além do sistema, separadamente. Não converter módulos não declarados em zero nem descontar D automaticamente de A-C. Nas EPD EN 15804+A2, distinguir GWP-total, fossil, biogenic e luluc; não confundir GWP-GHG com GWP-total. Para tintas e colas, ligar kg, L ou m² ao consumo real, densidade, espessura, número de demãos, preparação, embalagem e perdas, evitando duplicar perdas já modeladas. Pedir vida útil e condições de manutenção para cenários futuros. A divulgação EPD não demonstra redução de impacto: otimização exige a evidência adicional da opção adotada e comparações com funções, unidades, PCR, módulos e métodos compatíveis. Falta evidência de modelação se houver apenas um valor de carbono sem unidade, módulos ou referência de produto.",
+        "en": "Extract the EPD's declared or functional unit and global warming potential (GWP) values in kg CO2e per that unit, retaining the indicator, method and standard edition. Keep A1-A3, production; A4, transport; A5, installation; declared B modules, use/maintenance/replacement; C1-C4, end of life; and D, benefits/loads beyond the system, separate. Do not turn undeclared modules into zero or automatically subtract D from A-C. For EN 15804+A2 EPDs, distinguish GWP-total, fossil, biogenic and luluc; do not confuse GWP-GHG with GWP-total. For paints and adhesives, link kg, L or m² to actual consumption, density, thickness, coats, preparation, packaging and losses, avoiding duplication of losses already modelled. Request service life and maintenance conditions for future scenarios. EPD disclosure does not demonstrate impact reduction: optimisation requires the adopted option's additional evidence and comparisons with compatible functions, units, PCRs, modules and methods. Modelling evidence is incomplete with only a carbon value lacking a unit, modules or product reference."
+      },
+      "documents": [
+        "Tabelas de impactos e módulos da EPD / EPD impact and module tables",
+        "Rendimento, densidade, espessura e número de demãos / Coverage, density, thickness and number of coats",
+        "Quantidades instaladas, perdas e hipóteses de transporte/manutenção / Installed quantities, losses and transport/maintenance assumptions",
+        "Documento de referência e relatório comparativo verificado, se for alegada otimização / Baseline document and verified comparative report if optimisation is claimed"
+      ]
+    },
+    {
+      "id": "as-built-and-installation",
+      "title": {
+        "pt": "Fechar a rastreabilidade e a instalação em obra",
+        "en": "Close out as-built traceability and installation"
+      },
+      "detail": {
+        "pt": "Antes da compra, aprovar a correspondência entre documentos e materiais propostos; antes de qualquer substituição, repetir as verificações afetadas. O fornecedor deve entregar faturas/guias, lotes, quantidades e instruções de armazenamento, preparação e cura. A equipa de obra deve manter o inventário final com volumes, áreas e custos conforme o crédito, incluindo produtos sem prova ou não conformes quando fazem parte do denominador. Proteger materiais absorventes da humidade e integrar aplicação e cura no plano de qualidade do ar da construção. Uma tinta documentada não substitui esse plano nem o flush-out ou os ensaios do edifício exigidos pela opção de avaliação da qualidade do ar. Falta evidência se a ficha aprovada não corresponder ao produto instalado, se quantidades forem apenas estimadas sem registo ou se produtos problemáticos forem simplesmente omitidos.",
+        "en": "Before purchase, approve the match between documents and proposed materials; before any substitution, repeat the affected checks. The supplier should provide invoices/delivery records, batches, quantities and storage, preparation and curing instructions. The construction team should maintain the final inventory with volumes, areas and costs according to the credit, including undocumented or noncompliant products where they belong in the denominator. Protect absorptive materials from moisture and integrate application and curing into the construction indoor-air quality plan. A documented paint does not replace that plan or the building flush-out or testing required by the adopted indoor-air quality assessment option. Evidence is incomplete if the approved data sheet does not match the installed product, quantities are merely estimated without records or problematic products are simply omitted."
+      },
+      "documents": [
+        "Faturas, guias de entrega e registo de lotes / Invoices, delivery records and batch log",
+        "Inventário final e calculador LEED da versão adotada / Final inventory and LEED calculator for the adopted version",
+        "Registo de substituições e instruções de instalação/cura / Substitution log and installation/curing instructions",
+        "Registos de obra integrados no plano de qualidade do ar / Construction records integrated into the indoor-air quality plan"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "EQ — Low-Emitting Materials | Materiais de baixa emissão — principal relação; requisitos e cálculo próprios de v4/v4.1 / primary relationship; version-specific requirements and calculation",
+    "MR — Building Product Disclosure and Optimization: Environmental Product Declarations / Environmental Product Declarations | Divulgação e otimização: EPD — somente produtos e documentos elegíveis, com agregação do projeto / eligible products and documents only, with project aggregation",
+    "MR — Building Product Disclosure and Optimization: Material Ingredients / Material Ingredients | Ingredientes dos materiais — quando existir documentação específica conforme / where compliant specific documentation exists",
+    "MR — Building Product Disclosure and Optimization: Sourcing of Raw Materials / Sourcing of Raw Materials | Origem de matérias-primas — quando os atributos e a rastreabilidade forem demonstrados / where attributes and traceability are demonstrated",
+    "EQ — Construction Indoor Air Quality Management Plan; Indoor Air Quality Assessment | Plano e avaliação de qualidade do ar — apoio à execução, não cumprimento pelo produto isolado / construction support, not compliance through a single product"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Não existe certificação LEED de uma tinta ou cola. 'Contribui para LEED' deve indicar o crédito, a versão e a prova concreta; a decisão de pontos pertence ao projeto e à revisão GBCI.",
+      "en": "A paint or adhesive is not LEED-certified. 'Contributes to LEED' should identify the credit, version and specific evidence; point achievement belongs to the project and GBCI review."
+    },
+    {
+      "pt": "Teor de COV em g/L não é emissão em câmara, e EPD não é certificado de qualidade do ar. Manter documentos e estados de verificação separados.",
+      "en": "VOC content in g/L is not chamber emissions, and an EPD is not an indoor-air quality certificate. Keep documentation and verification statuses separate."
+    },
+    {
+      "pt": "No inventário MR, cores diferentes da mesma tinta não são automaticamente produtos distintos. Função, formulação e resultados específicos da documentação determinam a contagem; uma EPD de família com resultados combinados não permite multiplicar livremente os SKUs.",
+      "en": "In the MR inventory, different colours of the same paint are not automatically distinct products. Function, formulation and documentation-specific results govern counting; a family EPD with combined results does not allow unrestricted multiplication of SKUs."
+    },
+    {
+      "pt": "Não aplicar percentagens, quantidades de produtos, multiplicadores ou edições normativas universais. Verificar BD+C: Data Centers, versão/opção do crédito, data de registo, adendos e regras de substituição aplicáveis; os guias históricos não substituem esses requisitos.",
+      "en": "Do not apply universal percentages, product counts, multipliers or standard editions. Verify BD+C: Data Centers, credit version/option, registration date, addenda and applicable substitution rules; historical guides do not replace those requirements."
+    },
+    {
+      "pt": "Equipamentos MEP e especializados não pertencem automaticamente ao inventário MR padrão por serem permanentes ou terem EPD. Uma inclusão opcional deve seguir a orientação específica e manter a coerência dos inventários e custos exigida entre créditos.",
+      "en": "MEP and specialty equipment do not automatically belong in the standard MR inventory because they are permanent or have an EPD. Optional inclusion must follow specific guidance and maintain the required consistency of inventories and costs across credits."
+    },
+    {
+      "pt": "Para luminárias, fotometria, potência e controlos são dados de projeto de iluminação, não evidência EPD. Poluição luminosa depende da luz ascendente/intrusiva, implantação e zona de iluminação; potência e controlos apoiam energia/iluminação conforme o crédito. Uma EPD da luminária trata impactos de ciclo de vida e não comprova esses desempenhos nem inclusão MR automática. A refletância de um acabamento também não substitui o cálculo luminotécnico.",
+      "en": "For luminaires, photometry, power and controls are lighting-design data, not EPD evidence. Light pollution depends on uplight/trespass, installation and lighting zone; power and controls support energy/lighting requirements under the relevant credit. A luminaire EPD addresses life-cycle impacts and proves neither those performances nor automatic MR inclusion. Finish reflectance also does not replace lighting calculations."
+    },
+    {
+      "pt": "EPD genérica ou específica é divulgação de impactos, não prova automática de baixo carbono, redução de impacto, elegibilidade ou pontos. Uma unidade por kg não pode ser comparada diretamente com outra por m² acabado; módulos não declarados não são impactos nulos.",
+      "en": "A generic or specific EPD discloses impacts; it does not automatically prove low carbon, impact reduction, eligibility or points. A per-kg unit cannot be directly compared with a per-m² finished surface unit; undeclared modules are not zero impacts."
+    }
+  ],
+  "carbonFields": [
+    "productId / Identificador do produto e formulação / Product and formulation identifier",
+    "manufacturerAndPlant / Fabricante, fábrica e região representada / Manufacturer, plant and represented region",
+    "epdIdAndUrl / Registo e ligação pública da EPD / EPD registration and public URL",
+    "epdType / Específica, família ou setorial e método de agregação / Specific, family or industry-wide and aggregation method",
+    "epdPublicationRevisionExpiryStatus / Publicação, revisão, validade e estado no operador / Publication, revision, expiry and operator status",
+    "verification / Verificador independente e âmbito de verificação EPD/ACV / Independent verifier and EPD/LCA verification scope",
+    "pcrAndStandards / PCR/versão, ISO 14025 e EN 15804/edição ou ISO 21930 / PCR/version, ISO 14025 and EN 15804/edition or ISO 21930",
+    "declaredOrFunctionalUnit / Unidade e definição técnica, incluindo cobertura e demãos / Unit and technical definition, including coverage and coats",
+    "quantityAndConversion / Quantidade comprada/instalada, unidade e conversão para unidade EPD / Purchased/installed quantity, unit and conversion to EPD unit",
+    "densityCoverageThicknessCoats / Densidade, rendimento, espessura e número de demãos / Density, coverage, thickness and coats",
+    "gwpIndicatorAndMethod / Indicador GWP, unidade kg CO2e e método/versão / GWP indicator, kg CO2e unit and method/version",
+    "gwpByModule / GWP-total e componentes, quando declarados, por A1-A3, A4, A5, B, C1-C4 e D separado / GWP-total and components where declared, by A1-A3, A4, A5, B, C1-C4 and separate D",
+    "moduleDeclarationStatus / Módulos declarados, não declarados e limitações, sem imputar zero / Declared and undeclared modules and limitations without imputing zero",
+    "installationLossAndPackaging / Perdas, embalagem e inclusões de A5 para evitar dupla contagem / Losses, packaging and A5 inclusions to avoid double counting",
+    "transportScenario / Origem, distância e modo, distinguindo cenário EPD de cenário do projeto / Origin, distance and mode, distinguishing EPD and project scenarios",
+    "serviceLifeMaintenanceReplacement / Vida útil, manutenção, repintura e substituições / Service life, maintenance, repainting and replacements",
+    "endOfLifeScenario / Hipóteses de demolição, transporte e tratamento final / Demolition, transport and end-of-life treatment assumptions",
+    "dataRepresentativeness / Período dos dados, base ACV, geografia e incertezas / Data period, LCA database, geography and uncertainties",
+    "baselineAndComparability / Referência e compatibilidade de função, unidade, PCR, módulos e método para alegações de redução / Baseline and compatibility of function, unit, PCR, modules and method for reduction claims"
+  ],
+  "sources": [
+    {
+      "title": "USGBC Credit Library — LEED BD+C v4.1 Low-Emitting Materials",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C rating system, July 25, 2019 addenda; includes Data Centers, low-emitting materials, MR EPD, construction IAQ and lighting",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC Credit Library — LEED BD+C v4 Building Product Disclosure and Optimization: Environmental Product Declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-43"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Product Compliance Checklists and Tips, November 2022; product definition, EPD verification, MEP scope, ingredients and sourcing",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "USGBC/GBCI Help Center — LEED requirements and other guidance; registration, addenda and credit substitution rules",
+      "url": "https://usgbc.my.site.com/support/s/article/LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C Beta Guide; Data Centers applicability and changes from v4, historical guide to be read with applicable addenda",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "EPD International — What is an EPD; ISO 14025 Type III, third-party verification and product/sector declaration types",
+      "url": "https://www.environdec.com/getting-started/what-is-epd"
+    },
+    {
+      "title": "EPD International — General Programme Instructions; applicable rules, revisions and validity",
+      "url": "https://www.environdec.com/resources/general-programme-instructions"
+    },
+    {
+      "title": "EPD International — Indicators of environmental impact; GWP components, methods and partial life-cycle scope",
+      "url": "https://www.environdec.com/services/environmental-performance-indicators/gpi-5/indicators-of-environmental-impact"
+    },
+    {
+      "title": "EPD International public registry — PPG Sigma Air Pure Supermatt, EPD-IES-0007149:004; example of product identity, EN 15804+A2, revision and validity, not a product recommendation",
+      "url": "https://www.environdec.com/library/epd7149"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

@@ -27,4 +27,14 @@ describe("scorecard LEED compacto", () => {
     expect(credits.filter((credit) => matchesScorecardFilter(credit, "critical"))).toHaveLength(2);
     expect(credits.filter((credit) => matchesScorecardFilter(credit, "needs_evidence"))).toHaveLength(2);
   });
+
+  it("não troca zero explícito pelo máximo nem pelo cenário de outro nível", () => {
+    const credit = { creditType: "credit", selectedForTarget: true, platinumScenarioPoints: "0", goldScenarioPoints: "2", baseScenarioPoints: "1", availablePoints: "5" };
+    expect(scorecardPoints(credit, "platinum")).toBe(0);
+    expect(scorecardPoints(credit, "gold")).toBe(2);
+    expect(scorecardPoints(credit, "silver")).toBe(1);
+    expect(scorecardPoints({ ...credit, platinumScenarioPoints: null })).toBe(0);
+    expect(scorecardPoints({ ...credit, creditType: "prerequisite", platinumScenarioPoints: "5" })).toBe(0);
+    expect(categoryScorecardSummary([credit], "gold").selectedPoints).toBe(2);
+  });
 });

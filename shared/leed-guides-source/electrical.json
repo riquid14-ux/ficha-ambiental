@@ -1,0 +1,296 @@
+{
+  "id": "electrical",
+  "title": {
+    "pt": "Eletricidade, UPS, baterias, PV, BMS e medição",
+    "en": "Electricity, UPS, batteries, PV, BMS and metering"
+  },
+  "scope": {
+    "pt": "Guia de verificação para LEED BD+C: Data Centers v4 e v4.1: distribuição elétrica, fontes de alimentação ininterrupta (UPS), armazenamento em baterias, sistemas fotovoltaicos (PV), gestão técnica do edifício (BMS), medição, cargas IT/processo e comissionamento. Aplicar a adaptação, opção, edição e addenda efetivamente associados ao registo; distinguir v4 original, atualização energética v4 de 2024 e substituições v4.1 autorizadas. Não aplicar automaticamente LEED v5, normas ASHRAE posteriores ou legislação atual a um registo histórico. Esta ficha não constitui inventário instalado, aprovação GBCI nem atribuição de pontos.",
+    "en": "Verification guide for LEED BD+C: Data Centers v4 and v4.1: electrical distribution, uninterruptible power supplies (UPS), battery storage, photovoltaics (PV), building management systems (BMS), metering, IT/process loads and commissioning. Apply the adaptation, option, edition and addenda actually associated with registration; distinguish original v4, the 2024 v4 energy update and authorized v4.1 substitutions. Do not automatically apply LEED v5, later ASHRAE standards or current regulations to a historical registration. This guide is not an installed inventory, GBCI approval or an award of points."
+  },
+  "why": {
+    "pt": "Nos centros de dados, a carga IT, as perdas na cadeia elétrica e o arrefecimento interagem e podem dominar o consumo anual. As fichas de eficiência, os contadores e os ensaios dos fornecedores são evidência de entrada para os cálculos e a verificação do projeto completo, sobretudo em Energy and Atmosphere (EA). Uma UPS eficiente, uma bateria, um painel PV, um BMS ou uma declaração ambiental de produto (EPD) não obtêm, por si, um crédito LEED. A inclusão em Materials and Resources (MR) exige uma decisão de elegibilidade própria, não decorre da compra de equipamento elétrico.",
+    "en": "In data centers, IT loads, electrical-chain losses and cooling interact and can dominate annual consumption. Supplier efficiency data, meters and tests provide inputs to whole-project calculations and verification, primarily in Energy and Atmosphere (EA). An efficient UPS, battery, PV panel, BMS or environmental product declaration (EPD) does not independently earn a LEED credit. Inclusion in Materials and Resources (MR) requires its own eligibility decision and does not follow from purchasing electrical equipment."
+  },
+  "checks": [
+    {
+      "id": "electrical-version-boundary",
+      "title": {
+        "pt": "Fixar adaptação, registo, fronteira e percurso energético",
+        "en": "Fix adaptation, registration, boundary and energy pathway"
+      },
+      "detail": {
+        "pt": "Registar a data de registo, v4/v4.1, opção de cumprimento, substituições e addenda escolhidos antes de avaliar equipamento. A atualização energética v4 aplica-se a registos a partir de 1 de março de 2024; os limiares v4 originais não devem ser usados indiscriminadamente. Nas substituições v4.1, registos a partir de 21 de abril de 2023 seguem os requisitos em vigor no registo ou addenda posteriores escolhidos; registos anteriores podem usar uma edição v4.1 anterior, identificando-a. Delimitar edifício, campus, áreas de colocation, espaços incompletos, cargas de terceiros e capacidade MEP realmente entregue. A orientação USGBC de outubro de 2026 considera áreas IT-ready completas mesmo sem servidores, mas a capacidade MEP necessária tem de estar instalada. Os limiares Core and Shell publicados para energia não mudam automaticamente a adaptação Data Centers nem as regras dos restantes créditos. Fontes: USGBC, Applying LEED to data center projects; Applying the LEED v4 energy update; LEED requirements and other guidance.",
+        "en": "Record registration date, v4/v4.1, compliance option, substitutions and selected addenda before assessing equipment. The v4 energy update applies to registrations from March 1, 2024; original v4 thresholds must not be used indiscriminately. For v4.1 substitutions, registrations from April 21, 2023 follow requirements in effect at registration or selected later addenda; earlier registrations may use an earlier v4.1 edition if identified. Define the building, campus, colocation areas, incomplete spaces, third-party loads and MEP capacity actually delivered. USGBC's October 2026 guidance treats IT-ready areas as complete even without servers, but the required MEP capacity must be installed. Published Core and Shell energy thresholds do not automatically change the Data Centers adaptation or other credit rules. Sources: USGBC, Applying LEED to data center projects; Applying the LEED v4 energy update; LEED requirements and other guidance."
+      },
+      "documents": [
+        "Comprovativo de registo e matriz de requisitos/addenda / Registration record and requirements/addenda matrix",
+        "Planta da fronteira LEED e quadro de áreas completas/incompletas / LEED boundary plan and complete/incomplete area schedule",
+        "Percurso energético, substituições aprovadas e responsabilidades de colocation / Energy pathway, approved substitutions and colocation responsibilities"
+      ]
+    },
+    {
+      "id": "electrical-energy-it-process",
+      "title": {
+        "pt": "Modelar IT, processo, perdas e cargas térmicas sem omissões",
+        "en": "Model IT, process, losses and thermal loads without omissions"
+      },
+      "detail": {
+        "pt": "Incluir o consumo associado ao projeto completo, não apenas iluminação e AVAC. No percurso v4 original de Data Centers, a simulação e a calculadora distinguem energia do edifício e IT e consideram a carga máxima estimada e a carga de arranque prevista no comissionamento; a edição de julho de 2019 exige melhoria de 5%, incluindo pelo menos 2% da infraestrutura de alimentação e arrefecimento, antes de renováveis. Estes valores são históricos, não os limiares universais de v4/v4.1. No guia v4.1, usar ASHRAE 90.1-2016 com errata e as orientações específicas: carga IT do desenvolvimento final e perfil mensal previsto pela norma; o modelo adicional com IT de referência só é necessário se forem reclamadas essas poupanças. Modelar transformadores, quadros, UPS e PDU, incluindo redundância a carga parcial, recarga de baterias, cablagem e aquecedores de bloco dos geradores. Atribuir as perdas elétricas também como ganhos térmicos aos espaços corretos. Medir/definir IT na ligação do dispositivo, sem incorporar novamente perdas de distribuição; perdas das UPS que alimentam arrefecimento e bombas/ventiladores de arrefecimento não são energia IT. Justificar alterações às cargas de referência pelo método/calculadora admitido, mantendo serviço e hipóteses comparáveis. Fontes: LEED v4 BD+C, julho de 2019; LEED v4.1 BD+C Guide, julho de 2020 e fevereiro de 2021; PNNL-26917.",
+        "en": "Include consumption associated with the whole project, not just lighting and HVAC. In the original v4 Data Centers pathway, simulation and the calculator distinguish building and IT energy and consider maximum estimated IT load and startup load expected at commissioning; the July 2019 edition requires 5% improvement, including at least 2% from power and cooling infrastructure, before renewables. These are historical values, not universal v4/v4.1 thresholds. In the v4.1 guide, use ASHRAE 90.1-2016 with errata and data-center guidance: final-buildout IT load and the standard's monthly schedule; the additional baseline-IT model is needed only when claiming those savings. Model transformers, switchgear, UPS and PDUs, including redundant equipment at part load, battery charging, wiring and generator block heaters. Also assign electrical losses as heat gains to the correct spaces. Measure/define IT at the device connection without adding distribution losses again; UPS losses serving cooling and cooling pumps/fans are not IT energy. Substantiate changes to baseline loads using the accepted method/calculator, with comparable service and assumptions. Sources: LEED v4 BD+C, July 2019; LEED v4.1 BD+C Guide, July 2020 and February 2021; PNNL-26917."
+      },
+      "documents": [
+        "Relatório de simulação, modelos de referência/proposto e calculadora Data Centers aplicável / Simulation report, baseline/proposed models and applicable Data Centers calculator",
+        "Perfis de carga IT/processo, cenários de ocupação e pressupostos documentados / IT/process load profiles, occupancy scenarios and documented assumptions",
+        "Diagrama de balanço energético e atribuição de perdas térmicas / Energy-balance diagram and thermal-loss allocation"
+      ]
+    },
+    {
+      "id": "electrical-ups-elc",
+      "title": {
+        "pt": "Verificar curvas UPS e a alternativa ELC ASHRAE 90.4",
+        "en": "Verify UPS curves and the ASHRAE 90.4 ELC alternative"
+      },
+      "detail": {
+        "pt": "Solicitar curvas e perdas verificáveis para a configuração, modo de operação e percentagens de carga relevantes, não apenas eficiência máxima de catálogo. A LEED Interpretation 10497, de 14 de outubro de 2019, admite o Electrical Loss Component (ELC) calculado segundo ASHRAE 90.4-2016, secção 8, em vez da eficiência elétrica da calculadora Data Centers, nas versões/adaptação indicadas. Se se fizer média dos resultados a carga IT de projeto e de arranque, a decisão limita o uso do ELC ao modelo a 100% IT ou ao arranque a 50% IT para UPS de alimentação única/sem UPS e 25% IT para dupla alimentação ativa. Fornecer unifilares, cálculo detalhado e tabela máxima de perdas pertinente; identificar dados ensaiados do fabricante, componentes sem classificação e percurso de distribuição determinante. Não confundir esta alternativa limitada com substituição integral de ASHRAE 90.1. A Option 4 de Optimize Energy Performance v4.1 usa MLC e ELC do sistema completo segundo ASHRAE 90.4-2016; não é um crédito de produto nem elimina o pré-requisito energético. Fonte: USGBC LI 10497; guias v4.1; ICC, edição ASHRAE 90.4-2016.",
+        "en": "Request verifiable efficiency curves and losses for the relevant configuration, operating mode and load percentages, not just peak catalog efficiency. LEED Interpretation 10497, dated October 14, 2019, permits the Electrical Loss Component (ELC) calculated under ASHRAE 90.4-2016, Section 8, instead of electrical-system efficiency in the Data Centers calculator for its listed versions/adaptation. When averaging design-IT and startup results, the ruling limits ELC use to the 100% IT model or startup at 50% IT for single-feed UPS/no UPS and 25% IT for active dual-feed UPS. Provide single-line drawings, detailed calculations and the relevant maximum-loss table; identify standardized manufacturer test data, unrated components and the determining distribution path. Do not confuse this limited alternative with wholesale replacement of ASHRAE 90.1. v4.1 Optimize Energy Performance Option 4 uses whole-system MLC and ELC under ASHRAE 90.4-2016; it is not a product credit and does not remove the energy prerequisite. Sources: USGBC LI 10497; v4.1 guides; ICC, ASHRAE 90.4-2016 edition."
+      },
+      "documents": [
+        "Unifilar com redundância e percursos de distribuição / Single-line diagram with redundancy and distribution paths",
+        "Curvas de rendimento e relatórios de ensaio UPS/transformadores/PDU / UPS/transformer/PDU efficiency curves and test reports",
+        "Cálculo ELC e demonstração das condições da LI 10497, quando adotada / ELC calculation and evidence of LI 10497 conditions, when adopted"
+      ]
+    },
+    {
+      "id": "electrical-building-metering",
+      "title": {
+        "pt": "Cobrir todas as fontes na medição ao nível do edifício",
+        "en": "Cover every source in building-level metering"
+      },
+      "detail": {
+        "pt": "Para Building-Level Energy Metering v4/v4.1 Data Centers, comprovar contadores existentes ou novos, ou subcontadores agregáveis, que representem todo o consumo energético do edifício. Além da eletricidade, verificar combustíveis e serviços energéticos adquiridos, como água arrefecida ou vapor, quando presentes. O registo mínimo é mensal; o dono compromete-se a partilhar com USGBC consumo e procura elétrica, se esta for medida, durante cinco anos a partir da aceitação da certificação, ou até mudança de proprietário/locatário. Evitar lacunas de colocation, dupla soma de contadores a montante/jusante e confusão entre consumo bruto, importação líquida, exportação PV e energia carregada/descarregada da bateria. Esta reconciliação é uma medida prática de qualidade dos dados; não transforma o armazenamento numa fonte renovável. Fontes: requisitos Building-Level Energy Metering dos guias v4/v4.1.",
+        "en": "For v4/v4.1 Data Centers Building-Level Energy Metering, demonstrate existing or new meters, or aggregatable submeters, representing total building energy consumption. Besides electricity, check fuels and purchased energy services such as chilled water or steam where present. Tracking is at least monthly; the owner commits to sharing consumption and electrical demand, if metered, with USGBC for five years from acceptance of certification, or until ownership/lessee changes. Avoid colocation gaps, double summation of upstream/downstream meters and confusion between gross consumption, net imports, PV exports and battery charging/discharging. This reconciliation is a practical data-quality measure; it does not turn storage into a renewable source. Sources: Building-Level Energy Metering requirements in the v4/v4.1 guides."
+      },
+      "documents": [
+        "Plano de medição e lista de fontes, fronteiras e equações de agregação / Metering plan and source/boundary list with aggregation equations",
+        "Fichas dos contadores e evidência de instalação ou disponibilidade / Meter data sheets and installation or availability evidence",
+        "Compromisso do proprietário e modelo de reporte mensal / Owner commitment and monthly reporting template"
+      ]
+    },
+    {
+      "id": "electrical-advanced-metering-bms",
+      "title": {
+        "pt": "Demonstrar contagem avançada e integração BMS efetiva",
+        "en": "Demonstrate advanced metering and effective BMS integration"
+      },
+      "detail": {
+        "pt": "Para Advanced Energy Metering v4/v4.1 Data Centers, a cobertura abrange todas as fontes ao nível do edifício e cada utilização final que represente pelo menos 10% do consumo energético anual total; o critério não é 10% da potência nominal ou de pico. Demonstrar contadores permanentes, intervalos de uma hora ou menos, transmissão e acesso remoto, retenção de dados por pelo menos 36 meses e relatórios horários, diários, mensais e anuais. Os contadores elétricos registam energia e procura; considerar fator de potência no contador global quando apropriado. Um BMS, EPMS ou DCIM pode fornecer a infraestrutura de comunicação, mas não substitui a cobertura e as funcionalidades dos contadores. Definir pontos, unidades, relações dos transformadores de medida, sincronização temporal e testes de exportação/recuperação. Submedição adicional de IT, UPS ou salas pode apoiar diagnóstico e PUE, mas não é automaticamente uma exigência separada se não resultar do crédito e do plano aplicáveis. Fontes: Advanced Energy Metering nos guias v4/v4.1.",
+        "en": "For v4/v4.1 Data Centers Advanced Energy Metering, cover all building-level energy sources and each end use representing at least 10% of total annual building energy consumption; this is not 10% of rated or peak power. Demonstrate permanent meters, intervals of one hour or less, remote transmission and access, at least 36 months of data retention and hourly, daily, monthly and annual reporting. Electrical meters record consumption and demand; consider power factor at the whole-building meter where appropriate. A BMS, EPMS or DCIM can provide communications infrastructure but does not replace meter coverage and capabilities. Define points, units, instrument-transformer ratios, time synchronization and export/retrieval tests. Additional IT, UPS or room submetering can support diagnostics and PUE, but is not automatically a separate requirement unless called for by the applicable credit and plan. Sources: Advanced Energy Metering in the v4/v4.1 guides."
+      },
+      "documents": [
+        "Matriz de utilizações finais e percentagens de consumo anual / End-use matrix and annual consumption percentages",
+        "Arquitetura BMS/EPMS/DCIM, lista de pontos e configuração de armazenamento / BMS/EPMS/DCIM architecture, point list and storage configuration",
+        "Ensaios ponta a ponta, amostras de dados e relatórios de agregação / End-to-end tests, sample data and aggregation reports"
+      ]
+    },
+    {
+      "id": "electrical-fundamental-commissioning",
+      "title": {
+        "pt": "Integrar o comissionamento elétrico no processo do projeto",
+        "en": "Integrate electrical commissioning into the project process"
+      },
+      "detail": {
+        "pt": "Incluir sistemas elétricos e renováveis que afetem energia, água, qualidade ambiental interior e durabilidade no OPR, BOD e plano de comissionamento. O percurso v4 original referencia ASHRAE Guideline 0-2005 e o guia v4.1 referencia 0-2013; ambos usam Guideline 1.1-2007 para AVAC&R. Confirmar a edição incorporada, em vez de a substituir automaticamente pela mais recente. Envolver a autoridade de comissionamento até ao fim do desenvolvimento do projeto e verificar qualificações, independência e regras específicas de Data Centers. Preparar procedimentos, listas de verificação, execução de ensaios, registo de problemas, resolução e relatório ao dono. Para a instalação definida no OPR/BOD, testar sequências e interfaces relevantes de UPS, recarga/controlo de baterias, PV, medição e BMS, incluindo modos de operação e transferências quando pertinentes. Ensaios de fábrica ou de continuidade de serviço podem apoiar o processo, mas não substituem a verificação funcional integrada nem a documentação LEED. Fontes: Fundamental Commissioning and Verification nos guias v4/v4.1; ASHRAE, Updated Commissioning Guideline.",
+        "en": "Include electrical and renewable systems affecting energy, water, indoor environmental quality and durability in the OPR, BOD and commissioning plan. Original v4 references ASHRAE Guideline 0-2005 and the v4.1 guide references 0-2013; both use Guideline 1.1-2007 for HVAC&R. Confirm the incorporated edition rather than automatically replacing it with the newest one. Engage the commissioning authority by the end of design development and check qualifications, independence and Data Centers-specific provisions. Provide procedures, checklists, test execution, issue tracking, resolution and reporting to the owner. For the installation defined in the OPR/BOD, test relevant UPS, battery charging/control, PV, metering and BMS sequences and interfaces, including operating modes and transfers where relevant. Factory or service-continuity testing can support the process but does not replace integrated functional verification or LEED documentation. Sources: Fundamental Commissioning and Verification in the v4/v4.1 guides; ASHRAE, Updated Commissioning Guideline."
+      },
+      "documents": [
+        "OPR, BOD e nomeação/qualificações da autoridade de comissionamento / OPR, BOD and commissioning-authority appointment/qualifications",
+        "Plano de comissionamento, procedimentos e relatórios de ensaio funcional / Commissioning plan, procedures and functional test reports",
+        "Registo de problemas, relatório final e plano de operação/manutenção / Issues log, final report and operations/maintenance plan"
+      ]
+    },
+    {
+      "id": "electrical-enhanced-monitoring",
+      "title": {
+        "pt": "Separar comissionamento reforçado de mera monitorização",
+        "en": "Separate enhanced commissioning from mere monitoring"
+      },
+      "detail": {
+        "pt": "Se for pedido Enhanced Commissioning, confirmar a opção/caminho e os requisitos adicionais de independência da autoridade. O percurso de sistemas inclui revisão de documentos dos fornecedores, manuais, formação, ensaios sazonais, revisão da operação dez meses após a conclusão substancial e plano contínuo. Data Centers têm revisões de projeto adicionais consoante a categoria de carga de arrefecimento definida no crédito; agendá-las antes de perder os marcos de projeto. O caminho monitoring-based acrescenta pontos e limites de desempenho, duração/frequência de tendências, responsabilidades, diagnóstico e ação corretiva, com análise pelo menos trimestral no primeiro ano. A aquisição de software BMS ou a retenção de dados do crédito de medição não cumpre, isoladamente, esse processo. Fonte: Enhanced Commissioning nos guias v4/v4.1.",
+        "en": "If pursuing Enhanced Commissioning, confirm the option/path and additional commissioning-authority independence requirements. The systems pathway includes submittal review, manuals, training, seasonal testing, an operations review ten months after substantial completion and an ongoing plan. Data Centers have additional design reviews according to the cooling-load category defined in the credit; schedule them before design milestones are missed. The monitoring-based path adds performance points and limits, trend duration/frequency, responsibilities, diagnosis and corrective action, with analysis at least quarterly during the first year. Purchasing BMS software or retaining data for the metering credit does not independently fulfill this process. Source: Enhanced Commissioning in the v4/v4.1 guides."
+      },
+      "documents": [
+        "Contrato e calendário das atividades reforçadas / Contract and enhanced-activity schedule",
+        "Manuais, registos de formação e revisões de projeto / Manuals, training records and design reviews",
+        "Plano monitoring-based, tendências e ações corretivas, se adotado / Monitoring-based plan, trends and corrective actions, if selected"
+      ]
+    },
+    {
+      "id": "electrical-pv-renewable-attributes",
+      "title": {
+        "pt": "Calcular renováveis com a edição e os atributos corretos",
+        "en": "Calculate renewables using the correct edition and attributes"
+      },
+      "detail": {
+        "pt": "Para PV, documentar produção anual utilizável, perdas, afetação ao projeto, contrato e retenção dos atributos ambientais; potência kWp instalada não é a percentagem LEED. No v4 original, Renewable Energy Production usa custo equivalente da energia utilizável sobre custo energético anual total, enquanto Green Power and Carbon Offsets é um crédito distinto. No v4.1, o addendum 100002404 de 9 de novembro de 2020 substituiu a estrutura antiga por Tier 1 local, Tier 2 novas renováveis externas e Tier 3 renováveis externas; não misturar as tabelas antigas de cinco tiers/15 anos com o percurso atualizado de duração contratual padrão de dez anos, sujeito a cálculo proporcional para contratos mais curtos. No Tier 2 dessa edição, o ativo tem até cinco anos no início do contrato ou entrada em serviço contratada até dois anos após ocupação. Retirar/cancelar os atributos em nome do projeto, verificar país/região e certificação/equivalência aplicável. O denominador do crédito atualizado é energia total no local, incluindo IT; eletricidade renovável/EAC não compensa indiscriminadamente combustíveis. Tier 1 pode contribuir para custo e GEE de Optimize Energy Performance; Tier 2 apenas para GEE, com regras próprias, e não equivale a poupança de eficiência. A utilização de renováveis no pré-requisito difere entre v4 original, atualização de 2024 e v4.1. Fontes: LEED v4 BD+C; USGBC addendum 100002404 e Renewable Energy; guia GBCI v4.1 de fevereiro de 2021; Applying the LEED v4 energy update.",
+        "en": "For PV, document usable annual generation, losses, project allocation, contracts and retention of environmental attributes; installed kWp is not the LEED percentage. Original v4 Renewable Energy Production uses equivalent cost of usable generation divided by total annual energy cost, while Green Power and Carbon Offsets is a separate credit. In v4.1, addendum 100002404 dated November 9, 2020 replaced the earlier structure with Tier 1 on-site, Tier 2 new off-site and Tier 3 off-site renewables; do not mix earlier five-tier/15-year tables with the updated pathway's default ten-year procurement term, with prorating for shorter contracts. Under that edition's Tier 2, the asset is no more than five years old at contract commencement or contracted to operate within two years of occupancy. Retire attributes on behalf of the project and verify country/region and applicable certification/equivalency. The updated credit denominator is total site energy, including IT; renewable electricity/EACs cannot indiscriminately offset fuels. Tier 1 can contribute to cost and GHG metrics in Optimize Energy Performance; Tier 2 only to GHG under its own rules and is not equivalent to efficiency savings. Renewable treatment in prerequisite compliance differs between original v4, the 2024 update and v4.1. Sources: LEED v4 BD+C; USGBC addendum 100002404 and Renewable Energy; GBCI February 2021 v4.1 guide; Applying the LEED v4 energy update."
+      },
+      "documents": [
+        "Simulação PV e balanço anual de energia/custo por fonte / PV simulation and annual energy/cost balance by source",
+        "Contratos de propriedade, locação ou compra, afetação e comprovativos EAC/REC de cancelamento / Ownership, lease or procurement contracts, allocation and EAC/REC retirement evidence",
+        "Calculadora Renewable Energy da edição escolhida e suporte de emissões evitadas / Selected-edition Renewable Energy calculator and avoided-emissions evidence"
+      ]
+    },
+    {
+      "id": "electrical-battery-grid-flexibility",
+      "title": {
+        "pt": "Distinguir autonomia de emergência de flexibilidade de rede",
+        "en": "Distinguish emergency autonomy from grid flexibility"
+      },
+      "detail": {
+        "pt": "Uma bateria/UPS destinada exclusivamente a emergência não demonstra automaticamente Demand Response v4 ou Grid Harmonization v4.1. Se esse crédito for perseguido, selecionar o caso aplicável, calcular a redução/deslocação da procura na fronteira do edifício e demonstrar comunicação, controlo, plano e ensaio integral; cumprir o contrato com o prestador quando o caso exige participação. No caso de armazenamento do guia v4.1 de julho de 2020, a estratégia tem de demonstrar redução de pelo menos 10% da procura elétrica de pico no período pertinente, além dos restantes requisitos do caso. Não tratar geradores locais como resposta à procura elegível apenas por produzirem energia. Confirmar que a operação planeada preserva a reserva de segurança do centro de dados e contabilizar perdas de ciclo e recarga no balanço energético. Estas verificações operacionais são evidência do projeto, não limites LEED universais de química, capacidade kWh ou autonomia. Fontes: Demand Response v4 e Grid Harmonization v4.1.",
+        "en": "A battery/UPS reserved solely for emergencies does not automatically demonstrate v4 Demand Response or v4.1 Grid Harmonization. If pursuing that credit, select the applicable case, calculate demand reduction/shifting at the building boundary and demonstrate communications, controls, a plan and a full test; fulfill the provider contract where participation is required. Under the July 2020 v4.1 guide's storage strategy, demonstrate at least 10% reduction in the relevant on-peak electrical demand, alongside the case's other requirements. Do not treat on-site generators as eligible demand response merely because they produce power. Confirm that planned operation preserves the data center's safety reserve and account for cycling and charging losses in the energy balance. These operational checks are project evidence, not universal LEED limits on battery chemistry, kWh capacity or autonomy. Sources: v4 Demand Response and v4.1 Grid Harmonization."
+      },
+      "documents": [
+        "Perfil de procura, estudo de flexibilidade e cálculo da redução / Demand profile, flexibility study and reduction calculation",
+        "Plano de controlo com reserva de segurança, contrato DR e ensaio, quando aplicável / Control plan with safety reserve, DR contract and test, where applicable",
+        "Curvas de perdas/ciclo, recarga e dados de potência/energia / Cycle-loss/charging curves and power/energy data"
+      ]
+    },
+    {
+      "id": "electrical-mr-carbon-evidence",
+      "title": {
+        "pt": "Não incluir automaticamente equipamento elétrico em MR",
+        "en": "Do not automatically include electrical equipment in MR"
+      },
+      "detail": {
+        "pt": "Separar a ficha ambiental do equipamento da sua elegibilidade e contribuição no cálculo MR do projeto. A orientação transversal v4 exclui equipamento MEP ativo e equipamentos especiais/de processo dos cálculos de produtos pertinentes; admite avaliação opcional de certos elementos passivos, como condutas elétricas e carcaças de luminárias. Por isso, UPS, baterias, painéis PV, quadros ativos, BMS e servidores não devem entrar automaticamente em contagens EPD, conteúdo reciclado ou denominadores apenas por estarem fixos ou terem uma EPD. Identificar expressamente o crédito, a opção, o componente passivo e as orientações/addenda aplicáveis; obter decisão GBCI para situações não resolvidas. Os produtos opcionais admitidos em cálculos por custo devem ser tratados consistentemente nos créditos por custo; não fragmentar artificialmente um conjunto funcional em vários produtos. Validar a EPD/LCA para fabricante, referência, unidade declarada/funcional, PCR, edição normativa, âmbito de ciclo de vida, verificador e validade. Recolher massas, vida útil, substituições de baterias e GWP por módulos para análise de carbono do projeto, mesmo quando o equipamento não é elegível no crédito MR; essa análise voluntária não amplia a fronteira da opção LEED. Não comparar EPDs com unidades, PCR ou fronteiras incompatíveis. Fontes: LEED v4 BD+C Reference Guide, MR Overview; guias v4.1; USGBC Product Compliance Checklists and Tips, julho de 2022.",
+        "en": "Separate equipment environmental evidence from eligibility and contribution in the project's MR calculations. v4 cross-cutting guidance excludes active MEP and specialty/process equipment from the relevant product calculations; optional assessment is allowed for certain passive elements, such as conduit and lamp housings. Therefore UPS, batteries, PV panels, active switchgear, BMS and servers must not automatically enter EPD counts, recycled-content calculations or denominators merely because they are attached or have an EPD. Explicitly identify the credit, option, passive component and applicable guidance/addenda; seek a GBCI ruling for unresolved cases. Eligible optional products included in cost-based calculations must be treated consistently across cost-based credits; do not artificially split functional assemblies into multiple products. Validate the EPD/LCA against manufacturer, product reference, declared/functional unit, PCR, standard edition, life-cycle scope, verifier and validity. Collect masses, service life, battery replacements and module-specific GWP for project carbon analysis even when equipment is ineligible for the MR credit; this voluntary analysis does not expand the LEED option's boundary. Do not compare EPDs with incompatible units, PCRs or boundaries. Sources: LEED v4 BD+C Reference Guide, MR Overview; v4.1 guides; USGBC Product Compliance Checklists and Tips, July 2022."
+      },
+      "documents": [
+        "Matriz de elegibilidade MR por produto, crédito, opção e fundamento / MR eligibility matrix by product, credit, option and basis",
+        "EPD/LCA integral, PCR, verificação e correspondência com a referência fornecida / Full EPD/LCA, PCR, verification and supplied-product matching",
+        "Quantidades e custos elegíveis, fronteira LCA e cenário de substituições / Eligible quantities/costs, LCA boundary and replacement scenario",
+        "Decisão GBCI/CIR específica, se necessária / Project-specific GBCI/CIR ruling, if needed"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "EA prerequisite — Minimum Energy Performance / Desempenho energético mínimo; percurso Data Centers e edição aplicáveis / applicable Data Centers pathway and edition",
+    "EA prerequisite — Building-Level Energy Metering / Medição de energia ao nível do edifício",
+    "EA prerequisite — Fundamental Commissioning and Verification / Comissionamento e verificação fundamentais",
+    "EA credit — Optimize Energy Performance / Otimização do desempenho energético; avaliação do projeto completo / whole-project assessment",
+    "EA credit — Advanced Energy Metering / Medição avançada de energia",
+    "EA credit — Enhanced Commissioning / Comissionamento reforçado; opção/caminho escolhido / selected option/path",
+    "EA credit v4 — Renewable Energy Production / Produção de energia renovável; ou substituição v4.1 autorizada / or authorized v4.1 substitution",
+    "EA credit v4 — Green Power and Carbon Offsets / Eletricidade verde e compensações de carbono; não transpor automaticamente para Renewable Energy v4.1 / do not automatically transfer into v4.1 Renewable Energy",
+    "EA credit v4.1 — Renewable Energy / Energia renovável; edição e addenda identificados / identified edition and addenda",
+    "EA credit — Demand Response v4 ou/or Grid Harmonization v4.1; apenas com estratégia e verificação elegíveis / only with eligible strategy and verification",
+    "MR — Building Product Disclosure and Optimization: Environmental Product Declarations, Sourcing of Raw Materials, Material Ingredients; apenas produtos elegíveis, sem inclusão automática de MEP ativo / eligible products only, no automatic inclusion of active MEP"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Confundir um produto eficiente, EPD, marcação CE, RoHS ou programa de recolha de baterias com certificação LEED do produto ou pontos atribuídos ao projeto.",
+      "en": "Confusing an efficient product, EPD, CE marking, RoHS or battery take-back program with LEED product certification or awarded project points."
+    },
+    {
+      "pt": "Usar limiares de v4 original após a atualização de 2024, combinar partes favoráveis de opções distintas, ou transportar requisitos de LEED v5/ASHRAE mais recente para um registo anterior sem autorização.",
+      "en": "Using original v4 thresholds after the 2024 update, combining favorable pieces of different options, or importing LEED v5/newer ASHRAE requirements into an earlier registration without authorization."
+    },
+    {
+      "pt": "Omitir energia IT, recarga e perdas, modelar todas as UPS a rendimento máximo, ou contar as mesmas perdas em IT e infraestrutura/arrefecimento.",
+      "en": "Omitting IT energy, charging and losses, modeling all UPS equipment at peak efficiency, or counting the same losses in both IT and infrastructure/cooling."
+    },
+    {
+      "pt": "Tratar potência nominal, kWp, capacidade kWh ou horas de autonomia como percentagens de poupança, produção renovável ou resposta à procura do edifício.",
+      "en": "Treating rated power, kWp, kWh capacity or autonomy hours as building-level savings, renewable-generation or demand-response percentages."
+    },
+    {
+      "pt": "Considerar uma licença BMS e tendências de potência como prova suficiente de medição de todas as fontes, retenção de 36 meses ou comissionamento monitoring-based.",
+      "en": "Treating a BMS license and power trends as sufficient evidence of all-source metering, 36-month retention or monitoring-based commissioning."
+    },
+    {
+      "pt": "Reclamar PV ou compras renováveis quando os atributos foram vendidos ou contados por outro projeto; confundir compensações de carbono, Tier 3 e Tier 2 com reduções admitidas em todas as métricas energéticas.",
+      "en": "Claiming PV or renewable procurement after attributes were sold or counted by another project; confusing carbon offsets, Tier 3 and Tier 2 with reductions allowed in every energy metric."
+    },
+    {
+      "pt": "Incluir automaticamente equipamento MEP ativo em MR, ou chamar 'instalado' a equipamento apenas proposto. Usar evidência de produto, cálculos de projeto e confirmação de instalação como estados distintos.",
+      "en": "Automatically including active MEP in MR, or calling merely proposed equipment installed. Keep product evidence, project calculations and installation confirmation as distinct statuses."
+    }
+  ],
+  "carbonFields": [
+    "estado_da_evidencia / evidence_status: proposto, especificado, fornecido, instalado ou verificado / proposed, specified, supplied, installed or verified",
+    "fabricante_modelo_local_e_quantidade_confirmada / manufacturer_model_location_and_confirmed_quantity",
+    "fronteira_do_projeto_e_categoria_IT_infraestrutura_AVAC / project_boundary_and_IT_infrastructure_HVAC_category",
+    "potencia_kW_perfil_de_carga_horario_e_consumo_anual_kWh / power_kW_hourly_load_profile_and_annual_consumption_kWh",
+    "rendimento_UPS_transformador_PDU_por_carga_modo_redundancia_e_perdas_kWh / UPS_transformer_PDU_efficiency_by_load_mode_redundancy_and_losses_kWh",
+    "bateria_quimica_massa_kg_capacidade_util_kWh_rendimento_de_ciclo_vida_util_e_substituicoes / battery_chemistry_mass_kg_usable_capacity_kWh_cycle_efficiency_service_life_and_replacements",
+    "PV_kWp_producao_util_kWh_autoconsumo_exportacao_e_perdas / PV_kWp_usable_generation_kWh_self_consumption_exports_and_losses",
+    "fator_de_emissao_por_fonte_kgCO2e_por_kWh_regiao_ano_metodo_e_perfil_horario / emission_factor_by_source_kgCO2e_per_kWh_region_year_method_and_hourly_profile",
+    "energia_e_emissoes_referencia_proposto_com_e_sem_renovaveis_por_metrica / baseline_proposed_energy_and_emissions_with_and_without_renewables_by_metric",
+    "EAC_REC_tipo_quantidade_MWh_ativo_vintage_contrato_cancelamento_e_afetacao / EAC_REC_type_quantity_MWh_asset_vintage_contract_retirement_and_allocation",
+    "EPD_programa_PCR_edicao_unidade_declarada_ambito_validade_e_verificador / EPD_program_PCR_edition_declared_unit_scope_validity_and_verifier",
+    "GWP_por_unidade_e_modulo_A1_A3_A4_A5_B_C_D_com_fronteiras_separadas / GWP_per_unit_and_module_A1_A3_A4_A5_B_C_D_with_separate_boundaries",
+    "massa_material_transporte_substituicoes_e_destino_de_fim_de_vida_sem_creditos_presumidos / material_mass_transport_replacements_and_end_of_life_destination_without_assumed_credits",
+    "elegibilidade_MR_credito_opcao_addenda_e_decisao_separada_da_analise_carbono / MR_eligibility_credit_option_addenda_and_ruling_separate_from_carbon_analysis"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance; registration, addenda and v4.1 substitution policy",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Applying the LEED v4 energy update to your project, updated July 16, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/24332416264595-Applying-the-LEED-v4-energy-update-to-your-project"
+    },
+    {
+      "title": "USGBC — LEED v4 for Building Design and Construction, July 25, 2019; historical edition subject to applicable later addenda",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C Guide, July 2020; historical modeling, metering and commissioning guidance",
+      "url": "https://www.usgbc.org/sites/default/files/2020-11/LEED-v41-BD-C-Guide_7-2020.pdf"
+    },
+    {
+      "title": "GBCI — LEED v4.1 BD+C Guide, February 2021; includes November 2020 renewable-energy changes",
+      "url": "https://certificationwiki.gbci.org/images/9/9b/LEED_v4.1_BD_C_Guide_February_2021.pdf"
+    },
+    {
+      "title": "USGBC — LEED Interpretation 10497, ASHRAE 90.4 Data Centers Ruling, October 14, 2019",
+      "url": "https://www.usgbc.org/leedaddenda/10497"
+    },
+    {
+      "title": "USGBC — Addendum 100002404, v4.1 Renewable Energy replacement requirements, November 9, 2020",
+      "url": "https://www.usgbc.org/leedaddenda/100002404"
+    },
+    {
+      "title": "USGBC — Renewable Energy v4.1, credit-library requirements; verify the addenda adopted by the project",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-34?return=%2Fcredits%2Fnew-construction%2Fv4.1"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C Reference Guide, MR Overview, qualifying products and exclusions",
+      "url": "https://www.usgbc.org/guide/bdc"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Product Compliance Checklists and Tips, July 2022",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "Pacific Northwest National Laboratory — PNNL-26917, ANSI/ASHRAE/IES Standard 90.1-2016 Performance Rating Method Reference Manual",
+      "url": "https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-26917.pdf"
+    },
+    {
+      "title": "International Code Council — ANSI/ASHRAE Standard 90.4-2016, Energy Standard for Data Centers; authorized edition overview",
+      "url": "https://codes.iccsafe.org/content/ASHRAE9042016P1"
+    },
+    {
+      "title": "ASHRAE — Updated Commissioning Guideline, July 2019; explanatory context, not automatic substitution of LEED-referenced editions",
+      "url": "https://www.ashrae.org/news/esociety/updated-commissioning-guideline"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

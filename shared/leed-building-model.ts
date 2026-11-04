@@ -1,4 +1,4 @@
-import type { LeedBuildingArea } from "./leed-material-library";
+import { LEED_MATERIAL_LIBRARY, type LeedBuildingArea } from "./leed-material-library";
 
 export type Vec3 = readonly [number, number, number];
 
@@ -715,6 +715,25 @@ export const BUILDING_PIECES: BuildingPiece[] = [
   officeFitout(),
   exterior(),
 ];
+
+// Extend documentary associations, not geometry or installed inventory. Every
+// reference material is reachable from an appropriate existing system piece.
+const linkedTemplates = new Set(BUILDING_PIECES.flatMap(piece => piece.templateIds));
+for (const template of LEED_MATERIAL_LIBRARY) {
+  if (linkedTemplates.has(template.id)) continue;
+  const areaPieces = BUILDING_PIECES.filter(piece => piece.area === template.area);
+  let preferred: string | undefined;
+  if (template.area === "estrutura") preferred = /aluminium|anchors|timber/.test(template.id) ? "steel-frame" : "concrete-foundation";
+  else if (template.area === "fachada") preferred = /frames|doors/.test(template.id) ? "facade-west" : "facade-north";
+  else if (template.area === "cobertura") preferred = "roof-membrane";
+  else if (template.area === "salas_servidores") preferred = /floor|carpet/.test(template.id) ? "hall-raised-floor" : /fire/.test(template.id) ? "hall-racks" : "office-fitout";
+  else if (template.area === "arrefecimento") preferred = /chiller|cooling-tower/.test(template.id) ? "dry-cooler-yard" : /ventilation|ductwork/.test(template.id) ? "hvac-interior" : "mechanical-room";
+  else if (template.area === "agua") preferred = /faucet|showers|wc|urinals|dhw/.test(template.id) ? "sanitary-fitout" : "water-plant";
+  const piece = areaPieces.find(item => item.id === preferred) || areaPieces[0];
+  if (!piece) throw new Error(`Missing schematic system for material ${template.id}`);
+  piece.templateIds.push(template.id);
+  linkedTemplates.add(template.id);
+}
 
 /** Fixed, compact site; intentionally no ocean, giant landscape or random trees. */
 export const SITE_SOLIDS: BuildingSolid[] = [

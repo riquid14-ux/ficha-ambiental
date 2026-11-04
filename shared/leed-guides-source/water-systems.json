@@ -1,0 +1,319 @@
+{
+  "id": "water-systems",
+  "title": {
+    "pt": "Águas pluviais, rega, drenagem, tratamento e medição",
+    "en": "Rainwater, irrigation, drainage, treatment and metering"
+  },
+  "scope": {
+    "pt": "Orientação para LEED BD+C: Data Centers v4 e v4.1, abrangendo captação e reutilização de águas pluviais, rega, drenagem, água de processo e arrefecimento, tratamento e medição. WE trata a eficiência do consumo; SS Rainwater Management trata o escoamento e a hidrologia do terreno. Aplicar a adaptação, a opção, as normas incorporadas e os addenda elegíveis para a data de registo, identificando expressamente qualquer substituição v4.1 ou percurso alternativo. As páginas atuais não substituem automaticamente os requisitos de um registo histórico. Não abrange O+M, nem aplica requisitos v5 retroativamente. Esta ficha não identifica equipamentos efetivamente instalados nem confirma créditos ou pontos atribuídos.",
+    "en": "Guidance for LEED BD+C: Data Centers v4 and v4.1 covering rainwater harvesting and reuse, irrigation, drainage, process and cooling water, treatment and metering. WE addresses consumption efficiency; SS Rainwater Management addresses runoff and site hydrology. Apply the adaptation, option, incorporated standards and addenda eligible for the registration date, explicitly identifying any v4.1 substitution or alternative compliance path. Current webpages do not automatically replace historical registration requirements. O+M is outside scope, and v5 requirements are not applied retrospectively. This guide does not identify actually installed equipment or confirm awarded credits or points."
+  },
+  "why": {
+    "pt": "Num centro de dados, a água de arrefecimento e humidificação pode dominar o balanço mesmo com poucos ocupantes. Uma cisterna, um filtro, um controlador de rega ou um contador fornece evidência de uma função ou desempenho específico, mas não demonstra por si só a poupança do edifício, a disponibilidade de água alternativa, a segurança sanitária ou a retenção exigida no terreno. Coordenar estes sistemas evita contar o mesmo volume várias vezes e permite avaliar os compromissos entre água, energia, qualidade e continuidade de serviço.",
+    "en": "In a data center, cooling and humidification water can dominate the balance despite low occupancy. A tank, filter, irrigation controller or meter provides evidence of a specific function or performance, but does not by itself demonstrate building savings, alternative-water availability, health protection or required site retention. Coordinating these systems prevents repeated allocation of the same volume and enables assessment of water, energy, quality and service-continuity trade-offs."
+  },
+  "checks": [
+    {
+      "id": "version-boundary",
+      "title": {
+        "pt": "Fixar versão, adaptação, fronteira e opção",
+        "en": "Lock down version, adaptation, boundary and option"
+      },
+      "detail": {
+        "pt": "Registar a versão LEED, a data de registo, a adaptação Data Centers e os sistemas incluídos, distinguindo redes próprias de serviços de campus ou distritais. Consultar requisitos e addenda aplicáveis antes de selecionar equipamentos. Para substituições v4.1 em projetos registados em ou após 21 de abril de 2023, usar os requisitos em vigor no registo ou addenda posteriores adotados; os registos anteriores têm a flexibilidade publicada de escolher outra edição v4.1, que deve ser declarada. Não misturar partes favoráveis de edições distintas. O título inicial v4.1 Cooling Tower and Process Water Use foi atualizado para Optimize Process Water Use. Não importar os limiares WE de Core and Shell apenas porque determinada orientação energética para centros de dados permite limiares EA dessa adaptação.",
+        "en": "Record the LEED version, registration date, Data Centers adaptation and included systems, separating project-owned networks from campus or district services. Review applicable requirements and addenda before equipment selection. For v4.1 substitutions in projects registered on or after April 21, 2023, use requirements effective at registration or adopted later addenda; earlier registrations have published flexibility to choose another v4.1 edition, which must be declared. Do not combine favorable fragments from different editions. The original v4.1 title Cooling Tower and Process Water Use was updated to Optimize Process Water Use. Do not import Core and Shell WE thresholds merely because specific data-center energy guidance allows that adaptation's EA thresholds."
+      },
+      "documents": [
+        "Comprovativo de registo e adaptação / Registration and adaptation record",
+        "Matriz de créditos, opções, substituições e addenda datados / Dated credit, option, substitution and addenda matrix",
+        "Planta da fronteira LEED e responsabilidades do campus ou operador distrital / LEED boundary plan and campus or district operator responsibilities",
+        "USGBC: LEED requirements and other guidance; Applying LEED to data center projects"
+      ]
+    },
+    {
+      "id": "water-balance",
+      "title": {
+        "pt": "Conciliar origens, usos, armazenamento e perdas",
+        "en": "Reconcile sources, uses, storage and losses"
+      },
+      "detail": {
+        "pt": "Construir um balanço com água potável, pluvial, águas residuais tratadas, condensados e outras origens efetivamente propostas, separando rega, usos sanitários, arrefecimento e restantes processos. Considerar sazonalidade, capacidade útil da cisterna, água de compensação, evaporação, purga, rejeitados de tratamento, lavagem de filtros e extravasamentos. Uma média anual não demonstra disponibilidade no mês de maior procura. Atribuir cada volume reutilizado a um destino sem duplicação, embora a mesma estratégia possa apoiar WE e SS através de cálculos distintos. Se for escolhido o pilot ACP WEpc115 Whole Project Water Use Reduction, manter os pré-requisitos WE separados: este percurso substitui cumulativamente os créditos de redução interior, exterior e de arrefecimento/processo, não se soma a eles. O piloto exige balanços de referência e proposto com cobertura de pelo menos 90% do consumo e inclusão de cada tipo de uso que represente 5% ou mais; modelar oferta e procura com passo não superior a um dia e cumprir os procedimentos do piloto.",
+        "en": "Build a balance for potable water, rainwater, treated wastewater, condensate and other actually proposed sources, separating irrigation, plumbing uses, cooling and other processes. Account for seasonality, usable tank capacity, makeup water, evaporation, blowdown, treatment rejects, filter washing and overflows. An annual average does not demonstrate supply during the peak-demand month. Allocate each reused volume to an end use without duplication, although the same strategy may support WE and SS through separate calculations. If pilot ACP WEpc115 Whole Project Water Use Reduction is selected, document WE prerequisites separately: this path replaces the combined indoor, outdoor and cooling/process reduction credits rather than adding to them. The pilot requires baseline and proposed balances covering at least 90% of consumption and including each use type representing 5% or more; model supply and demand at a time step no greater than daily and complete the pilot procedures."
+      },
+      "documents": [
+        "Balanço hídrico de referência e proposto, em m³/ano e por período crítico / Baseline and proposed water balance in m³/year and by critical period",
+        "Série meteorológica local, cargas IT e hipóteses de operação / Local weather series, IT loads and operating assumptions",
+        "Simulação de armazenamento e distribuição das origens alternativas / Storage simulation and alternative-source allocation",
+        "Registo, documentação e procedimentos WEpc115, apenas se adotado / WEpc115 registration, documentation and procedures only if adopted",
+        "USGBC: Whole Project Water Use Reduction, WEpc115"
+      ]
+    },
+    {
+      "id": "outdoor-irrigation",
+      "title": {
+        "pt": "Demonstrar primeiro a eficiência da rega",
+        "en": "Demonstrate irrigation efficiency first"
+      },
+      "detail": {
+        "pt": "No pré-requisito Outdoor Water Use Reduction v4/v4.1, demonstrar ausência de necessidade de rega permanente após um período de estabelecimento máximo de dois anos, ou reduzir em pelo menos 30% a necessidade de água do mês de rega máximo através de espécies e eficiência do sistema. Água pluvial ou reutilizada não substitui essa redução inicial por eficiência. No crédito da adaptação Data Centers, o percurso de rega reduzida usa os patamares de 50% e 100%; para além dos primeiros 30%, podem contribuir eficiência adicional, origens alternativas e programação inteligente. Excluir superfícies não vegetadas do cálculo e declarar as opções de inclusão permitidas para campos, recreios vegetados e hortas. Usar o método EPA WaterSense e o calculador LEED compatível com o percurso escolhido. Para Portugal, não inventar um código postal dos EUA: a ferramenta EPA v2.0 é limitada aos EUA e o calculador USGBC é recomendado para projetos internacionais. Confirmar a edição aceite e documentar evapotranspiração e precipitação locais.",
+        "en": "For the v4/v4.1 Outdoor Water Use Reduction prerequisite, demonstrate that permanent irrigation is unnecessary after a maximum two-year establishment period, or reduce peak-watering-month demand by at least 30% through plant selection and irrigation-system efficiency. Rainwater or reclaimed water does not replace this initial efficiency reduction. In the Data Centers credit, the reduced-irrigation path uses 50% and 100% thresholds; beyond the initial 30%, additional efficiency, alternative sources and smart scheduling may contribute. Exclude nonvegetated surfaces and declare the permitted inclusion choices for playing fields, vegetated playgrounds and food gardens. Use the EPA WaterSense method and a LEED calculator compatible with the selected path. For Portugal, do not invent a U.S. ZIP code: EPA tool v2.0 is U.S.-only and the USGBC calculator is recommended for international projects. Confirm the accepted edition and document local evapotranspiration and rainfall."
+      },
+      "documents": [
+        "Plano de plantação, áreas e hidrozonas / Planting plan, areas and hydrozones",
+        "Calculador Outdoor Water Use Reduction com versão e dados climáticos / Versioned Outdoor Water Use Reduction calculator and climate inputs",
+        "Plano e fichas de rega, eficiência e controlo / Irrigation plan and efficiency/control specifications",
+        "Justificação agronómica de ausência de rega e plano de estabelecimento / Agronomic no-irrigation justification and establishment plan",
+        "Prova de disponibilidade da água alternativa no mês crítico / Evidence of alternative-water availability in the critical month"
+      ]
+    },
+    {
+      "id": "rainwater-retention",
+      "title": {
+        "pt": "Separar retenção pluvial de simples drenagem",
+        "en": "Separate rainwater retention from simple drainage"
+      },
+      "detail": {
+        "pt": "SS Rainwater Management não é um crédito de economia de água potável nem um certificado de produto drenante. Calcular o escoamento de todo o terreno desenvolvido dentro da fronteira aplicável e demonstrar gestão por desenvolvimento de baixo impacte ou infraestrutura verde. Em v4, a opção por eventos utiliza o percentil 95 ou 98; o percurso específico de implantação até aos limites do lote utiliza o percentil 85 e exige contexto urbano com FAR mínimo de 1,5. Em v4.1, os patamares gerais são os percentis 80, 85 e 90; para projetos elegíveis de implantação até aos limites do lote, são 70, 75 e 80. Confirmar a definição de elegibilidade no guia da edição adotada. A alternativa de cobertura natural compara o escoamento proposto com o anterior a qualquer perturbação, não simplesmente com a situação existente antes da obra. Em v4.1, o volume exigido deve ser retido por infiltração, evapotranspiração ou recolha e reutilização; uma bacia que apenas atrasa a descarga para o coletor não demonstra esta retenção. Documentar precipitação diária e o método EPA de dezembro de 2009 incorporado pelo LEED; não confundir percentil de eventos com percentagem da chuva anual.",
+        "en": "SS Rainwater Management is neither a potable-water savings credit nor a drainage-product certificate. Calculate runoff from the entire developed site within the applicable boundary and demonstrate management through low-impact development or green infrastructure. In v4, the event option uses the 95th or 98th percentile; the specific zero-lot-line path uses the 85th percentile and requires an urban setting with a minimum FAR of 1.5. In v4.1, general thresholds are the 80th, 85th and 90th percentiles; eligible zero-lot-line projects use the 70th, 75th and 80th percentiles. Confirm the eligibility definition in the adopted edition's guide. The natural-land-cover alternative compares proposed runoff with conditions before any disturbance, not simply the existing preconstruction site. In v4.1, the required volume must be retained through infiltration, evapotranspiration or collection and reuse; a basin that only delays discharge to a sewer does not demonstrate this retention. Document daily precipitation and the December 2009 EPA method incorporated by LEED; do not confuse an event percentile with a percentage of annual rainfall."
+      },
+      "documents": [
+        "Planta de bacias contributivas, superfícies e infraestrutura verde / Catchment, surface and green-infrastructure plan",
+        "Dados diários de precipitação, tratamento da série e cálculo do percentil / Daily rainfall data, series processing and percentile calculation",
+        "Cálculo de volumes e simulação de retenção/reutilização / Volume calculations and retention/reuse simulation",
+        "Ensaios de infiltração, solos, nível freático e avaliação de contaminação / Infiltration tests, soils, groundwater level and contamination assessment",
+        "Plano de drenagem, extravasamento seguro e manutenção / Drainage, safe overflow and maintenance plan"
+      ]
+    },
+    {
+      "id": "cooling-prerequisite",
+      "title": {
+        "pt": "Verificar as condições obrigatórias de arrefecimento",
+        "en": "Check mandatory cooling provisions"
+      },
+      "detail": {
+        "pt": "O pré-requisito Indoor Water Use Reduction v4/v4.1 inclui requisitos de processo, não apenas aparelhos sanitários. Não utilizar água potável em arrefecimento de passagem única para rejeição de calor. Quando existam torres de arrefecimento ou condensadores evaporativos no âmbito do projeto, prever contadores de água de compensação, controladores de condutividade, alarmes de transbordo e eliminadores de arraste adequados. Os máximos de arraste referidos no pré-requisito são 0,002% para torres em contracorrente e 0,005% para torres de fluxo cruzado, relativos à água recirculada. Não confundir arraste com evaporação ou purga. Uma unidade de arrefecimento líquido em circuito fechado nos servidores não prova ausência de consumo: verificar também a rejeição de calor a montante, os modos adiabáticos, a humidificação e a operação sazonal. Confirmar capacidades, modos e sequência de controlo nas fichas e no projeto, não apenas a designação comercial.",
+        "en": "The v4/v4.1 Indoor Water Use Reduction prerequisite includes process provisions, not just plumbing fixtures. Do not use potable once-through cooling for heat rejection. Where project-scope cooling towers or evaporative condensers exist, provide makeup-water meters, conductivity controllers, overflow alarms and suitable drift eliminators. The prerequisite's drift maxima are 0.002% for counterflow towers and 0.005% for cross-flow towers, relative to recirculated water. Do not confuse drift with evaporation or blowdown. Closed-loop liquid cooling at the servers does not prove that water consumption is absent: also check upstream heat rejection, adiabatic modes, humidification and seasonal operation. Confirm capacities, modes and control sequences through technical specifications and design documents rather than trade names alone."
+      },
+      "documents": [
+        "Esquema hidráulico completo da cadeia de arrefecimento / Complete cooling-chain hydraulic diagram",
+        "Fichas de torres, condensadores e eliminadores de arraste / Tower, condenser and drift-eliminator specifications",
+        "Lista de contadores, controladores e alarmes previstos / Schedule of proposed meters, controllers and alarms",
+        "Sequências de operação e ensaios de colocação em serviço / Operating sequences and startup test records",
+        "USGBC: LEED v4 BD+C e LEED v4.1 BD+C, WE Prerequisite Indoor Water Use Reduction"
+      ]
+    },
+    {
+      "id": "cooling-cycles",
+      "title": {
+        "pt": "Relacionar ciclos de concentração com a qualidade real",
+        "en": "Relate concentration cycles to actual water quality"
+      },
+      "detail": {
+        "pt": "Para WE Cooling Tower Water Use v4 ou a opção 1 de Optimize Process Water Use v4.1, obter análise da água potável de compensação e avaliar cálcio expresso como CaCO3, alcalinidade total, sílica, cloretos e condutividade. Determinar o parâmetro limitante dividindo o máximo da tabela LEED aplicável pela concentração medida; confirmar que materiais e tratamento permitem a operação proposta. As tabelas v4 e v4.1 não são intercambiáveis: por exemplo, o máximo de condutividade indicado é 2000 µS/cm em v4 e 3300 µS/cm na opção 1 v4.1 consultada. Não tratar estes valores como limites universais de água potável, de descarga ou de segurança microbiológica. O percurso v4 distingue a otimização até ao máximo de dez ciclos e a melhoria para pelo menos dez ciclos ou uso de água reciclada não potável. Na edição atual consultada de v4.1, a melhoria da opção 1 compara-se com o máximo calculado, incluindo uma via de aumento mínimo de 25% por tratamento/manutenção ou de pelo menos 20% de água reciclada não potável no mês de maior procura de compensação. Confirmar os requisitos completos da edição elegível e a química resultante de qualquer mistura.",
+        "en": "For v4 WE Cooling Tower Water Use or v4.1 Optimize Process Water Use option 1, obtain a potable makeup-water analysis and assess calcium expressed as CaCO3, total alkalinity, silica, chloride and conductivity. Determine the limiting parameter by dividing the applicable LEED table maximum by its measured concentration; confirm that materials and treatment support the proposed operation. The v4 and v4.1 tables are not interchangeable: for example, the conductivity maximum is 2000 µS/cm in v4 and 3300 µS/cm in the consulted v4.1 option 1. Do not treat these values as universal drinking-water, discharge or microbiological safety limits. The v4 path distinguishes optimization up to a maximum of ten cycles and improvement to at least ten cycles or use of recycled nonpotable water. In the current consulted v4.1 edition, option 1 improvement is compared with the calculated maximum, including a path with at least a 25% increase through treatment/maintenance or at least 20% recycled nonpotable water during the peak makeup-demand month. Check the complete requirements of the eligible edition and the resulting chemistry of any blend."
+      },
+      "documents": [
+        "Relatório laboratorial da água de compensação com data, método e unidades / Dated makeup-water laboratory report with methods and units",
+        "Cálculo do parâmetro limitante e ciclos propostos / Limiting-parameter and proposed-cycle calculation",
+        "Tabela LEED identificada pela versão e addenda / LEED table identified by version and addenda",
+        "Plano de tratamento, purga, materiais e manutenção / Treatment, blowdown, materials and maintenance plan",
+        "Balanço e qualidade da mistura de águas alternativas / Alternative-water blend balance and quality"
+      ]
+    },
+    {
+      "id": "process-options",
+      "title": {
+        "pt": "Não confundir arrefecimento sem torre com outro processo",
+        "en": "Do not confuse tower-free cooling with other processes"
+      },
+      "detail": {
+        "pt": "Na opção 2 de Optimize Process Water Use v4.1, a elegibilidade depende de o sistema de referência definido pela tabela G3.1.1 do Apêndice G de ASHRAE 90.1-2016 incluir torre de arrefecimento; a biblioteca consultada identifica os sistemas 7, 8, 11, 12 e 13. Comparar o consumo anual com a referência hídrica prescrita pelo crédito, não com uma torre arbitrariamente ineficiente. Não substituir automaticamente a edição ASHRAE incorporada no crédito WE pela edição usada numa atualização EA. Não atribuir crédito apenas por instalar dry coolers. A opção 3 v4.1 considera água alternativa reciclada para processos que não sejam arrefecimento, como humidificação ou caldeiras: os processos elegíveis têm de representar pelo menos 10% do consumo total regulado do edifício, e os patamares de substituição para Data Centers são 20% ou 30%, avaliados no mês de maior procura. Confirmar a classificação da origem e a qualidade para o uso. Sistemas distritais exigem evidência de cumprimento pelo operador. Em v4, um percurso sem torre é um pilot ACP separado, sujeito à sua própria elegibilidade e documentação; não é uma dispensa automática.",
+        "en": "For v4.1 Optimize Process Water Use option 2, eligibility depends on the baseline system assigned by ASHRAE 90.1-2016 Appendix G Table G3.1.1 including a cooling tower; the consulted library identifies systems 7, 8, 11, 12 and 13. Compare annual consumption with the credit's prescribed water baseline, not an arbitrarily inefficient tower. Do not automatically replace the ASHRAE edition incorporated into the WE credit with one used for an EA update. Do not claim credit merely for installing dry coolers. v4.1 option 3 considers recycled alternative water for noncooling processes, such as humidification or boilers: eligible processes must represent at least 10% of total building regulated water use, and the Data Centers substitution thresholds are 20% or 30%, assessed in the highest-demand month. Confirm source classification and fitness for use. District systems require operator compliance evidence. In v4, a no-tower path is a separate pilot ACP subject to its own eligibility and documentation, not an automatic exemption."
+      },
+      "documents": [
+        "Justificação do sistema ASHRAE de referência e edição aplicável / Baseline ASHRAE system justification and applicable edition",
+        "Modelo anual de consumo de arrefecimento de referência e proposto / Baseline and proposed annual cooling-water model",
+        "Cálculo da participação dos processos elegíveis e substituição no mês máximo / Eligible-process share and peak-month substitution calculation",
+        "Declaração técnica e dados do operador distrital, se aplicável / District operator technical statement and data where applicable",
+        "Documentação do pilot ACP, apenas quando expressamente selecionado / Pilot ACP documentation only where explicitly selected"
+      ]
+    },
+    {
+      "id": "water-quality",
+      "title": {
+        "pt": "Demonstrar qualidade adequada ao destino e operação segura",
+        "en": "Demonstrate end-use quality and safe operation"
+      },
+      "detail": {
+        "pt": "Especificar a qualidade necessária para cada destino: água aceitável para rega não é automaticamente aceitável para humidificação, torres ou usos sanitários. Justificar tratamento, compatibilidade de materiais, controlo microbiológico e químico, separação da rede potável, proteção contra refluxo, monitorização e resposta a falhas segundo os requisitos legais locais e o percurso LEED. Incluir rejeitados, purgas e extravasamentos no esquema de drenagem e confirmar condições de descarga; infiltração de água contaminada não é uma solução aceitável apenas por reduzir volume. WEpc115 exige explicar a gestão do risco de qualidade e saúde e apresenta ASHRAE 188-2018 como exemplo de referência para o risco de legionelose, não como uma tabela universal de qualidade para todas as águas. Uma norma ou regulamentação mais recente pode ser relevante para a autorização e operação atuais, mas não altera automaticamente a edição incorporada num crédito histórico. Pedir ensaios representativos e desempenho garantido nas condições propostas; a presença de UV, filtração ou osmose inversa, isoladamente, não prova conformidade.",
+        "en": "Specify required quality for each end use: water suitable for irrigation is not automatically suitable for humidification, cooling towers or plumbing uses. Justify treatment, material compatibility, microbial and chemical controls, potable-network separation, backflow protection, monitoring and failure response under local legal requirements and the LEED path. Include treatment rejects, blowdown and overflows in the drainage diagram and confirm discharge conditions; infiltrating contaminated water is not acceptable merely because it reduces volume. WEpc115 requires an explanation of water-quality and health-risk management and presents ASHRAE 188-2018 as an example reference for legionellosis risk, not a universal quality table for all water. A newer standard or regulation may be relevant to current permitting and operation but does not automatically change the edition incorporated into a historical credit. Request representative testing and guaranteed performance under proposed conditions; UV, filtration or reverse osmosis alone does not establish compliance."
+      },
+      "documents": [
+        "Matriz origem–tratamento–qualidade–destino / Source–treatment–quality–end-use matrix",
+        "Análises químicas e microbiológicas e plano de amostragem / Chemical and microbial analyses and sampling plan",
+        "Esquemas de separação de redes e proteção contra refluxo / Network-separation and backflow-protection diagrams",
+        "Plano de gestão de risco, operação, manutenção e resposta a falhas / Risk-management, operation, maintenance and failure-response plan",
+        "Autorizações e requisitos locais de reutilização, descarga e infiltração / Local reuse, discharge and infiltration permits and requirements",
+        "USGBC: WEpc115; ASHRAE: apresentação pública da edição 188-2018 / USGBC WEpc115; ASHRAE public description of edition 188-2018"
+      ]
+    },
+    {
+      "id": "metering-evidence",
+      "title": {
+        "pt": "Separar medição obrigatória de submedição elegível",
+        "en": "Separate mandatory metering from eligible submetering"
+      },
+      "detail": {
+        "pt": "O pré-requisito Building-Level Water Metering v4/v4.1 exige medição permanente da água potável total do edifício e terrenos associados, resumos mensais e anuais e compromisso de partilha de dados com USGBC durante cinco anos, a contar da aceitação da certificação ou da ocupação típica, consoante o que ocorrer primeiro, sujeito à regra de mudança de proprietário ou arrendatário. O crédito Water Metering exige pelo menos dois subsistemas elegíveis, não simplesmente dois contadores. Para rega, a cobertura é pelo menos 80% da área regada; para outros processos, é pelo menos 80% do consumo diário previsto. Água recuperada deve ser medida independentemente do caudal e a compensação deve ser distinguida para apurar o volume realmente recuperado. O guia USGBC de janeiro de 2020 esclarece que os contadores de compensação das torres, já exigidos pelo pré-requisito Indoor Water Use Reduction, não contam como subsistema para este crédito; contadores de energia em circuitos de água gelada também não medem consumo de água elegível. Verificar as restantes categorias e limiares na edição aplicável. Um certificado de precisão apoia a seleção do contador, mas a conformidade exige a localização, cobertura, rede e responsabilidades reais do projeto.",
+        "en": "The v4/v4.1 Building-Level Water Metering prerequisite requires permanent measurement of total potable water for the building and associated grounds, monthly and annual summaries and a five-year USGBC data-sharing commitment beginning at certification acceptance or typical occupancy, whichever occurs first, subject to the ownership or lessee change provision. Water Metering requires at least two eligible subsystems, not simply two meters. Irrigation coverage is at least 80% of irrigated area; other process coverage is at least 80% of expected daily consumption. Reclaimed water must be measured regardless of flow rate, and makeup must be distinguished to determine the genuinely reclaimed volume. The January 2020 USGBC guide clarifies that tower makeup meters, already required by Indoor Water Use Reduction, do not count as a subsystem for this credit; energy meters on chilled-water circuits likewise do not measure eligible water consumption. Check the remaining categories and thresholds in the applicable edition. An accuracy certificate supports meter selection, but compliance requires the project's actual locations, coverage, networks and responsibilities."
+      },
+      "documents": [
+        "Plano de contagem geral e subcontagem com fronteiras e categorias / Whole-project and subsystem metering plan with boundaries and categories",
+        "Cálculos de cobertura de cada subsistema elegível / Coverage calculations for each eligible subsystem",
+        "Fichas de caudal, precisão, instalação e calibração dos contadores / Meter flow, accuracy, installation and calibration specifications",
+        "Esquema de medição de água recuperada e água de compensação / Reclaimed-water and makeup-water metering diagram",
+        "Compromisso do proprietário, responsável pelos dados e modelo de resumos / Owner commitment, data responsibility and reporting template",
+        "USGBC: LEED Guide to Water Metering, janeiro de 2020 / January 2020"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "WE Prerequisite: Outdoor Water Use Reduction — v4/v4.1; pré-requisito, sem pontos / prerequisite, no points",
+    "WE Prerequisite: Indoor Water Use Reduction — v4/v4.1; inclui requisitos de processo e arrefecimento / includes process and cooling requirements",
+    "WE Prerequisite: Building-Level Water Metering — v4/v4.1; pré-requisito, sem pontos / prerequisite, no points",
+    "WE Credit: Outdoor Water Use Reduction — v4/v4.1; depende do cálculo de paisagismo e rega / depends on landscape and irrigation calculations",
+    "WE Credit: Cooling Tower Water Use — v4; confirmar elegibilidade ou pilot ACP específico / confirm eligibility or a specific pilot ACP",
+    "WE Credit: Optimize Process Water Use — v4.1; anteriormente Cooling Tower and Process Water Use; identificar opção e edição / formerly Cooling Tower and Process Water Use; identify option and edition",
+    "WE Credit: Water Metering — v4/v4.1; subsistemas elegíveis e cobertura demonstrada / eligible subsystems and demonstrated coverage",
+    "SS Credit: Rainwater Management — v4/v4.1; cálculo do terreno, não certificação de produto / site calculation, not product certification",
+    "WEpc115: Whole Project Water Use Reduction — pilot ACP opcional; substitui os créditos WE de redução identificados, sem acumulação com eles / optional pilot ACP; replaces the specified WE reduction credits without stacking"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Afirmar que uma cisterna, grelha, pavimento permeável, filtro ou contador é 'LEED certificado' ou garante pontos: a evidência do produto é apenas uma parte da demonstração do projeto sujeito a revisão GBCI.",
+      "en": "Claiming that a tank, drain, permeable paving, filter or meter is 'LEED certified' or guarantees points: product evidence is only one part of project demonstration subject to GBCI review."
+    },
+    {
+      "pt": "Usar água pluvial para dispensar os primeiros 30% de eficiência do pré-requisito de rega, ou aplicar uma ferramenta climática dos EUA a Portugal sem dados locais e método aceite.",
+      "en": "Using rainwater to bypass the initial 30% efficiency requirement for irrigation, or applying a U.S. climate tool to Portugal without local data and an accepted method."
+    },
+    {
+      "pt": "Contar o volume nominal inteiro de uma cisterna simultaneamente como retenção SS e como fornecimento WE sem considerar água já armazenada, esvaziamento, procura, perdas e extravasamento.",
+      "en": "Counting a tank's entire nominal volume as both SS retention and WE supply without considering stored water, drawdown, demand, losses and overflow."
+    },
+    {
+      "pt": "Confundir detenção com descarga posterior, retenção efetiva e remoção de poluentes; uma taxa de tratamento de sólidos não substitui o cálculo de volume SS.",
+      "en": "Confusing detention followed by discharge, effective retention and pollutant removal; a solids-treatment efficiency does not replace the SS volume calculation."
+    },
+    {
+      "pt": "Aplicar valores químicos ou regras de ciclos v4 às opções v4.1, ou assumir que existe uma exigência universal de seis ciclos sem verificar a edição adotada.",
+      "en": "Applying v4 chemistry values or cycle rules to v4.1 options, or assuming a universal six-cycle requirement without checking the adopted edition."
+    },
+    {
+      "pt": "Usar os contadores obrigatórios de compensação das torres para cumprir automaticamente o crédito de submedição, ou medir caudal recirculado como se fosse consumo.",
+      "en": "Using mandatory tower makeup meters to automatically satisfy the submetering credit, or measuring recirculating flow as though it were consumption."
+    },
+    {
+      "pt": "Declarar arrefecimento sem água apenas porque o circuito dos servidores é fechado, ignorando a rejeição evaporativa a montante e modos adiabáticos de verão.",
+      "en": "Declaring water-free cooling merely because the server loop is closed, while ignoring upstream evaporative heat rejection and summer adiabatic modes."
+    },
+    {
+      "pt": "Aplicar limiares WE de Core and Shell a Data Centers sem autorização, somar WEpc115 aos créditos que substitui, ou transportar normas atuais para um registo histórico sem verificar a regra de aplicabilidade.",
+      "en": "Applying Core and Shell WE thresholds to Data Centers without authorization, adding WEpc115 to the credits it replaces, or carrying current standards into a historical registration without checking applicability."
+    },
+    {
+      "pt": "Transformar fichas de fabricante ou hipóteses de projeto num inventário instalado ou numa declaração de pontos já atribuídos sem documentação de execução e decisão de certificação.",
+      "en": "Turning manufacturer specifications or design assumptions into an installed inventory or a claim of awarded points without construction evidence and a certification decision."
+    }
+  ],
+  "carbonFields": [
+    "Fronteira, período, cenário de referência e cenário proposto / Boundary, period, baseline and proposed scenario",
+    "Volumes por origem e destino, em m³/ano, distinguindo captação, recirculação e consumo / Volumes by source and end use in m³/year, distinguishing abstraction, circulation and consumption",
+    "Energia de bombagem, tratamento, UV, osmose inversa e controlo, em kWh/ano / Pumping, treatment, UV, reverse-osmosis and control energy in kWh/year",
+    "Energia da cadeia completa de arrefecimento e variação associada à poupança de água / Complete cooling-chain energy and change associated with water savings",
+    "Fatores de emissão de abastecimento, tratamento de águas residuais e eletricidade, com localização, ano, fonte e fronteira / Water-supply, wastewater-treatment and electricity emission factors with location, year, source and boundary",
+    "Emissões operacionais calculadas, em kg CO2e/ano, separadas de volumes de água poupados / Calculated operational emissions in kg CO2e/year, separate from water savings",
+    "Quantidades e vida útil de depósitos, tubagens, bombas e equipamentos, com DAP/EPD quando disponível / Tank, pipe, pump and equipment quantities and service life, with EPDs where available",
+    "Consumíveis de tratamento, produtos químicos, membranas, substituições e destino de rejeitados / Treatment consumables, chemicals, membranes, replacements and reject disposal",
+    "Estado da evidência: proposta, especificada, instalada ou medida; campos de carbono complementares, não conversão automática em pontos WE/SS / Evidence status: proposed, specified, installed or measured; supplementary carbon fields, not automatic conversion into WE/SS points"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects, atualização de 14 de outubro de 2026 / updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance; regras de registo, addenda e substituições v4.1 / registration, addenda and v4.1 substitution rules",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C Rating System, edição com addenda de 25 de julho de 2019 / edition with July 25, 2019 addenda",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C, edição histórica de 10 de janeiro de 2020 / historical January 10, 2020 edition",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BDC%20200110_clean.pdf"
+    },
+    {
+      "title": "USGBC — Optimize Process Water Use, biblioteca v4.1: opções de ciclos, arrefecimento e processo / v4.1 library: cycle, cooling and process options",
+      "url": "https://www.usgbc.org/credits/new-construction-schools-new-construction-retail-new-construction-data-centers-new-1?view=language"
+    },
+    {
+      "title": "USGBC — Cooling Tower Water Use, biblioteca v4 / v4 credit library",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthca-12"
+    },
+    {
+      "title": "USGBC — Outdoor Water Use Reduction, pré-requisito v4.1 / v4.1 prerequisite",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthc-164"
+    },
+    {
+      "title": "USGBC — Outdoor Water Use Reduction, crédito v4 / v4 credit",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-hospitali-3"
+    },
+    {
+      "title": "USGBC — Outdoor Water Use Reduction, crédito v4.1 incluindo Data Centers / v4.1 credit including Data Centers",
+      "url": "https://www.usgbc.org/credits/new-construction-schools-new-construction-retail-new-construction-data-centers-new-constru-2"
+    },
+    {
+      "title": "USGBC — Rainwater Management, biblioteca v4 / v4 credit library",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-8"
+    },
+    {
+      "title": "USGBC — Rainwater Management, biblioteca v4.1 / v4.1 credit library",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-53"
+    },
+    {
+      "title": "USGBC — Whole Project Water Use Reduction, WEpc115 pilot ACP",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-78"
+    },
+    {
+      "title": "USGBC — Building-Level Water Metering, pré-requisito v4 / v4 prerequisite",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthca-32"
+    },
+    {
+      "title": "USGBC — Water Metering, crédito v4.1 / v4.1 credit",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-1?view=language"
+    },
+    {
+      "title": "USGBC — LEED Guide to Water Metering, janeiro de 2020 / January 2020; esclarece exclusão dos contadores de torres / clarifies exclusion of tower meters",
+      "url": "https://www.usgbc.org/sites/default/files/2020-04/LEED-Metering-Guidance.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4 Outdoor Water Use Reduction Calculator, recomendado para projetos fora dos EUA / recommended for projects outside the U.S.",
+      "url": "https://www.usgbc.org/resources/leed-v4-outdoor-water-use-reduction-calculator"
+    },
+    {
+      "title": "US EPA — Water Budget Tool, âmbito geográfico e diferenças de edição / geographic scope and edition differences",
+      "url": "https://www.epa.gov/watersense/water-budget-tool"
+    },
+    {
+      "title": "US EPA — Technical Guidance on Implementing the Stormwater Runoff Requirements for Federal Projects under Section 438, dezembro de 2009 / December 2009, EPA 841-B-09-001; método incorporado pelo LEED / LEED-incorporated method",
+      "url": "https://www.epa.gov/sites/default/files/2015-08/documents/epa_swm_guidance.pdf"
+    },
+    {
+      "title": "ASHRAE — Newly Updated Standard 188, agosto de 2018 / August 2018; apresentação pública de ANSI/ASHRAE 188-2018 / public description of ANSI/ASHRAE 188-2018",
+      "url": "https://www.ashrae.org/news/esociety/newly-updated-standard-188"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

@@ -1,0 +1,283 @@
+{
+  "id": "epd-carbon",
+  "title": {
+    "pt": "EPD, inventário de carbono e elegibilidade MR",
+    "en": "EPDs, carbon inventory and MR eligibility"
+  },
+  "scope": {
+    "pt": "Dossiê de materiais para LEED BD+C: Data Centers v4/v4.1. Orienta a coleta de evidências do fornecedor e de dados para futura modelagem de carbono incorporado. Não certifica produtos, não confirma pontos e não substitui o enquadramento do projeto, a biblioteca de créditos, as addenda aplicáveis ou a revisão GBCI. A prontidão dos dados de carbono e a elegibilidade para o inventário de produtos MR devem ser avaliadas separadamente.",
+    "en": "Material dossier for LEED BD+C: Data Centers v4/v4.1. Guides collection of supplier evidence and data for future embodied-carbon modelling. It does not certify products, confirm points, or replace project-specific scope decisions, the credit library, applicable addenda or GBCI review. Carbon-data readiness and eligibility for the MR product inventory must be assessed separately."
+  },
+  "why": {
+    "pt": "Uma Declaração Ambiental de Produto (EPD) apresenta impactos quantificados de uma avaliação de ciclo de vida (ACV). Ela pode apoiar a divulgação ambiental de um produto e fornecer fatores de impacto para um inventário de carbono. Ter EPD não prova que o produto tenha menor impacto, que esteja incluído no escopo MR ou que o projeto cumpra um crédito. O fornecedor entrega evidências; a equipe do projeto verifica a aplicação e consolida os cálculos. [1] [2] [4]",
+    "en": "An Environmental Product Declaration (EPD) reports quantified impacts from a life-cycle assessment (LCA). It can support product environmental disclosure and supply impact factors for a carbon inventory. Having an EPD does not demonstrate lower impact, inclusion in the MR scope or project credit achievement. The supplier provides evidence; the project team checks applicability and consolidates calculations. [1] [2] [4]"
+  },
+  "checks": [
+    {
+      "id": "rating-version",
+      "title": {
+        "pt": "Confirmar versão, adaptação e caminho do crédito",
+        "en": "Confirm the rating version, adaptation and credit pathway"
+      },
+      "detail": {
+        "pt": "A equipe deve informar se o projeto usa BD+C: Data Centers v4, v4.1 ou substituição formal de um crédito v4 por v4.1, além da data de registro e das addenda aplicáveis. O fornecedor deve identificar a documentação oferecida, sem prometer pontos. No v4, a opção de otimização de EPD é multiatributo e baseada em custo; no guia v4.1 consultado, a opção é Embodied Carbon/LCA Optimization, com planos ou reduções documentadas e contagem de produtos. A valorização das declarações na opção de divulgação também muda. Não aplicar pesos, mínimos de produtos/fabricantes, percentuais ou regras de uma versão à outra. Sem confirmação da equipe, marcar o enquadramento como pendente. [1] [2] [9]",
+        "en": "The team must identify whether the project uses BD+C: Data Centers v4, v4.1 or a formal v4-to-v4.1 credit substitution, together with registration date and applicable addenda. The supplier should identify available documentation without promising points. In v4, the EPD optimization option is multi-attribute and cost-based; in the consulted v4.1 guide, it is Embodied Carbon/LCA Optimization, using documented plans or reductions and product counts. Disclosure-option valuations also change. Do not transfer weights, product/manufacturer minimums, percentages or rules between versions. Without team confirmation, mark credit applicability as pending. [1] [2] [9]"
+      },
+      "documents": [
+        "Ficha do projeto com versão, adaptação e crédito/opção pretendidos / Project record with version, adaptation and intended credit/option",
+        "Referência às addenda, interpretações e eventual substituição aprovadas para o projeto / References to applicable addenda, interpretations and any approved project substitution"
+      ]
+    },
+    {
+      "id": "epd-verification",
+      "title": {
+        "pt": "Verificar normas, PCR e revisão independente",
+        "en": "Verify standards, PCR and independent review"
+      },
+      "detail": {
+        "pt": "Solicitar a EPD integral ou resumo identificável com link para o documento integral, número de registro, titular, operador do programa, PCR (Regra de Categoria de Produto) e versões das normas. LEED v4/v4.1 usa a expressão EPD Tipo III: declaração baseada em ACV segundo ISO 14025, não um selo ou uma autodeclaração. Para produtos de construção, verificar também EN 15804 ou ISO 21930 e as normas de ACV referenciadas. Pedir nomes, declarações e escopo dos verificadores da EPD e da ACV; não presumir verificação externa de ambas a partir de um logotipo. A comprovação de revisão/verificação afeta o caminho e a valorização LEED. A ISO 14025:2026 alterou a terminologia histórica de tipos, mas isso não altera automaticamente os requisitos do projeto v4/v4.1: registrar a edição declarada e verificar a aceitação aplicável. Sem PCR, norma ou evidência de verificação, registrar exatamente a lacuna. [1] [2] [4] [10]",
+        "en": "Request the full EPD or an identifiable summary linking to the full document, registration number, declaration holder, programme operator, PCR (Product Category Rules) and standard editions. LEED v4/v4.1 uses the term Type III EPD: an LCA-based declaration under ISO 14025, not an ecolabel or self-declared claim. For construction products, also check EN 15804 or ISO 21930 and the referenced LCA standards. Request names, statements and verification scope for both the EPD and its underlying LCA; a logo does not establish external verification of both. Review/verification evidence affects the LEED pathway and valuation. ISO 14025:2026 changed the historical type terminology, but does not automatically change v4/v4.1 project requirements: record the declared edition and check applicable acceptance. Where PCR, standards or verification evidence are absent, record the specific gap. [1] [2] [4] [10]"
+      },
+      "documents": [
+        "EPD integral e URL pública do registro / Full EPD and public registration URL",
+        "Resumo com normas, PCR e versões / Summary identifying standards, PCR and editions",
+        "Declarações de revisão/verificação da EPD e da ACV / EPD and LCA review/verification statements"
+      ]
+    },
+    {
+      "id": "product-specificity",
+      "title": {
+        "pt": "Vincular a declaração ao produto realmente fornecido",
+        "en": "Match the declaration to the actual supplied product"
+      },
+      "detail": {
+        "pt": "Solicitar fabricante, nome comercial, modelo/SKU, composição ou formulação relevante, fábrica e região abrangidas, com correspondência entre ficha técnica, pedido e EPD. Distinguir EPD específica de produto/fabricante, EPD de família e EPD setorial genérica. Para uma EPD setorial, o fabricante deve ser reconhecido como participante pelo operador; a mera semelhança com o produto não basta. Uma EPD de família não implica impactos individualizados de cada SKU. Não multiplicar produtos por cores, pequenas reconfigurações ou número de componentes de um conjunto comprado pronto; a função, a unidade de compra e os impactos separadamente reportados precisam sustentar a contagem. Se o modelo ou a fábrica não estiverem cobertos, solicitar esclarecimento verificável ou marcar a correspondência como não comprovada. [1] [2] [3] [4]",
+        "en": "Request manufacturer, trade name, model/SKU, relevant composition or formulation, manufacturing site and covered region, with a match between technical data, purchase order and EPD. Distinguish product/manufacturer-specific EPDs, family EPDs and generic sector EPDs. For a sector EPD, the manufacturer must be recognized as a participant by the programme operator; resemblance to the product is insufficient. A family EPD does not necessarily report individual impacts for every SKU. Do not multiply product counts by colours, minor reconfigurations or components within a purchased finished assembly; function, purchase unit and separately reported impacts must support the count. If the model or factory is not covered, request verifiable clarification or mark the match as unproven. [1] [2] [3] [4]"
+      },
+      "documents": [
+        "Ficha técnica e relação dos modelos/SKUs abrangidos / Technical data and covered model/SKU list",
+        "Identificação das fábricas e regiões representadas / Identification of represented factories and regions",
+        "Comprovação de participação do fabricante na EPD setorial, quando aplicável / Evidence of manufacturer participation in the sector EPD, where applicable",
+        "Pedido, nota fiscal e aprovação de eventual substituição / Purchase order, invoice and any substitution approval"
+      ]
+    },
+    {
+      "id": "validity-traceability",
+      "title": {
+        "pt": "Registrar validade e manter a versão rastreável",
+        "en": "Record validity and retain a traceable version"
+      },
+      "detail": {
+        "pt": "Registrar datas de publicação, revisão e vencimento, versão do documento e situação no registro público do operador. A validade é a declarada pelo programa, não um prazo presumido a partir do download; o International EPD System informa período de cinco anos e acompanhamento anual, com atualização e nova verificação quando necessárias. Um PDF ainda disponível não prova que a EPD continue válida. Arquivar a versão usada e as datas de especificação, compra e instalação para a equipe avaliar a regra temporal do crédito aplicável. Para uso em ACV do edifício, a orientação consultada exige EPD não vencida e representativa do contexto. Se houver vencimento, retirada, alteração de fábrica ou nova formulação, pedir documentação atualizada e não aprovar automaticamente. [2] [5] [7]",
+        "en": "Record publication, revision and expiry dates, document version and status in the operator's public register. Validity is the period declared by the programme, not an assumed period starting on download; the International EPD System describes five-year validity and annual follow-up, with updates and re-verification when required. A downloadable PDF does not prove current validity. Retain the version used and specification, purchase and installation dates so the team can assess the applicable credit's timing rules. For incorporation into building LCA, the consulted guidance requires an unexpired, context-representative EPD. If it expires, is withdrawn, or the factory or formulation changes, request updated documentation rather than automatically approving it. [2] [5] [7]"
+      },
+      "documents": [
+        "EPD datada, número de versão e página de registro / Dated EPD, version number and registration page",
+        "Confirmação de revisão/atualização, quando necessária / Revision/update confirmation, where needed",
+        "Evidências datadas de especificação, compra e instalação / Dated specification, purchase and installation evidence"
+      ]
+    },
+    {
+      "id": "mr-product-scope",
+      "title": {
+        "pt": "Separar material elegível de equipamento MEP",
+        "en": "Separate eligible materials from MEP equipment"
+      },
+      "detail": {
+        "pt": "Classificar o item antes de incluí-lo na contagem MR: produto de construção permanentemente instalado, componente passivo opcional, equipamento ativo/especial ou uso temporário. O escopo não inclui automaticamente equipamentos mecânicos, elétricos e hidráulicos (MEP), sistemas de processo ou TI de um data center apenas porque são fixos ou possuem EPD. O guia MR identifica possibilidades de avaliação opcional de componentes passivos, como tubulações, isolamento, dutos, eletrodutos e carcaças de luminárias; isso não torna o sistema inteiro elegível. Solicitar descrição da função e do conjunto fornecido. A inclusão opcional e a consistência dos custos entre créditos devem seguir a versão e o caminho aplicáveis: o checklist v4.1 exige incluir os itens opcionais considerados no custo global do crédito Sourcing of Raw Materials. Não reutilizar essa regra indistintamente no v4. Sem enquadramento confirmado pela equipe, manter o dado de carbono, mas deixar a elegibilidade MR pendente. [2] [3]",
+        "en": "Classify the item before adding it to MR counts: permanently installed building product, optional passive component, active/special equipment or temporary-use item. Mechanical, electrical and plumbing (MEP) equipment, process systems and data-centre IT are not automatically within scope simply because they are fixed or have an EPD. The MR guide identifies optional assessment of passive components such as piping, insulation, ducts, conduit and lamp housings; this does not make the entire system eligible. Request a description of function and supplied assembly. Optional inclusion and consistency of costs across credits must follow the applicable version and pathway: the v4.1 checklist requires considered optional items to be included in the overall material cost for Sourcing of Raw Materials. Do not apply that rule indiscriminately to v4. Without team-confirmed classification, retain the carbon data but leave MR eligibility pending. [2] [3]"
+      },
+      "documents": [
+        "Descrição funcional e composição do item/conjunto / Functional description and item/assembly composition",
+        "Classificação de escopo MR aprovada pela equipe do projeto / Project-team-approved MR scope classification",
+        "Custo de material separado da instalação e registro de inclusão opcional / Material cost separated from installation and optional-inclusion record"
+      ]
+    },
+    {
+      "id": "carbon-modelling-data",
+      "title": {
+        "pt": "Coletar unidade, quantidade e GWP por módulo",
+        "en": "Collect units, quantities and GWP by module"
+      },
+      "detail": {
+        "pt": "O fornecedor deve entregar a unidade declarada ou funcional, sua quantidade-base, massa/densidade/dimensões necessárias à conversão e a tabela de impactos com GWP em kg CO2e por essa unidade. Registrar o método de caracterização e a edição de EN 15804/PCR; quando disponíveis, conservar GWP-total, GWP-fossil, GWP-biogenic e GWP-luluc separadamente, sem substituir um pelo outro. Identificar A1–A3 (matérias-primas, transporte à fábrica e fabricação), A4–A5 (transporte ao projeto e instalação), B1–B7 (uso, manutenção, reparo, substituição, reforma, energia e água operacionais), C1–C4 (fim de vida) e D (potencial além da fronteira do sistema). O requisito mínimo de divulgação EPD consultado é cradle-to-gate, pelo menos A1–A3; isso não é uma pegada de ciclo de vida completo. Marcar módulos não declarados como ausentes, nunca como zero. Não somar A1–A3 agregado novamente com A1, A2 e A3; manter D separado e B6 separado do carbono incorporado conforme o modelo escolhido. A equipe deve coletar quantidades instaladas e hipóteses de perdas, transporte, vida útil e reposição, além de verificar compatibilidade com a ferramenta de ACV. Sem unidade, quantidade ou módulos identificáveis, o dado não está pronto para cálculo. [1] [2] [6] [7] [8]",
+        "en": "The supplier should provide the declared or functional unit, its reference quantity, mass/density/dimensions needed for conversion, and the impact table with GWP in kg CO2e per that unit. Record the characterization method and EN 15804/PCR edition; where available, retain GWP-total, GWP-fossil, GWP-biogenic and GWP-luluc separately rather than substituting one for another. Identify A1–A3 (raw materials, transport to factory and manufacturing), A4–A5 (transport to project and installation), B1–B7 (use, maintenance, repair, replacement, refurbishment, operational energy and water), C1–C4 (end of life) and D (potential beyond the system boundary). The consulted minimum EPD disclosure scope is cradle-to-gate, at least A1–A3; this is not a full-life-cycle footprint. Mark undeclared modules as missing, never zero. Do not add an A1–A3 aggregate again to individual A1, A2 and A3 values; keep D separate and B6 separate from embodied carbon according to the selected model. The team must collect installed quantities and assumptions for losses, transport, service life and replacement, and check compatibility with the LCA tool. Without identifiable units, quantities or modules, the data is not calculation-ready. [1] [2] [6] [7] [8]"
+      },
+      "documents": [
+        "Tabela EPD de indicadores e módulos com unidades / EPD indicator and module table with units",
+        "Unidade declarada/funcional e fatores de conversão comprovados / Declared/functional unit and supported conversion factors",
+        "Quantitativo instalado e hipóteses de perdas, transporte, vida útil e reposição / Installed quantities and assumptions for losses, transport, service life and replacement",
+        "Dados digitais do operador, se disponíveis, e referência à página da EPD / Operator digital data, if available, and reference to the EPD page"
+      ]
+    },
+    {
+      "id": "project-credit-evidence",
+      "title": {
+        "pt": "Não confundir inventário com crédito ou redução comprovada",
+        "en": "Do not confuse an inventory with credit achievement or proven reduction"
+      },
+      "detail": {
+        "pt": "O inventário pode reunir dados de carbono de materiais e equipamentos fora da contagem MR, desde que declare sua fronteira. A equipe deve manter separadas a contagem de produtos/fabricantes, a avaliação de otimização de produto e a ACV do edifício. A EPD de um item não comprova redução: para otimização, solicitar os documentos de referência e do produto melhorado, ou o plano de ação quando admitido, e relatório comparativo verificável com PCR, função, unidade e fronteiras compatíveis. O crédito Building Life-Cycle Impact Reduction exige avaliação na escala do projeto; o caminho usual de ACV v4/v4.1 cobre estrutura e envoltória, não um inventário automático de todo MEP. Caminhos alternativos podem ter fronteiras diferentes e precisam ser confirmados. Uma soma de GWP A1–A3 não substitui ACV de ciclo completo, categorias de impacto exigidas, hipóteses comuns e comparação com edifício de referência quando requerida pelo caminho escolhido. Sem documentação de baseline, comparabilidade ou relatório de projeto, registrar apenas suporte documental/dados, não crédito atendido. [1] [2] [6] [7] [8]",
+        "en": "An inventory may retain carbon data for materials and equipment outside MR product counts if its boundary is explicit. The team must keep product/manufacturer counts, product optimization assessment and building LCA separate. A single item's EPD does not prove a reduction: for optimization, request baseline and improved-product documents, or an action plan where allowed, plus a verifiable comparison using compatible PCR, function, units and boundaries. Building Life-Cycle Impact Reduction requires project-scale assessment; the usual v4/v4.1 LCA pathway covers structure and enclosure, not automatic inclusion of all MEP. Alternative pathways can have different boundaries and must be confirmed. Summing A1–A3 GWP does not replace full-life-cycle LCA, required impact categories, consistent assumptions and a reference-building comparison where the selected pathway requires one. Without baseline documents, comparability or a project report, record documentary/data support only, not credit achievement. [1] [2] [6] [7] [8]"
+      },
+      "documents": [
+        "Calculadora de produtos LEED e registro de fornecedores / LEED products calculator and supplier register",
+        "Baseline e EPD/ACV atual, plano de ação ou relatório de otimização verificado, conforme o caminho / Baseline and current EPD/LCA, action plan or verified optimization report, as applicable",
+        "Plano de escopo, quantitativos e relatório ACV do projeto / Project LCA scope plan, quantities and report"
+      ]
+    },
+    {
+      "id": "lighting-evidence-separation",
+      "title": {
+        "pt": "Para luminárias, separar carbono de desempenho luminotécnico",
+        "en": "For luminaires, separate carbon from lighting performance"
+      },
+      "detail": {
+        "pt": "Solicitar a EPD como evidência ambiental independente, mas não classificar toda luminária, lâmpada, driver ou controle como produto MR elegível. Uma carcaça passiva pode exigir avaliação distinta do conjunto elétrico. Para iluminação, pedir também arquivo fotométrico IES ou equivalente compatível, fluxo luminoso, potência do conjunto, ótica/blindagem, orientação e inclinação previstas, classificação BUG quando aplicável e dados de controles/horários. Light Pollution Reduction avalia uplight e luz intrusa em função da fotometria instalada, posição, fronteira e zona luminosa do projeto; controles são relevantes às condições e exceções aplicáveis. Potência e controles podem apoiar a avaliação energética, mas nem potência baixa nem EPD demonstram conformidade com poluição luminosa. Sem fotometria ou configuração correspondente ao modelo instalado, essa avaliação fica pendente mesmo com EPD completa. [3] [11]",
+        "en": "Request the EPD as separate environmental evidence, but do not classify every luminaire, lamp, driver or control as an eligible MR product. A passive housing may require a different assessment from the electrical assembly. Also request an IES photometric file or compatible equivalent, lumen output, assembly input power, optics/shielding, intended orientation and tilt, BUG rating where applicable, and controls/schedule data. Light Pollution Reduction evaluates uplight and light trespass using installed photometry, position, boundary and project lighting zone; controls are relevant to applicable conditions and exemptions. Power and controls may support energy assessment, but neither low power nor an EPD proves light-pollution compliance. Without photometry or a configuration matching the installed model, that assessment remains pending even with a complete EPD. [3] [11]"
+      },
+      "documents": [
+        "EPD correspondente ao produto, quando disponível / Matching product EPD, where available",
+        "Arquivo fotométrico e relatório BUG, quando aplicável / Photometric file and BUG report, where applicable",
+        "Ficha de potência/fluxo/ótica e dados de montagem / Power/lumen/optics data and mounting information",
+        "Sequência de controles, horários e cálculo luminotécnico do projeto / Control sequence, schedules and project lighting calculation"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "MR — Building Product Disclosure and Optimization — Environmental Product Declarations (v4): divulgação e/ou otimização multiatributo; contribuição condicionada ao escopo e ao projeto / disclosure and/or multi-attribute optimization; contribution subject to scope and project compliance",
+    "MR — Environmental Product Declarations (v4.1): divulgação e/ou Embodied Carbon/LCA Optimization; confirmar caminho e addenda / disclosure and/or Embodied Carbon/LCA Optimization; confirm pathway and addenda",
+    "MR — Building Life-Cycle Impact Reduction (v4/v4.1): EPD como possível entrada de ACV, não comprovação isolada do crédito / EPD as a possible LCA input, not standalone proof of achievement",
+    "MR — Sourcing of Raw Materials: verificar consistência de inclusão/custos de produtos opcionais; EPD não comprova por si só atendimento / check optional-product inclusion/cost consistency; an EPD alone does not establish compliance",
+    "SS — Light Pollution Reduction: evidência fotométrica de iluminação, separada da EPD / lighting photometric evidence, separate from EPD"
+  ],
+  "pitfalls": [
+    {
+      "pt": "‘Produto com EPD’ não significa ‘produto certificado LEED’, menor impacto ou ponto garantido; a certificação e os limites são do projeto.",
+      "en": "‘Product with an EPD’ does not mean ‘LEED-certified product’, lower impact or guaranteed points; certification and thresholds apply to the project."
+    },
+    {
+      "pt": "Uma EPD genérica sem participação comprovada do fabricante, ou uma EPD de outra fábrica/modelo, não comprova automaticamente a contribuição do produto.",
+      "en": "A generic EPD without proven manufacturer participation, or an EPD for another factory/model, does not automatically substantiate product contribution."
+    },
+    {
+      "pt": "Equipamentos MEP, TI e de processo não entram automaticamente no inventário elegível MR; dados podem permanecer no inventário de carbono com escopo identificado.",
+      "en": "MEP, IT and process equipment are not automatically eligible for the MR inventory; their data may remain in a clearly scoped carbon inventory."
+    },
+    {
+      "pt": "Uma ACV de produto criticamente revisada não é necessariamente uma EPD Tipo III externamente verificada; registrar o tipo real de documento.",
+      "en": "A critically reviewed product LCA is not necessarily an externally verified Type III EPD; record the actual document type."
+    },
+    {
+      "pt": "Não converter kg, m², m³, metro ou unidade de equipamento sem fator comprovado, nem tratar módulos ausentes como zero.",
+      "en": "Do not convert kg, m², m³, metre or equipment-unit quantities without a supported factor, or treat missing modules as zero."
+    },
+    {
+      "pt": "EPDs com PCR, edição normativa, método, unidade, desempenho ou fronteiras diferentes não são comparáveis automaticamente; um GWP negativo em produção não prova benefício líquido de ciclo completo.",
+      "en": "EPDs with different PCRs, standard editions, methods, units, performance or boundaries are not automatically comparable; negative production-stage GWP does not prove a net full-life-cycle benefit."
+    },
+    {
+      "pt": "EPD, potência e fotometria respondem a questões distintas. Não aprovar poluição luminosa ou elegibilidade MR de uma luminária com base apenas na EPD.",
+      "en": "EPDs, power and photometry answer different questions. Do not approve a luminaire's light-pollution compliance or MR eligibility based on its EPD alone."
+    },
+    {
+      "pt": "Os guias de apoio são datados e não substituem requisitos/addenda nem revisão GBCI; não transportar pesos ou limites entre v4, v4.1 e caminhos alternativos.",
+      "en": "Supporting guides are dated and do not replace requirements/addenda or GBCI review; do not transfer weights or thresholds between v4, v4.1 and alternative pathways."
+    }
+  ],
+  "carbonFields": [
+    "productId",
+    "manufacturer",
+    "productName",
+    "modelSku",
+    "manufacturingSites",
+    "geographicalCoverage",
+    "epdType",
+    "epdRegistrationId",
+    "epdVersion",
+    "epdPublicUrl",
+    "epdProgrammeOperator",
+    "epdVerifierAndVerificationScope",
+    "lcaVerifierAndVerificationScope",
+    "publicationDate",
+    "revisionDate",
+    "validUntil",
+    "registryStatus",
+    "pcrNameAndVersion",
+    "iso14025Edition",
+    "en15804OrIso21930Edition",
+    "lcaMethodAndCharacterizationVersion",
+    "declaredOrFunctionalUnit",
+    "referenceQuantityPerDeclaredUnit",
+    "referenceServiceLifeYears",
+    "massDensityDimensionsForConversion",
+    "installedQuantity",
+    "installedQuantityUnit",
+    "conversionFactorToDeclaredUnit",
+    "conversionEvidence",
+    "declaredModulesAndMissingModules",
+    "gwpUnitKgCO2ePerDeclaredUnit",
+    "gwpTotalByModule",
+    "gwpFossilByModuleIfDeclared",
+    "gwpBiogenicByModuleIfDeclared",
+    "gwpLulucByModuleIfDeclared",
+    "otherRequiredImpactIndicatorsByModule",
+    "a1A3AggregateOrIndividualModulesFlag",
+    "moduleDReportedSeparately",
+    "operationalEnergyB6ReportedSeparately",
+    "transportInstallationLossAndEndOfLifeScenarios",
+    "replacementAssumptions",
+    "carbonInventoryBoundary",
+    "mrEligibilityStatusAndRationale",
+    "baselineAndOptimizationReportReferences",
+    "sourceDocumentAndPage",
+    "dataGapsAndModellingAssumptions"
+  ],
+  "sources": [
+    {
+      "title": "[1] USGBC Credit Library — LEED v4 Building product disclosure and optimization — environmental product declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-43"
+    },
+    {
+      "title": "[2] USGBC — LEED v4.1 Product Compliance Checklists & Tips, November 2022; includes BD+C Data Centers",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "[3] USGBC — LEED v4 BD+C Guide, MR Overview: Qualifying Products and Exclusions",
+      "url": "https://www.usgbc.org/guide/bdc"
+    },
+    {
+      "title": "[4] International EPD System — What is an EPD",
+      "url": "https://www.environdec.com/getting-started/what-is-epd"
+    },
+    {
+      "title": "[5] International EPD System — Mandatory Annual Internal Follow-Up to Ensure EPD Compliance, 11 December 2025",
+      "url": "https://www.environdec.com/news/epd-internal-follow-up"
+    },
+    {
+      "title": "[6] International EPD System — General Programme Instructions 5.0.1, 27 February 2025; units, comparability and module reporting",
+      "url": "https://www.datocms-assets.com/37502/1744981993-gpi5-0-1_20250227.pdf"
+    },
+    {
+      "title": "[7] USGBC Credit Library — LEED v4.1 Building Life-Cycle Impact Reduction; includes EPD incorporation guidance and alternative pathways",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-27"
+    },
+    {
+      "title": "[8] International EPD System — Indicators of environmental impact, GPI 5",
+      "url": "https://www.environdec.com/services/environmental-performance-indicators/gpi-5/indicators-of-environmental-impact"
+    },
+    {
+      "title": "[9] USGBC Help Center — Applying LEED to data center projects, modified 29 October 2026",
+      "url": "https://usgbc.my.site.com/support/s/article/Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "[10] International EPD System — ISO 14025:2026 is published, 30 June 2026",
+      "url": "https://www.environdec.com/news/iso-140252026-is-published"
+    },
+    {
+      "title": "[11] USGBC Credit Library — LEED v4.1 Light Pollution Reduction",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-76?return=%2Fcredits"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

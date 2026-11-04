@@ -1,0 +1,311 @@
+{
+  "id": "delivery-gates",
+  "title": {
+    "pt": "Pontos de entrega: projeto, fim da construção e commissioning",
+    "en": "Delivery gates: design, construction completion and commissioning"
+  },
+  "scope": {
+    "pt": "Guia prático para LEED BD+C: Data Centers v4 e v4.1, verificado em 2026-11-04. Abrange o pré-requisito EA Fundamental Commissioning and Verification, o crédito opcional EA Enhanced Commissioning e a coordenação da revisão separada de projeto e construção. Aplicar a versão registada, os addenda vinculativos e a opção efetivamente escolhida; uma substituição v4.1 num projeto v4 deve ser expressamente documentada. Não aplicar automaticamente LEED v5 nem edições mais recentes das normas. A evidência é do projeto e dos sistemas abrangidos, não uma certificação LEED de produtos. Esta ficha não identifica equipamentos instalados, não certifica conformidade e não atribui pontos.",
+    "en": "Practical guidance for LEED BD+C: Data Centers v4 and v4.1, checked on 2026-11-04. Covers the EA Fundamental Commissioning and Verification prerequisite, the optional EA Enhanced Commissioning credit and coordination of split design/construction review. Apply the registered version, binding addenda and the option actually selected; explicitly document any v4.1 substitution in a v4 project. Do not automatically apply LEED v5 or newer editions of referenced standards. Evidence concerns the project and systems within scope, not LEED certification of products. This guide identifies no installed equipment, certifies no compliance and awards no points."
+  },
+  "why": {
+    "pt": "A entrega de documentos de projeto não demonstra que os sistemas construídos cumprem os requisitos do dono da obra. O commissioning (Cx) liga requisitos, decisões de projeto, instalação, ensaios e operação através de verificações rastreáveis. Em centros de dados, as revisões antecipadas e os compromissos de acompanhamento evitam que falhas de controlo, arrefecimento ou interfaces sejam descobertas apenas no arranque. A revisão GBCI e a aceitação técnica da obra são processos distintos.",
+    "en": "Design document delivery does not demonstrate that constructed systems meet the owner's requirements. Commissioning (Cx) connects requirements, design decisions, installation, testing and operation through traceable verification. For data centers, early reviews and follow-up commitments help avoid discovering control, cooling or interface defects only at startup. GBCI review and technical construction acceptance are separate processes."
+  },
+  "checks": [
+    {
+      "id": "registration-scope-options",
+      "title": {
+        "pt": "Fixar versão, perímetro e estratégia antes das entregas",
+        "en": "Lock version, boundary and strategy before submissions"
+      },
+      "detail": {
+        "pt": "Registar adaptação Data Centers, data de registo, edição de cada requisito, addenda e eventuais decisões GBCI. Addenda anteriores ao registo são vinculativos; os posteriores não passam a sê-lo apenas por serem mais recentes. Para substituições v4.1 em projetos registados em ou após 2023-04-21, usar a edição vigente no registo ou addenda posteriores adotados; projetos anteriores podem escolher uma edição v4.1, identificando-a. Confirmar também áreas completas e capacidade MEP entregue: a orientação USGBC admite espaços IT-ready sem racks ou servidores, mas não equipara capacidade futura ainda não instalada a espaço completo. Rever a elegibilidade Data Centers/Core and Shell se a entrega for faseada. Escolher revisão combinada ou split review e, para Enhanced Cx, Option 1 Path 1 ou Path 2, Option 2, ou combinação permitida.",
+        "en": "Record the Data Centers adaptation, registration date, edition of each requirement, addenda and any GBCI rulings. Pre-registration addenda are binding; later ones do not become binding simply because they are newer. For v4.1 substitutions in projects registered on or after 2023-04-21, use the edition in effect at registration or later adopted addenda; earlier projects may choose a v4.1 edition and must identify it. Also confirm completed areas and delivered MEP capacity: USGBC guidance allows IT-ready spaces without racks or servers, but does not treat uninstalled future capacity as completed space. Recheck Data Centers/Core and Shell eligibility for phased delivery. Select combined or split review and, for Enhanced Cx, Option 1 Path 1 or Path 2, Option 2, or a permitted combination."
+      },
+      "documents": [
+        "Registo LEED e perímetro / LEED registration and project boundary",
+        "Matriz de pré-requisitos, créditos, opções e responsáveis / Prerequisite, credit, option and responsibility matrix",
+        "Lista de addenda e substituições adotadas / Adopted addenda and substitutions list",
+        "Mapa de fases, áreas IT-ready e capacidade MEP entregue / Phase, IT-ready area and delivered MEP capacity schedule"
+      ]
+    },
+    {
+      "id": "cxa-engagement-independence",
+      "title": {
+        "pt": "Contratar o CxA a tempo e comprovar independência",
+        "en": "Appoint the CxA on time and demonstrate independence"
+      },
+      "detail": {
+        "pt": "Contratar o responsável de commissioning (CxA) até ao fim de design development para o pré-requisito; antecipar se as revisões específicas de Data Centers o exigirem. Comprovar experiência em pelo menos dois projetos de âmbito semelhante, desde o projeto inicial até pelo menos dez meses de ocupação, e reporte direto ao dono da obra. Não confundir exceções do pré-requisito para projetos pequenos com elegibilidade para o crédito. Em v4, Enhanced Cx prevê empregado qualificado do dono da obra, consultor independente ou subcontratado sem conflito de interesses da equipa de projeto. Em v4.1, o addendum de formulário 5000127, de 2021-02-19, admite empregado da empresa de projeto/construção sem funções no projeto/construção deste empreendimento, com comunicação direta ao dono da obra e aprovação deste documentadas. Aplicar esta alteração apenas quando a edição/addenda v4.1 escolhida a permitir; a nota antiga ainda visível no pré-requisito v4.1 não deve ser lida isoladamente.",
+        "en": "Appoint the commissioning authority (CxA) by the end of design development for the prerequisite; appoint earlier if the Data Centers-specific reviews require it. Demonstrate experience on at least two projects with a similar scope, from early design through at least ten months of occupancy, and direct reporting to the owner. Do not confuse small-project prerequisite exceptions with credit eligibility. In v4, Enhanced Cx permits a qualified owner employee, independent consultant or disinterested design-team subcontractor. In v4.1, form addendum 5000127, dated 2021-02-19, allows an employee of the design/construction firm with no design/construction responsibilities for this project, with documented direct owner communication and owner approval. Apply this change only where the selected v4.1 edition/addenda permits it; do not read the older note still displayed in the v4.1 prerequisite in isolation."
+      },
+      "documents": [
+        "Contrato CxA e âmbito por fase / CxA contract and scope by phase",
+        "Currículo e referências de dois projetos comparáveis / CV and two comparable project references",
+        "Organograma, declaração de funções e conflitos / Organization chart, role and conflict declaration",
+        "Aprovação do dono da obra quando exigida por 5000127 / Owner approval where required by 5000127"
+      ]
+    },
+    {
+      "id": "opr-bod-cx-plan",
+      "title": {
+        "pt": "Entregar OPR, BOD e plano Cx coerentes com o projeto",
+        "en": "Deliver OPR, BOD and a Cx plan aligned with design"
+      },
+      "detail": {
+        "pt": "Obter os requisitos do dono da obra (OPR) e a base de projeto (BOD), com critérios verificáveis de energia, água, qualidade do ambiente interior e durabilidade. O CxA revê estes documentos e o projeto, desenvolve e implementa o plano Cx e confirma que as obrigações Cx constam dos documentos contratuais. Delimitar sistemas mecânicos, elétricos, hidráulicos e renováveis e respetivas interfaces; exemplos de sistemas de um centro de dados só entram se fizerem parte do projeto real. O pré-requisito inclui a envolvente nos OPR/BOD e na revisão de projeto, mas não exige por si o commissioning completo da envolvente. v4 referencia ASHRAE Guideline 0-2005 e 1.1-2007, com NIBS 3-2012 para envolventes; v4.1 referencia 0-2013 e 1.1-2007, com ASTM E2947-16. Incluir no OPR/BOD as tarefas enhanced efetivamente contratadas.",
+        "en": "Obtain the Owner's Project Requirements (OPR) and Basis of Design (BOD), with verifiable criteria for energy, water, indoor environmental quality and durability. The CxA reviews these documents and the design, develops and implements the Cx plan and confirms that Cx obligations are included in construction documents. Define mechanical, electrical, plumbing and renewable systems and their interfaces; data-center system examples belong in scope only if present in the actual project. The prerequisite includes the enclosure in OPR/BOD and design review, but does not itself require full enclosure commissioning. v4 references ASHRAE Guideline 0-2005 and 1.1-2007, with NIBS 3-2012 for enclosures; v4.1 references 0-2013 and 1.1-2007, with ASTM E2947-16. Include the enhanced tasks actually contracted in OPR/BOD."
+      },
+      "documents": [
+        "OPR e BOD com revisões controladas / Revision-controlled OPR and BOD",
+        "Plano Cx e matriz de sistemas/interfaces / Cx plan and system/interface matrix",
+        "Especificações Cx nos documentos de construção / Cx specifications in construction documents",
+        "Critérios de aceitação e responsabilidades dos ensaios / Test acceptance criteria and responsibilities"
+      ]
+    },
+    {
+      "id": "data-center-design-verifications",
+      "title": {
+        "pt": "Cumprir os marcos de revisão específicos de Data Centers",
+        "en": "Meet Data Centers-specific design review milestones"
+      },
+      "detail": {
+        "pt": "Se for escolhida Enhanced Cx Option 1, a revisão final de projeto isolada não basta. O percurso de pequenos projetos exige revisão OPR/BOD/projeto antes de metade do desenvolvimento dos documentos de construção, verificação das respostas nas submissões seguintes e revisão completa a 95%. O percurso de maiores cargas exige pelo menos três revisões: antes do início de design development, antes de metade dos documentos de construção e com documentos a 100%, verificando os OPR e os comentários anteriores. As páginas v4/v4.1 distinguem carga de arrefecimento de pico do projeto de 2 000 000 Btu/h (600 kW, valor apresentado por USGBC) e carga de pico total da sala informática de 600 000 Btu/h (175 kW). Identificar separadamente ambas as grandezas; não são carga elétrica IT. Como a redação usa critérios alternativos que podem apontar para percursos diferentes, confirmar com GBCI um caso ambíguo em vez de selecionar automaticamente o percurso mais curto.",
+        "en": "When Enhanced Cx Option 1 is selected, a final design review alone is insufficient. The small-project route requires an OPR/BOD/design review before the midpoint of construction-document development, back-checking responses in subsequent submissions and a full review at 95%. The larger-load route requires at least three reviews: before design development begins, before the midpoint of construction documents and at 100% documents, checking OPR achievement and previous comments. The v4/v4.1 pages distinguish a project peak cooling load of 2,000,000 Btu/h (600 kW, as presented by USGBC) from a total computer-room peak cooling load of 600,000 Btu/h (175 kW). Identify both quantities separately; neither is IT electrical load. Because the wording uses alternative criteria that can point to different routes, confirm an ambiguous case with GBCI rather than automatically selecting the shorter route."
+      },
+      "documents": [
+        "Cálculo das duas cargas de arrefecimento e classificação / Calculation of both cooling loads and route classification",
+        "Calendário das revisões CxA / CxA review schedule",
+        "Relatórios de revisão datados e registo de respostas / Dated review reports and response register",
+        "Verificação das correções nas revisões seguintes / Back-check of corrections in subsequent revisions",
+        "CIR GBCI se necessário / GBCI CIR if needed"
+      ]
+    },
+    {
+      "id": "design-submission-split-review",
+      "title": {
+        "pt": "Fechar o pacote de projeto sem antecipar certificação",
+        "en": "Close the design package without implying certification"
+      },
+      "detail": {
+        "pt": "No split review, cumprir e marcar Ready for Review os pré-requisitos da fase de projeto e incluir pelo menos um crédito/pré-requisito de projeto com documentação completa. Créditos de projeto podem ser diferidos para a revisão de construção. Usar a classificação de fase do scorecard/formulário do projeto: ter revisões CxA em projeto não torna automaticamente o pré-requisito/crédito Cx um item concluído para design review. Distinguir parecer técnico do CxA, estado antecipado da revisão de projeto e decisão de certificação GBCI. Depois da revisão de projeto, alterações que afetem abordagem, cumprimento ou pontos exigem atualização e nova revisão dos itens afetados durante a fase de construção. Manter uma matriz de todos os pré-requisitos, não apenas commissioning.",
+        "en": "For split review, complete and mark design-phase prerequisites Ready for Review and include at least one fully documented design credit/prerequisite. Design credits may be deferred to construction review. Follow the phase classification in the project's scorecard/form: CxA design reviews do not automatically make the Cx prerequisite/credit complete for design review. Distinguish the CxA's technical opinion, anticipated design-review status and GBCI's certification decision. After design review, changes affecting approach, compliance or points require updated documentation and re-review of affected items during construction. Maintain a matrix of all prerequisites, not commissioning alone."
+      },
+      "documents": [
+        "Scorecard e formulários aplicáveis por fase / Scorecard and applicable forms by phase",
+        "Pacote completo de projeto e verificação Ready for Review / Complete design package and Ready for Review check",
+        "Relatório GBCI e respostas aos comentários / GBCI report and review responses",
+        "Registo de alterações e impactos nos pré-requisitos/créditos / Change log and prerequisite/credit impacts"
+      ]
+    },
+    {
+      "id": "construction-readiness-testing-issues",
+      "title": {
+        "pt": "Verificar instalação, executar ensaios e tratar anomalias",
+        "en": "Verify installation, execute tests and address issues"
+      },
+      "detail": {
+        "pt": "O CxA desenvolve listas de verificação da construção e procedimentos de ensaio, verifica a execução e mantém um registo de problemas e benefícios ao longo do processo. Antes dos ensaios funcionais, confirmar a prontidão com evidência da instalação e do arranque; depois ligar cada resultado ao sistema, revisão de projeto, condição de teste e critério OPR/BOD. Para um centro de dados, ensaios de sequências, modos de carga, comutação ou recuperação só são obrigatórios na medida em que integram o âmbito e critérios aplicáveis; não presumir uma certificação de disponibilidade ou Tier. Identificar falhas, responsáveis, correções e repetição dos ensaios. As normas admitem verificação por amostragem fundamentada, mas uma percentagem exemplificativa não é um mínimo universal nem dispensa a verificação integral do trabalho pelo empreiteiro. Em Enhanced Cx, acrescentar a revisão pelo CxA das submissões do empreiteiro; esta não substitui a revisão contratual do projetista.",
+        "en": "The CxA develops construction checklists and test procedures, verifies test execution and maintains an issues and benefits log throughout the process. Before functional tests, confirm readiness with installation and startup evidence; then connect each result to the system, design revision, test condition and OPR/BOD criterion. For a data center, sequence, load-mode, transfer or recovery tests are required only to the extent included in the applicable scope and criteria; do not presume availability or Tier certification. Identify failures, responsible parties, corrections and retests. The standards allow justified sampling for verification, but an example percentage is not a universal minimum and does not relieve the contractor of checking all work. Enhanced Cx adds CxA review of contractor submittals; this does not replace the designer's contractual review."
+      },
+      "documents": [
+        "Listas de verificação preenchidas e relatórios de arranque / Completed checklists and startup reports",
+        "Procedimentos e resultados dos ensaios funcionais / Functional test procedures and results",
+        "Estratégia de amostragem e identificação dos sistemas / Sampling strategy and system identification",
+        "Registo de problemas, correções e novos ensaios / Issues, corrections and retest log",
+        "Submissões do empreiteiro revistas pelo CxA se enhanced / CxA-reviewed contractor submittals if enhanced"
+      ]
+    },
+    {
+      "id": "construction-closeout-submission",
+      "title": {
+        "pt": "Fechar o relatório Cx e a submissão de construção",
+        "en": "Close the Cx report and construction submission"
+      },
+      "detail": {
+        "pt": "Preparar o relatório final do processo Cx, com âmbito efetivamente verificado, resultados, recomendações, problemas resolvidos e pendências relevantes, e reportá-lo ao dono da obra. Na submissão de construção ou combinada, assegurar a documentação e estado Ready for Review de todos os pré-requisitos aplicáveis e dos créditos submetidos; reconciliar projeto revisto com a execução real. Não ocultar ensaios por concluir nem transformar uma promessa em ensaio concluído. Para v4.1 com o addendum 5000127 aplicável, a submissão construction preliminary feita menos de três meses após a ocupação pode documentar Cx incompleto mediante resumo do relatório, lista detalhada de tarefas de construção pendentes, datas específicas e declaração assinada do CxA de que as concluirá. Esta disposição não é dispensa de Cx, não se estende automaticamente a v4 e não garante aceitação final pelo GBCI.",
+        "en": "Prepare the final Cx process report with the scope actually verified, results, recommendations, resolved issues and significant outstanding items, and report it to the owner. For construction or combined submission, ensure documentation and Ready for Review status for all applicable prerequisites and submitted credits; reconcile reviewed design with actual construction. Do not hide unfinished tests or describe a commitment as a completed test. For v4.1 where addendum 5000127 applies, a construction preliminary submission made less than three months after occupancy may document incomplete Cx through a report summary, detailed outstanding construction tasks, specific dates and a signed CxA affidavit affirming completion. This provision is not a Cx waiver, does not automatically extend to v4 and does not guarantee final GBCI acceptance."
+      },
+      "documents": [
+        "Relatório final Cx ou resumo e anexos exigidos / Final Cx report or required summary and attachments",
+        "Lista de sistemas realmente verificados e responsáveis / List of systems actually verified and responsible parties",
+        "Pendências, calendário e declaração CxA quando admissível / Outstanding items, schedule and CxA affidavit where permitted",
+        "Documentos finais de execução e registo de alterações / Final record documents and change log",
+        "Matriz de pré-requisitos completa para construção / Complete construction prerequisite matrix"
+      ]
+    },
+    {
+      "id": "operations-manual-training",
+      "title": {
+        "pt": "Entregar operação/manutenção e verificar formação enhanced",
+        "en": "Deliver operations/maintenance information and verify enhanced training"
+      },
+      "detail": {
+        "pt": "O pré-requisito exige preparar e manter requisitos atuais da instalação e plano de operação e manutenção (CFR/O&M), com lógica de operação, horários, parâmetros operacionais, ventilação, descrição de sistemas e manutenção preventiva, incluindo Cx periódico/contínuo para instalações críticas. Não basta um conjunto de catálogos de fabricantes. Em Enhanced Cx, verificar que o contrato exige manual de sistemas e formação dos operadores/ocupantes pertinentes, que o manual é atualizado e entregue e que a formação é efetivamente realizada e eficaz. Usar exercícios e registos adequados aos sistemas reais, sem inventar participantes ou resultados. Para envolventes v4.1, aplicar as tarefas adicionais de formação e verificação especificadas para sistemas especiais com controlo/automação, em vez de transportar indiscriminadamente toda a lista v4.",
+        "en": "The prerequisite requires preparing and maintaining current facilities requirements and an operations and maintenance plan (CFR/O&M), covering operating logic, schedules, operational settings, ventilation, system descriptions and preventive maintenance, including periodic/continuous Cx for critical facilities. A collection of manufacturer catalogs is insufficient. Enhanced Cx requires verifying contractual systems-manual and relevant operator/occupant training provisions, manual updates and delivery, and actual training delivery and effectiveness. Use exercises and records suited to real systems without inventing participants or outcomes. For v4.1 enclosures, apply the additional training and verification tasks specified for specialty systems with controls/automation rather than indiscriminately carrying over the entire v4 list."
+      },
+      "documents": [
+        "CFR e plano O&M atualizados / Updated CFR and O&M plan",
+        "Manual de sistemas e índice de revisões / Systems manual and revision index",
+        "Plano, materiais e registos de formação / Training plan, materials and records",
+        "Verificação CxA da entrega e eficácia da formação / CxA verification of training delivery and effectiveness",
+        "Plano de manutenção preventiva e Cx contínuo / Preventive maintenance and ongoing Cx plan"
+      ]
+    },
+    {
+      "id": "seasonal-ten-month-followup",
+      "title": {
+        "pt": "Reservar ensaios sazonais e revisão aos dez meses",
+        "en": "Secure seasonal testing and the ten-month review"
+      },
+      "detail": {
+        "pt": "Enhanced Systems Cx inclui verificação de ensaios sazonais, revisão da operação dez meses após substantial completion e plano de Cx continuado. Prever estes trabalhos no contrato e calendário, com critérios para condições que não possam ser verificadas no dia da entrega. Distinguir a revisão dez meses após substantial completion da experiência profissional do CxA que abrange dez meses de ocupação e da exceção v4.1 de submissão menos de três meses após ocupação. Registar a data-base de cada prazo. Uma entrega em estação inadequada não converte o ensaio sazonal em tarefa dispensada: manter responsável, acesso e compromisso de conclusão. Nos percursos de envolvente, verificar as tarefas exatas da edição: v4 tem a lista enhanced geral; v4.1 associa certas verificações a envolventes especiais com controlo/automação.",
+        "en": "Enhanced Systems Cx includes verification of seasonal testing, an operational review ten months after substantial completion and an ongoing Cx plan. Include these tasks in contracts and schedules, with criteria for conditions that cannot be verified on handover day. Distinguish the review ten months after substantial completion from the CxA's experience extending through ten months of occupancy and the v4.1 submission provision for less than three months after occupancy. Record each deadline's reference date. Handover in an unsuitable season does not waive seasonal testing: retain responsibility, access and a completion commitment. For enclosure paths, check the edition's exact tasks: v4 uses the general enhanced list; v4.1 ties certain verifications to specialty enclosures with controls/automation."
+      },
+      "documents": [
+        "Contrato e calendário de acompanhamento pós-entrega / Post-handover contract and follow-up schedule",
+        "Plano e resultados dos ensaios sazonais / Seasonal test plan and results",
+        "Data de substantial completion e data de ocupação / Substantial completion and occupancy dates",
+        "Relatório de revisão operacional aos dez meses / Ten-month operational review report",
+        "Plano de commissioning continuado / Ongoing commissioning plan"
+      ]
+    },
+    {
+      "id": "enhanced-monitoring-enclosure-options",
+      "title": {
+        "pt": "Validar os acréscimos da opção enhanced escolhida",
+        "en": "Validate the additions for the selected enhanced option"
+      },
+      "detail": {
+        "pt": "Option 1 Path 1 corresponde a três pontos possíveis; Path 2 corresponde a quatro e incorpora Path 1, não se soma a ele. Path 2 exige procedimentos baseados em monitorização, pontos/contadores definidos, acesso aos dados, frequência/duração de tendências, limites de desempenho, análise de sequências e consumos, ações corretivas e análises pelo menos trimestrais no primeiro ano de ocupação. Um BMS instalado ou um contrato de monitorização sem estes conteúdos não demonstra o crédito. Option 2 acrescenta commissioning da envolvente por dois pontos possíveis e pode combinar-se com Option 1 até seis, conforme os requisitos. Em v4 usa NIBS 3-2012; em v4.1 usa ASTM E2947-16, com verificação de submissões, manual e plano continuado da envolvente, e tarefas condicionadas para sistemas especiais. Evidência de desempenho de um componente ou ensaio de fábrica pode apoiar o processo, mas não demonstra o desempenho da montagem instalada nem o cumprimento do crédito inteiro.",
+        "en": "Option 1 Path 1 offers three possible points; Path 2 offers four and incorporates Path 1 rather than adding to it. Path 2 requires monitoring-based procedures, defined points/meters, data access, trend frequency/duration, performance limits, sequence and consumption analysis, corrective actions and at least quarterly analyses in the first year of occupancy. An installed BMS or a monitoring contract without these provisions does not demonstrate the credit. Option 2 adds enclosure commissioning for two possible points and may combine with Option 1 up to six, subject to requirements. v4 uses NIBS 3-2012; v4.1 uses ASTM E2947-16, with enclosure submittal verification, manual and ongoing plan, and conditional tasks for specialty systems. Component performance evidence or factory testing can support the process but does not demonstrate installed-assembly performance or the whole credit."
+      },
+      "documents": [
+        "Declaração de opção/percurso e âmbito enhanced / Enhanced option/path and scope statement",
+        "Plano de monitorização, pontos, limites e acesso a dados / Monitoring plan, points, limits and data access",
+        "Análises trimestrais e ações corretivas / Quarterly analyses and corrective actions",
+        "Plano, verificações e ensaios da envolvente se Option 2 / Enclosure plan, verifications and tests if Option 2",
+        "Manual atualizado com alterações e respetiva justificação / Updated manual with changes and reasons"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "EA Prerequisite Fundamental Commissioning and Verification — obrigatório / mandatory; não atribui pontos / awards no points",
+    "EA Credit Enhanced Commissioning — opcional / optional; Option 1 Path 1: 3 pontos possíveis / possible points; Path 2: 4, incluindo Path 1 / including Path 1; Option 2: 2; máximo combinado / combined maximum: 6",
+    "EA Prerequisite Building-Level Energy Metering e EA Credit Advanced Energy Metering — coordenação dos pontos de medição / measurement-point coordination; conformidade separada / separate compliance, não demonstrada apenas por Cx / not demonstrated by Cx alone"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Contratar CxA apenas no fim da obra não recupera automaticamente as revisões de projeto exigidas, sobretudo em Enhanced Cx Data Centers.",
+      "en": "Appointing a CxA only at construction completion does not automatically recover required design reviews, particularly for Data Centers Enhanced Cx."
+    },
+    {
+      "pt": "A independência do CxA tem diferenças materiais entre v4 e v4.1 com addendum 5000127; não usar a nota antiga de uma página como regra universal.",
+      "en": "CxA independence materially differs between v4 and v4.1 with addendum 5000127; do not use an older page note as a universal rule."
+    },
+    {
+      "pt": "OPR/BOD que mencionam a envolvente não equivalem a obter os dois pontos opcionais de commissioning da envolvente.",
+      "en": "Enclosure references in OPR/BOD do not equate to earning the two optional enclosure commissioning points."
+    },
+    {
+      "pt": "Revisão de projeto favorável, receção da obra, teste de fábrica e certificação de um produto não são certificação LEED do projeto nem pontos atribuídos.",
+      "en": "A favorable design review, construction acceptance, factory test and product certification are not project LEED certification or awarded points."
+    },
+    {
+      "pt": "Uma lista de catálogo ou uma lista de compras não comprova instalação e desempenho; usar apenas sistemas reais com rastreabilidade documental, sem criar inventário presumido.",
+      "en": "A catalog list or purchasing list does not prove installation and performance; use only real systems with documentary traceability, without creating an assumed inventory."
+    },
+    {
+      "pt": "Pendências devem permanecer identificadas e calendarizadas. A flexibilidade de submissão v4.1 e os contratos para tarefas enhanced futuras não dispensam a sua execução.",
+      "en": "Outstanding tasks must remain identified and scheduled. v4.1 submission flexibility and contracts for future enhanced tasks do not waive execution."
+    },
+    {
+      "pt": "Não confundir potência elétrica IT, carga térmica do projeto e carga térmica da sala informática; resolver com GBCI percursos ambíguos causados pelos critérios alternativos.",
+      "en": "Do not confuse IT electrical power, project cooling load and computer-room cooling load; resolve ambiguous routes caused by alternative criteria with GBCI."
+    },
+    {
+      "pt": "As edições ASHRAE 0-2019, Standard 202-2024 ou ASTM E2947-25 não substituem automaticamente as edições incorporadas no registo histórico; requisitos legais locais atuais são uma verificação separada.",
+      "en": "ASHRAE 0-2019, Standard 202-2024 or ASTM E2947-25 do not automatically replace the editions incorporated in a historical registration; current local legal requirements are a separate check."
+    }
+  ],
+  "carbonFields": [
+    "Campos recomendados para rastreabilidade ambiental, não requisitos autónomos de pontos Cx / Recommended environmental traceability fields, not standalone Cx point requirements",
+    "Sistema e perímetro efetivamente verificados; fase e revisão documental / System and boundary actually verified; phase and document revision",
+    "Consumo energético medido por fonte, unidade e período; distinguir ensaio, projeção e operação / Measured energy use by source, unit and period; distinguish testing, projection and operation",
+    "Carga IT e condições de operação associadas aos dados energéticos, sem presumir valores / IT load and operating conditions associated with energy data, without assumed values",
+    "Consumo de água e condições dos sistemas de arrefecimento monitorizados / Water consumption and conditions of monitored cooling systems",
+    "Alterações de setpoints/sequências; consumo antes/depois e condições comparáveis / Setpoint/sequence changes; before/after consumption and comparable conditions",
+    "Fator de emissão, geografia, ano, fonte e método, caso sejam calculadas emissões / Emission factor, geography, year, source and method if emissions are calculated",
+    "Emissões estimadas em kgCO2e com hipótese e incerteza; não tratar correções Cx como redução quantificada sem dados / Estimated emissions in kgCO2e with assumptions and uncertainty; do not treat Cx corrections as quantified reductions without data",
+    "Refrigerante, carga e ocorrência de fugas apenas quando documentados; não confundir Cx com cumprimento dos requisitos de refrigerantes / Refrigerant, charge and leaks only where documented; do not confuse Cx with compliance with refrigerant requirements",
+    "EPD e dados de produto ligados a fornecimento/instalação comprovados, quando relevantes; avaliação MR separada / EPD and product data linked to verified supply/installation where relevant; separate MR assessment"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — Fundamental Commissioning and Verification, LEED BD+C: Data Centers v4.1",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea101"
+    },
+    {
+      "title": "USGBC — Fundamental commissioning and verification, common BD+C v4 requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-commercial-interiors-core-and-shell-schools-new-construction-retail-new-c-6"
+    },
+    {
+      "title": "USGBC — Enhanced commissioning, LEED BD+C: Data Centers v4",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v4-draft/eac1?view=language"
+    },
+    {
+      "title": "USGBC — Enhanced Commissioning, LEED BD+C: Data Centers v4.1",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea110?view=language"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C beta guide, original guidance and incorporated editions",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC — Form Update 5000127, 19 February 2021: v4.1 CxA independence and incomplete commissioning submission",
+      "url": "https://www.usgbc.org/leedaddenda/5000127"
+    },
+    {
+      "title": "USGBC — Submitting a project for review, updated 27 March 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4404512440595-Submitting-a-project-for-review"
+    },
+    {
+      "title": "USGBC/GBCI — Guide to LEED certification: commercial, split review and changed design documentation",
+      "url": "https://www.usgbc.org/tools/leed-certification/commercial"
+    },
+    {
+      "title": "USGBC — Applying LEED to data center projects, updated 14 October 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED Addenda Database: applicability by registration date",
+      "url": "https://www.usgbc.org/resources/leed-addenda-database"
+    },
+    {
+      "title": "USGBC — Starting April 21: New guidelines for LEED v4.1 credit substitutions, 23 March 2023",
+      "url": "https://www.usgbc.org/articles/starting-april-21-new-guidelines-leed-v41-credit-substitutions?view=language"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance: June 2023 substitution rule; later-dated edits not relied on",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "ASHRAE — Commissioning publications: Guideline 0 and Guideline 1.1-2007 scope",
+      "url": "https://www.ashrae.org/technical-resources/bookstore/commissioning"
+    },
+    {
+      "title": "ASHRAE — Addenda a, b, c and d to Guideline 0-2005: project-specific sampling and distinct review responsibilities",
+      "url": "https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/g0_2005_a_b_c_d_final.pdf"
+    },
+    {
+      "title": "ASTM International — Historical E2947-16, Standard Guide for Building Enclosure Commissioning",
+      "url": "https://store.astm.org/e2947-16.html"
+    },
+    {
+      "title": "National Institute of Building Sciences — Guideline 3-2012 Building Enclosure Commissioning Process",
+      "url": "https://nibs.org/nibs-guideline-3-2012-building-enclosure-commissioning-process-becx/"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

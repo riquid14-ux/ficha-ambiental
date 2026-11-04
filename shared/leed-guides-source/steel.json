@@ -1,0 +1,283 @@
+{
+  "id": "steel",
+  "title": {
+    "pt": "Aço estrutural e armaduras",
+    "en": "Structural steel and reinforcement"
+  },
+  "scope": {
+    "pt": "Perfis, chapas, seções tubulares e armaduras de aço incorporados permanentemente à estrutura do edifício, incluindo produtos fabricados, cortados e dobrados. Guia de evidências para LEED BD+C: Data Centers v4/v4.1; não é uma declaração de elegibilidade nem uma aprovação de crédito. Aço contido em racks, equipamentos de TI ou sistemas mecânicos, elétricos e hidráulicos não deve ser incluído automaticamente no inventário MR por ser metálico ou ter EPD.",
+    "en": "Steel sections, plate, hollow sections and reinforcement permanently incorporated into the building structure, including fabricated, cut and bent products. Evidence guide for LEED BD+C: Data Centers v4/v4.1; not an eligibility determination or credit approval. Steel contained in racks, IT equipment or mechanical, electrical and plumbing systems must not automatically enter the MR inventory merely because it is metallic or has an EPD."
+  },
+  "why": {
+    "pt": "O aço pode representar uma parcela importante da massa e do carbono incorporado da estrutura. Uma EPD aplicável dá transparência aos impactos; documentação de conteúdo reciclado ou reúso pode apoiar a avaliação de origem responsável. Isso não prova, isoladamente, baixo carbono ou obtenção de pontos: a equipe precisa validar a versão do crédito, os produtos elegíveis, as quantidades, os fabricantes e os cálculos do projeto inteiro.",
+    "en": "Steel can represent a substantial share of structural mass and embodied carbon. An applicable EPD provides impact transparency; recycled-content or reuse documentation can support responsible sourcing assessment. Neither independently proves low carbon or earns points: the team must validate the credit version, eligible products, quantities, manufacturers and whole-project calculations."
+  },
+  "checks": [
+    {
+      "id": "project-path",
+      "title": {
+        "pt": "Confirmar a versão e o enquadramento do produto",
+        "en": "Confirm the version and product scope"
+      },
+      "detail": {
+        "pt": "A equipe LEED deve registrar a adaptação Data Centers, a data de registro, v4 ou v4.1, a opção buscada e qualquer substituição v4.1 formalmente adotada em um projeto v4. As ponderações das EPDs e os caminhos de otimização não são iguais; v4 usa otimização multiatributo e v4.1 oferece otimização de carbono/ACV com relatório ou plano separado. Origem das matérias-primas também mudou: não transportar a opção de relatório de extração do v4 nem seus limites de estrutura/envoltória para v4.1 sem verificar. Conferir addenda, interpretações e limiares na versão aplicável antes de atribuir contribuição. O fornecedor deve indicar a aplicação permanente na estrutura; uma lista de aço em equipamentos não basta. Sem esta definição, classificar como evidência recebida, não como crédito atendido.",
+        "en": "The LEED team must record the Data Centers adaptation, registration date, v4 or v4.1, pursued option and any v4.1 substitution formally adopted in a v4 project. EPD weightings and optimization pathways differ; v4 uses multi-attribute optimization, while v4.1 offers embodied carbon/LCA optimization with a separate report or action plan. Raw-material sourcing also changed: do not transfer the v4 extraction-reporting option or its structure/enclosure limits to v4.1 without checking. Verify addenda, interpretations and thresholds in the applicable version before assigning contribution. The supplier must identify the permanent structural application; a list of steel within equipment is insufficient. Without this determination, mark the evidence as received, not the credit as achieved."
+      },
+      "documents": [
+        "Registro LEED e versão/addenda adotados / LEED registration and adopted version/addenda",
+        "Matriz de créditos e eventual substituição v4.1 / Credit matrix and any v4.1 substitution",
+        "Especificação e localização do produto na estrutura / Specification and structural installation location"
+      ]
+    },
+    {
+      "id": "product-traceability",
+      "title": {
+        "pt": "Ligar o aço entregue ao produto e à EPD",
+        "en": "Link delivered steel to the product and EPD"
+      },
+      "detail": {
+        "pt": "Solicitar fabricante/siderúrgica, unidade produtiva, país, beneficiador, designação comercial, classe do aço, seção ou diâmetro, acabamento e identificação dos lotes. Conferir se a EPD cobre exatamente a família fornecida e o estágio entregue: perfil laminado, chapa, tubo ou armadura fabricada não são intercambiáveis. Para EPD setorial, exigir comprovação de que o fabricante é participante reconhecido pelo operador e de que as condições de origem e beneficiamento são atendidas. Exemplo: a CRSI restringe sua EPD de armaduras a aço de usinas participantes dos EUA e, para produto fabricado, a beneficiadores membros atuais que utilizem essas usinas. Ela não deve ser aplicada genericamente a aço brasileiro, importado ou de origem desconhecida. Sem rastreabilidade, a EPD permanece sem vínculo comprovado com o fornecimento.",
+        "en": "Request manufacturer/steel mill, production facility, country, fabricator, commercial designation, steel grade, section or diameter, finish and batch identification. Check that the EPD covers the supplied product family and delivery stage: rolled sections, plate, hollow sections and fabricated reinforcement are not interchangeable. For an industry-wide EPD, require evidence that the manufacturer is a participant recognized by the program operator and that sourcing and fabrication conditions are met. For example, CRSI restricts its reinforcement EPD to steel from participating U.S. mills and, for fabricated products, current member fabricators sourcing from those mills. It must not be applied generically to Brazilian, imported or unknown-source steel. Without traceability, the EPD has no demonstrated link to the supply."
+      },
+      "documents": [
+        "Ficha técnica e especificação do produto / Technical data sheet and product specification",
+        "Certificados de usina e lotes/corridas / Mill certificates and batch/heat records",
+        "Declaração de origem e de vinculação à EPD / Origin declaration and product-to-EPD statement",
+        "Lista de participantes ou confirmação do operador da EPD / Participant list or EPD operator confirmation"
+      ]
+    },
+    {
+      "id": "epd-verification",
+      "title": {
+        "pt": "Verificar tipo, normas, revisão e validade da EPD",
+        "en": "Check EPD type, standards, review and validity"
+      },
+      "detail": {
+        "pt": "Pedir a EPD completa e pública, não apenas um selo ou resumo comercial. Registrar número, titular, operador, PCR e sua versão, emissão, expiração, região e nome do verificador. Uma EPD Tipo III comunica resultados de ACV segundo ISO 14025; verificar também conformidade com EN 15804 ou ISO 21930 e escopo mínimo de produção A1–A3 para o caminho EPD. Tipo III não deve ser tratado como sinônimo automático de revisão externa: conferir as declarações de verificação da EPD e de revisão da ACV. As EPDs setoriais requerem verificação externa; v4.1 distingue EPDs específicas internamente revisadas daquelas com verificação e revisão crítica externas, com ponderações diferentes. Registrar o grau de especificidade: média setorial, média do fabricante, produto ou fábrica. Conferir validade na aplicação escolhida; para incorporação em ACV do edifício, não usar EPD expirada. Se faltar norma, PCR, revisão, prazo ou correspondência com o produto, solicitar complementação em vez de presumir conformidade.",
+        "en": "Request the complete publicly available EPD, not merely a label or marketing summary. Record its number, owner, operator, PCR and version, issue and expiry dates, region and verifier. A Type III EPD communicates LCA results under ISO 14025; also check EN 15804 or ISO 21930 compliance and a minimum A1–A3 production scope for the EPD pathway. Type III must not automatically be equated with external review: inspect both the EPD verification and LCA review statements. Industry-wide EPDs require external verification; v4.1 distinguishes internally reviewed product-specific EPDs from those with external verification and external critical review, with different weightings. Record specificity: industry average, manufacturer average, product or facility. Check validity for the intended application; do not use an expired EPD when incorporating it into whole-building LCA. If standards, PCR, review, validity or product matching are missing, request clarification rather than assuming compliance."
+      },
+      "documents": [
+        "EPD completa com URL pública do operador / Complete EPD with public operator URL",
+        "Declarações de verificação da EPD e revisão da ACV / EPD verification and LCA review statements",
+        "PCR citada e página de registro vigente / Referenced PCR and current registration page"
+      ]
+    },
+    {
+      "id": "recycled-sourcing",
+      "title": {
+        "pt": "Comprovar conteúdo reciclado, reúso e origem",
+        "en": "Substantiate recycled content, reuse and sourcing"
+      },
+      "detail": {
+        "pt": "Solicitar declaração assinada de conteúdo reciclado aplicável ao aço fornecido, com percentuais em massa separados entre pós-consumo e pré-consumo, período dos dados, unidade produtiva e método de determinação. A avaliação LEED distingue essas frações e pondera pré-consumo de forma diferente; o custo contribuinte e o método de cálculo devem seguir a versão aplicável. Não substituir dados do produto por uma média do setor, pelo fato de usar forno elétrico ou por uma promessa de reciclabilidade futura. Para aço reaproveitado, apresentar origem, quantidade, condição e custo documentados; a aprovação estrutural é separada da evidência ambiental. Se houver pretensão de benefício regional, comprovar todas as etapas exigidas de extração/recuperação, fabricação e compra, não apenas a distância do distribuidor. Sem percentuais separados ou origem demonstrada, a contribuição pretendida não está comprovada.",
+        "en": "Request a signed recycled-content declaration applicable to the supplied steel, separating postconsumer and preconsumer percentages by mass and identifying the data period, production facility and determination method. LEED distinguishes these fractions and weights preconsumer content differently; contributing cost and calculation method must follow the applicable version. Do not replace product data with an industry average, the use of an electric arc furnace or a promise of future recyclability. For reused steel, document origin, quantity, condition and cost; structural acceptance is separate from environmental evidence. If claiming a regional benefit, substantiate all required extraction/recovery, manufacturing and purchasing stages, not merely the distributor's distance. Without separated percentages or demonstrated origin, the intended contribution remains unsubstantiated."
+      },
+      "documents": [
+        "Declaração de conteúdo reciclado pré e pós-consumo / Preconsumer and postconsumer recycled-content declaration",
+        "Base de cálculo, período e fábrica representados / Calculation basis, represented period and facility",
+        "Registros de origem, compra e transporte / Origin, purchasing and transport records",
+        "Comprovantes de salvamento/reúso, quando aplicável / Salvage/reuse records where applicable"
+      ]
+    },
+    {
+      "id": "carbon-data",
+      "title": {
+        "pt": "Extrair unidade, módulos e limites para carbono",
+        "en": "Extract units, modules and boundaries for carbon"
+      },
+      "detail": {
+        "pt": "Transcrever a unidade declarada e a massa correspondente, os valores de GWP em kg CO2e e o método de caracterização, preservando a versão da norma/PCR. Guardar A1, A2, A3 e/ou o agregado A1–A3 conforme declarado; registrar A4, A5, B, C e D somente quando disponíveis, com seus cenários. D deve ficar separado dos impactos dentro do ciclo de vida, sem abatimento automático de A1–A3. Quando publicados, preservar GWP-total, fóssil, biogênico e uso/mudança de uso do solo; não somar subindicadores novamente ao total nem misturar métodos incompatíveis. Confirmar se corte/dobra, perdas, soldagem, transporte até o beneficiador, pintura, galvanização e proteção ao fogo estão incluídos. A AISC publica uma EPD de processo de fabricação complementar à de perfis; seguir suas regras, inclusive perdas, e não adicioná-la a um resultado que já inclua fabricação. Quantidade instalada, perdas e transporte ao canteiro precisam de dados próprios. Campos ausentes são desconhecidos, não zero. Estes dados alimentam futura ACV da estrutura/envoltória e comparação do projeto; uma EPD A1–A3 isolada não demonstra atendimento do crédito de ACV do edifício.",
+        "en": "Transcribe the declared unit and corresponding mass, GWP values in kg CO2e and characterization method, retaining the standard/PCR version. Store A1, A2, A3 and/or the A1–A3 aggregate as declared; record A4, A5, B, C and D only when available, with their scenarios. Keep D separate from life-cycle impacts, without automatically deducting it from A1–A3. Where published, retain GWP-total, fossil, biogenic and land-use/land-use-change values; do not add subindicators again to the total or mix incompatible methods. Confirm whether cutting/bending, losses, welding, transport to the fabricator, paint, galvanizing and fire protection are included. AISC publishes a fabrication-process EPD complementary to its sections EPD; follow its rules, including losses, and do not add it to results that already include fabrication. Installed quantity, losses and transport to site need project-specific data. Missing fields are unknown, not zero. These data support future structure/enclosure LCA and project comparison; a standalone A1–A3 EPD does not demonstrate achievement of the whole-building LCA credit."
+      },
+      "documents": [
+        "Tabelas de impactos e limites da EPD / EPD impact tables and boundaries",
+        "Memória de extração com unidade e módulos / Extraction record with units and modules",
+        "Quantitativos e massas instaladas por produto / Product quantities and installed masses",
+        "Dados de perdas, beneficiamento, revestimentos e transporte / Loss, fabrication, coating and transport data"
+      ]
+    },
+    {
+      "id": "optimization-evidence",
+      "title": {
+        "pt": "Separar divulgação de melhoria comprovada",
+        "en": "Separate disclosure from demonstrated improvement"
+      },
+      "detail": {
+        "pt": "Ter uma EPD é evidência de divulgação, não certificação de baixo impacto. Para a opção de otimização, pedir o documento específico exigido pelo crédito: no v4, comprovação certificada de melhoria multiatributo; no v4.1, relatório de otimização carbono/ACV ou plano de ação elegível, separado da EPD/ACV. O fornecedor deve identificar referência, produto otimizado, intervenções e responsável pela validação. Reduções alegadas exigem comparação compatível de função, unidade, produto, fronteiras, métodos e PCR; um plano de ação não equivale a redução já alcançada. Não calcular vantagem apenas comparando o menor GWP de duas EPDs incompatíveis ou tratando uma média AISC/CRSI como valor específico da fábrica. Sem relatório ou plano válido, manter apenas a possível evidência de divulgação; os limiares e a contribuição final dependem do projeto e das addenda.",
+        "en": "Having an EPD is disclosure evidence, not certification of low impact. For optimization, request the specific document required by the credit: certified multi-attribute improvement evidence in v4; an eligible embodied carbon/LCA optimization report or action plan separate from the EPD/LCA in v4.1. The supplier must identify the baseline, optimized product, interventions and validation party. Claimed reductions require compatible function, units, product, boundaries, methods and PCR; an action plan is not an already achieved reduction. Do not calculate an advantage simply by comparing the lowest GWP from incompatible EPDs or treating an AISC/CRSI average as a facility-specific result. Without a valid report or plan, retain only potential disclosure evidence; thresholds and final contribution depend on the project and addenda."
+      },
+      "documents": [
+        "Relatório de otimização ou plano de ação aplicável / Applicable optimization report or action plan",
+        "EPD/ACV de referência e do produto otimizado / Baseline and optimized-product EPD/LCA",
+        "Análise de comparabilidade e verificação independente quando exigida / Comparability assessment and independent verification where required"
+      ]
+    },
+    {
+      "id": "coatings-ingredients",
+      "title": {
+        "pt": "Documentar revestimentos e ingredientes separadamente",
+        "en": "Document coatings and ingredients separately"
+      },
+      "detail": {
+        "pt": "Identificar aço nu, galvanizado, pintado, revestido com epóxi ou protegido por sistema intumescente, pois a EPD do aço pode excluir tratamentos posteriores. Pedir dados e, quando pertinente, EPD dos tratamentos para fechar o inventário de carbono. Se Material Ingredients for perseguido, solicitar inventário completo ou declaração aceita pelo programa para o produto efetivamente instalado, incluindo os componentes abrangidos. EPD, certificado mecânico, ficha de segurança e declaração genérica de ausência de substâncias não substituem automaticamente o relatório de ingredientes exigido. Para produtos de pintura/proteção usados no interior, a equipe deve verificar separadamente eventual enquadramento em Low-Emitting Materials; a EPD do aço não demonstra limites de VOC ou emissões.",
+        "en": "Identify bare, galvanized, painted, epoxy-coated or intumescent-protected steel because the steel EPD may exclude subsequent treatments. Request treatment data and, where relevant, treatment EPDs to complete the carbon inventory. If Material Ingredients is pursued, request a complete inventory or program-accepted disclosure for the actual installed product, including the covered components. An EPD, mechanical certificate, safety data sheet or generic substance-free statement does not automatically replace the required ingredient report. For interior paint/protection products, the team must separately assess any Low-Emitting Materials applicability; the steel EPD does not demonstrate VOC or emission limits."
+      },
+      "documents": [
+        "Especificação dos revestimentos e proteção ao fogo / Coating and fire-protection specification",
+        "Dados ambientais dos tratamentos não cobertos / Environmental data for excluded treatments",
+        "HPD, Declare ou inventário aceito, quando aplicável / HPD, Declare or accepted inventory where applicable",
+        "Documentação de VOC/emissões de revestimentos, quando aplicável / Coating VOC/emissions documentation where applicable"
+      ]
+    },
+    {
+      "id": "delivery-reconciliation",
+      "title": {
+        "pt": "Conciliar fornecimento, quantidades e contribuição",
+        "en": "Reconcile deliveries, quantities and contribution"
+      },
+      "detail": {
+        "pt": "Pedir notas fiscais, pedidos, comprovantes de entrega e mapa de quantidades por produto, usina e EPD, com massa e custo do material separados de mão de obra conforme a calculadora aplicável. Atualizar o vínculo documental se houver troca de usina, beneficiador, classe ou acabamento. O nome na calculadora deve corresponder à evidência enviada. Não contar automaticamente cada diâmetro, comprimento ou lote como produto distinto se a EPD publica apenas impactos combinados; a contagem depende das regras e dos resultados individualizados. Evitar duplicar armadura já incluída em conjuntos ou quantitativos de outro pacote. Registrar pendências concretas e manter a decisão de elegibilidade e a soma final com a equipe LEED; um dossiê completo de aço ainda não comprova os totais, a diversidade de fabricantes ou os demais requisitos do projeto.",
+        "en": "Request invoices, purchase orders, delivery records and a quantity schedule by product, mill and EPD, with mass and material cost separated from labor as required by the applicable calculator. Update documentary links if the mill, fabricator, grade or finish changes. Calculator names must match the submitted evidence. Do not automatically count every diameter, length or batch as a distinct product when the EPD reports only combined impacts; counting depends on the rules and separately reported results. Avoid duplicating reinforcement already included in assemblies or another package's quantities. Record specific outstanding items and leave eligibility decisions and final aggregation with the LEED team; a complete steel dossier still does not establish project totals, manufacturer diversity or other project requirements."
+      },
+      "documents": [
+        "Notas fiscais, pedidos e entregas / Invoices, purchase orders and deliveries",
+        "Mapa produto–usina–EPD–massa–custo / Product–mill–EPD–mass–cost schedule",
+        "Registro de substituições e pendências / Substitution and outstanding-evidence log",
+        "Calculadora LEED aplicável e conciliação do projeto / Applicable LEED calculator and project reconciliation"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "MR — Environmental Product Declarations / Declarações ambientais de produto: possível suporte à divulgação; otimização exige evidência adicional e regras da versão aplicável.",
+    "MR — Sourcing of Raw Materials / Origem das matérias-primas: conteúdo reciclado ou reúso comprovados podem contribuir aos cálculos do projeto.",
+    "MR — Building Life-Cycle Impact Reduction / Redução do impacto do ciclo de vida do edifício: massas e impactos do aço apoiam a ACV da estrutura/envoltória, não um crédito isolado do produto.",
+    "MR — Material Ingredients / Ingredientes dos materiais: somente quando houver documentação específica aceita; EPD não é relatório de ingredientes."
+  ],
+  "pitfalls": [
+    {
+      "pt": "EPD genérica não gera crédito automaticamente, não comprova a fábrica fornecedora e não pode ser aplicada fora de sua cobertura geográfica, de produto ou de participantes.",
+      "en": "A generic EPD does not automatically earn credit, substantiate the supplying facility or apply outside its geographic, product or participant coverage."
+    },
+    {
+      "pt": "Reciclável não significa conteúdo reciclado comprovado; forno elétrico e média setorial não demonstram, por si, os percentuais pré e pós-consumo do fornecimento.",
+      "en": "Recyclable does not mean substantiated recycled content; an electric arc furnace and an industry average do not independently establish the supplied product's preconsumer and postconsumer percentages."
+    },
+    {
+      "pt": "EPD de processo não é automaticamente um produto MR adicional. Somar beneficiamento ou armaduras já incluídos em outro resultado pode duplicar massa ou carbono.",
+      "en": "A process EPD is not automatically an additional MR product. Adding fabrication or reinforcement already included in another result can double-count mass or carbon."
+    },
+    {
+      "pt": "Não misturar regras e ponderações v4/v4.1, não importar limites de outra adaptação e não fixar limiares sem conferir registro, substituições e addenda aplicáveis.",
+      "en": "Do not mix v4/v4.1 rules and weightings, import limits from another adaptation or fix thresholds without checking registration, substitutions and applicable addenda."
+    },
+    {
+      "pt": "Um GWP por tonelada não substitui a análise da solução estrutural: desempenho, massa requerida, tratamentos, perdas e fases do ciclo de vida precisam ser compatíveis.",
+      "en": "GWP per tonne does not replace assessment of the structural solution: performance, required mass, treatments, losses and life-cycle stages must be compatible."
+    },
+    {
+      "pt": "Dados ambientais de aço em equipamentos de um data center podem ser úteis, mas não tornam todo equipamento MEP, rack ou sistema de TI elegível no inventário de produtos MR.",
+      "en": "Environmental data for steel within data-center equipment can be useful, but do not make all MEP equipment, racks or IT systems eligible for the MR product inventory."
+    }
+  ],
+  "carbonFields": [
+    "product_name",
+    "steel_product_family",
+    "steel_grade_and_section_or_diameter",
+    "manufacturer_and_mill",
+    "production_facility_and_country",
+    "fabricator_and_location",
+    "batch_or_heat_reference",
+    "finish_and_fire_protection",
+    "installed_mass_kg",
+    "purchased_mass_kg",
+    "fabrication_and_site_loss_basis",
+    "epd_id_and_public_url",
+    "epd_specificity_and_covered_participants",
+    "epd_issue_expiry_and_version",
+    "epd_operator_and_external_verifier",
+    "pcr_id_and_version",
+    "iso_14025_and_en_15804_or_iso_21930_version",
+    "declared_unit_and_reference_mass_kg",
+    "data_reference_year_and_geographic_scope",
+    "system_boundary_and_included_fabrication_coatings",
+    "gwp_characterization_method_and_version",
+    "gwp_unit_kg_co2e_per_declared_unit",
+    "gwp_total_A1_A2_A3_and_or_A1A3_as_declared",
+    "gwp_fossil_biogenic_luluc_where_declared",
+    "gwp_A4_A5_B_C_by_available_module",
+    "gwp_D_reported_separately_where_declared",
+    "module_status_declared_not_declared_or_not_applicable",
+    "transport_to_site_mode_distance_and_load_basis",
+    "service_life_maintenance_and_end_of_life_scenarios",
+    "postconsumer_and_preconsumer_recycled_content_percent",
+    "additional_fabrication_coating_and_loss_data_sources",
+    "source_page_and_extraction_date"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — LEED v4 BD+C rating system, July 2019; includes Data Centers applicability",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C beta guide; Data Centers applicability and version context",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC Credit Library — v4 Environmental Product Declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-43"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Environmental Product Declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-15?return=%2Fcredits%2FNew%20Construction%2Fv4.1"
+    },
+    {
+      "title": "USGBC Credit Library — v4 Sourcing of Raw Materials",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-52"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Sourcing of Raw Materials",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-26"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Product Compliance Checklists and Tips, July 2022",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "USGBC & GBCI Help Center — LEED requirements and other guidance; registration, addenda and substitutions",
+      "url": "https://usgbc.my.site.com/support/s/article/LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Building Life-Cycle Impact Reduction; incorporation of EPD data",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-27"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Material Ingredients",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-20"
+    },
+    {
+      "title": "AISC — Environmental Product Declarations; facility specificity and comparison limitations",
+      "url": "https://www.aisc.org/aisc/sustainability/environmental-product-declarations/"
+    },
+    {
+      "title": "AISC / Smart EPD — Hot-Rolled Structural Steel Sections, October 2025",
+      "url": "https://www.aisc.org/media/vi1imumo/hot-rolled-structural-steel-sections-10-30-2025.pdf"
+    },
+    {
+      "title": "AISC / Smart EPD — Fabrication Process for Structural Steel, October 2025",
+      "url": "https://www.aisc.org/media/wqamfioo/fabrication-process-for-structural-steel-10-30-2025.pdf"
+    },
+    {
+      "title": "CRSI — Reinforcement EPD applicability, participating mills and fabricator conditions",
+      "url": "https://www.crsi.org/sustainability/environmental-product-declaration/"
+    },
+    {
+      "title": "CRSI / ASTM International — Industry-wide fabricated steel reinforcement EPD, September 2022",
+      "url": "https://www.crsi.org/wp-content/uploads/CRSI_Industry-Wide_EPD_Sep2022.pdf"
+    },
+    {
+      "title": "EPD International — Environmental performance indicators under GPI 4; GWP definitions and method versions",
+      "url": "https://www.environdec.com/services/environmental-performance-indicators/gpi-4"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

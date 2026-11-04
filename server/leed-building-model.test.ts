@@ -132,8 +132,12 @@ describe("LEED procedural multipart building model", () => {
         area
       ).toBe(true);
     }
-    // Fit-out has no library equivalent; ancillary geometry must not invent one.
-    expect(requiredPiece("office-fitout").templateIds).toEqual([]);
+    // The expanded reference library now includes actual fit-out families;
+    // associations still describe examples to investigate, not installations.
+    expect(new Set(requiredPiece("office-fitout").templateIds)).toEqual(new Set([
+      "paint", "paint-flat", "paint-nonflat", "primers", "adhesives",
+      "partition", "composite-wood", "furniture", "acoustic-doors", "acoustic-ceiling",
+    ]));
   });
 
   it("mantém coordenadas finitas, dimensões positivas e sólidos compatíveis com o renderizador", () => {

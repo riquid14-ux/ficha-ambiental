@@ -1,0 +1,317 @@
+{
+  "id": "envelope",
+  "title": {
+    "pt": "Fachada, vidro, isolamento e cobertura",
+    "en": "Façade, glazing, insulation and roofing"
+  },
+  "scope": {
+    "pt": "Materiais e sistemas permanentes da envoltória de projetos LEED BD+C: Data Centers v4/v4.1: painéis e revestimentos de fachada, caixilhos, conjuntos envidraçados, isolamento térmico e acústico da edificação, membranas, barreiras e acabamentos de cobertura. Inclui adesivos, selantes e revestimentos associados quando pertinentes. Este guia organiza evidências do fornecedor; não certifica produtos nem confirma créditos do empreendimento. Não abrange equipamentos de TI, iluminação, HVAC ou outros equipamentos MEP.",
+    "en": "Permanent envelope materials and systems for LEED BD+C: Data Centers v4/v4.1 projects: façade panels and cladding, frames, glazing assemblies, building thermal and acoustic insulation, membranes, barriers and roof finishes. Associated adhesives, sealants and coatings are included where relevant. This guide organizes supplier evidence; it does not certify products or confirm project credits. IT, lighting, HVAC and other MEP equipment are outside its scope."
+  },
+  "why": {
+    "pt": "A envoltória pode fornecer evidências para transparência ambiental, origem responsável e ingredientes, além de dados para a avaliação de ciclo de vida, o desempenho energético e a redução de ilha de calor. São verificações diferentes: uma EPD não comprova transmitância térmica, baixa emissão de VOC ou refletância solar. O fornecedor deve identificar o produto efetivamente entregue e apresentar documentos verificáveis; a equipe LEED deve avaliar a versão do crédito, os addenda aplicáveis, os quantitativos e o resultado do projeto completo antes de atribuir contribuição.",
+    "en": "The envelope can provide evidence for environmental disclosure, responsible sourcing and material ingredients, alongside inputs for life-cycle assessment, energy performance and heat island reduction. These are different checks: an EPD does not establish thermal transmittance, low VOC emissions or solar reflectance. Suppliers should identify the product actually delivered and provide verifiable documents; the LEED team must assess the credit version, applicable addenda, quantities and whole-project results before assigning contribution."
+  },
+  "checks": [
+    {
+      "id": "version-product-and-installation-scope",
+      "title": {
+        "pt": "Fixar versão, produto e limite de instalação",
+        "en": "Confirm version, product and installation boundary"
+      },
+      "detail": {
+        "pt": "Peça fabricante, nome comercial, SKU, composição, espessura, acabamento, fábrica de origem e aplicação em desenho. Relacione cada documento ao produto comprado, com quantidade, unidade e custo de material quando exigido. A equipe deve registrar v4 ou v4.1, adaptação Data Centers, data de registro, substituição de crédito autorizada e edição dos addenda. Não importe limiares de New Construction ou Core and Shell sem confirmar aplicabilidade. Na contagem MR, um conjunto pronto pode ser um produto; caixilho e vidro montados em obra podem exigir avaliação separada. Cores, espessuras ou SKUs não criam automaticamente produtos distintos. Sem correspondência entre especificação, documento e entrega, marque a contribuição como pendente.",
+        "en": "Request the manufacturer, trade name, SKU, composition, thickness, finish, manufacturing site and application on drawings. Link each document to the purchased product, with quantity, unit and material cost where required. The team should record v4 or v4.1, the Data Centers adaptation, registration date, any authorized credit substitution and addenda release. Do not import New Construction or Core and Shell thresholds without confirming applicability. For MR counting, a finished assembly may be one product; frames and glass assembled on site may require separate assessment. Colors, thicknesses or SKUs do not automatically create distinct products. Without a specification-to-document-to-delivery match, mark contribution as pending."
+      },
+      "documents": [
+        "Ficha técnica com SKU, composição e fábrica / Technical data sheet with SKU, composition and manufacturing site",
+        "Especificação e detalhes de montagem aprovados / Approved specification and assembly details",
+        "Pedido, nota fiscal e quantitativo instalado / Purchase order, invoice and installed quantity schedule",
+        "Registro da versão LEED, caminho e addenda pela equipe / Team record of LEED version, pathway and addenda"
+      ]
+    },
+    {
+      "id": "epd-verification-and-product-match",
+      "title": {
+        "pt": "Validar a EPD, não apenas o logotipo",
+        "en": "Validate the EPD, not just the logo"
+      },
+      "detail": {
+        "pt": "Solicite a EPD completa e pública, registro no operador de programa, titular, validade e revisão. Verifique a classificação Tipo III usada no texto LEED, ISO 14025 e EN 15804 ou ISO 21930, PCR e revisão, unidade declarada ou funcional e escopo mínimo berço ao portão. Identifique o verificador externo da declaração e a revisão da ACV subjacente; v4.1 diferencia documentos com revisão interna daqueles com verificação e revisão externas. Confira produto, espessura, revestimento, fábrica e região abrangidos. Para EPD setorial, o fabricante deve ser reconhecido como participante pelo operador. v4 e v4.1 atribuem valores diferentes aos tipos de documento. EPD genérica, expirada ou sem correspondência não gera contribuição automática; faltas devem permanecer explícitas.",
+        "en": "Request the complete public EPD, programme-operator registration, declaration holder, validity and revision. Check the Type III classification used in LEED language, ISO 14025 and EN 15804 or ISO 21930, PCR and revision, declared or functional unit and minimum cradle-to-gate scope. Identify the declaration's external verifier and the underlying LCA review; v4.1 distinguishes internally reviewed documents from externally verified and critically reviewed ones. Confirm the covered product, thickness, coating, manufacturing site and region. For an industry-wide EPD, the programme operator must recognize the manufacturer as a participant. v4 and v4.1 value document types differently. A generic, expired or unmatched EPD does not automatically contribute; missing evidence must remain explicit."
+      },
+      "documents": [
+        "EPD completa e URL pública do registro / Complete EPD and public registration URL",
+        "Declaração de verificação e revisão da ACV / EPD verification statement and underlying LCA review",
+        "PCR, normas e revisões identificadas na EPD / PCR, standards and revisions identified in the EPD",
+        "Confirmação do fabricante para produto e fábrica, e participação setorial quando aplicável / Manufacturer confirmation of product and site, and sector participation where applicable"
+      ]
+    },
+    {
+      "id": "carbon-data-and-lca-boundaries",
+      "title": {
+        "pt": "Preparar dados de carbono e separar divulgação de otimização",
+        "en": "Prepare carbon data and separate disclosure from optimization"
+      },
+      "detail": {
+        "pt": "Registre GWP em kg CO₂e por unidade declarada, nome do indicador e método: não misture automaticamente EN 15804+A1 e +A2. Preserve A1–A3, A4, A5, módulos B declarados e C1–C4 separadamente; mantenha D, além do limite do sistema, separado. Indique módulos não declarados como ausentes, nunca zero. Peça massa por m², densidade e espessura para converter o quantitativo real sem duplicar componentes. Registre vida útil, manutenção, substituições, transporte e fim de vida com seus cenários. Esses dados apoiam futura modelagem, não substituem a ACV do edifício. Otimização v4 usa demonstração multiatributo; v4.1 utiliza relatório ou plano de carbono/ACV separado da EPD. Para alegar redução, faltam comparação compatível, referência e verificação se houver apenas uma EPD.",
+        "en": "Record GWP in kg CO₂e per declared unit, the indicator name and assessment method: do not automatically mix EN 15804+A1 and +A2 results. Preserve A1–A3, A4, A5, declared B modules and C1–C4 separately; keep D, beyond the system boundary, separate. Flag undeclared modules as missing, never zero. Request mass per m², density and thickness to convert actual quantities without double-counting components. Record service life, maintenance, replacements, transport and end-of-life assumptions with their scenarios. These inputs support future modeling, not a replacement for whole-building LCA. v4 optimization uses multi-attribute evidence; v4.1 uses a separate embodied-carbon/LCA report or action plan. A single EPD lacks the compatible comparison, baseline and verification needed to establish a reduction."
+      },
+      "documents": [
+        "Tabelas de impactos por módulo e unidade / Impact tables by module and unit",
+        "Massa por área, densidade, espessura e fatores de conversão / Mass per area, density, thickness and conversion factors",
+        "Cenários de transporte, instalação, vida útil e fim de vida / Transport, installation, service-life and end-of-life scenarios",
+        "Relatório ou plano de otimização aplicável, com referência e verificação / Applicable optimization report or action plan, with baseline and verification",
+        "Quantitativo da envoltória e relatório de ACV do projeto pela equipe / Team envelope quantity schedule and project LCA report"
+      ]
+    },
+    {
+      "id": "thermal-solar-and-air-performance",
+      "title": {
+        "pt": "Comprovar o desempenho térmico do conjunto instalado",
+        "en": "Substantiate thermal performance of the installed assembly"
+      },
+      "detail": {
+        "pt": "Para vidros e caixilhos, peça U do conjunto, fator solar/SHGC e transmitância visível, com unidades, norma de ensaio ou cálculo e configuração exata: lâminas, câmara, gás, coating, espaçador e perfil. Não substitua U da janela por U do centro do vidro. Para isolamento e partes opacas, peça condutividade térmica, resistência térmica, espessura, densidade e condições declaradas, incluindo envelhecimento quando relevante. Entregue detalhes de pontes térmicas, continuidade do isolamento, barreiras de ar e juntas, com resultados de estanqueidade quando especificados. A equipe incorpora esses dados no caminho energético e modelo do data center; um produto eficiente não garante economia ou crédito. Confirme a atualização energética v4 de 2024 e o caminho v4.1 aplicável, sem reutilizar limiares antigos.",
+        "en": "For glazing and frames, request whole-assembly U-factor, solar heat gain coefficient/SHGC and visible transmittance, with units, test or calculation standard and exact configuration: panes, cavity, gas, coating, spacer and frame. Do not substitute center-of-glass U-factor for whole-window U-factor. For insulation and opaque elements, request thermal conductivity, thermal resistance, thickness, density and declared conditions, including aging where relevant. Provide thermal-bridge details, insulation continuity, air barriers and joints, with airtightness results where specified. The team incorporates these inputs into the applicable data-center energy pathway and model; an efficient product does not guarantee savings or a credit. Confirm the v4 2024 energy update and applicable v4.1 pathway rather than reusing old thresholds."
+      },
+      "documents": [
+        "Laudos térmicos e solares da configuração fornecida / Thermal and solar reports for the supplied configuration",
+        "Ficha de isolamento com condições e unidades de ensaio / Insulation data sheet with test conditions and units",
+        "Detalhes de pontes térmicas, juntas e barreira de ar / Thermal-bridge, joint and air-barrier details",
+        "Relatórios de ensaio e verificação de instalação exigidos no projeto / Project-required testing and installation verification reports",
+        "Registro de entradas do modelo energético pela equipe / Team energy-model input record"
+      ]
+    },
+    {
+      "id": "interior-boundary-and-low-emissions",
+      "title": {
+        "pt": "Verificar baixa emissão conforme posição e categoria",
+        "en": "Check low emissions by location and product category"
+      },
+      "detail": {
+        "pt": "Localize cada camada em relação à membrana de impermeabilização e ao sistema de proteção contra intempéries. Não trate todo material de fachada ou cobertura como produto interior. Em v4, paredes, tetos e isolamento aparecem agrupados no caminho por categorias; v4.1 separa painéis, tetos e isolamento e muda métodos e bases de cálculo. Para os produtos interiores aplicáveis, solicite ensaio de emissões VOC ou certificação que identifique norma, versão, cenário de exposição e produto. Adesivos, selantes e revestimentos aplicados úmidos podem exigir também teor VOC. Vidro ou metal pode ser inerentemente não emissor somente sem componentes orgânicos que invalidem essa condição; laminados, ligantes e selantes precisam de avaliação. Sem posição, composição e prova de emissões, mantenha a conformidade pendente. EPD e SDS/FDS não substituem o ensaio.",
+        "en": "Locate each layer relative to the waterproofing membrane and weatherproofing system. Do not treat every façade or roofing material as an interior product. In v4, walls, ceilings and insulation are grouped in the product-category pathway; v4.1 separates wall panels, ceilings and insulation and changes methods and calculation bases. For applicable interior products, request a VOC emissions test or certification identifying the standard, version, exposure scenario and product. Wet-applied adhesives, sealants and coatings may also require VOC content evidence. Glass or metal may be inherently nonemitting only without organic components that invalidate that status; laminates, binders and sealants need assessment. Without location, composition and emissions evidence, keep compliance pending. An EPD or SDS does not replace emissions testing."
+      },
+      "documents": [
+        "Corte de fachada ou cobertura identificando cada camada / Façade or roof section identifying each layer",
+        "Relatório ou certificado de emissões VOC com norma e produto / VOC emissions report or certificate with standard and product",
+        "Declaração de teor VOC e categoria regulatória para produtos úmidos / VOC content statement and regulatory category for wet-applied products",
+        "Declaração de composição para fontes inerentemente não emissoras / Composition statement for inherently nonemitting sources",
+        "SDS/FDS para identificação e segurança, como documento complementar / SDS for identification and safety, as supporting documentation"
+      ]
+    },
+    {
+      "id": "ingredient-disclosure-and-health",
+      "title": {
+        "pt": "Obter inventário de ingredientes separado da EPD",
+        "en": "Obtain ingredient disclosure separately from the EPD"
+      },
+      "detail": {
+        "pt": "Para membranas, espumas, isolamentos com ligantes, painéis compostos, selantes e revestimentos, peça HPD publicada e completa, Declare, Cradle to Cradle ou inventário do fabricante conforme caminho aceito na versão do crédito. Confira SKU, formulação, abrangência, validade, nível de divulgação, perigos conhecidos e eventuais componentes não declarados. Inventário de ingredientes é diferente de certificação de baixa emissão e de EPD. Não considere uma SDS/FDS como inventário químico completo, nem uma declaração comercial de ausência de substâncias como otimização. Se o objetivo for otimização, solicite avaliação de perigos, verificação ou plano que cumpra o caminho específico. A equipe deve confirmar contagem, fabricantes e exigências do projeto; falta de transparência ou de avaliação deve ser indicada, não presumida conforme.",
+        "en": "For membranes, foams, binder-containing insulation, composite panels, sealants and coatings, request a published complete HPD, Declare label, Cradle to Cradle document or manufacturer inventory under a pathway accepted by the credit version. Check SKU, formulation, coverage, validity, disclosure level, known hazards and any undisclosed components. Ingredient disclosure differs from low-emission certification and from an EPD. Do not treat an SDS as a complete chemical inventory or a marketing claim that substances are absent as optimization evidence. If optimization is targeted, request the hazard assessment, verification or action plan required by that pathway. The team must confirm counting, manufacturers and project requirements; missing disclosure or assessment should be flagged rather than assumed compliant."
+      },
+      "documents": [
+        "HPD, Declare, Cradle to Cradle ou inventário aceito / HPD, Declare, Cradle to Cradle or accepted inventory",
+        "Lista de produtos e formulações abrangidos / List of covered products and formulations",
+        "Avaliação ou plano de otimização e verificação quando exigidos / Optimization assessment or action plan and verification where required"
+      ]
+    },
+    {
+      "id": "responsible-sourcing-and-recycled-content",
+      "title": {
+        "pt": "Documentar conteúdo reciclado e origem responsável",
+        "en": "Document recycled content and responsible sourcing"
+      },
+      "detail": {
+        "pt": "Peça declaração assinada, específica do produto, de conteúdo reciclado pós-consumo e pré-consumo por massa, com método e período representativo; não aceite apenas a reciclabilidade futura. Para conjuntos de alumínio, vidro e isolamento, obtenha massas e frações dos componentes, evitando atribuir a porcentagem de um componente ao conjunto inteiro. Se houver madeira, solicite certificado e cadeia de custódia FSC ou equivalente aprovado, associados à compra e ao produto. Para reúso ou responsabilidade estendida do produtor, peça origem, documentação de recuperação ou programa aplicável. Localidade exige evidência das etapas pertinentes, não apenas endereço do distribuidor. v4 e v4.1 têm estruturas e cálculos diferentes para origem de matérias-primas; a equipe verifica custos, denominador, limites e dupla contagem com reúso do edifício.",
+        "en": "Request a signed product-specific declaration of postconsumer and preconsumer recycled content by mass, with the method and representative period; future recyclability alone is insufficient. For aluminum, glazing and insulation assemblies, obtain component masses and fractions rather than applying one component's percentage to the whole assembly. If wood is present, request FSC or approved-equivalent certification and chain of custody tied to the purchase and product. For reuse or extended producer responsibility, request provenance, recovery documentation or the applicable programme. Local sourcing needs evidence for relevant stages, not just the distributor's address. v4 and v4.1 have different raw-material sourcing structures and calculations; the team checks costs, denominator, limits and double counting with building reuse."
+      },
+      "documents": [
+        "Declaração de conteúdo reciclado pré e pós-consumo por massa / Preconsumer and postconsumer recycled-content declaration by mass",
+        "Composição de massas do conjunto / Assembly mass breakdown",
+        "Certificados e documentos de cadeia de custódia quando aplicáveis / Certificates and chain-of-custody documents where applicable",
+        "Prova de reúso ou programa de responsabilidade do produtor / Reuse evidence or producer-responsibility programme",
+        "Custos de materiais e origem das etapas pertinentes / Material costs and origins of relevant stages"
+      ]
+    },
+    {
+      "id": "roof-solar-reflectance-and-heat-island",
+      "title": {
+        "pt": "Comprovar refletância da cobertura e área aplicável",
+        "en": "Substantiate roof reflectance and applicable area"
+      },
+      "detail": {
+        "pt": "Para cobertura refletiva, peça SRI, refletância solar e emissividade térmica da cor, acabamento e configuração fornecidos, com método, relatório e identificação clara de valores iniciais ou envelhecidos. Não derive conformidade apenas de cor branca ou de alegação cool roof. Registre inclinação e áreas por material; a equipe aplica os critérios da versão e os addenda para combinar estratégias de cobertura e áreas externas. Em v4.1, o cálculo de área aplicável exclui áreas cobertas por equipamentos mecânicos, painéis solares, claraboias e outros acessórios conforme o crédito; não presuma que toda a cobertura técnica do data center entra. Para cobertura vegetada, forneça sistema, áreas e espécies nativas ou adaptadas. O fornecedor comprova propriedades; planta, cálculo de áreas e resultado do empreendimento ainda são necessários. EPD não comprova SRI.",
+        "en": "For reflective roofing, request SRI, solar reflectance and thermal emittance for the supplied color, finish and configuration, with the method, report and clear identification of initial versus aged values. Do not infer compliance from white color or a cool-roof claim alone. Record slope and areas by material; the team applies the version's criteria and addenda to combine roof and nonroof strategies. In v4.1, applicable roof area excludes areas covered by mechanical equipment, solar panels, skylights and other appurtenances under the credit; do not assume the entire technical roof of a data center is counted. For vegetated roofing, provide the system, areas and native or adapted species. Suppliers establish properties; plans, area calculations and project results are still needed. An EPD does not establish SRI."
+      },
+      "documents": [
+        "Laudo de SRI, refletância e emissividade ou registro verificável / SRI, reflectance and emittance report or verifiable listing",
+        "Identificação de cor, acabamento e valores iniciais ou envelhecidos / Color, finish and initial or aged value identification",
+        "Planta de cobertura com inclinações, áreas e equipamentos / Roof plan with slopes, areas and equipment",
+        "Detalhes e plano de vegetação quando aplicável / Vegetated-roof details and planting plan where applicable",
+        "Memória de cálculo de ilha de calor pela equipe / Team heat-island calculation"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "MR — Building product disclosure and optimization: Environmental Product Declarations (v4) / Environmental Product Declarations (v4.1): potential product disclosure or documented optimization contribution; project compliance must be calculated.",
+    "MR — Building product disclosure and optimization: Sourcing of Raw Materials (v4) / Sourcing of Raw Materials (v4.1): conditional on accepted sourcing evidence and project calculations.",
+    "MR — Building product disclosure and optimization: Material Ingredients (v4) / Material Ingredients (v4.1): separate ingredient reporting or optimization evidence required.",
+    "MR — Building Life-Cycle Impact Reduction: envelope data can support the applicable whole-building LCA or reuse pathway; a product EPD alone does not earn this credit.",
+    "EA — Minimum Energy Performance (prerequisite) and Optimize Energy Performance: tested assembly properties support the applicable data-center energy pathway, not a standalone material credit.",
+    "EQ — Low-Emitting Materials: only applicable products, locations and categories, under the selected v4 or v4.1 requirements.",
+    "SS — Heat Island Reduction: roofing properties support a project-level area and strategy calculation; verify version, slope, aged or initial criteria and exclusions."
+  ],
+  "pitfalls": [
+    {
+      "pt": "Não existe aprovação automática do produto como LEED: o dossiê deve distinguir documento recebido, evidência tecnicamente verificada e contribuição ao crédito confirmada pela equipe. Os pontos dependem do empreendimento e da revisão GBCI.",
+      "en": "There is no automatic LEED product approval: the dossier should distinguish a received document, technically verified evidence and credit contribution confirmed by the team. Points depend on the project and GBCI review."
+    },
+    {
+      "pt": "Não usar o mesmo limiar ou multiplicador para v4 e v4.1. Verificar adaptação, data de registro, addenda e substituição adotada. A orientação energética v4 anterior a março de 2024 não deve ser aplicada automaticamente a registros posteriores.",
+      "en": "Do not use the same threshold or multiplier for v4 and v4.1. Verify adaptation, registration date, addenda and adopted substitution. Pre-March-2024 v4 energy guidance should not automatically be applied to later registrations."
+    },
+    {
+      "pt": "EPD setorial ou média de vários produtos não comprova automaticamente o produto entregue nem múltiplos produtos MR. Exigir participação do fabricante, representatividade e resultados distinguíveis quando necessário. EPD de bobina, vidro-base ou matéria-prima não é automaticamente EPD da fachada ou janela acabada.",
+      "en": "An industry-wide or multi-product average EPD does not automatically establish the delivered product or multiple MR products. Require manufacturer participation, representativeness and distinguishable results where needed. A coil, base-glass or raw-material EPD is not automatically an EPD for the finished façade or window."
+    },
+    {
+      "pt": "O texto LEED v4/v4.1 usa Tipo III. ISO 14025:2026, publicada em junho de 2026, remove essa classificação na terminologia nova. Registrar a edição efetiva do documento e confirmar sua aceitação no caminho LEED; não presumir que a revisão invalida EPDs anteriores ainda válidas ou atualiza automaticamente requisitos LEED.",
+      "en": "LEED v4/v4.1 language uses Type III. ISO 14025:2026, published in June 2026, removes that classification from the new terminology. Record the document's actual standard edition and confirm acceptance under the LEED pathway; do not assume the revision invalidates still-valid earlier EPDs or automatically updates LEED requirements."
+    },
+    {
+      "pt": "GWP sem unidade, método, produto e módulos não serve para comparação confiável. Não somar D aos impactos berço ao portão como desconto automático, não converter módulos ausentes em zero e não comparar isolamentos sem função térmica e espessura equivalentes.",
+      "en": "GWP without unit, method, product and modules does not support reliable comparison. Do not automatically deduct D from cradle-to-gate impacts, turn missing modules into zero or compare insulation without equivalent thermal function and thickness."
+    },
+    {
+      "pt": "EPD, inventário de ingredientes, teor VOC, emissões VOC, U/SHGC e SRI são evidências distintas. Uma ficha genérica de sustentabilidade não substitui os documentos específicos de cada verificação.",
+      "en": "EPDs, ingredient inventories, VOC content, VOC emissions, U-factor/SHGC and SRI are distinct evidence. A generic sustainability sheet does not replace the documents needed for each check."
+    },
+    {
+      "pt": "Produtos exteriores não são automaticamente parte do crédito de baixa emissão do data center. Confirmar a posição na envoltória e o escopo por categoria; vidro laminado, isolamentos com ligantes e conjuntos com selantes não herdam automaticamente a condição de fonte inerentemente não emissora.",
+      "en": "Exterior products are not automatically within a data center's low-emitting materials credit. Confirm envelope location and category scope; laminated glass, binder-containing insulation and sealant-containing assemblies do not automatically inherit inherently nonemitting status."
+    },
+    {
+      "pt": "Equipamentos mecânicos, elétricos, hidráulicos e especializados, inclusive luminárias, não integram automaticamente o inventário MR de produtos permanentes. Inclusões opcionais têm condições próprias de escopo e custos que a equipe deve verificar; possuir EPD não resolve a elegibilidade.",
+      "en": "Mechanical, electrical, plumbing and specialty equipment, including luminaires, are not automatically part of the MR permanent-product inventory. Optional inclusions have specific scope and cost conditions for the team to verify; having an EPD does not settle eligibility."
+    }
+  ],
+  "carbonFields": [
+    "manufacturer",
+    "productName",
+    "productSku",
+    "assemblyComponentScope",
+    "manufacturingSite",
+    "geographicalScope",
+    "epdRegistrationNumber",
+    "epdPublicUrl",
+    "programmeOperator",
+    "epdTypeAndSpecificity",
+    "epdIssueDate",
+    "epdRevisionDate",
+    "epdValidUntil",
+    "epdRegistryStatus",
+    "iso14025Edition",
+    "en15804OrIso21930Edition",
+    "pcrIdAndVersion",
+    "externalVerifierAndLcaReview",
+    "declaredOrFunctionalUnit",
+    "referenceFlow",
+    "installedQuantityAndUnit",
+    "thicknessMm",
+    "densityKgPerM3",
+    "massKgPerM2",
+    "quantityConversionFactorAndSource",
+    "gwpIndicatorName",
+    "gwpUnitKgCO2ePerDeclaredUnit",
+    "impactAssessmentMethodAndVersion",
+    "gwpA1A2A3OrA1A3",
+    "gwpA4",
+    "gwpA5",
+    "gwpBModulesAsDeclared",
+    "gwpC1C2C3C4",
+    "gwpDReportedSeparately",
+    "undeclaredModulesAndDataGaps",
+    "referenceServiceLifeYearsAndConditions",
+    "maintenanceAndReplacementScenario",
+    "transportModeDistanceAndLoadScenario",
+    "installationWasteAndLossScenario",
+    "endOfLifeScenario",
+    "biogenicCarbonInformationWhereDeclared",
+    "recycledContentPreconsumerAndPostconsumerMassPercent",
+    "lcaDataReferencePeriod",
+    "baselineAndOptimizationReportReference"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — LEED requirements and other guidance: registration, addenda and credit substitutions",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC Credit Library — v4 Building product disclosure and optimization: environmental product declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-43"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Environmental Product Declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-15?return=%2Fcredits%2FData%20centers%2Fv4.1"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Product Compliance Checklists and Tips, November 2022: product definition, EPDs, sourcing, ingredients and MEP scope",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Building Life-Cycle Impact Reduction and incorporation of EPD data",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-27"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Sourcing of Raw Materials",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-26"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Material Ingredients",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-20"
+    },
+    {
+      "title": "USGBC Credit Library — v4 Low-emitting materials: interior boundary, emissions and content",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction?return=%2Fcredits"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Low-Emitting Materials: insulation, glazing and emissions criteria",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"
+    },
+    {
+      "title": "USGBC Credit Library — v4.1 Heat Island Reduction: roof properties and applicable-area exclusions",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-cent-5"
+    },
+    {
+      "title": "USGBC Credit Library — Data Centers v4 Minimum energy performance: pre-March-2024 pathway and update notice",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v4/ea103"
+    },
+    {
+      "title": "USGBC — Applying the LEED v4 energy update to your project, updated July 16, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/24332416264595-Applying-the-LEED-v4-energy-update-to-your-project"
+    },
+    {
+      "title": "EPD International — What is an EPD: LCA, programme registration, independent verification and product specificity",
+      "url": "https://www.environdec.com/getting-started/what-is-epd"
+    },
+    {
+      "title": "EPD International — Mandatory annual internal follow-up to ensure EPD compliance and continuing validity",
+      "url": "https://www.environdec.com/news/epd-internal-follow-up"
+    },
+    {
+      "title": "EPD International — EPD-IES-0028071:002 Cold Rolled Aluminium Coil: illustrative registry entry for declared unit, standards, modules and comparability; not evidence of a finished envelope product",
+      "url": "https://www.environdec.com/library/epd28071"
+    },
+    {
+      "title": "EPD International — ISO 14025:2026 is published: independent verification and revised terminology",
+      "url": "https://www.environdec.com/news/iso-140252026-is-published"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

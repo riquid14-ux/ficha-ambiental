@@ -1,0 +1,287 @@
+{
+  "id": "voc-profiles",
+  "title": {
+    "pt": "Perfis de teor de COV: tintas, colas e selantes",
+    "en": "VOC content profiles: paints, adhesives and sealants"
+  },
+  "scope": {
+    "pt": "Orientação para LEED BD+C: Data Centers v4 e v4.1, centrada no crédito EQ Low-Emitting Materials e em produtos aplicados em húmido no interior da membrana de impermeabilização. Os perfis são exemplos de limites de teor retirados de categorias e edições específicas das regras SCAQMD 1113 e 1168, não valores medidos de produtos, inventário instalado ou limites universais. A aplicação depende da versão do crédito, da data de inscrição, das adendas e da eventual substituição v4.1 documentada. Verificação em 04-11-2026; não constitui uma reprodução integral dos referenciais.",
+    "en": "Guidance for LEED BD+C: Data Centers v4 and v4.1, focused on EQ Low-Emitting Materials and products wet-applied inside the waterproofing membrane. Profiles are example content limits taken from specific categories and editions of SCAQMD Rules 1113 and 1168, not measured product values, an installed inventory or universal limits. Application depends on the credit version, registration date, addenda and any documented v4.1 substitution. Checked on 2026-11-04; this is not a complete reproduction of the standards."
+  },
+  "why": {
+    "pt": "O teor de COV em g/L limita a composição do produto aplicado e ajuda a proteger quem o instala. O ensaio CDPH avalia emissões para o ar e concentrações modeladas após condicionamento. Uma tinta com baixo teor de COV não demonstra, por esse facto, baixas emissões CDPH. As duas evidências têm de ser verificadas separadamente, antes do cálculo de conformidade da categoria e do projeto.",
+    "en": "VOC content in g/L constrains the composition of the applied product and helps protect installers. CDPH testing assesses emissions into air and modeled concentrations after conditioning. A low-VOC-content paint does not, on that basis alone, demonstrate low CDPH emissions. The two evidence streams must be checked separately before calculating category and project compliance."
+  },
+  "checks": [
+    {
+      "id": "version-and-addenda",
+      "title": {"pt": "Fixar a versão e a elegibilidade das normas", "en": "Lock the version and standards eligibility"},
+      "detail": {
+        "pt": "No texto v4 consultado, tintas podem seguir CARB SCM 2007 ou SCAQMD 1113 de 03-06-2011; colas e selantes seguem SCAQMD 1168 com referência a 01-07-2005, usando a edição alterada em 07-01-2005 e as colunas aplicáveis nessa data. No texto v4.1 público consultado, as referências SCAQMD são 1113 alterada em 05-02-2016, com data efetiva de 01-01-2019, e 1168 alterada em 06-10-2017. Para substituições v4.1, inscrições anteriores a 21-04-2023 podem escolher uma edição histórica do crédito; inscrições nessa data ou posteriores seguem a edição em vigor na inscrição ou adendas posteriores escolhidas. A interpretação 10495 autorizava critérios v4 numa substituição v4.1, mas foi encerrada em 25-07-2023: não a tratar como autorização aberta para novas inscrições. A versão corrente da regra 1168, alterada em 04-11-2022, e o CDPH v1.3 de junho de 2026 não substituem automaticamente as edições incorporadas pelo projeto. Registar separadamente obrigações legais locais e critérios LEED.",
+        "en": "In the v4 text reviewed, paints may follow CARB SCM 2007 or SCAQMD 1113 dated June 3, 2011; adhesives and sealants follow SCAQMD 1168 referenced to July 1, 2005, using the edition amended January 7, 2005 and the columns applicable on that date. In the public v4.1 text reviewed, the SCAQMD references are 1113 amended February 5, 2016, with a January 1, 2019 effective date, and 1168 amended October 6, 2017. For v4.1 substitutions, projects registered before April 21, 2023 may select a historical credit release; projects registered on or after that date follow the release in place at registration or chosen later addenda. Interpretation 10495 allowed v4 criteria within a v4.1 substitution but closed on July 25, 2023: do not treat it as an open permission for new registrations. The current Rule 1168 amended November 4, 2022 and CDPH v1.3 issued in June 2026 do not automatically replace the editions incorporated by the project. Record local legal obligations separately from LEED criteria."
+      },
+      "documents": ["LEED registration record and rating-system adaptation", "Selected credit release and applicable addenda", "LEED Online credit-substitution record, if used", "Dated standards and project-specific GBCI ruling, if needed"]
+    },
+    {
+      "id": "category-and-boundary",
+      "title": {"pt": "Classificar o produto e o local de aplicação", "en": "Classify the product and application boundary"},
+      "detail": {
+        "pt": "Obter do fabricante a categoria regulamentar e a sua justificação pelas definições e rotulagem da edição escolhida. 'Epóxi', 'silicone' ou 'cola de construção' não identificam por si só uma linha da tabela. Um revestimento normal de pavimento e um revestimento de manutenção industrial podem ter limites diferentes; o segundo exige as condições específicas dessa categoria, não apenas uma sala técnica. Num centro de dados, não excluir automaticamente acabamentos interiores por estarem numa sala de servidores ou sob piso elevado. No v4, a categoria adicional de produtos exteriores é específica de Schools e Healthcare, não de Data Centers. No v4.1 consultado, tintas e selantes superficiais de pavimento pertencem à categoria de tintas/revestimentos; isolamento aplicado por projeção pertence a isolamento.",
+        "en": "Obtain the regulatory category from the manufacturer and justification against the selected edition's definitions and labeling. 'Epoxy', 'silicone' or 'construction adhesive' alone does not identify a table row. An ordinary floor coating and an industrial maintenance coating may have different limits; the latter requires its specific category conditions, not merely a technical room. In a data center, do not automatically exclude interior finishes because they are in a server room or below a raised floor. In v4, the additional exterior-products category is specific to Schools and Healthcare, not Data Centers. In the v4.1 text reviewed, paints and surface sealers on floors belong to paints/coatings; sprayed insulation belongs to insulation."
+      },
+      "documents": ["Manufacturer category declaration and product label", "Technical data sheet describing intended uses", "Drawings locating the waterproofing membrane and application areas", "Product-category mapping for the selected LEED release"]
+    },
+    {
+      "id": "ready-to-use-content",
+      "title": {"pt": "Comparar o teor na mesma base e pronto a aplicar", "en": "Compare content on the same ready-to-use basis"},
+      "detail": {
+        "pt": "Para os perfis de teor regulamentar normais, g/L significa massa de COV por litro de produto descontando água e compostos isentos: tanto a massa destes componentes voláteis como os respetivos volumes são descontados na fórmula. Não comparar diretamente com 'COV real' por litro de produto total, percentagem em massa ou um resultado em mg/m³. As regras usam uma base distinta, por litro de material, para produtos de baixo teor de sólidos. Solicitar o valor da mistura pronta a aplicar, com a proporção dos componentes e a diluição recomendada, não apenas a resina ou a base. A regra 1113 exige declaração do máximo fornecido e após diluição recomendada; a edição 1168 de 2017 estabelece rotulagem do produto recomendado para aplicação e instruções de mistura a partir de 01-01-2019. Para diluentes reativos, respeitar o cálculo específico ligado à cura. Confirmar o método permitido para a química e edição: por exemplo, EPA Method 24 ou SCAQMD 304 nos casos abrangidos; cimentos de união de PVC/CPVC/ABS têm métodos próprios. O conjunto de compostos isentos adicionados intencionalmente acima de 1% em massa deve ser divulgado quando exigido pelo crédito.",
+        "en": "For ordinary regulatory-content profiles, g/L means VOC mass per liter of product excluding water and exempt compounds: both the mass of these volatile components and their volumes are subtracted in the calculation. Do not compare directly with 'actual VOC' per liter of total product, weight percent or a result in mg/m³. The rules use a different, per-liter-of-material basis for low-solids products. Request the ready-to-use mixture value, component ratio and recommended dilution, not merely the resin or base. Rule 1113 requires the maximum supplied content and content after recommended thinning; the 2017 Rule 1168 edition specifies labeling of the product as recommended for application and mixing instructions from January 1, 2019. For reactive diluents, follow the specific cure-related calculation. Confirm the method allowed for the chemistry and edition: for example, EPA Method 24 or SCAQMD 304 where applicable; PVC/CPVC/ABS welding cements have dedicated methods. Total intentionally added exempt compounds exceeding 1% by weight must be disclosed where the credit requires it."
+      },
+      "documents": ["Ready-to-use regulatory VOC declaration in g/L", "Mix ratio, thinning instructions and tinting information", "VOC test report or manufacturer calculation with method and edition", "Low-solids and reactive-diluent determination, if applicable", "Exempt-compound disclosure and safety data sheet"]
+    },
+    {
+      "id": "paint-table-examples",
+      "title": {"pt": "Escolher a linha correta para a tinta ou revestimento", "en": "Select the correct paint or coating row"},
+      "detail": {
+        "pt": "Na Table of Standards 1 da regra 1113 de 2011, exemplos de limites correntes são Flats 50, Nonflat Coatings 50, Floor Coatings 50, Industrial Maintenance Coatings 100 e Primers, Sealers, and Undercoaters 100 g/L, descontando água e compostos isentos. As colunas 'Ceiling Limit' pertencem à opção regulamentar de média e não são o limite normal da categoria: por exemplo, 250 g/L para Flats não substitui os 50 g/L correntes. A tabela contém ainda fases futuras dentro da própria edição. Na regra 1113 de 2016, a categoria Building Envelope Coating passa de 100 para 50 g/L em 01-01-2019. Esse exemplo ilustra uma mudança datada, não uma extensão automática ao interior de qualquer projeto nem a todos os produtos de impermeabilização. Os perfis abaixo são exemplos selecionados, não a tabela integral.",
+        "en": "In Table of Standards 1 of the 2011 Rule 1113 edition, example current limits are Flats 50, Nonflat Coatings 50, Floor Coatings 50, Industrial Maintenance Coatings 100 and Primers, Sealers, and Undercoaters 100 g/L, excluding water and exempt compounds. 'Ceiling Limit' columns belong to the regulatory averaging option and are not the ordinary category limit: for example, 250 g/L for Flats does not replace the current 50 g/L. The table also contains future phases within that edition. In the 2016 Rule 1113 edition, Building Envelope Coating changes from 100 to 50 g/L on January 1, 2019. This illustrates a dated change, not automatic inclusion in every project's interior scope or applicability to all waterproofing products. The profiles below are selected examples, not the complete table."
+      },
+      "documents": ["Rule 1113 edition and applicable table row/date column", "Manufacturer justification of coating classification", "Ready-to-use regulatory VOC content and laboratory method", "Colorant declaration where relevant"]
+    },
+    {
+      "id": "adhesive-table-examples",
+      "title": {"pt": "Distinguir as categorias de colas", "en": "Distinguish adhesive categories"},
+      "detail": {
+        "pt": "Na regra 1168 alterada em 07-01-2005, nas linhas de aplicações arquitetónicas referenciadas pelo v4 a 01-07-2005, exemplos são Indoor Carpet Adhesives 50, Ceramic Tile Adhesives 65, Rubber Floor Adhesives 60 e Multipurpose Construction Adhesives 70 g/L. Wood Flooring Adhesive tem 100 g/L nessa edição. A tabela da alteração de 2017, no pacote oficial de aprovação de 06-10-2017, mantém exemplos de 65 g/L para Ceramic, Glass, Porcelain, & Stone Tile Adhesive e 70 g/L para Multi-Purpose Construction Adhesives, mas prevê 20 g/L para Wood Flooring Adhesive em 01-01-2023. Confirmar categoria, fase temporal e referência LEED antes de escolher 100 ou 20. Não aplicar estes valores de g/L a colas em aerossol ou produtos de consumo sujeitos a outra regulamentação sem verificar a via aplicável.",
+        "en": "In Rule 1168 amended January 7, 2005, the architectural-application rows referenced by v4 as of July 1, 2005 include Indoor Carpet Adhesives 50, Ceramic Tile Adhesives 65, Rubber Floor Adhesives 60 and Multipurpose Construction Adhesives 70 g/L. Wood Flooring Adhesive is 100 g/L in that edition. The 2017 amendment table in the official October 6, 2017 adoption package retains examples of 65 g/L for Ceramic, Glass, Porcelain, & Stone Tile Adhesive and 70 g/L for Multi-Purpose Construction Adhesives, but schedules 20 g/L for Wood Flooring Adhesive on January 1, 2023. Confirm category, time phase and LEED reference before selecting 100 or 20. Do not apply these g/L values to aerosol adhesives or consumer products governed by other regulations without checking the applicable pathway."
+      },
+      "documents": ["Rule 1168 edition, category and effective-date column", "Manufacturer adhesive-category declaration", "Regulatory VOC content of the ready-to-use adhesive", "Consumer-product or aerosol regulatory pathway, if applicable"]
+    },
+    {
+      "id": "sealant-and-primer-examples",
+      "title": {"pt": "Não confundir selante, selador e primário", "en": "Do not confuse sealants, sealers and primers"},
+      "detail": {
+        "pt": "Na regra 1168 de 2005, a linha Architectural da tabela de selantes tem 250 g/L; os primários de selante arquitetónico têm linhas próprias, de 250 g/L em substrato não poroso e 775 g/L em substrato poroso. Na tabela da alteração de 2017, All Other Architectural Sealants passa de 250 para 50 g/L em 01-01-2019. Esse valor não abrange indiscriminadamente todos os selantes: existem categorias específicas, incluindo o selante transparente, pintável e imediatamente resistente à água, com calendário próprio. Um selador superficial classificado como revestimento pode pertencer à regra 1113, enquanto um produto de vedação de juntas pertence à 1168. Exigir a classificação antes de associar o perfil numérico e avaliar separadamente o primário utilizado.",
+        "en": "In the 2005 Rule 1168 edition, the Architectural row of the sealant table is 250 g/L; architectural sealant primers have separate rows, at 250 g/L for nonporous substrates and 775 g/L for porous substrates. In the 2017 amendment table, All Other Architectural Sealants changes from 250 to 50 g/L on January 1, 2019. This value does not indiscriminately cover every sealant: specific categories exist, including clear, paintable and immediately water-resistant sealant, with its own schedule. A surface sealer classified as a coating may belong to Rule 1113, whereas a joint-sealing product belongs to 1168. Require classification before assigning a numeric profile and evaluate the primer used separately."
+      },
+      "documents": ["Sealant and separate primer technical data sheets", "Manufacturer regulatory-category and substrate declaration", "Ready-to-use VOC values for each component/product", "Applicable Rule 1168 table and effective-date evidence"]
+    },
+    {
+      "id": "cdph-emissions-evidence",
+      "title": {"pt": "Verificar emissões CDPH independentemente de g/L", "en": "Verify CDPH emissions independently of g/L"},
+      "detail": {
+        "pt": "A via CDPH do v4 usa Standard Method v1.1-2010; o texto público v4.1 consultado usa v1.2-2017 e os limites por substância da Table 4-1. Para um centro de dados, usar a modelação de escritório privado prevista pela via CDPH, não substituir pelo cenário de uma sala de servidores inventada. Confirmar produto/formulação abrangidos, cenário, massa aplicada por área e faixa de COV totais após 14 dias/336 horas: até 0,5, entre 0,5 e 5, ou 5 mg/m³ ou mais, conforme as faixas de declaração LEED. Essas faixas não são o limite de teor nem um único critério universal de aprovação. No v4.1 consultado, uma declaração do fabricante deve incluir resumo laboratorial com menos de três anos; o laboratório deve ter acreditação ISO/IEC 17025 para o método e a entidade certificadora ISO/IEC 17065. Edições históricas v4.1, como o guia de 09-04-2019, também apresentavam uma via EN 16516/AgBB; só a usar se a edição/ACP selecionada a autorizar, sem a confundir com CDPH. O CDPH v1.3 de junho de 2026 contém a adenda 2026-01 com alterações efetivas em 01-01-2027; a sua publicação não demonstra adoção automática neste crédito.",
+        "en": "The v4 CDPH pathway uses Standard Method v1.1-2010; the public v4.1 text reviewed uses v1.2-2017 and the substance-specific limits in Table 4-1. For a data center, use the private-office modeling required by the CDPH pathway rather than substituting an invented server-room scenario. Confirm covered product/formulation, exposure scenario, applied mass per area and the total-VOC range after 14 days/336 hours: up to 0.5, between 0.5 and 5, or 5 mg/m³ or more, according to LEED reporting bands. These bands are neither content limits nor a single universal pass criterion. In the v4.1 text reviewed, a manufacturer declaration must include a laboratory summary less than three years old; the laboratory must hold ISO/IEC 17025 accreditation for the method and the certification body ISO/IEC 17065 accreditation. Historical v4.1 releases, such as the April 9, 2019 guide, also offered an EN 16516/AgBB pathway; use it only if the selected release/ACP permits it, without confusing it with CDPH. CDPH v1.3 issued in June 2026 contains Addendum 2026-01 with changes effective January 1, 2027; publication does not demonstrate automatic adoption by this credit."
+      },
+      "documents": ["Product-specific CDPH compliance certificate or manufacturer statement", "Laboratory report/summary identifying version, date and modeled scenario", "Wet-applied mass per area and 336-hour TVOC range", "Laboratory and certification-body accreditation evidence", "Selected historical alternative pathway or ACP, if used"]
+    },
+    {
+      "id": "project-calculation",
+      "title": {"pt": "Separar produto, categoria e cálculo global", "en": "Separate product, category and project calculations"},
+      "detail": {
+        "pt": "Na opção 1 do v4, tintas/revestimentos interiores e colas/selantes interiores exigem pelo menos 90% por volume para emissões e 100% para teor. Para Data Centers, a tabela v4 distingue projetos sem mobiliário e com mobiliário: respetivamente 2/4/5 ou 3/5/6 categorias conformes correspondem a 1/2/3 pontos possíveis. A opção 2 v4 usa um orçamento global de conjuntos/camadas, com patamares de 50%, 70% e 90%; não é o orçamento de teor de COV. No texto v4.1 consultado, tintas e colas/selantes exigem pelo menos 75% por volume ou área para emissões e 100% para teor, podendo usar um orçamento de teor: comparar a soma dos volumes usados multiplicados pelos teores regulamentares declarados com a soma desses volumes multiplicados pelos limites das categorias. Esse orçamento não substitui a prova de emissões. O v4.1 elimina a opção 2 global v4; a tabela atual permite 1 ponto por 2 categorias, 2 por 3, e 3 por 4 ou por 3 categorias ao patamar de 90%. Confirmar a tabela da edição escolhida, pois as regras de desempenho exemplar e âmbito foram alteradas. Um certificado de produto não demonstra qualquer uma destas percentagens.",
+        "en": "Under v4 Option 1, interior paints/coatings and interior adhesives/sealants require at least 90% by volume for emissions and 100% for content. For Data Centers, the v4 table distinguishes projects without and with furniture: respectively 2/4/5 or 3/5/6 compliant categories correspond to 1/2/3 possible points. V4 Option 2 uses an overall assembly/layer budget with 50%, 70% and 90% thresholds; this is not the VOC-content budget. In the v4.1 text reviewed, paints and adhesives/sealants require at least 75% by volume or area for emissions and 100% for content, with a content budget permitted: compare the sum of used volumes multiplied by declared regulatory contents against the sum of those volumes multiplied by category limits. This budget does not replace emissions evidence. V4.1 removes the overall v4 Option 2; the current table allows 1 point for 2 categories, 2 for 3, and 3 for 4 or for 3 categories at the 90% threshold. Confirm the selected release's table because exemplary-performance and scope rules changed. A product certificate does not demonstrate any of these percentages."
+      },
+      "documents": ["Complete installed-product register for each pursued category", "Actual volumes or surface areas and denominator reconciliation", "Separate VOC-content budget, if needed", "Selected-version Low-Emitting Materials calculator", "Project-level category/assembly calculations and review outcome"]
+    },
+    {
+      "id": "traceability-and-carbon",
+      "title": {"pt": "Guardar evidências sem atribuir pontos ou carbono", "en": "Keep evidence without awarding points or carbon claims"},
+      "detail": {
+        "pt": "Ligar cada ficha ao nome e código comercial, fabricante, formulação/cor abrangida, versão do documento, lote quando relevante e aplicação realmente especificada ou instalada. Uma ficha técnica ou ficha de dados de segurança isolada pode não declarar o teor regulamentar na base correta nem cobrir emissões CDPH. Manter 'por confirmar' para quantidades e produtos não comprovados; esta ficha não identifica inventário de uma obra nem pontos atribuídos pelo GBCI. Os perfis em g/L não representam kgCO₂e, toxicidade total ou desempenho de ciclo de vida. Se forem recolhidos dados de carbono, guardar DAP/EPD, unidade declarada, módulos e quantidades numa avaliação separada; não converter teor de COV em carbono incorporado nem assumir que cumprir EQ Low-Emitting Materials satisfaz os créditos MR.",
+        "en": "Link each record to commercial name/code, manufacturer, covered formulation/color, document version, batch where relevant and the genuinely specified or installed application. A technical or safety data sheet alone may not disclose regulatory content on the correct basis or cover CDPH emissions. Keep quantities and unverified products marked 'to be confirmed'; this guide does not identify a construction project's inventory or points awarded by GBCI. Profiles in g/L do not represent kgCO₂e, total toxicity or life-cycle performance. If carbon data are collected, retain the EPD, declared unit, modules and quantities in a separate assessment; do not convert VOC content into embodied carbon or assume that meeting EQ Low-Emitting Materials satisfies MR credits."
+      },
+      "documents": ["Product-specific submittals and accepted substitutions", "Delivery/install records and verified quantities when available", "Document issue/expiry dates and covered product list", "GBCI project review decision, if available", "Separate EPD and carbon-assessment records, if available"]
+    }
+  ],
+  "typicalCredits": [
+    "EQ — Low-Emitting Materials | LEED BD+C: Data Centers v4/v4.1 — potencial de contribuição; até 3 pontos ao nível do projeto, não atribuídos por esta ficha / potential contribution; up to 3 project-level points, not awarded by this guide"
+  ],
+  "pitfalls": [
+    {"pt": "Usar um limite único, como 50 g/L, para qualquer tinta, cola ou selante, ignorando a categoria regulamentar.", "en": "Using a single limit, such as 50 g/L, for every paint, adhesive or sealant while ignoring its regulatory category."},
+    {"pt": "Ler 'Ceiling Limit' como limite normal ou escolher a coluna futura de uma tabela sem a data e edição aplicáveis.", "en": "Reading 'Ceiling Limit' as the ordinary limit or selecting a future table column without the applicable date and edition."},
+    {"pt": "Comparar teor real por litro total com teor regulamentar descontando água e compostos isentos, ou ignorar a mistura e a diluição.", "en": "Comparing actual content per total liter with regulatory content excluding water and exempt compounds, or ignoring mixing and thinning."},
+    {"pt": "Aceitar 'zero COV', 'base aquosa' ou uma marca de certificação sem verificar o produto abrangido, a norma, a edição e o cenário de emissões.", "en": "Accepting 'zero VOC', 'water-based' or a certification logo without checking the covered product, standard, edition and emissions scenario."},
+    {"pt": "Confundir o orçamento de teor de COV com a opção 2 global v4, ou tentar compensar falta de ensaio CDPH com um baixo valor em g/L.", "en": "Confusing the VOC-content budget with the overall v4 Option 2, or trying to offset missing CDPH testing with a low g/L value."},
+    {"pt": "Importar a regra 1168 de 2022, o CDPH v1.3 de 2026 ou a interpretação 10495 encerrada para uma inscrição histórica ou nova sem fundamento de elegibilidade.", "en": "Importing the 2022 Rule 1168, 2026 CDPH v1.3 or closed Interpretation 10495 into a historical or new registration without an eligibility basis."},
+    {"pt": "Tratar conformidade documental de um produto como conformidade da categoria, pontos LEED atribuídos, inventário instalado ou redução de carbono comprovada.", "en": "Treating documented product compliance as category compliance, awarded LEED points, an installed inventory or a demonstrated carbon reduction."}
+  ],
+  "carbonFields": [
+    "epdDocumentUrl",
+    "epdValidityDates",
+    "declaredUnit",
+    "lifeCycleModules",
+    "gwpKgCO2ePerDeclaredUnit",
+    "verifiedInstalledQuantity",
+    "quantityConversionBasis",
+    "carbonAssessmentBoundary",
+    "carbonDataStatus"
+  ],
+  "sources": [
+    {"title": "USGBC — LEED v4 EQ Low-emitting materials, including BD+C Data Centers", "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction"},
+    {"title": "USGBC — LEED v4.1 EQ Low-Emitting Materials, including BD+C Data Centers", "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"},
+    {"title": "USGBC — LEED v4 reference-guide guidance: Low-Emitting Materials", "url": "https://www.usgbc.org/node/2755686"},
+    {"title": "USGBC — LEED v4.1 BD+C Guide, April 9, 2019: historical release and alternative pathways", "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"},
+    {"title": "USGBC — LEED requirements and other guidance: registration, addenda and substitution-release rules", "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"},
+    {"title": "USGBC — Interpretation 10495, created October 14, 2019; closed July 25, 2023", "url": "https://www.usgbc.org/leedaddenda/10495"},
+    {"title": "USGBC — Starting April 21: new guidelines for LEED v4.1 credit substitutions, March 23, 2023", "url": "https://www.usgbc.org/articles/starting-april-21-new-guidelines-leed-v41-credit-substitutions"},
+    {"title": "USGBC — LEED addenda update July 2023: closure of Interpretation 10495", "url": "https://www.usgbc.org/articles/leed-addenda-update-july-2023"},
+    {"title": "USGBC — LEED v4.1 Low-Emitting Materials published addenda", "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38?view=interpretations"},
+    {"title": "SCAQMD — Rule 1113, amended June 3, 2011, Tables of Standards 1 and 2 and content methods", "url": "https://www.aqmd.gov/docs/default-source/planning/architectural-coatings/current-activities-support-documents/rule-1113---amended-june-3-2011-199e79efc2b66f27bf6fff00004a91a9.pdf?sfvrsn=2a281661_0"},
+    {"title": "SCAQMD — Rule 1113, amended February 5, 2016, including January 1, 2019 phase", "url": "https://www.aqmd.gov/docs/default-source/rule-book/reg-xi/r1113.pdf"},
+    {"title": "SCAQMD — Rule 1168, January 7, 2005 amendment: historical tables referenced by LEED v4 as July 1, 2005", "url": "https://www.aqmd.gov/docs/default-source/planning/1168/r1168_rulelanguage_2005.pdf?sfvrsn=dfc2d561_4"},
+    {"title": "SCAQMD — October 6, 2017 Governing Board adoption package: Rule 1168 Table 1 and content/application provisions", "url": "https://www.aqmd.gov/docs/default-source/Agendas/Governing-Board/2017/2017-oct6-032.pdf?sfvrsn=9"},
+    {"title": "SCAQMD — 2017 Rule 1168 amendment page confirming adoption on October 6, 2017", "url": "https://www.aqmd.gov/home/rules-compliance/compliance/vocs/Rules/Rule1168/current-and-past-activities/2017-par-1168"},
+    {"title": "SCAQMD — Current Rule 1168, amended November 4, 2022: not an automatic replacement of historical LEED references", "url": "https://www.aqmd.gov/docs/default-source/rule-book/reg-xi/rule-1168.pdf"},
+    {"title": "CDPH — Standard Method v1.2, January 2017, chamber emissions and modeled concentrations", "url": "https://www.cdph.ca.gov/programs/ccdphp/deodc/ehlb/iaq/cdph%20document%20library/cdph-iaq_standardmethod_v1_2_2017_ada.pdf"},
+    {"title": "CDPH — VOCs and Formaldehyde: historical v1.1/v1.2 methods and June 2026 v1.3 publication", "url": "https://www.cdph.ca.gov/Programs/cls/dehl/ehl/Pages/AQS/VOCs.aspx"},
+    {"title": "CDPH — Standard Method v1.3, June 2026, Addendum 2026-01 effective January 1, 2027", "url": "https://www.cdph.ca.gov/Programs/cls/dehl/ehl/CDPH%20Document%20Library/Final_Standard_Method_for_Testing_and_Evaluation_of_VOC_Emissions_Version1.3.pdf"}
+  ],
+  "profiles": [
+    {
+      "id": "r1113-2011-flats",
+      "title": {"pt": "Tintas mates — Flats, edição 1113 de 2011", "en": "Flat paints — Flats, 2011 Rule 1113 edition"},
+      "value": 50,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Exemplo do limite corrente de Flats na Table of Standards 1, regra 1113 alterada em 03-06-2011, referenciada pelo LEED v4. Teor regulamentar do revestimento pronto a aplicar após diluição recomendada, descontando água e compostos isentos; método de teor da secção (e), como EPA Method 24/SCAQMD 304 quando aplicável. Não é o Ceiling Limit de 250 g/L nem prova de emissões CDPH; requer classificação do fabricante.",
+        "en": "Example of the current Flats limit in Table of Standards 1, Rule 1113 amended June 3, 2011, referenced by LEED v4. Regulatory content of the ready-to-apply coating after recommended thinning, excluding water and exempt compounds; content method under section (e), such as EPA Method 24/SCAQMD 304 where applicable. Not the 250 g/L Ceiling Limit or proof of CDPH emissions; manufacturer classification is required."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/architectural-coatings/current-activities-support-documents/rule-1113---amended-june-3-2011-199e79efc2b66f27bf6fff00004a91a9.pdf?sfvrsn=2a281661_0"
+    },
+    {
+      "id": "r1113-2011-nonflat",
+      "title": {"pt": "Tintas não mates — Nonflat Coatings, edição 2011", "en": "Nonflat paints — Nonflat Coatings, 2011 edition"},
+      "value": 50,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Table of Standards 1 da regra 1113 de 03-06-2011: limite corrente de Nonflat Coatings, incorporado pelo LEED v4. Base regulamentar pronta a aplicar, após diluição recomendada, descontando água e compostos isentos; ensaio de teor pela secção (e). Não usar o Ceiling Limit de 150 g/L como limite normal nem aplicar esta linha a todas as categorias especializadas.",
+        "en": "Table of Standards 1 of Rule 1113 dated June 3, 2011: current Nonflat Coatings limit, incorporated by LEED v4. Ready-to-apply regulatory basis after recommended thinning, excluding water and exempt compounds; content testing under section (e). Do not use the 150 g/L Ceiling Limit as the ordinary limit or apply this row to every specialized category."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/architectural-coatings/current-activities-support-documents/rule-1113---amended-june-3-2011-199e79efc2b66f27bf6fff00004a91a9.pdf?sfvrsn=2a281661_0"
+    },
+    {
+      "id": "r1113-2011-floor-coatings",
+      "title": {"pt": "Revestimentos de pavimento — Floor Coatings, edição 2011", "en": "Floor coatings — Floor Coatings, 2011 edition"},
+      "value": 50,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Limite corrente de Floor Coatings na Table of Standards 1, regra 1113 alterada em 03-06-2011, via SCAQMD do LEED v4. Produto pronto a aplicar, após mistura/diluição recomendada, descontando água e compostos isentos; método da secção (e), com tratamento específico de diluentes reativos quando necessário. A definição exclui Industrial Maintenance Coatings; não é limite universal de qualquer epóxi.",
+        "en": "Current Floor Coatings limit in Table of Standards 1, Rule 1113 amended June 3, 2011, under LEED v4's SCAQMD pathway. Ready-to-apply product after recommended mixing/thinning, excluding water and exempt compounds; method under section (e), with specific treatment of reactive diluents where necessary. The definition excludes Industrial Maintenance Coatings; this is not a universal limit for every epoxy."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/architectural-coatings/current-activities-support-documents/rule-1113---amended-june-3-2011-199e79efc2b66f27bf6fff00004a91a9.pdf?sfvrsn=2a281661_0"
+    },
+    {
+      "id": "r1113-2011-industrial-maintenance",
+      "title": {"pt": "Manutenção industrial — Industrial Maintenance Coatings, edição 2011", "en": "Industrial maintenance — Industrial Maintenance Coatings, 2011 edition"},
+      "value": 100,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Limite corrente de Industrial Maintenance Coatings, regra 1113 de 03-06-2011, Table of Standards 1, via LEED v4. Teor pronto a aplicar após diluição recomendada, descontando água e compostos isentos; método da secção (e), incluindo regras de cura quando aplicáveis. Exige a definição de exposição industrial extrema e rotulagem correspondente; não decorre de o edifício ser um centro de dados. O Ceiling Limit de 420 g/L não é o limite normal.",
+        "en": "Current Industrial Maintenance Coatings limit, Rule 1113 dated June 3, 2011, Table of Standards 1, under LEED v4. Ready-to-apply content after recommended thinning, excluding water and exempt compounds; section (e) method, including cure rules where applicable. Requires the extreme-industrial-exposure definition and corresponding labeling; it does not follow merely from the building being a data center. The 420 g/L Ceiling Limit is not the ordinary limit."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/architectural-coatings/current-activities-support-documents/rule-1113---amended-june-3-2011-199e79efc2b66f27bf6fff00004a91a9.pdf?sfvrsn=2a281661_0"
+    },
+    {
+      "id": "r1113-2011-primers-sealers-undercoaters",
+      "title": {"pt": "Primários, seladores e subcapas — edição 1113 de 2011", "en": "Primers, sealers and undercoaters — 2011 Rule 1113 edition"},
+      "value": 100,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Primers, Sealers, and Undercoaters: limite corrente na Table of Standards 1 da regra 1113 de 03-06-2011, via LEED v4. Produto pronto a aplicar após diluição recomendada, descontando água e compostos isentos, pelo método de teor da secção (e). Não é o Ceiling Limit de 200 g/L e não é uma linha para primários de selantes regulados pela 1168.",
+        "en": "Primers, Sealers, and Undercoaters: current limit in Table of Standards 1 of Rule 1113 dated June 3, 2011, under LEED v4. Ready-to-apply product after recommended thinning, excluding water and exempt compounds, using the section (e) content method. Not the 200 g/L Ceiling Limit and not a row for sealant primers regulated by 1168."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/architectural-coatings/current-activities-support-documents/rule-1113---amended-june-3-2011-199e79efc2b66f27bf6fff00004a91a9.pdf?sfvrsn=2a281661_0"
+    },
+    {
+      "id": "r1113-2016-envelope-2019",
+      "title": {"pt": "Revestimento da envolvente — Building Envelope Coating, fase 2019", "en": "Building Envelope Coating — 2019 phase"},
+      "value": 50,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Table of Standards 1, categoria 62, regra 1113 alterada em 05-02-2016: limite de Building Envelope Coating na coluna efetiva em 01-01-2019, edição/data citadas no texto público LEED v4.1 consultado. Teor regulamentar pronto a aplicar após mistura/diluição recomendada, descontando água e compostos isentos, pelo método da secção (e). A coluna anterior contém 100 g/L. Só relevante para o crédito se a definição e a localização no âmbito interior forem satisfeitas; não inclui automaticamente a impermeabilização exterior.",
+        "en": "Table of Standards 1, category 62, Rule 1113 amended February 5, 2016: Building Envelope Coating limit in the January 1, 2019 effective column, the edition/date cited in the public LEED v4.1 text reviewed. Ready-to-apply regulatory content after recommended mixing/thinning, excluding water and exempt compounds, using the section (e) method. The earlier column is 100 g/L. Relevant to the credit only if the definition and interior-scope location are satisfied; it does not automatically include exterior waterproofing."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/rule-book/reg-xi/r1113.pdf"
+    },
+    {
+      "id": "r1168-2005-carpet-adhesive",
+      "title": {"pt": "Cola para alcatifa interior — Indoor Carpet Adhesives, referência 2005", "en": "Indoor Carpet Adhesives — 2005 reference"},
+      "value": 50,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Tabela de aplicações arquitetónicas, secção (c)(2), regra 1168 alterada em 07-01-2005, referência LEED v4 a 01-07-2005. Produto pronto a aplicar na mistura prescrita, descontando água e compostos isentos; método de teor indicado na regra, EPA Method 24 ou SCAQMD 304 quando aplicável. Para produto low-solids a nota da tabela muda a base para g/L de material. Não é prova de emissões da cola nem da alcatifa.",
+        "en": "Architectural-application table, section (c)(2), Rule 1168 amended January 7, 2005, LEED v4 reference as of July 1, 2005. Ready-to-apply product in its prescribed mixture, excluding water and exempt compounds; rule-specified content method, EPA Method 24 or SCAQMD 304 where applicable. For a low-solids product the table note changes the basis to g/L of material. Not proof of emissions from either the adhesive or the carpet."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/1168/r1168_rulelanguage_2005.pdf?sfvrsn=dfc2d561_4"
+    },
+    {
+      "id": "r1168-2005-ceramic-tile-adhesive",
+      "title": {"pt": "Cola para ladrilho cerâmico — Ceramic Tile Adhesives, referência 2005", "en": "Ceramic Tile Adhesives — 2005 reference"},
+      "value": 65,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Linha Ceramic Tile Adhesives, secção (c)(2), regra 1168 alterada em 07-01-2005 e referenciada pelo LEED v4 a 01-07-2005. Teor da mistura pronta a aplicar, descontando água e compostos isentos, pelo método de teor aplicável da regra; para low-solids, g/L de material conforme nota da tabela. A categoria deve ser declarada pelo fabricante, não inferida apenas do nome comercial.",
+        "en": "Ceramic Tile Adhesives row, section (c)(2), Rule 1168 amended January 7, 2005 and referenced by LEED v4 as of July 1, 2005. Content of the ready-to-apply mixture, excluding water and exempt compounds, using the applicable rule content method; for low-solids, g/L of material according to the table note. The category must be declared by the manufacturer, not inferred solely from the trade name."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/1168/r1168_rulelanguage_2005.pdf?sfvrsn=dfc2d561_4"
+    },
+    {
+      "id": "r1168-2005-rubber-floor-adhesive",
+      "title": {"pt": "Cola para pavimento de borracha — referência 1168 de 2005", "en": "Rubber Floor Adhesives — 2005 Rule 1168 reference"},
+      "value": 60,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Linha Rubber Floor Adhesives, secção (c)(2), regra 1168 alterada em 07-01-2005, referência LEED v4 a 01-07-2005. Teor pronto a aplicar, descontando água e compostos isentos, pelo método aplicável da regra; para low-solids, base por litro de material. Exige a definição específica do pavimento de borracha; não é o limite de qualquer cola para pavimento.",
+        "en": "Rubber Floor Adhesives row, section (c)(2), Rule 1168 amended January 7, 2005, LEED v4 reference as of July 1, 2005. Ready-to-apply content, excluding water and exempt compounds, using the applicable rule method; for low-solids, per-liter-of-material basis. Requires the specific rubber-flooring definition; not the limit for every flooring adhesive."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/1168/r1168_rulelanguage_2005.pdf?sfvrsn=dfc2d561_4"
+    },
+    {
+      "id": "r1168-2017-multipurpose-construction",
+      "title": {"pt": "Cola de construção multiusos — edição 1168 de 2017", "en": "Multi-Purpose Construction Adhesives — 2017 Rule 1168 edition"},
+      "value": 70,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Table 1 do pacote oficial de aprovação de 06-10-2017, linha Multi-Purpose Construction Adhesives: 70 g/L sem alteração nas colunas de 2019/2023 desse quadro, edição 1168 citada pelo LEED v4.1. Produto recomendado para aplicação após mistura/diluição prescrita, descontando água e compostos isentos, pelo método de teor aplicável da secção (e); para low-solids a nota 1 exige g/L de material. Não abrange automaticamente categorias específicas de colas.",
+        "en": "Table 1 in the official October 6, 2017 adoption package, Multi-Purpose Construction Adhesives row: 70 g/L with no change in that table's 2019/2023 columns, the Rule 1168 edition cited by LEED v4.1. Product as recommended for application after prescribed mixing/thinning, excluding water and exempt compounds, using the applicable section (e) content method; for low-solids, note 1 requires g/L of material. Does not automatically cover specific adhesive categories."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/Agendas/Governing-Board/2017/2017-oct6-032.pdf?sfvrsn=9"
+    },
+    {
+      "id": "r1168-2005-architectural-sealant",
+      "title": {"pt": "Selante arquitetónico — Architectural, referência 2005", "en": "Architectural sealant — Architectural, 2005 reference"},
+      "value": 250,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Linha Architectural da tabela Sealants, secção (c)(2), regra 1168 alterada em 07-01-2005, referência LEED v4 a 01-07-2005. Teor regulamentar da mistura pronta a aplicar, descontando água e compostos isentos, pelo método de teor aplicável da regra, com cálculo de cura para diluentes reativos; para low-solids, g/L de material. Não é um limite universal de selantes, nem o limite da categoria All Other Architectural Sealants na fase 2019 da edição 2017.",
+        "en": "Architectural row of the Sealants table, section (c)(2), Rule 1168 amended January 7, 2005, LEED v4 reference as of July 1, 2005. Regulatory content of the ready-to-apply mixture, excluding water and exempt compounds, using the applicable rule content method with cure calculation for reactive diluents; for low-solids, g/L of material. Not a universal sealant limit or the limit for All Other Architectural Sealants in the 2019 phase of the 2017 edition."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/1168/r1168_rulelanguage_2005.pdf?sfvrsn=dfc2d561_4"
+    },
+    {
+      "id": "r1168-2017-other-architectural-sealants-2019",
+      "title": {"pt": "Outros selantes arquitetónicos — edição 2017, fase 2019", "en": "All Other Architectural Sealants — 2017 edition, 2019 phase"},
+      "value": 50,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Table 1 do pacote oficial de aprovação de 06-10-2017, linha All Other Architectural Sealants, coluna efetiva em 01-01-2019: 50 g/L, em vez dos 250 g/L da coluna anterior. É um exemplo datado da edição 1168 citada pelo LEED v4.1; confirmar a fase aplicável à edição do crédito selecionada. Produto recomendado para aplicação após mistura/diluição prescrita, descontando água e compostos isentos, pelo método de teor aplicável da secção (e); low-solids usa g/L de material. Exclui categorias específicas com linhas próprias; não é um limite para todos os selantes.",
+        "en": "Table 1 in the official October 6, 2017 adoption package, All Other Architectural Sealants row, January 1, 2019 effective column: 50 g/L, replacing 250 g/L in the earlier column. A dated example from the Rule 1168 edition cited by LEED v4.1; confirm the phase applicable to the selected credit release. Product as recommended for application after prescribed mixing/thinning, excluding water and exempt compounds, using the applicable section (e) content method; low-solids uses g/L of material. Excludes specific categories with their own rows; not a limit for every sealant."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/Agendas/Governing-Board/2017/2017-oct6-032.pdf?sfvrsn=9"
+    },
+    {
+      "id": "r1168-2005-porous-sealant-primer",
+      "title": {"pt": "Primário de selante arquitetónico em substrato poroso — referência 2005", "en": "Architectural sealant primer on porous substrates — 2005 reference"},
+      "value": 775,
+      "unit": "g/L",
+      "scope": {
+        "pt": "Sealant Primers, Architectural, Porous, secção (c)(2), regra 1168 alterada em 07-01-2005, referência LEED v4 a 01-07-2005. Teor regulamentar da mistura pronta a aplicar, descontando água e compostos isentos, pelo método de teor aplicável da regra; para low-solids, g/L de material. É a linha do primário em substrato poroso, não a do selante nem de um primário de tinta regulado pela regra 1113; não demonstra baixas emissões CDPH.",
+        "en": "Sealant Primers, Architectural, Porous, section (c)(2), Rule 1168 amended January 7, 2005, LEED v4 reference as of July 1, 2005. Regulatory content of the ready-to-apply mixture, excluding water and exempt compounds, using the applicable rule content method; for low-solids, g/L of material. This is the porous-substrate primer row, not the sealant row or a paint primer regulated by Rule 1113; it does not demonstrate low CDPH emissions."
+      },
+      "sourceUrl": "https://www.aqmd.gov/docs/default-source/planning/1168/r1168_rulelanguage_2005.pdf?sfvrsn=dfc2d561_4"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

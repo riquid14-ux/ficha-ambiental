@@ -1,0 +1,285 @@
+{
+  "id": "concrete",
+  "title": {
+    "pt": "Betão e materiais cimentícios",
+    "en": "Concrete and cementitious materials"
+  },
+  "scope": {
+    "pt": "Betão pronto, elementos pré-fabricados de betão, cimento, ligantes e adições cimentícias, argamassas, grouts e betonilhas incorporados permanentemente no edifício. Documentar a unidade efetivamente adquirida: uma DAP do cimento não substitui a DAP do betão ou do elemento pré-fabricado fornecido. A inclusão de aplicações exteriores, fundações e bases de equipamentos depende do âmbito do crédito e do projeto LEED BD+C: Data Centers. Equipamento mecânico, elétrico, hidráulico ou especializado não entra automaticamente no inventário MR por estar instalado sobre uma base de betão.",
+    "en": "Ready-mixed concrete, precast concrete elements, cement, binders and supplementary cementitious materials, mortars, grouts and screeds permanently incorporated into the building. Document the actual purchased product: a cement EPD does not replace the EPD of the supplied concrete or precast element. Inclusion of exterior applications, foundations and equipment bases depends on the credit and LEED BD+C: Data Centers project scope. Mechanical, electrical, plumbing or specialty equipment does not automatically enter the MR inventory because it is installed on a concrete base."
+  },
+  "why": {
+    "pt": "O betão pode representar uma parcela importante do carbono incorporado da estrutura. A composição do ligante, os agregados, a central de produção e o desempenho especificado ajudam a explicar os impactos. Uma declaração ambiental de produto (DAP/EPD) fornece dados de avaliação do ciclo de vida (ACV), mas não é um selo de baixo carbono nem atribui pontos LEED ao produto. Este dossier reúne evidência do fornecedor para a equipa avaliar os créditos e, futuramente, modelar carbono; a elegibilidade e o cumprimento pertencem ao projeto completo.",
+    "en": "Concrete can account for a significant share of structural embodied carbon. Binder composition, aggregates, the production plant and specified performance help explain its impacts. An environmental product declaration (EPD) provides life-cycle assessment (LCA) data, but is neither a low-carbon label nor an award of LEED points to a product. This dossier collects supplier evidence for the team to assess credits and support future carbon modelling; eligibility and achievement are determined for the whole project."
+  },
+  "checks": [
+    {
+      "id": "project-version-and-supply-traceability",
+      "title": {
+        "pt": "Fixar versão LEED e identificar o fornecimento",
+        "en": "Confirm the LEED version and identify the supply"
+      },
+      "detail": {
+        "pt": "A equipa deve registar LEED BD+C: Data Centers v4 ou v4.1, data de registo, opção de cada crédito, adendas e eventuais substituições v4.1 autorizadas. Não combinar ponderações ou limiares de versões diferentes nem aplicar ao centro de dados exceções de Core & Shell ou Warehouses. Pedir ao fornecedor fabricante, central ou fábrica, código de mistura/produto, revisão, aplicação, classe de resistência e idade de ensaio, exposição, densidade e composição relevante. Ligar esses dados às guias de entrega, quantidades instaladas, datas e custo de material separado de mão de obra. Se faltar correspondência com o produto entregue ou a opção do crédito não estiver definida, manter a contribuição pendente; um certificado comercial 'LEED' não resolve a lacuna.",
+        "en": "The team must record LEED BD+C: Data Centers v4 or v4.1, registration date, each credit option, addenda and any permitted v4.1 substitutions. Do not combine weightings or thresholds from different versions or apply Core & Shell or Warehouses exceptions to a data center. Request the manufacturer, plant or factory, mix/product code and revision, application, strength class and testing age, exposure, density and relevant composition. Link these to delivery records, installed quantities, dates and material cost excluding labour. If the supplied product cannot be matched or the credit option is undefined, keep the contribution pending; a commercial 'LEED' certificate does not close the gap."
+      },
+      "documents": [
+        "Identificação da versão, opção e adendas LEED pela equipa / Team record of LEED version, option and addenda",
+        "Ficha técnica e composição da mistura ou produto / Technical data sheet and mix or product composition",
+        "Identificação da central/fábrica e códigos fornecidos / Plant/factory identification and supplied codes",
+        "Guias de entrega, mapa de quantidades e faturas / Delivery tickets, quantity schedule and invoices"
+      ]
+    },
+    {
+      "id": "epd-standard-verification-and-validity",
+      "title": {
+        "pt": "Obter DAP completa, verificação e validade",
+        "en": "Obtain the complete EPD, verification and validity"
+      },
+      "detail": {
+        "pt": "Pedir a DAP publicada e o registo no operador do programa, não apenas uma capa ou valor de CO2. Identificar declaração de Tipo III segundo ISO 14025, conformidade com EN 15804 ou ISO 21930, PCR e versões utilizadas, titular, número de registo e verificador independente. Confirmar a declaração de verificação por terceira parte e o âmbito dessa verificação. Para a via EPD LEED, confirmar pelo menos o âmbito do berço à porta; um documento apenas de fabrico, gate-to-gate, não basta. Registar emissão, revisão, fim de validade e estatuto atual no operador, verificando a validade pertinente à compra e documentação do projeto. A duração típica não substitui a data inscrita na DAP. LEED distingue formatos de ACV criticamente revista e EPD e altera a sua valorização entre v4 e v4.1; um relatório interno não deve ser apresentado como EPD externamente verificada. Sem PCR, verificação ou datas claras, solicitar esclarecimento e não declarar conformidade.",
+        "en": "Request the published EPD and programme-operator registration, not only a cover page or CO2 figure. Identify the Type III declaration under ISO 14025, compliance with EN 15804 or ISO 21930, the PCR and versions used, declaration holder, registration number and independent verifier. Confirm the third-party verification statement and its scope. For the LEED EPD route, confirm at least cradle-to-gate coverage; a manufacturing-only, gate-to-gate document is insufficient. Record issue, revision, expiry and current operator status, checking validity relevant to purchasing and project documentation. A typical validity period does not replace the dates on the EPD. LEED distinguishes critically reviewed LCA and EPD reporting formats and changes their valuation between v4 and v4.1; an internal report must not be described as an externally verified EPD. If the PCR, verification or dates are unclear, request clarification and do not mark compliance."
+      },
+      "documents": [
+        "DAP/EPD integral e URL pública do operador / Complete EPD and public programme-operator URL",
+        "Declaração de verificação independente / Independent verification statement",
+        "Identificação da PCR, normas e respetivas versões / PCR, standards and version identification",
+        "Registo de emissão, revisão, validade e estatuto / Issue, revision, validity and status record"
+      ]
+    },
+    {
+      "id": "epd-product-and-plant-coverage",
+      "title": {
+        "pt": "Confirmar que a DAP representa a mistura e central",
+        "en": "Confirm that the EPD represents the mix and plant"
+      },
+      "detail": {
+        "pt": "Pedir uma correspondência explícita entre o código fornecido e a mistura, tabela ou família da DAP, incluindo a central/fábrica e região abrangidas. Uma DAP específica do fabricante pode representar médias de várias misturas ou centrais; não assumir que é específica da central ou da receita fornecida. Para DAP setorial/genérica, pedir prova de que o fabricante é participante reconhecido pelo operador e de que o produto está no âmbito declarado. Uma média de outro país ou setor não é automaticamente representativa nem elegível. Contar produtos pela definição LEED e pela unidade adquirida, não pelo número de camiões, lotes ou localizações. Formulações realmente distintas exigem identificação e evidência adequada; no guia v4.1, uma DAP de várias formulações com apenas resultados agregados não permite multiplicar automaticamente a contagem. Sem esta ligação, registar a DAP apenas como referência, não como prova do produto instalado.",
+        "en": "Request an explicit mapping from the supplied code to the EPD mix, results table or family, including the covered plant/factory and region. A manufacturer-specific EPD may average several mixes or plants; do not assume it is specific to the supplying plant or recipe. For an industry-wide/generic EPD, request evidence that the programme operator recognises the manufacturer as a participant and that the product falls within the declared scope. An average from another country or sector is not automatically representative or eligible. Count products using the LEED definition and purchased unit, not the number of trucks, batches or installation locations. Genuinely distinct formulations require identification and appropriate evidence; under the v4.1 guide, an EPD covering several formulations with only aggregated results does not automatically multiply the product count. Without this mapping, record the EPD as reference information rather than proof of the installed product."
+      },
+      "documents": [
+        "Carta de correspondência entre produto/mistura e DAP / Product/mix-to-EPD mapping letter",
+        "Tabela de resultados aplicável e âmbito de centrais / Applicable results table and covered plants",
+        "Lista do operador com participantes da DAP setorial, se aplicável / Operator participant list for an industry-wide EPD, where applicable",
+        "Registo de substituições aprovadas e revisões / Approved substitution and revision record"
+      ]
+    },
+    {
+      "id": "carbon-data-and-comparability",
+      "title": {
+        "pt": "Recolher unidade declarada, módulos e GWP",
+        "en": "Capture declared unit, modules and GWP"
+      },
+      "detail": {
+        "pt": "Extrair a unidade declarada ou funcional exatamente como publicada: por exemplo, m³ de betão fresco ou tonelada de cimento. Pedir massa/densidade e fatores de conversão para ligar a DAP às quantidades reais. Registar potencial de aquecimento global (GWP) em kg CO2e por unidade e por módulo disponível: A1 matérias-primas, A2 transporte para produção e A3 fabrico; distinguir o total A1–A3 das parcelas para não o somar duas vezes. Capturar A4 transporte à obra, A5 instalação, B uso, C fim de vida e D benefícios/cargas além da fronteira apenas quando declarados ou modelados separadamente. Módulo não declarado é dado em falta, não zero; não deduzir D do total sem regra explícita do modelo. Registar método de avaliação, versões EN 15804/PCR, GWP total e componentes fóssil, biogénico e uso do solo quando publicados. Comparações exigem função, resistência, idade, durabilidade, unidade, fronteiras e metodologia compatíveis. Dados do cimento não equivalem ao impacto do betão e a armadura deve ser contabilizada separadamente quando não incluída na DAP. Uma estimativa quantidade × GWP A1–A3 é apenas carbono dessa etapa; não demonstra a ACV completa da estrutura e envolvente requerida pela via de ACV do edifício.",
+        "en": "Extract the declared or functional unit exactly as published, for example m³ of fresh concrete or a tonne of cement. Request mass/density and conversion factors to connect the EPD to actual quantities. Record global warming potential (GWP) in kg CO2e per unit and available module: A1 raw materials, A2 transport to production and A3 manufacturing; distinguish an A1–A3 total from its components to avoid double counting. Capture A4 transport to site, A5 installation, B use, C end of life and D benefits/loads beyond the boundary only when declared or modelled separately. An undeclared module is missing data, not zero; do not subtract D from the total without an explicit modelling rule. Record the assessment method, EN 15804/PCR versions, total GWP and fossil, biogenic and land-use components where published. Comparisons require compatible function, strength, testing age, durability, units, boundaries and methodology. Cement data do not equal concrete impacts, and reinforcement must be accounted for separately when it is not included in the EPD. Quantity × A1–A3 GWP estimates only that stage's carbon; it does not demonstrate the complete structure-and-enclosure assessment required by the whole-building LCA route."
+      },
+      "documents": [
+        "Tabelas de impactos e fronteiras da DAP / EPD impact and system-boundary tables",
+        "Unidade declarada, densidade/massa e conversões / Declared unit, density/mass and conversions",
+        "Quantidades reais por mistura e elemento / Actual quantities by mix and building element",
+        "Dados de transporte, desperdício e cenários adicionais quando disponíveis / Transport, waste and additional scenario data where available"
+      ]
+    },
+    {
+      "id": "verified-optimization-not-marketing",
+      "title": {
+        "pt": "Separar divulgação de melhoria ambiental comprovada",
+        "en": "Separate disclosure from verified environmental improvement"
+      },
+      "detail": {
+        "pt": "Uma DAP válida pode apoiar a divulgação, mas 'baixo carbono', menor teor de clínquer ou maior percentagem de adições não demonstram por si a opção de otimização. Em v4, a via de otimização é multiatributo e exige evidência de reduções face à referência aplicável; uma melhoria isolada de GWP não basta para essa via. O guia v4.1 introduz vias de plano de ação e de redução verificada de carbono incorporado, com requisitos próprios. Se o fornecedor alegar contribuição, pedir ACV/DAP de referência e atual, análise comparativa compatível, narrativa das alterações e verificação externa; para plano de ação, pedir documento público específico do produto, ações e calendário, com revisão exigida pela via escolhida. A equipa deve confirmar a versão vigente do crédito, referências permitidas, ponderações, limiares, fabricantes e regras de estrutura/envolvente. Sem comparação ou plano admissível, classificar como divulgação apenas, sem promessa de otimização ou de pontos.",
+        "en": "A valid EPD can support disclosure, but 'low carbon', reduced clinker content or more supplementary cementitious material does not by itself demonstrate the optimization option. In v4, the optimization route is multi-attribute and requires evidence of reductions against the applicable reference; an isolated GWP improvement is insufficient for that route. The v4.1 guide introduces action-plan and verified embodied-carbon reduction routes with their own requirements. If the supplier claims a contribution, request reference and current LCA/EPD documents, a compatible comparative analysis, a narrative of changes and external verification; for an action plan, request a public product-specific document, actions and schedule with the review required by the selected route. The team must confirm the applicable credit release, permitted references, weightings, thresholds, manufacturer requirements and structure/enclosure rules. Without an admissible comparison or plan, classify it as disclosure only, without promising optimization or points."
+      },
+      "documents": [
+        "DAP/ACV de referência e atual / Reference and current EPD/LCA",
+        "Análise comparativa e parecer de verificação / Comparative analysis and verification statement",
+        "Narrativa das alterações de formulação ou produção / Formulation or production change narrative",
+        "Plano de ação público e revisto, se esta via for escolhida / Public reviewed action plan, if that route is selected"
+      ]
+    },
+    {
+      "id": "recycled-content-and-raw-material-sourcing",
+      "title": {
+        "pt": "Comprovar conteúdo reciclado e origem das matérias-primas",
+        "en": "Substantiate recycled content and raw-material sourcing"
+      },
+      "detail": {
+        "pt": "Pedir declaração assinada para o produto/mistura fornecido, identificando materiais recuperados, origem e classificação pré-consumo ou pós-consumo, percentagens por massa e base de cálculo. Identificar separadamente cinzas volantes, escória, agregados reciclados e outros materiais; não tratar todas as adições como recicladas sem comprovação. Uma percentagem de substituição de cimento não é automaticamente a percentagem reciclada do produto completo. Pedir memória de cálculo e custo quando a equipa pretender uma contribuição ao crédito. DAP ou teor de materiais secundários não substituem necessariamente a documentação da alegação. Em v4 há vias distintas de divulgação de origem e práticas de extração; o guia v4.1 reorganiza o crédito para origem responsável e altera limiares e regras. Produção local por si só não torna o material responsável: qualquer valorização de localização exige os locais e condições previstos no crédito. Se faltar origem, classificação ou base de cálculo, manter a alegação não comprovada.",
+        "en": "Request a signed declaration for the supplied product/mix identifying recovered materials, their origin and pre-consumer or post-consumer classification, percentages by mass and calculation basis. Identify fly ash, slag, recycled aggregates and other materials separately; do not treat every supplementary material as recycled without evidence. A cement-replacement percentage is not automatically the recycled percentage of the entire product. Request the calculation and cost if the team intends to claim a credit contribution. An EPD or secondary-material quantity does not necessarily replace documentation of the claim. V4 has separate source-disclosure and extraction-practice routes; the v4.1 guide reorganises the credit around responsible sourcing and changes thresholds and rules. Local manufacturing alone does not make a material responsibly sourced: any location valuation requires the locations and conditions specified by the credit. If origin, classification or calculation basis is missing, retain the claim as unsubstantiated."
+      },
+      "documents": [
+        "Declaração assinada de conteúdo reciclado por mistura/produto / Signed recycled-content declaration by mix/product",
+        "Memória de cálculo com massas e classificação pré/pós-consumo / Calculation with masses and pre/post-consumer classification",
+        "Evidência de origem e fornecedores das matérias-primas / Raw-material origin and supplier evidence",
+        "Custo de material e locais de extração, fabrico e compra quando necessários / Material cost and extraction, manufacturing and purchasing locations where required"
+      ]
+    },
+    {
+      "id": "material-ingredient-disclosure",
+      "title": {
+        "pt": "Pedir divulgação de ingredientes, não apenas ficha de segurança",
+        "en": "Request ingredient disclosure, not only a safety data sheet"
+      },
+      "detail": {
+        "pt": "Recolher ficha de dados de segurança atual e ficha técnica para identificar cimento, adições, adjuvantes e componentes relevantes. Se for perseguido Material Ingredients, pedir documento de divulgação do produto final por metodologia admitida, como HPD completa ou inventário público do fabricante que cumpra as exigências da via selecionada, incluindo identificação química e tratamento de ingredientes confidenciais. A ficha de segurança serve a gestão de riscos, mas pode omitir componentes e não prova, isoladamente, um inventário completo LEED. DAP é informação de impactos ambientais e não substitui divulgação ou otimização química. Distinguir documentos do cimento e adjuvantes de um inventário do betão adquirido. Se não existir divulgação admissível, assinalar esta falta sem impedir o uso de uma DAP válida noutra via.",
+        "en": "Collect the current safety data sheet and technical data sheet to identify cement, supplementary materials, admixtures and relevant components. If Material Ingredients is pursued, request final-product disclosure using an accepted methodology, such as a complete HPD or public manufacturer inventory meeting the selected route, including chemical identification and handling of confidential ingredients. A safety data sheet supports risk management but may omit components and does not alone establish a complete LEED inventory. An EPD reports environmental impacts and does not replace chemical disclosure or optimization. Distinguish cement and admixture documents from an inventory of the purchased concrete. If accepted disclosure is unavailable, flag that gap without preventing the use of a valid EPD under another route."
+      },
+      "documents": [
+        "Ficha de dados de segurança e ficha técnica atuais / Current safety and technical data sheets",
+        "HPD completa ou inventário admissível do produto final / Complete HPD or accepted final-product inventory",
+        "Identificação química e documentação de ingredientes confidenciais exigida pela via / Chemical identification and confidential-ingredient documentation required by the route"
+      ]
+    },
+    {
+      "id": "interior-emissions-and-surface-treatments",
+      "title": {
+        "pt": "Verificar aplicação interior e tratamentos orgânicos",
+        "en": "Check interior use and organic treatments"
+      },
+      "detail": {
+        "pt": "Betão sem revestimentos, ligantes ou selantes orgânicos integrados pode ser considerado fonte inerentemente não emissora de compostos orgânicos voláteis (COV) segundo as condições LEED, sem ensaio de emissões. Pedir confirmação da composição e listar tratamentos superficiais efetivamente aplicados. Não estender automaticamente essa condição a grouts, argamassas ou betonilhas modificados com polímeros, nem a agentes de cura, resinas, selantes ou revestimentos do pavimento. Esses produtos precisam de avaliação própria de emissões e/ou teor de COV conforme a categoria, aplicação e versão do crédito. A equipa deve confirmar se o elemento está no âmbito de Low-Emitting Materials: betão estrutural não é automaticamente um produto de acabamento elegível e as categorias/exclusões diferem em v4.1. DAP não demonstra baixas emissões interiores. Se faltarem composição ou provas dos tratamentos, manter a avaliação de emissões pendente.",
+        "en": "Concrete without integral organic-based coatings, binders or sealants may be treated as an inherently nonemitting source of volatile organic compounds (VOCs) under the LEED conditions, without emissions testing. Request confirmation of composition and list the surface treatments actually applied. Do not automatically extend that status to polymer-modified grouts, mortars or screeds, or to curing agents, resins, sealants or floor coatings. These products require their own emissions and/or VOC-content assessment according to category, application and credit version. The team must confirm whether the element is within Low-Emitting Materials scope: structural concrete is not automatically an eligible finish product, and categories/exclusions differ in v4.1. An EPD does not establish low indoor emissions. If composition or treatment evidence is missing, keep the emissions assessment pending."
+      },
+      "documents": [
+        "Declaração de composição e ausência de tratamentos orgânicos integrados, se aplicável / Composition and absence-of-integral-organic-treatment statement, where applicable",
+        "Lista de agentes de cura, selantes e revestimentos aplicados / List of applied curing agents, sealants and coatings",
+        "Relatórios/certificados de emissões e declarações de teor de COV exigidos / Required emissions reports/certificates and VOC-content declarations",
+        "Mapa de aplicações interiores e categorias LEED / Interior application and LEED category schedule"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "MR — Building Product Disclosure and Optimization: Environmental Product Declarations — divulgação / disclosure; otimização apenas com evidência adicional / optimization only with additional evidence",
+    "MR — Building Life-Cycle Impact Reduction — dados para ACV da estrutura e envolvente, não crédito automático do produto / data for structure-and-enclosure LCA, not an automatic product credit",
+    "MR — Building Product Disclosure and Optimization: Sourcing of Raw Materials — conteúdo reciclado/origem responsável com prova própria / recycled content/responsible sourcing with separate evidence",
+    "MR — Building Product Disclosure and Optimization: Material Ingredients — apenas com divulgação/otimização admissível / only with accepted disclosure/optimization",
+    "EQ — Low-Emitting Materials — apenas aplicações/categorias interiores abrangidas e tratamentos verificados / only in-scope interior applications/categories with verified treatments"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Uma DAP genérica não dá créditos automaticamente: participação do fabricante, representatividade do produto e critérios da versão têm de ser comprovados, e o projeto ainda deve cumprir o conjunto de requisitos.",
+      "en": "A generic EPD does not automatically earn credits: manufacturer participation, product representativeness and version-specific criteria must be substantiated, and the project must still meet the full requirements."
+    },
+    {
+      "pt": "DAP específica do fabricante não significa necessariamente específica da central ou mistura; usar uma média sem identificar o âmbito pode distorcer a modelação de carbono.",
+      "en": "Manufacturer-specific does not necessarily mean plant- or mix-specific; using an average without identifying its scope can distort carbon modelling."
+    },
+    {
+      "pt": "Não contar cimento, adições e betão como produtos independentes quando são apenas componentes da mesma unidade adquirida, nem somar parcelas de GWP ao total A1–A3 já acumulado.",
+      "en": "Do not count cement, supplementary materials and concrete as independent products when they are merely components of the same purchased unit, or add GWP components to an already accumulated A1–A3 total."
+    },
+    {
+      "pt": "Não confundir substituição de clínquer, conteúdo reciclado, divulgação de ingredientes, baixas emissões e redução verificada de impactos: cada alegação pede evidência própria.",
+      "en": "Do not confuse clinker replacement, recycled content, ingredient disclosure, low emissions and verified impact reduction: each claim needs its own evidence."
+    },
+    {
+      "pt": "Não comparar kg CO2e por tonelada de cimento com kg CO2e por m³ de betão, nem misturas com funções ou resistência/durabilidade incompatíveis; módulos ausentes não são zero.",
+      "en": "Do not compare kg CO2e per tonne of cement with kg CO2e per m³ of concrete, or mixes with incompatible functions or strength/durability; missing modules are not zero."
+    },
+    {
+      "pt": "O guia v4.1 consultado é uma edição beta histórica, não um substituto das adendas aplicáveis ao projeto. Confirmar requisitos, ponderações, limiares e regras de estrutura/envolvente antes de calcular contribuição; não importar critérios LEED v5.",
+      "en": "The consulted v4.1 guide is a historical beta edition, not a substitute for project-applicable addenda. Confirm requirements, weightings, thresholds and structure/enclosure rules before calculating contributions; do not import LEED v5 criteria."
+    },
+    {
+      "pt": "Uma DAP expirada ou relativa a outra receita não deve ser marcada como atual sem confirmação do operador e da aplicação das regras do projeto. Substituições em obra exigem nova correspondência documental.",
+      "en": "An expired EPD or one covering another recipe must not be marked current without operator confirmation and assessment under project rules. Site substitutions require a new documentary match."
+    }
+  ],
+  "carbonFields": [
+    "supplier_name",
+    "manufacturer_name",
+    "product_type",
+    "product_name",
+    "mix_or_product_code",
+    "mix_revision",
+    "plant_name_and_location",
+    "building_element_and_application",
+    "strength_class_and_test_age",
+    "exposure_and_durability_requirements",
+    "binder_types_and_content_kg_per_m3",
+    "supplementary_cementitious_material_types_and_content",
+    "epd_id",
+    "epd_public_url",
+    "epd_program_operator",
+    "epd_holder",
+    "epd_type_and_product_plant_specificity",
+    "epd_verifier_and_verification_scope",
+    "epd_issue_revision_and_expiry_dates",
+    "epd_current_status_and_purchase_date",
+    "epd_reference_data_period_and_geographical_scope",
+    "pcr_name_and_version",
+    "iso_14025_and_en_15804_or_iso_21930_version",
+    "lcia_method_and_version",
+    "declared_or_functional_unit",
+    "density_kg_per_m3_or_mass_per_declared_unit",
+    "quantity_unit_and_conversion_factor",
+    "installed_quantity_by_mix",
+    "ordered_quantity_and_waste_allowance",
+    "gwp_unit_kg_co2e_per_declared_unit",
+    "gwp_a1_a2_a3_separate_or_aggregated",
+    "gwp_a1_a3_total",
+    "gwp_total_fossil_biogenic_and_land_use_components_if_declared",
+    "gwp_a4_if_declared_or_separately_modelled",
+    "gwp_a5_if_declared_or_separately_modelled",
+    "gwp_b_modules_if_declared_or_separately_modelled",
+    "gwp_c1_c4_if_declared_or_separately_modelled",
+    "gwp_d_reported_separately",
+    "module_coverage_and_not_declared_flags",
+    "site_transport_distance_mode_and_source",
+    "installation_waste_and_scenario_source",
+    "reference_service_life_if_available",
+    "reinforcement_included_or_separate",
+    "carbonation_assumptions_if_reported",
+    "baseline_dataset_and_comparability_notes",
+    "source_document_page_and_results_table",
+    "data_gaps_and_assumptions"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — LEED v4 BD+C: Building product disclosure and optimization — environmental product declarations",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-43"
+    },
+    {
+      "title": "USGBC — LEED v4 EPD guide: qualifying products, unit of purchase and EPD documentation",
+      "url": "https://www.usgbc.org/node/2755924"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C beta guide, historical edition: Data Centers, EPD, sourcing, ingredients, whole-building LCA and low-emitting materials",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC Help Center — LEED requirements and other guidance: registration, addenda and v4.1 credit substitutions",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C: Sourcing of raw materials",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-52"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C: Material ingredients",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthca-24"
+    },
+    {
+      "title": "USGBC — LEED v4 BD+C: Low-emitting materials, including concrete and organic-treatment conditions",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction"
+    },
+    {
+      "title": "International EPD System — What is an EPD: Type III, ISO 14025, independent verification and product/sector coverage",
+      "url": "https://www.environdec.com/getting-started/what-is-epd"
+    },
+    {
+      "title": "BRE — Environmental Product Declaration — EN 15804: standards, verification, validity and product grouping",
+      "url": "https://bregroup.com/services/standards/environmental/en-15804-environmental-product-declaration-epd"
+    },
+    {
+      "title": "NRMCA — Environmental Product Declarations: concrete programme, participating producers and product-specific EPD resources",
+      "url": "https://www.nrmca.org/association-resources/sustainability/environmental-product-declarations/"
+    },
+    {
+      "title": "NRMCA — Industry-average ready-mixed concrete EPD Version 4, October 2026: example declared unit, A1–A3 boundaries and GWP tables; not automatic evidence for the supplied product",
+      "url": "https://www.nrmca.org/wp-content/uploads/NRMCA_EPD_V4_20261010.pdf"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

@@ -1,0 +1,339 @@
+{
+  "id": "site-landscape",
+  "title": {
+    "pt": "Paisagismo, pavimentos e obra — habitats, espaço aberto, ilha de calor, águas pluviais, erosão, rega e resíduos",
+    "en": "Landscape, paving and construction — habitat, open space, heat island, rainwater, erosion, irrigation and waste"
+  },
+  "scope": {
+    "pt": "Orientação prática para LEED BD+C: Data Centers v4 e v4.1, relativa à implantação, aos espaços exteriores e à obra, incluindo interfaces SS, WE e MR. A base v4 consultada é o sistema atualizado em 25-07-2019; a base v4.1 é o guia de fevereiro de 2021, lido com a biblioteca oficial e as adendas expressamente indicadas nos controlos, incluindo alterações de 21-04-2023 e 03-11-2025. Não é um inventário instalado, uma avaliação de um projeto concreto nem uma atribuição de pontos. Aplicar a adaptação, a opção e a edição de adendas vinculativas do registo; uma ficha de produto constitui apenas evidência parcial. Não transportar automaticamente requisitos de Core and Shell, O+M, SITES ou LEED v5 para Data Centers v4/v4.1.",
+    "en": "Practical guidance for LEED BD+C: Data Centers v4 and v4.1, covering site development, outdoor areas and construction, including SS, WE and MR interfaces. The reviewed v4 baseline is the rating system updated July 25, 2019; the v4.1 baseline is the February 2021 guide, read with the official credit library and the addenda expressly identified in the checks, including changes dated April 21, 2023 and November 3, 2025. This is not an installed inventory, an assessment of a specific project or an award of points. Apply the registered adaptation, option and binding addenda edition; a product document provides only partial evidence. Do not automatically transfer Core and Shell, O+M, SITES or LEED v5 requirements to Data Centers v4/v4.1."
+  },
+  "why": {
+    "pt": "A mesma solução exterior pode proteger biodiversidade, diminuir necessidades de rega, reduzir aquecimento superficial e reter escoamento, mas cada crédito tem limites, denominadores e provas próprios. Num centro de dados, a coordenação com acessos de emergência, segurança, equipamentos exteriores e fases de expansão evita contabilizar espaços inacessíveis ou medidas que a obra destrói. Planear a proteção do solo e a prevenção de resíduos antes de começar é mais fiável do que tentar reconstruir a evidência no fim.",
+    "en": "The same outdoor solution can protect biodiversity, reduce irrigation demand, limit surface heating and retain runoff, but each credit has its own boundaries, denominators and evidence. At a data center, coordination with emergency access, security, outdoor equipment and expansion phases avoids counting inaccessible areas or measures later destroyed during construction. Planning soil protection and waste prevention before work starts is more reliable than reconstructing evidence at completion."
+  },
+  "checks": [
+    {
+      "id": "version-boundary",
+      "title": {
+        "pt": "Fixar o registo, a opção e os limites de cálculo",
+        "en": "Lock the registration, option and calculation boundaries"
+      },
+      "detail": {
+        "pt": "Registar a versão LEED, adaptação Data Centers, data de registo, limite do projeto e edição de cada crédito utilizado. As adendas anteriores ao registo são vinculativas; as posteriores podem ser adotadas segundo as regras USGBC. Uma substituição v4.1 num projeto v4 deve usar o crédito completo, sem escolher apenas os limiares mais favoráveis. Para registos anteriores a 21-04-2023, a orientação USGBC permite selecionar uma edição v4.1 de substituição e identificá-la na documentação; a partir dessa data, usar os requisitos em vigor no registo ou adendas posteriores escolhidas. Não dispensar um pré-requisito v4 só porque o crédito substituto reorganiza o seu conteúdo. Coordenar áreas exteriores partilhadas e fases com as regras oficiais de campus/group quando aplicáveis, sem atribuir a mesma área a edifícios diferentes sem fundamento. Legislação atual continua a ter de ser cumprida, mas não altera automaticamente a edição de uma norma historicamente incorporada no LEED.",
+        "en": "Record the LEED version, Data Centers adaptation, registration date, project boundary and edition of each attempted credit. Addenda issued before registration are binding; later addenda may be adopted under USGBC rules. A v4.1 substitution in a v4 project must use the complete credit rather than selecting only favorable thresholds. For registrations before April 21, 2023, USGBC guidance allows selection of a v4.1 substitution edition, identified in the documentation; registrations from that date use the requirements in force at registration or selected later addenda. Do not waive a v4 prerequisite merely because the substituted credit reorganizes its content. Coordinate shared outdoor areas and phases with official campus/group rules where applicable, without allocating the same area to different buildings without a valid basis. Current law must still be met, but does not automatically change the edition of a standard historically incorporated into LEED."
+      },
+      "documents": [
+        "Registo LEED, adaptação e data / LEED registration, adaptation and date",
+        "Matriz de créditos, opções, substituições e adendas datadas / Matrix of credits, options, substitutions and dated addenda",
+        "Planta do limite LEED e estratégia de fases/áreas partilhadas / LEED boundary plan and phasing/shared-area strategy"
+      ]
+    },
+    {
+      "id": "site-assessment",
+      "title": {
+        "pt": "Usar o levantamento do sítio para orientar o projeto",
+        "en": "Use the site assessment to inform design"
+      },
+      "detail": {
+        "pt": "Antes de fechar a implantação, relacionar topografia e estabilidade de taludes, hidrologia e risco de inundação, clima, vegetação, solos, usos humanos e efeitos na saúde com decisões de paisagismo, acessos e drenagem. Documentar áreas naturais não perturbadas, áreas anteriormente perturbadas, árvores relevantes e espécies invasoras. O crédito Site Assessment v4 inclui capacidade inicial de armazenamento segundo TR-55 ou equivalente local; v4.1 retirou essa referência obrigatória específica. Não confundir este crédito com Environmental Site Assessment, pré-requisito destinado às adaptações Schools e Healthcare, não automaticamente a Data Centers. Uma investigação de contaminação pode continuar a ser necessária por legislação e para justificar a segurança de infiltração. Para Portugal, justificar a cartografia, os dados climáticos e os equivalentes locais, em vez de aplicar categorias territoriais norte-americanas sem correspondência.",
+        "en": "Before finalizing site layout, connect topography and slope stability, hydrology and flood risk, climate, vegetation, soils, human use and health effects to landscape, access and drainage decisions. Document undisturbed greenfield areas, previously disturbed areas, significant trees and invasive species. The v4 Site Assessment credit includes initial water storage capacity using TR-55 or a local equivalent; v4.1 removed that specific mandatory reference. Do not confuse this credit with Environmental Site Assessment, a prerequisite for Schools and Healthcare rather than automatically for Data Centers. Contamination investigation may still be required by law and to establish safe infiltration. For Portugal, substantiate mapping, climate data and local equivalents rather than applying US territorial classifications without a valid correspondence."
+      },
+      "documents": [
+        "Levantamento topográfico, hidrológico, ecológico e de solos / Topographic, hydrological, ecological and soil assessment",
+        "Memória das decisões de projeto e dos temas não aplicáveis / Design-decision narrative and explanations of inapplicable topics",
+        "Dados climáticos, risco de inundação e avaliação de contaminação quando necessária / Climate data, flood risk and contamination assessment where needed"
+      ]
+    },
+    {
+      "id": "erosion-control",
+      "title": {
+        "pt": "Implementar e manter o controlo de erosão, sedimentos e poeiras",
+        "en": "Implement and maintain erosion, sediment and dust controls"
+      },
+      "detail": {
+        "pt": "O pré-requisito SS Construction Activity Pollution Prevention exige um plano efetivamente implementado para todas as atividades de obra, independentemente da dimensão. Na base v4 de 2019, comparar os requisitos de erosão e sedimentação do EPA CGP 2012 com o equivalente local e seguir o mais exigente; o texto v4.1 consultado refere CGP 2017. Não substituir estas edições pelo CGP atualmente em vigor só por ser mais recente, nem usar limiares legais de dimensão para dispensar o pré-requisito LEED. Preparar proteção de linhas de água e sumidouros, acessos estabilizados, armazenamento protegido de terras, estabilização de solo exposto e medidas contra poeiras, conforme as condições locais. Definir responsabilidades, inspeções, manutenção e correção de falhas segundo a edição aplicável. Proteger zonas de futura infiltração de compactação e assoreamento. Fichas de geotêxteis ou barreiras não demonstram, por si, que o plano foi executado e mantido.",
+        "en": "The SS Construction Activity Pollution Prevention prerequisite requires an implemented plan for all construction activities, regardless of project size. Under the reviewed 2019 v4 baseline, compare the erosion and sedimentation requirements of EPA CGP 2012 with the local equivalent and follow the more stringent; the reviewed v4.1 text references CGP 2017. Do not replace these editions with the currently effective CGP solely because it is newer, or use statutory size thresholds to waive the LEED prerequisite. Plan watercourse and inlet protection, stabilized entrances, protected soil stockpiles, stabilization of exposed soils and dust measures appropriate to local conditions. Define responsibilities, inspections, maintenance and corrective action under the applicable edition. Protect future infiltration areas against compaction and sediment accumulation. Geotextile or barrier datasheets alone do not show that the plan was implemented and maintained."
+      },
+      "documents": [
+        "Plano de controlo de erosão e sedimentação, com comparação CGP/equivalente local / Erosion and sediment control plan with CGP/local-equivalent comparison",
+        "Plantas por fase, responsabilidades e registos de inspeção e correção / Phased drawings, responsibilities and inspection/corrective-action records",
+        "Fotografias datadas de implementação, manutenção e estabilização final / Dated photographs of implementation, maintenance and final stabilization"
+      ]
+    },
+    {
+      "id": "habitat-soils",
+      "title": {
+        "pt": "Conservar habitats e restaurar solos com o denominador correto",
+        "en": "Protect habitat and restore soils using the correct denominator"
+      },
+      "detail": {
+        "pt": "Nas bases v4/v4.1 consultadas, conservar 40% da área greenfield existente, se houver. Na opção de restauro local v4 de 2019, restaurar 30% da área anteriormente perturbada, incluindo a implantação; a inclusão de cobertura vegetada depende de FAR mínimo de 1,5 e das condições de habitat. A alternativa v4 de apoio financeiro tem critérios próprios e não substitui a conservação inicial. Para v4.1 com a adenda 100002582 de 21-04-2023, os patamares de restauro são 15% ou 25% da área anteriormente perturbada, não do terreno total; o guia de fevereiro de 2021 ainda apresenta esse denominador antigo na tabela. O conjunto v4.1 pós-novembro de 2020 não oferece a opção de apoio financeiro e dispensa FAR mínimo para cobertura vegetada elegível. Prevê pelo menos seis espécies autóctones ou adaptadas à ecorregião/equivalente local, duas categorias entre árvores, arbustos e revestimento vegetal do solo, e jardim de polinizadores com pelo menos 3 m² de plantas autóctones de floração. Restaurar solos das áreas de habitat e verificar a origem dos solos importados e a exclusão de turfa de esfagno. A adenda 100002654 de 03-11-2025 elimina a exigência de ensaios de solos v4.1; a edição com 100002583 de 2023 ainda exigia ensaios de solos importados. A dispensa de ensaio não dispensa o restauro nem as restrições de origem.",
+        "en": "The reviewed v4/v4.1 baselines preserve 40% of existing greenfield area, where present. Under the 2019 v4 on-site restoration option, restore 30% of previously disturbed area, including the building footprint; counting vegetated roofs requires a minimum FAR of 1.5 and habitat conditions. The v4 financial-support alternative has separate criteria and does not replace initial conservation. For v4.1 incorporating April 21, 2023 addendum 100002582, restoration thresholds are 15% or 25% of previously disturbed area, not total site area; the February 2021 guide table still shows the older denominator. The post-November 2020 v4.1 package does not offer financial support and removes the minimum FAR for eligible vegetated roofs. It requires at least six species native or adapted to the ecoregion/local equivalent, two categories among trees, shrubs and ground cover, and a pollinator garden with at least 3 m² of native flowering plants. Restore soils in habitat areas and check imported soil origins and the exclusion of sphagnum peat moss. November 3, 2025 addendum 100002654 removes the v4.1 soil-testing requirement; the edition incorporating 2023 addendum 100002583 still required imported-soil tests. Removing tests does not waive restoration or sourcing restrictions."
+      },
+      "documents": [
+        "Planta de greenfield protegido, área perturbada e habitat restaurado / Plan of protected greenfield, disturbed area and restored habitat",
+        "Lista de espécies, categorias, adequação local e jardim de polinizadores / Species list, categories, local suitability and pollinator garden",
+        "Memória de restauro do solo e comprovativos de origem; ensaios quando a edição os exigir / Soil-restoration narrative and sourcing evidence; tests where required by the selected edition",
+        "Cálculos de área e documentação de cobertura vegetada/FAR quando aplicável / Area calculations and vegetated-roof/FAR documentation where applicable"
+      ]
+    },
+    {
+      "id": "usable-open-space",
+      "title": {
+        "pt": "Demonstrar espaço aberto acessível, não apenas área sem edifício",
+        "en": "Demonstrate accessible open space, not merely unbuilt area"
+      },
+      "detail": {
+        "pt": "Open Space exige espaço exterior elegível equivalente a pelo menos 30% da área total do sítio, incluindo a implantação do edifício. Verificar a função social, recreativa, de jardim ou de habitat com interação humana e o acesso físico dos utilizadores. Uma faixa vedada de segurança, uma zona exclusivamente técnica ou uma cobertura sem acesso não se torna elegível por estar ajardinada. No texto v4 de 2019, pelo menos 25% do espaço aberto contabilizado deve ter vegetação elegível ou copa vegetal; relva não conta como vegetação para essa parcela, e áreas de cobertura dependem de FAR mínimo de 1,5. A edição v4.1 de fevereiro de 2021 usa o espaço aberto calculado como denominador; a adenda 100002584 de 21-04-2023 altera-o para o espaço aberto requerido. O texto v4.1 atual admite duas ou mais tipologias de vegetação ou copa vegetal e coberturas elegíveis fisicamente acessíveis sem aquele FAR mínimo. Fixar a edição antes de calcular e verificar as condições específicas de lagos ou zonas húmidas, se contabilizados.",
+        "en": "Open Space requires eligible outdoor space equal to at least 30% of total site area, including the building footprint. Verify social, recreational, garden or habitat-with-human-interaction functions and physical access for users. A fenced security strip, exclusively technical area or inaccessible roof does not become eligible merely because it is landscaped. In the 2019 v4 text, at least 25% of counted open space must have qualifying vegetation or overhead vegetated canopy; turf does not qualify as vegetation for that portion, and rooftop areas require a minimum FAR of 1.5. The February 2021 v4.1 edition uses calculated open space as the denominator; April 21, 2023 addendum 100002584 changes it to required open space. Current v4.1 wording permits two or more vegetation types or overhead vegetated canopy and physically accessible qualifying roofs without that minimum FAR. Establish the edition before calculating and check specific pond or wetland conditions if counting them."
+      },
+      "documents": [
+        "Planta de espaço aberto com funções, acessos e áreas excluídas / Open-space plan with functions, access and excluded areas",
+        "Cálculo de área total, espaço aberto e vegetação com denominador da edição escolhida / Total-site, open-space and vegetation calculations using the selected edition's denominator",
+        "Detalhes de percursos, mobiliário e acesso à cobertura; acordos de uso quando necessários / Paths, furniture and roof-access details; use agreements where needed"
+      ]
+    },
+    {
+      "id": "rainwater-retention",
+      "title": {
+        "pt": "Dimensionar retenção pluvial e provar o funcionamento do pavimento",
+        "en": "Size rainwater retention and substantiate pavement performance"
+      },
+      "detail": {
+        "pt": "Escolher a opção por percentil ou por condições naturais de cobertura do solo, com análise do sítio completo e não apenas do pavimento adquirido. A base v4 de 2019 usa os percentis 95 e 98 na via geral e uma via específica de percentil 85 para projetos urbanos zero lot line com FAR mínimo de 1,5. O texto v4.1 consultado usa 80, 85 e 90 na via geral e 70, 75 e 80 na via zero lot line, que exige comprovação dessa condição. Em v4.1, reter significa infiltrar, evapotranspirar ou recolher e reutilizar no sítio; uma bacia que só atrasa a descarga não demonstra essa retenção. A opção de cobertura natural compara com condições anteriores a qualquer perturbação, não apenas com a situação imediatamente anterior à obra. Usar séries diárias locais e a metodologia EPA 841-B-09-001 de dezembro de 2009; a orientação v4.1 exclui eventos de 0,1 polegada ou menos. Para pavimentos permeáveis, verificar sub-base, porosidade útil, infiltração do solo, drenagem de fundo, esvaziamento, colmatação e manutenção. Coordenar escoamentos de áreas de combustíveis, geradores ou cargas com qualidade da água e contaminação; não prescrever infiltração indiscriminada. A capacidade nominal de uma peça ou cisterna não prova o volume efetivamente retido pelo projeto.",
+        "en": "Select the rainfall-percentile or natural-land-cover option, analyzing the complete site rather than only purchased paving. The 2019 v4 baseline uses the 95th and 98th percentiles for the general path and a specific 85th-percentile path for urban zero-lot-line projects with a minimum FAR of 1.5. The reviewed v4.1 text uses the 80th, 85th and 90th percentiles generally and the 70th, 75th and 80th for qualifying zero-lot-line projects, which must substantiate that status. In v4.1, retention means on-site infiltration, evapotranspiration or capture and reuse; a basin that only delays discharge does not demonstrate retention. The natural-land-cover option compares against conditions before any disturbance, not just immediately before construction. Use local daily records and the December 2009 EPA 841-B-09-001 methodology; v4.1 guidance excludes events of 0.1 inch or less. For permeable paving, verify subbase, effective void storage, soil infiltration, underdrains, drawdown, clogging and maintenance. Coordinate runoff from fuel, generator or loading areas with water quality and contamination safeguards; do not prescribe indiscriminate infiltration. A paver or tank's nominal capacity does not prove the project's actual retained volume."
+      },
+      "documents": [
+        "Série de precipitação, estação, período, tratamento de dados e cálculo do percentil / Rainfall series, station, period, data treatment and percentile calculation",
+        "Modelo hidrológico, áreas contributivas e balanço de retenção/reutilização / Hydrological model, contributing areas and retention/reuse balance",
+        "Ensaios de infiltração, cortes de pavimento, volumes úteis e dados de drenagem / Infiltration tests, pavement sections, effective storage volumes and drainage data",
+        "Plano de manutenção e avaliação de poluentes/segurança da infiltração / Maintenance plan and pollutant/infiltration-safety assessment"
+      ]
+    },
+    {
+      "id": "heat-island-evidence",
+      "title": {
+        "pt": "Separar SR, SRI, sombra e cálculo global de ilha de calor",
+        "en": "Separate SR, SRI, shade and whole-project heat-island calculations"
+      },
+      "detail": {
+        "pt": "Escolher a opção combinada de pavimentos/coberturas ou a opção de estacionamento coberto; não somar opções alternativas. Na via combinada v4/v4.1 consultada, os pavimentos refletores usam SR inicial de pelo menos 0,33, não SRI 33. Um sistema open-grid pode qualificar com pelo menos 50% de área não ligada; a designação comercial permeável não prova esse critério. Árvores podem fornecer sombra sobre pavimentos no horizonte de dez anos, mas têm de estar instaladas no momento exigido pelo crédito. Nas coberturas de baixa inclinação, SRI envelhecido mínimo 64 ou, se indisponível, inicial 82; nas de maior inclinação, 32 ou inicial 39, respetivamente. O limite entre inclinações é 2:12. Calcular o conjunto das áreas segundo a equação ou média ponderada oficial e tratar corretamente as exclusões de equipamentos e outras sobreposições, importantes em centros de dados. A opção de estacionamento exige pelo menos 75% dos lugares cobertos por soluções elegíveis; v4.1 inclui lugares fora do limite usados pelo projeto e por ele detidos ou arrendados. Para coberturas, verificar SR/emissividade e SRI calculado segundo ASTM E1980, com vento médio; v4.1 referencia ANSI/CRRC S100 para propriedades radiativas. Identificar a edição e se os valores são iniciais, envelhecidos ou de envelhecimento laboratorial aceite. Cor clara, uma declaração genérica do fabricante ou um registo CRRC isolado não demonstram o crédito do projeto.",
+        "en": "Choose the combined nonroof/roof option or covered-parking option; do not add alternative options together. In the reviewed v4/v4.1 combined path, reflective paving uses initial SR of at least 0.33, not SRI 33. An open-grid system can qualify with at least 50% unbound area; the commercial description permeable does not establish that criterion. Trees may provide pavement shade within ten years, but must be installed at the time required by the credit. Low-slope roofs require aged SRI of at least 64 or, if unavailable, initial SRI 82; steep-slope roofs require 32 or initial 39, respectively. The slope boundary is 2:12. Calculate all areas using the official equation or weighted-average method, correctly handling equipment exclusions and overlaps, particularly important at data centers. The parking option requires at least 75% of spaces under eligible cover; v4.1 includes project-owned or leased spaces used by the project outside its boundary. For roofs, verify SR/emittance and SRI calculated under ASTM E1980 at medium wind speed; v4.1 references ANSI/CRRC S100 for radiative properties. Identify the edition and whether values are initial, aged or accepted laboratory-aged values. A light color, generic manufacturer statement or isolated CRRC listing does not demonstrate whole-project credit compliance."
+      },
+      "documents": [
+        "Plantas e mapa de áreas de pavimentos, coberturas, sombras e exclusões / Plans and area schedule for paving, roofs, shade and exclusions",
+        "Relatórios de ensaio SR/emissividade/SRI ou identificação CRRC do produto exato / SR/emittance/SRI test reports or CRRC identification of the exact product",
+        "Projeção de copas a dez anos e comprovação de plantação / Ten-year canopy projection and planting evidence",
+        "Cálculo global e inventário comprovado de lugares de estacionamento quando aplicável / Whole-project calculation and evidenced parking-space inventory where applicable"
+      ]
+    },
+    {
+      "id": "irrigation-water-budget",
+      "title": {
+        "pt": "Calcular a rega primeiro pela redução de necessidade e eficiência",
+        "en": "Calculate irrigation through demand reduction and efficiency first"
+      },
+      "detail": {
+        "pt": "Nas bases Data Centers v4/v4.1 consultadas, o pré-requisito WE pode ser cumprido demonstrando que não é necessária rega permanente após um estabelecimento máximo de dois anos, ou reduzindo pelo menos 30% da necessidade de água no mês de maior rega por seleção de plantas e eficiência do sistema, segundo WaterSense Water Budget Tool. Água pluvial ou outro abastecimento alternativo não substitui esta redução inicial. Para o crédito, a via irrigada parte de uma redução de pelo menos 50%; as reduções para além de 30% podem integrar eficiência, fontes alternativas e programação inteligente. O patamar de 100% e a opção sem rega têm condições próprias; não usar a tabela de três pontos de Core and Shell para Data Centers. Excluir pavimentos sem vegetação do cálculo de área paisagística e aplicar consistentemente as escolhas permitidas para hortas ou áreas desportivas. Justificar clima local, hidrozonas, áreas, coeficientes de plantas e eficiência. A EPA apresenta atualmente a ferramenta 2.0 com dados anuais, limitada a códigos postais dos EUA; isto não torna automaticamente essa edição ou os seus dados adequados a um registo histórico em Portugal. Confirmar a ferramenta/calculadora internacional aceite para a edição do projeto e conservar os ficheiros utilizados. Um controlador WaterSense ou sistema gota a gota não prova sozinho a redução do projeto.",
+        "en": "Under the reviewed Data Centers v4/v4.1 baselines, the WE prerequisite can be met by showing no permanent irrigation is needed beyond a maximum two-year establishment period, or by reducing peak-watering-month landscape water demand by at least 30% through plant selection and irrigation efficiency using the WaterSense Water Budget Tool. Rainwater or other alternative supply does not replace this initial reduction. For the credit, the irrigated path starts at a reduction of at least 50%; reductions beyond 30% may combine efficiency, alternative sources and smart scheduling. The 100% threshold and no-irrigation option have separate conditions; do not use the Core and Shell three-point table for Data Centers. Exclude nonvegetated paving from landscape-area calculations and consistently apply permitted choices for food gardens or sports areas. Substantiate local climate, hydrozones, areas, plant factors and efficiency. EPA currently presents annual-data Tool 2.0, restricted to US ZIP codes; this does not automatically make that edition or its data suitable for a historical registration in Portugal. Confirm the accepted international tool/calculator for the project's edition and retain the actual calculation files. A WaterSense controller or drip system alone does not prove project-wide reduction."
+      },
+      "documents": [
+        "Planta de hidrozonas e mapa de áreas e espécies / Hydrozone plan and area/species schedule",
+        "WaterSense/calculadora LEED aceite, versão e dados climáticos locais / Accepted WaterSense/LEED calculator, version and local climate data",
+        "Projeto de rega, eficiência, programação e compromisso de fim de rega de estabelecimento quando aplicável / Irrigation design, efficiency, scheduling and establishment-irrigation cessation commitment where applicable",
+        "Balanço de água alternativa com disponibilidade, armazenamento, tratamento e usos / Alternative-water balance with availability, storage, treatment and end uses"
+      ]
+    },
+    {
+      "id": "waste-plan-source-reduction",
+      "title": {
+        "pt": "Planear prevenção e destinos de resíduos antes da obra",
+        "en": "Plan waste prevention and destinations before construction"
+      },
+      "detail": {
+        "pt": "No v4 de 2019, Construction and Demolition Waste Management Planning é um pré-requisito separado: definir pelo menos cinco materiais alvo, estimar a sua parcela dos resíduos, explicar separação ou mistura e destinos, e produzir relatório final. O crédito v4.1 consultado incorpora um plano de gestão e prevenção para os projetos que o perseguem; isso não elimina o pré-requisito do sistema v4 num projeto com substituição. Definir medidas verificáveis de prevenção: modulação de pavimentos para reduzir cortes, reutilização no sítio, encomendas ajustadas, pré-fabricação e redução de embalagens. Não atribuir estas medidas a um projeto sem registos. Definir responsabilidade pela recolha de dados de subempreiteiros e materiais exteriores, operadores autorizados, aceitação efetiva dos materiais e destinos finais. Separar resíduos de obra de resíduos operacionais do centro de dados e de terras de escavação. Reutilização no sítio pode evitar gerar resíduos; envio para reciclagem não é prevenção na origem.",
+        "en": "In the 2019 v4 system, Construction and Demolition Waste Management Planning is a separate prerequisite: identify at least five targeted materials, estimate their share of waste, explain separation or commingling and destinations, and issue a final report. The reviewed v4.1 credit includes a management and prevention plan for projects pursuing it; this does not remove the v4 system prerequisite when using a substitution. Establish verifiable prevention measures: paving modules to reduce cuts, on-site reuse, optimized orders, prefabrication and packaging reduction. Do not attribute these measures to a project without records. Define responsibility for collecting subcontractor and outdoor-material data, authorized operators, actual material acceptance and final destinations. Separate construction waste from data-center operational waste and excavated soil. On-site reuse can prevent waste generation; sending materials for recycling is not source prevention."
+      },
+      "documents": [
+        "Plano de gestão de resíduos e prevenção, emitido antes da obra / Preconstruction waste management and prevention plan",
+        "Matriz de materiais, operadores e destinos; contratos e autorizações / Matrix of materials, operators and destinations; contracts and authorizations",
+        "Registos de modulação, reutilização, encomendas e embalagens reduzidas / Modular-design, reuse, procurement and reduced-packaging records"
+      ]
+    },
+    {
+      "id": "waste-reconciliation",
+      "title": {
+        "pt": "Reconciliar resíduos reais com a opção e edição MR escolhidas",
+        "en": "Reconcile actual waste against the selected MR option and edition"
+      },
+      "detail": {
+        "pt": "Na base v4 de 2019, a opção de desvio exige 50% com três fluxos ou 75% com quatro; a opção alternativa limita os resíduos de construção a 12,2 kg/m² de área de pavimento do edifício, segundo o valor SI publicado. O conjunto v4.1 pós-novembro de 2020 elimina a exigência de múltiplos fluxos; a opção de desvio exige pelo menos 50%. Não confundir estes regimes. A adenda v4.1 100002606 de 21-04-2023 e a orientação 100002607 separam demolição de nova construção: na opção de prevenção atual consultada, desviar pelo menos 50% dos resíduos de demolição, se existirem, e gerar menos de 50 kg/m² de resíduos das atividades de nova construção. A edição de fevereiro de 2021 tinha patamares diferentes, pelo que não a usar sem fixar a edição autorizada. Resíduos enviados para reciclagem também entram na quantidade gerada usada para prevenção; o indicador não é só o enviado a aterro. Usar massa ou volume consistentemente onde permitido, documentando conversões. Excluir terras de escavação e resíduos de desmatação segundo o âmbito do cálculo, e tratar resíduos perigosos conforme a opção. Material usado como cobertura diária alternativa de aterro (ADC) conta como resíduo, não como desvio. Para misturas v4.1, usar a taxa média do operador correspondente ao período de receção, sem ADC, não uma taxa comercial de 100% nem uma taxa específica do projeto sem autorização. Valorização energética tem restrições e uma via internacional própria; a autorização legal de um operador não prova elegibilidade LEED. O máximo do crédito não é a soma automática dos pontos de opções combináveis.",
+        "en": "In the 2019 v4 baseline, diversion requires 50% with three streams or 75% with four; the alternative option limits construction waste to 12.2 kg/m² of building floor area, using the published SI value. The post-November 2020 v4.1 package removes the multiple-stream requirement; its diversion option requires at least 50%. Do not confuse these regimes. April 21, 2023 v4.1 addendum 100002606 and guidance 100002607 separate demolition from new construction: under the reviewed current prevention option, divert at least 50% of demolition waste, if present, and generate less than 50 kg/m² of waste from new construction activities. The February 2021 edition had different thresholds, so do not use it without establishing the authorized edition. Recycled materials also count toward the generated quantity used for prevention; this indicator is not only waste sent to landfill. Use mass or volume consistently where permitted, substantiating conversions. Exclude excavated soil and land-clearing debris according to the calculation scope and handle hazardous waste according to the selected option. Alternative daily cover (ADC) counts as waste, not diversion. For v4.1 commingled waste, use the facility-average rate corresponding to the receiving period, excluding ADC, not a marketing claim of 100% or an unauthorized project-specific rate. Waste-to-energy has restrictions and a separate international path; a facility's legal permit does not prove LEED eligibility. The credit maximum is not the automatic sum of points from combinable options."
+      },
+      "documents": [
+        "Guias de transporte, talões de pesagem e comprovativos de receção/destino / Transport records, weigh tickets and receiving/final-destination evidence",
+        "Registos separados de demolição e nova construção quando exigidos / Separate demolition and new-construction records where required",
+        "Taxas médias documentadas de reciclagem, período e tratamento de ADC / Documented average recycling rates, reporting period and ADC treatment",
+        "Relatório final, calculadora LEED, área de pavimento e reconciliação de totais / Final report, LEED calculator, floor area and reconciliation of totals"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "SS prerequisite — Construction Activity Pollution Prevention — v4/v4.1 BD+C: Data Centers",
+    "SS credit — Site Assessment — v4/v4.1 BD+C: Data Centers",
+    "SS credit — Site Development—Protect or Restore Habitat (v4) / Protect or Restore Habitat (v4.1)",
+    "SS credit — Open Space — v4/v4.1 BD+C: Data Centers",
+    "SS credit — Rainwater Management — v4/v4.1 BD+C: Data Centers",
+    "SS credit — Heat Island Reduction — v4/v4.1 BD+C: Data Centers",
+    "WE prerequisite and credit — Outdoor Water Use Reduction — v4/v4.1 BD+C: Data Centers",
+    "MR prerequisite — Construction and Demolition Waste Management Planning — v4; retain when required by the registered system",
+    "MR credit — Construction and Demolition Waste Management — v4/v4.1 BD+C: Data Centers; option and addenda dependent"
+  ],
+  "pitfalls": [
+    {
+      "pt": "Confundir hectares ajardinados com habitat elegível, ou usar terreno total no restauro v4.1 já corrigido pela adenda de 2023.",
+      "en": "Confusing landscaped hectares with eligible habitat, or using total site area for v4.1 restoration after the 2023 denominator correction."
+    },
+    {
+      "pt": "Tratar uma zona de segurança inacessível como espaço aberto de recreio, ou aplicar a regra de vegetação de uma edição diferente.",
+      "en": "Treating an inaccessible security area as recreational open space, or applying another edition's vegetation rule."
+    },
+    {
+      "pt": "Confundir pavimento permeável com open-grid elegível para ilha de calor; o desempenho hidráulico e a fração não ligada são provas diferentes.",
+      "en": "Confusing permeable paving with heat-island-eligible open-grid paving; hydraulic performance and unbound fraction are different evidence."
+    },
+    {
+      "pt": "Usar SRI onde o crédito pede SR, valores iniciais quando existem valores envelhecidos exigidos, ou a cor de catálogo como ensaio.",
+      "en": "Using SRI where the credit requires SR, initial values where required aged data exist, or catalog color as test evidence."
+    },
+    {
+      "pt": "Contar um depósito sempre cheio ou descarga retardada como retenção útil, sem balanço de reutilização, capacidade disponível e manutenção.",
+      "en": "Counting a permanently full tank or delayed discharge as effective retention without reuse balance, available capacity and maintenance."
+    },
+    {
+      "pt": "Cumprir os 30% iniciais de redução de rega apenas por substituir água potável por água pluvial, sem reduzir necessidade e aumentar eficiência.",
+      "en": "Meeting the initial 30% irrigation reduction only by replacing potable water with rainwater, without demand reduction and improved efficiency."
+    },
+    {
+      "pt": "Declarar reciclagem sem comprovativos de destino, incluir terras de escavação para melhorar a taxa, ou contar ADC como desvio de aterro.",
+      "en": "Claiming recycling without destination evidence, including excavated soil to inflate diversion, or counting ADC as landfill diversion."
+    },
+    {
+      "pt": "Transportar normas, ferramentas ou legislação mais recentes para um registo histórico sem verificar a adenda, ou concluir que um produto tem pontos LEED próprios.",
+      "en": "Transferring newer standards, tools or regulations to a historical registration without checking addenda, or concluding that a product carries its own LEED points."
+    },
+    {
+      "pt": "Apresentar redução de ilha de calor, água ou resíduos como redução quantificada de carbono sem modelo, dados e fronteiras próprios.",
+      "en": "Presenting heat-island, water or waste reduction as quantified carbon reduction without a separate model, data and boundaries."
+    }
+  ],
+  "carbonFields": [
+    "quantidades_verificadas_por_material — áreas, espessuras e massa de pavimentos, bases, bordaduras e estruturas / verified material quantities — paving, base, kerb and structure areas, thicknesses and mass",
+    "produto_fabricante_origem — referência exata, unidade declarada e documentação disponível / product_manufacturer_origin — exact reference, declared unit and available evidence",
+    "EPD_GWP_modulos_edicao — potencial de aquecimento global, módulos declarados, PCR, norma e validade; sem presumir elegibilidade MR / EPD_GWP_modules_edition — global warming potential, declared modules, PCR, standard and validity; no assumed MR eligibility",
+    "transporte_A4 — massa, distância, modo, carga e origem dos materiais / transport_A4 — mass, distance, mode, load and material origin",
+    "obra_A5 — energia, combustível, perdas e equipamentos de construção com dados reais / construction_A5 — energy, fuel, losses and construction equipment using actual data",
+    "reutilizacao_e_reciclado — quantidades e proveniência comprovadas, sem dupla contagem de benefícios / reuse_and_recycled_content — evidenced quantities and origin, without double-counting benefits",
+    "residuos_por_destino — massa, transporte e tratamento separados por material; ADC e valorização energética identificados / waste_by_destination — mass, transport and treatment by material; ADC and energy recovery identified",
+    "manutencao_substituicoes — horizonte de estudo, limpeza, reparações e vida útil de pavimentos e sistemas / maintenance_replacements — study period, cleaning, repairs and paving/system service life",
+    "agua_energia_operacional — rega, bombeamento e tratamento em m³/ano e kWh/ano, com fatores de emissão identificados / operational_water_energy — irrigation, pumping and treatment in m³/year and kWh/year with identified emission factors",
+    "solo_vegetacao — perturbação, restauro e manutenção; armazenamento biogénico apenas com método e permanência demonstrados / soil_vegetation — disturbance, restoration and maintenance; biogenic storage only with substantiated method and permanence",
+    "fronteira_cenario_incerteza — implantação exterior separada de ACV do edifício, cenário base, módulos e incerteza; módulo D reportado separadamente / boundary_scenario_uncertainty — external works separated from building LCA, baseline, modules and uncertainty; module D reported separately"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — LEED v4 BD+C rating system, updated July 25, 2019, including Data Centers",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC/GBCI — LEED v4.1 BD+C Beta Guide, February 2021; historical baseline, not a substitute for later applicable addenda",
+      "url": "https://certificationwiki.gbci.org/images/9/9b/LEED_v4.1_BD_C_Guide_February_2021.pdf"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance: registration, addenda and credit substitutions; dated substitution guidance June 2, 2023",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — Construction Activity Pollution Prevention, LEED v4.1; EPA CGP 2017 reference",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-7"
+    },
+    {
+      "title": "EPA — 2012 Construction General Permit and related documents: historical incorporated edition",
+      "url": "https://www.epa.gov/npdes/epas-2012-construction-general-permit-cgp-and-related-documents"
+    },
+    {
+      "title": "EPA — 2017 Construction General Permit and related documents: historical incorporated edition",
+      "url": "https://www.epa.gov/npdes/epas-2017-construction-general-permit-cgp-and-related-documents"
+    },
+    {
+      "title": "USGBC — Protect or Restore Habitat, LEED v4.1 current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction-4?view=language"
+    },
+    {
+      "title": "USGBC — Habitat addendum 100002582, April 21, 2023: previously disturbed area denominator",
+      "url": "https://www.usgbc.org/leedaddenda/100002582"
+    },
+    {
+      "title": "USGBC — Habitat addendum 100002583, April 21, 2023: imported-soil testing in that edition",
+      "url": "https://www.usgbc.org/leedaddenda/100002583"
+    },
+    {
+      "title": "USGBC — Habitat addendum 100002654, November 3, 2025: soil tests no longer required in the updated v4.1 guidance",
+      "url": "https://www.usgbc.org/leedaddenda/100002654"
+    },
+    {
+      "title": "USGBC — Open Space, LEED v4.1 current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthc-161"
+    },
+    {
+      "title": "USGBC — Open Space addendum 100002584, April 21, 2023: required open-space denominator",
+      "url": "https://www.usgbc.org/leedaddenda/100002584"
+    },
+    {
+      "title": "USGBC — Rainwater Management, LEED v4.1 current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-53"
+    },
+    {
+      "title": "EPA — Technical Guidance on Implementing Stormwater Runoff Requirements under EISA Section 438, December 2009, EPA 841-B-09-001",
+      "url": "https://www.epa.gov/sites/default/files/2015-08/documents/epa_swm_guidance.pdf"
+    },
+    {
+      "title": "USGBC — Heat Island Reduction, LEED v4.1 current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-cent-5"
+    },
+    {
+      "title": "CRRC — General Cool Roof and Wall FAQs: SR, emittance and ASTM E1980 SRI calculation",
+      "url": "https://coolroofs.org/resources/end-user-faqs"
+    },
+    {
+      "title": "CRRC — ANSI/CRRC S100-2021 archived standard: initial and aged roofing radiative properties; verify project-required edition",
+      "url": "https://coolroofs.org/documents/ANSI-CRRC-S100-2021_Final_Archived.pdf"
+    },
+    {
+      "title": "USGBC — Outdoor Water Use Reduction prerequisite, LEED v4.1",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-healthc-164"
+    },
+    {
+      "title": "EPA — Water Budget Tool: current version 2.0, geographic limitations and retained version 1.04",
+      "url": "https://www.epa.gov/watersense/water-budget-tool"
+    },
+    {
+      "title": "USGBC — Construction and Demolition Waste Management, LEED v4.1 current credit language",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-29"
+    },
+    {
+      "title": "USGBC — Waste addendum 100002606, April 21, 2023: revised prevention option",
+      "url": "https://www.usgbc.org/leedaddenda/100002606"
+    },
+    {
+      "title": "USGBC — Waste addendum 100002607, April 21, 2023: separate demolition/new-construction tracking and prevention guidance",
+      "url": "https://www.usgbc.org/leedaddenda/100002607"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

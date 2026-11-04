@@ -1,0 +1,276 @@
+{
+  "id": "lighting",
+  "title": {
+    "pt": "Iluminação interior e exterior",
+    "en": "Interior and exterior lighting"
+  },
+  "scope": {
+    "pt": "Luminárias, fontes LED, drivers, óticas e sistemas de controlo da iluminação interior e exterior num projeto LEED BD+C: Data Centers v4 ou v4.1. Recolher evidências da configuração efetivamente fornecida, incluindo acessórios e equipamentos de emergência quando aplicável. A ficha apoia a análise técnica e ambiental; não certifica o produto nem demonstra, por si só, o cumprimento de um crédito pelo projeto.",
+    "en": "Luminaires, LED sources, drivers, optics and lighting control systems for interior and exterior lighting in a LEED BD+C: Data Centers v4 or v4.1 project. Collect evidence for the configuration actually supplied, including accessories and emergency equipment where applicable. This guide supports technical and environmental assessment; it does not certify a product or, by itself, demonstrate project achievement of a credit."
+  },
+  "why": {
+    "pt": "Potência, fotometria e controlos alimentam a avaliação energética, o conforto visual e a redução da poluição luminosa. Uma declaração ambiental de produto (EPD) fornece informação de ciclo de vida, não prova esses desempenhos. Luminárias e restantes equipamentos elétricos não entram automaticamente no inventário MR de produtos permanentemente instalados. A equipa LEED deve confirmar qualquer inclusão opcional de MEP, a consistência dos custos e os requisitos da versão e das adendas aplicáveis. É possível guardar dados de carbono de um equipamento mesmo quando este não contribui para um crédito MR.",
+    "en": "Power, photometry and controls support energy assessment, visual comfort and light pollution reduction. An environmental product declaration (EPD) supplies life-cycle information; it does not prove those lighting performances. Luminaires and other electrical equipment do not automatically enter the MR inventory of permanently installed building products. The LEED team must confirm any optional inclusion of MEP, consistent cost accounting, and the requirements of the applicable version and addenda. Equipment carbon data can be retained even when the equipment does not contribute to an MR credit."
+  },
+  "checks": [
+    {
+      "id": "version-and-eligibility",
+      "title": {
+        "pt": "Confirmar versão, âmbito e eventual elegibilidade MR",
+        "en": "Confirm version, scope and any MR eligibility"
+      },
+      "detail": {
+        "pt": "A equipa do projeto deve identificar BD+C: Data Centers, v4 ou v4.1, data de registo, adendas e eventuais substituições de créditos. O fornecedor deve indicar separadamente os equipamentos, os documentos disponíveis e os custos de produto, instalação e acessórios. As orientações USGBC v4.1 excluem MEP do âmbito obrigatório de produtos MR, mas permitem a inclusão opcional de certos produtos MEP com condições, incluindo a sua contabilização no custo global dos materiais de Sourcing of Raw Materials. Não assumir que toda a iluminação é elegível, nem que toda a iluminação é sempre inelegível. Deixar a contribuição MR por confirmar até existir uma decisão documentada da equipa LEED. Verificar no crédito aplicável os limiares, ponderações e regras de contagem: v4 e v4.1 não são intercambiáveis.",
+        "en": "The project team must identify BD+C: Data Centers, v4 or v4.1, registration date, addenda and any credit substitutions. The supplier should separately identify equipment, available evidence, and product, installation and accessory costs. USGBC v4.1 guidance excludes MEP from the mandatory MR product scope but allows optional inclusion of certain MEP products subject to conditions, including their inclusion in the overall material cost for Sourcing of Raw Materials. Do not assume that all lighting is eligible or that all lighting is always ineligible. Keep MR contribution unconfirmed until the LEED team records its decision. Verify thresholds, weightings and counting rules in the applicable credit: v4 and v4.1 are not interchangeable."
+      },
+      "documents": [
+        "Identificação da versão, adendas e créditos do projeto / Project version, addenda and credit identification",
+        "Mapa de equipamentos e custos discriminados / Equipment schedule and itemised costs",
+        "Decisão da equipa LEED sobre inclusão opcional MEP e consistência do inventário / LEED team decision on optional MEP inclusion and inventory consistency"
+      ]
+    },
+    {
+      "id": "product-traceability",
+      "title": {
+        "pt": "Identificar a configuração realmente instalada",
+        "en": "Identify the configuration actually installed"
+      },
+      "detail": {
+        "pt": "Pedir fabricante, referência comercial completa, quantidade, local de instalação, potência, fluxo luminoso, ótica, temperatura de cor, driver e versão de controlo. Ligar cada referência à ficha técnica, aos ensaios e, se existir, à EPD correspondente. Uma alteração de ótica, potência, driver ou inclinação pode invalidar os dados usados no cálculo de iluminação. Confirmar se o driver, fonte de luz, sensores, caixa e acessórios estão incluídos na declaração ambiental ou exigem dados separados. Catálogos de família sem correspondência ao modelo fornecido deixam a evidência incompleta.",
+        "en": "Request manufacturer, full commercial reference, quantity, installation location, input power, luminous flux, optics, colour temperature, driver and control variant. Link each reference to its datasheet, test evidence and matching EPD, where available. A change in optics, power, driver or tilt may invalidate the data used in lighting calculations. Confirm whether the driver, light source, sensors, enclosure and accessories are covered by the environmental declaration or need separate data. Family catalogues without a mapping to the supplied model leave the evidence incomplete."
+      },
+      "documents": [
+        "Ficha técnica da referência e configuração fornecida / Datasheet for the supplied reference and configuration",
+        "Mapa de luminárias com quantidades e localização / Luminaire schedule with quantities and locations",
+        "Confirmação das referências entregues e alterações aprovadas / Confirmation of delivered references and approved changes",
+        "Lista de componentes incluídos e excluídos da EPD / List of components included in and excluded from the EPD"
+      ]
+    },
+    {
+      "id": "energy-inputs",
+      "title": {
+        "pt": "Fornecer potência e dados de operação para a energia",
+        "en": "Provide power and operating data for energy assessment"
+      },
+      "detail": {
+        "pt": "Pedir potência de entrada do sistema completo em W, incluindo perdas do driver, potência em espera quando relevante, fluxo luminoso e eficácia luminosa. Documentar funcionamento em regulação, sensores de presença, resposta à luz natural e horários previstos; a equipa de projeto confirma áreas, densidade de potência de iluminação e horários no cálculo energético. A indicação LED ou um valor de lm/W não demonstra o pré-requisito Minimum Energy Performance nem o crédito Optimize Energy Performance. Num data center, a poupança da iluminação deve ser integrada na avaliação energética aplicável com as restantes cargas, não extrapolada para todo o edifício. Confirmar também a atualização energética v4 e os percursos v4.1 aplicáveis ao registo do projeto.",
+        "en": "Request full-system input power in W, including driver losses, standby power where relevant, luminous flux and luminous efficacy. Document dimming operation, occupancy sensing, daylight response and intended schedules; the design team confirms areas, lighting power density and schedules in the energy assessment. An LED label or an lm/W value does not demonstrate Minimum Energy Performance or Optimize Energy Performance. In a data center, lighting savings must be integrated into the applicable energy assessment with the other loads, not extrapolated to the entire building. Also confirm the v4 energy update and v4.1 pathways applicable to the project's registration."
+      },
+      "documents": [
+        "Dados ou ensaio de potência de entrada e fluxo luminoso / Input power and luminous flux data or test report",
+        "Ficha do driver, regulação e consumo em espera / Driver, dimming and standby consumption datasheet",
+        "Sequência de controlo, sensores e horários / Control sequence, sensors and schedules",
+        "Mapa de potência instalada e entradas do cálculo energético do projeto / Installed lighting power schedule and project energy calculation inputs"
+      ]
+    },
+    {
+      "id": "interior-quality-and-controls",
+      "title": {
+        "pt": "Documentar qualidade visual e controlos interiores",
+        "en": "Document interior visual quality and controls"
+      },
+      "detail": {
+        "pt": "Para Interior Lighting, pedir ficheiros fotométricos IES ou LDT, distribuição e luminância da luminária, reprodução cromática CRI e, quando usada a via v4.1 correspondente, relatório IES TM-30 com índices de fidelidade e gama. Pedir a capacidade de regulação ou níveis/cenas e a compatibilidade entre driver, luminária e controlo. No v4, as opções de controlo e qualidade de iluminação têm requisitos próprios; no v4.1, o crédito está organizado em estratégias de encandeamento, reprodução cromática, controlo e refletância de superfícies. Não misturar estratégias e limiares entre versões. A equipa LEED classifica os espaços regularmente ocupados, incluindo os espaços de trabalho do data center conforme o uso real, verifica a cobertura exigida e executa os cálculos necessários. Um UGR de catálogo não comprova o UGR da sala projetada; as refletâncias dependem dos acabamentos, não apenas da luminária.",
+        "en": "For Interior Lighting, request IES or LDT photometric files, luminaire distribution and luminance, CRI colour rendering data and, when using the corresponding v4.1 pathway, an IES TM-30 report with fidelity and gamut indices. Request dimming or lighting level/scene capabilities and compatibility between driver, luminaire and controls. In v4, lighting control and lighting quality options have their own requirements; in v4.1, the credit is organised around glare control, colour rendering, lighting control and surface reflectivity strategies. Do not mix strategies and thresholds across versions. The LEED team classifies regularly occupied spaces, including data center workspaces according to actual use, checks required coverage and performs the necessary calculations. A catalogue UGR value does not prove the UGR of the designed room; reflectances depend on finishes, not just the luminaire."
+      },
+      "documents": [
+        "Ficheiro fotométrico IES/LDT da configuração / IES/LDT photometric file for the configuration",
+        "Dados de luminância e relatório CRI ou TM-30 / Luminance data and CRI or TM-30 report",
+        "Dados de vida útil e manutenção de fluxo para a estratégia aplicável / Service life and lumen maintenance data for the applicable strategy",
+        "Compatibilidade de regulação e matriz de níveis/cenas / Dimming compatibility and lighting level/scene matrix",
+        "Cálculo luminotécnico, classificação dos espaços e dados de refletância / Lighting calculation, space classification and reflectance data"
+      ]
+    },
+    {
+      "id": "exterior-light-pollution",
+      "title": {
+        "pt": "Comprovar fotometria exterior e poluição luminosa",
+        "en": "Substantiate exterior photometry and light pollution"
+      },
+      "detail": {
+        "pt": "Para Light Pollution Reduction, pedir fotometria da fonte e ótica instaladas, classificação BUG quando se usa esse método, fluxo emitido acima da horizontal e dados dos resguardos. A equipa de projeto deve verificar a zona luminosa MLO, o limite de iluminação, alturas, orientação e inclinação reais, e demonstrar uplight e luz intrusiva pelo método BUG ou pelo método de cálculo permitido. As duas verificações podem usar métodos diferentes. Incluir dados de luminância dos letreiros internamente iluminados quando existirem. Documentar separadamente os controlos e a justificação de qualquer exceção prevista no crédito; segurança do data center não é uma isenção geral. Uma EPD, potência reduzida ou rótulo comercial de proteção do céu noturno não substitui o cálculo do projeto nem prova cumprimento dos limites aplicáveis.",
+        "en": "For Light Pollution Reduction, request photometry for the installed source and optics, BUG ratings when using that method, light output above horizontal and shielding data. The design team must verify the MLO lighting zone, lighting boundary, actual mounting heights, orientation and tilt, and demonstrate uplight and light trespass using the permitted BUG or calculation method. Different methods may be used for the two assessments. Include luminance data for internally illuminated signs where present. Separately document controls and justification for any credit-defined exemption; data center security is not a blanket exemption. An EPD, low input power or a commercial dark-sky label does not replace project calculations or demonstrate compliance with applicable limits."
+      },
+      "documents": [
+        "Fotometria IES/LDT e relatório BUG quando aplicável / IES/LDT photometry and BUG report where applicable",
+        "Desenho de montagem, orientação, inclinação e resguardos / Mounting, orientation, tilt and shielding drawing",
+        "Planta com zona luminosa, limite de iluminação e luminárias / Plan showing lighting zone, lighting boundary and luminaires",
+        "Cálculo de uplight e luz intrusiva ou verificação BUG do projeto / Project uplight and light trespass calculation or BUG assessment",
+        "Luminância dos letreiros e controlo separado de eventuais exceções / Sign luminance and separate controls for any exemptions"
+      ]
+    },
+    {
+      "id": "commissioning-and-handover",
+      "title": {
+        "pt": "Entregar provas de funcionamento e manutenção",
+        "en": "Deliver functional testing and maintenance evidence"
+      },
+      "detail": {
+        "pt": "Pedir esquemas, endereçamento, parâmetros de regulação, sequência de operação e procedimentos de ensaio dos sensores e controlos. Confirmar no comissionamento do projeto o funcionamento instalado, e não apenas a presença dos componentes na especificação. O fornecedor ou instalador deve entregar manuais, formação e registos de testes, com correções de anomalias. No data center, a equipa deve conciliar poupança, ocupação, funcionamento contínuo e necessidades de emergência sem declarar exceções não previstas. Estas evidências apoiam Fundamental Commissioning and Verification e, quando perseguido, Enhanced Commissioning; a execução e verificação do processo completo pertencem à equipa do projeto e à autoridade de comissionamento.",
+        "en": "Request diagrams, addressing, dimming settings, operating sequences and sensor/control test procedures. Project commissioning must confirm installed operation, not merely the presence of components in specifications. The supplier or installer should provide manuals, training and test records with issue resolution. In a data center, the team must reconcile savings, occupancy, continuous operation and emergency needs without claiming exceptions that are not allowed. This evidence supports Fundamental Commissioning and Verification and, when pursued, Enhanced Commissioning; completion and verification of the full process belong to the project team and commissioning authority."
+      },
+      "documents": [
+        "Esquemas e sequência de operação final / Final diagrams and operating sequence",
+        "Fichas de parametrização e testes funcionais / Settings sheets and functional test records",
+        "Registo de anomalias e resolução / Issues and resolution log",
+        "Manuais de operação, manutenção e formação / Operation, maintenance and training manuals"
+      ]
+    },
+    {
+      "id": "epd-evidence",
+      "title": {
+        "pt": "Verificar a EPD, não apenas a alegação ambiental",
+        "en": "Verify the EPD, not just the environmental claim"
+      },
+      "detail": {
+        "pt": "Se existir EPD, pedir o PDF completo e o registo público do operador do programa. Uma EPD Tipo III apresenta resultados de avaliação de ciclo de vida segundo ISO 14025 e deve identificar a verificação independente de terceira parte, o verificador e o esquema de verificação. Para o percurso LEED correspondente, confirmar EN 15804 ou ISO 21930 e a PCR aplicável, além de pelo menos o âmbito A1–A3, de matérias-primas a fabrico. Registar número, edição, publicação, fim de validade, local de fabrico, região e referências abrangidas; verificar validade e correspondência na data exigida para a documentação do projeto. Não confundir validade da PCR com validade da EPD. Preferir dados específicos do produto; uma EPD de família exige demonstração da referência coberta e da regra de representatividade. Uma EPD genérica/setorial só pode ser avaliada com participação explícita do fabricante e cumprimento das regras aplicáveis; não gera crédito automático. Uma ACV, uma autodeclaração ou a expressão EPD gerada automaticamente não provam, isoladamente, EPD Tipo III verificada. Qualquer processo certificado de geração/verificação deve ter evidência e ser validado pela equipa LEED segundo a interpretação aplicável. v4 e v4.1 distinguem divulgação de otimização e usam regras de avaliação diferentes; publicar uma EPD não prova redução de impactos.",
+        "en": "Where an EPD exists, request the complete PDF and the programme operator's public registration. A Type III EPD presents life-cycle assessment results under ISO 14025 and must identify independent third-party verification, the verifier and verification scheme. For the corresponding LEED pathway, confirm EN 15804 or ISO 21930 and the applicable PCR, as well as at least A1–A3 coverage from raw materials through manufacturing. Record number, edition, publication, expiry, manufacturing site, region and covered references; verify validity and product matching at the date required for project documentation. Do not confuse PCR validity with EPD validity. Prefer product-specific data; a family EPD requires proof that the reference is covered and identification of its representativeness rule. A generic/industry-wide EPD can only be assessed with explicit manufacturer participation and compliance with applicable rules; it does not automatically earn credit. An LCA, self-declaration or the words automatically generated EPD do not, on their own, demonstrate a verified Type III EPD. Any certified generation/verification process needs evidence and LEED team confirmation under the applicable interpretation. v4 and v4.1 distinguish disclosure from optimisation and use different assessment rules; publishing an EPD does not prove reduced impacts."
+      },
+      "documents": [
+        "EPD completa e URL do registo do operador / Complete EPD and programme operator registration URL",
+        "Página de verificação, verificador e evidência do esquema / Verification page, verifier and scheme evidence",
+        "PCR e normas com versões identificadas / PCR and standards with identified versions",
+        "Datas de publicação, revisão e fim de validade / Publication, revision and expiry dates",
+        "Correspondência entre referência fornecida, local de fabrico e produtos abrangidos / Mapping of supplied reference, manufacturing site and covered products",
+        "Participação do fabricante na EPD setorial, se aplicável / Manufacturer participation in the industry-wide EPD, if applicable"
+      ]
+    },
+    {
+      "id": "carbon-model-ready",
+      "title": {
+        "pt": "Preparar dados de carbono com unidade e módulos",
+        "en": "Prepare carbon data with units and modules"
+      },
+      "detail": {
+        "pt": "Extrair a unidade declarada ou funcional, a massa por unidade e a conversão para a quantidade instalada. Em iluminação, uma unidade pode ser uma luminária, um driver, um sistema ou um serviço de luz definido por fluxo e horas; não tratar todos estes dados como kg CO₂e por luminária. Guardar GWP e método de caracterização por módulo declarado: A1–A3, A4–A5, B, C e D, mantendo D separado. Identificar GWP-total e, quando declaradas, parcelas fóssil, biogénica e de uso do solo; não substituir silenciosamente uma pela outra. Preservar os códigos de módulo não declarado ou não relevante, sem os transformar em zero. Para B6, pedir potência, horas, vida útil e mistura elétrica assumida na EPD; o consumo operacional deve ser reconciliado com o modelo energético do projeto para evitar dupla contagem. Registar substituições de fonte/driver e cenários de transporte e fim de vida. Sem EPD, assinalar a falta e identificar qualquer dado genérico como aproximação para modelação, nunca como prova de crédito. A futura ACV que inclua iluminação não é automaticamente uma ACV elegível para Building Life-Cycle Impact Reduction: o âmbito e os requisitos desse crédito precisam de confirmação própria.",
+        "en": "Extract the declared or functional unit, mass per unit and conversion to the installed quantity. In lighting, a unit may be a luminaire, driver, system or lighting service defined by luminous flux and hours; do not treat all such data as kg CO₂e per luminaire. Store GWP and the characterisation method for each declared module: A1–A3, A4–A5, B, C and D, keeping D separate. Identify GWP-total and, where reported, fossil, biogenic and land-use components; do not silently substitute one for another. Preserve codes for modules not declared or not relevant rather than converting them to zero. For B6, request power, hours, service life and the electricity mix assumed in the EPD; operational consumption must be reconciled with the project energy model to avoid double counting. Record light source/driver replacements and transport and end-of-life scenarios. If no EPD is available, flag the gap and identify generic data as modelling proxies, never as credit evidence. A future LCA including lighting is not automatically eligible for Building Life-Cycle Impact Reduction: that credit's scope and requirements need separate confirmation."
+      },
+      "documents": [
+        "Tabelas de impactos e limites do sistema da EPD / EPD impact tables and system boundaries",
+        "Unidade declarada/funcional e fator de conversão / Declared/functional unit and conversion factor",
+        "Quantidades instaladas e massa por referência / Installed quantities and mass per reference",
+        "Vida útil, substituições e pressupostos B6 / Service life, replacements and B6 assumptions",
+        "Cenários de transporte, instalação e fim de vida / Transport, installation and end-of-life scenarios",
+        "Registo de lacunas e dados aproximados utilizados / Record of gaps and modelling proxies used"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "EQ — Interior Lighting / Iluminação interior: fotometria, qualidade visual e controlos; estratégias e cobertura dependem da versão e do projeto.",
+    "SS — Light Pollution Reduction / Redução da poluição luminosa: uplight, luz intrusiva e letreiros exteriores; demonstração ao nível do projeto.",
+    "EA — Minimum Energy Performance, pré-requisito / prerequisite: potência e controlos são entradas da avaliação energética, não aprovação isolada do produto.",
+    "EA — Optimize Energy Performance / Otimização do desempenho energético: contribuição da iluminação no desempenho energético global aplicável.",
+    "EA — Fundamental Commissioning and Verification, pré-requisito / prerequisite, e Enhanced Commissioning / and Enhanced Commissioning: funcionamento e documentação dos sistemas e controlos.",
+    "MR — Building Product Disclosure and Optimization — Environmental Product Declarations no v4 / in v4; Environmental Product Declarations no v4.1 / in v4.1: apenas se a inclusão do produto e as evidências forem aceites / only if product inclusion and evidence are accepted."
+  ],
+  "pitfalls": [
+    {
+      "pt": "Tratar EPD como prova de eficácia luminosa, conforto visual, BUG ou controlo: são evidências distintas.",
+      "en": "Treating an EPD as proof of luminous efficacy, visual comfort, BUG ratings or controls: these require separate evidence."
+    },
+    {
+      "pt": "Declarar uma luminária certificada LEED ou pontos garantidos pelo fornecedor: LEED avalia o projeto, não atribui certificação ao produto.",
+      "en": "Calling a luminaire LEED-certified or claiming supplier-guaranteed points: LEED assesses projects, not product certification."
+    },
+    {
+      "pt": "Contar todos os equipamentos elétricos como produtos MR por serem permanentemente instalados, sem decisão sobre âmbito e contabilização consistente.",
+      "en": "Counting all electrical equipment as MR products merely because it is permanently installed, without a scope decision and consistent accounting."
+    },
+    {
+      "pt": "Aceitar EPD genérica sem fabricante participante, referência correspondente, verificação ou validade comprovadas; várias variantes de catálogo não significam automaticamente vários produtos LEED.",
+      "en": "Accepting a generic EPD without confirmed manufacturer participation, product matching, verification or validity; multiple catalogue variants do not automatically mean multiple LEED products."
+    },
+    {
+      "pt": "Usar fotometria de outra ótica ou BUG numa posição diferente da instalada; considerar toda a iluminação de segurança do data center isenta.",
+      "en": "Using another optic's photometry or BUG ratings for a different installed position; treating all data center security lighting as exempt."
+    },
+    {
+      "pt": "Aplicar percentagens, limites, ponderações ou estratégias v4 a uma substituição v4.1 sem verificar as adendas e o formulário do projeto.",
+      "en": "Applying v4 percentages, limits, weightings or strategies to a v4.1 substitution without checking addenda and the project form."
+    },
+    {
+      "pt": "Somar GWP de módulos incompatíveis, subtrair D automaticamente, tratar módulo não declarado como zero ou duplicar B6 no modelo energético.",
+      "en": "Adding GWP from incompatible modules, automatically subtracting D, treating an undeclared module as zero or duplicating B6 in the energy model."
+    },
+    {
+      "pt": "Comparar EPDs de sistemas, unidades funcionais, vida útil ou versões EN 15804 diferentes como se fossem resultados equivalentes por luminária.",
+      "en": "Comparing EPDs with different systems, functional units, service lives or EN 15804 versions as if they were equivalent per-luminaire results."
+    }
+  ],
+  "carbonFields": [
+    "Fabricante e referência/configuração / Manufacturer and reference/configuration",
+    "Quantidade instalada e unidade de inventário / Installed quantity and inventory unit",
+    "Componentes e acessórios incluídos/excluídos / Included/excluded components and accessories",
+    "Número, edição e URL pública da EPD / EPD number, edition and public URL",
+    "Tipo de EPD e representatividade do produto/família/setor / EPD type and product/family/sector representativeness",
+    "Operador do programa, verificador e esquema de verificação / Programme operator, verifier and verification scheme",
+    "Normas, versão EN 15804 ou ISO 21930 e PCR / Standards, EN 15804 or ISO 21930 version and PCR",
+    "Datas de publicação, revisão e fim de validade / Publication, revision and expiry dates",
+    "Local de fabrico, região e período dos dados / Manufacturing site, region and data period",
+    "Unidade declarada e/ou funcional / Declared and/or functional unit",
+    "Massa por unidade declarada, kg / Mass per declared unit, kg",
+    "Fluxo e duração do serviço de luz, lm e h, quando aplicável / Lighting service flux and duration, lm and h, where applicable",
+    "Fator de conversão da unidade EPD para a quantidade instalada / Conversion factor from EPD unit to installed quantity",
+    "Módulos declarados e códigos de ausência/não relevância / Declared modules and absent/not-relevant codes",
+    "Método LCIA e unidade GWP, kg CO₂e por unidade EPD / LCIA method and GWP unit, kg CO₂e per EPD unit",
+    "GWP A1–A3 total ou módulos A1, A2, A3 sem dupla soma / GWP A1–A3 aggregate or A1, A2, A3 without double addition",
+    "GWP A4 e A5 e respetivos cenários / GWP A4 and A5 and their scenarios",
+    "GWP B1–B7 por módulo declarado / GWP B1–B7 by declared module",
+    "GWP C1–C4 por módulo declarado / GWP C1–C4 by declared module",
+    "GWP D separado dos resultados A–C / GWP D separate from A–C results",
+    "GWP-total, GWP-fossil, GWP-biogenic e GWP-LULUC quando declarados / GWP-total, GWP-fossil, GWP-biogenic and GWP-LULUC where reported",
+    "Potência de entrada e consumo em espera, W / Input power and standby consumption, W",
+    "Horas de operação, regulação e consumo B6, kWh / Operating hours, dimming and B6 consumption, kWh",
+    "Mistura elétrica, região e pressupostos B6 da EPD e do projeto / Electricity mix, region and EPD/project B6 assumptions",
+    "Vida útil de referência, período de estudo e substituições de fonte/driver / Reference service life, study period and source/driver replacements",
+    "Transporte, instalação, reciclagem e fim de vida / Transport, installation, recycling and end of life",
+    "Lacunas, aproximações e separação entre modelo de carbono e elegibilidade MR / Gaps, proxies and separation of carbon modelling from MR eligibility"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — LEED v4 BD+C rating system, July 2019: Data Centers, Interior Lighting and MR EPD requirements; check subsequent applicable addenda",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C guide: Data Centers, Light Pollution Reduction, energy and commissioning; check subsequent applicable addenda",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC Credit Library — Interior Lighting, BD+C v4.1",
+      "url": "https://www.usgbc.org/credits/new-construction-schools-new-construction-retail-new-construction-data-centers-new-2"
+    },
+    {
+      "title": "USGBC Credit Library — Light pollution reduction, BD+C v4",
+      "url": "https://www.usgbc.org/credits/new-construction-core-shell-schools-nc-retail-nc-healthcare-hospitality-nc-data-centers-nc-w"
+    },
+    {
+      "title": "USGBC Credit Library — Building product disclosure and optimization: environmental product declarations, BD+C v4",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-43"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Product Compliance Checklists and Tips: EPD verification, product scope and conditional optional MEP inclusion",
+      "url": "https://www.usgbc.org/sites/default/files/2023-01/4.1%20Product%20Compliance%20Checklists%20and%20Tips.pdf"
+    },
+    {
+      "title": "USGBC Help Center — Applying the LEED v4 energy update to your project, updated July 16, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/24332416264595-Applying-the-LEED-v4-energy-update-to-your-project"
+    },
+    {
+      "title": "International EPD System — What is an EPD: ISO 14025, Type III, third-party verification and product/sector coverage",
+      "url": "https://www.environdec.com/getting-started/what-is-epd"
+    },
+    {
+      "title": "International EPD System — General Programme Instructions: programme rules, PCR versions and EPD validity",
+      "url": "https://www.environdec.com/resources/general-programme-instructions"
+    },
+    {
+      "title": "ASTM International — BEGA North America Remote Driver product-specific EPD, November 22, 2024: real lighting component example, functional unit and life-cycle scope; not a blanket LEED eligibility endorsement",
+      "url": "https://www.astm.org/v3/assets/blt5eb0a2cb04534832/blt90ee9f7a11e76f81/697b1e5a6db87a1a975c190a/1308.BEGA_Remote_Driver_EPD_Final_-_2024-11-22.pdf"
+    },
+    {
+      "title": "Signify — Bulbs Entry Lamp luminaire reference 929001971907 EPD, August 21, 2024: declared unit, functional lighting service and B6 assumptions; verification pathway requires separate LEED confirmation",
+      "url": "https://www.assets.signify.com/is/content/Signify/EPD-Philips-Bulbs-Entry-Lamp-luminaire-Lamp-luminaire-Ref-929001971907-EPD"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

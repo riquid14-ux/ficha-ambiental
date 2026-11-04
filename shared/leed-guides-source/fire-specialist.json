@@ -1,0 +1,352 @@
+{
+  "id": "fire-specialist",
+  "title": {
+    "pt": "Proteção contra incêndio, geradores e sistemas especializados: obrigações técnicas e contributos LEED reais",
+    "en": "Fire protection, generators and specialist systems: technical duties and genuine LEED contributions"
+  },
+  "scope": {
+    "pt": "Orientação para LEED BD+C: Data Centers v4 e v4.1, incluindo substituições v4.1 expressamente permitidas em projetos v4. Abrange proteção passiva e ativa, agentes extintores, geração de emergência, UPS e interfaces com energia e qualidade do ar. A versão, adaptação, opção, data de registo e adendas adotadas devem ser confirmadas para cada projeto. O guia v4.1 de 2019 é uma referência histórica, não uma compilação atual de todas as adendas. O enquadramento português e europeu apresentado é condicional à localização e às datas legalmente relevantes. Não representa um inventário instalado, uma aprovação de segurança ou pontos LEED atribuídos.",
+    "en": "Guidance for LEED BD+C: Data Centers v4 and v4.1, including explicitly permitted v4.1 substitutions in v4 projects. Covers passive and active protection, extinguishing agents, emergency generation, UPS and interfaces with energy and indoor air quality. Confirm the version, adaptation, option, registration date and adopted addenda for each project. The 2019 v4.1 guide is a historical reference, not a current compilation of all addenda. Portuguese and EU context is conditional on location and legally relevant dates. This is not an installed inventory, a safety approval or an award of LEED points."
+  },
+  "why": {
+    "pt": "LEED BD+C v4/v4.1 não contém um crédito autónomo de proteção contra incêndio. A conformidade SCIE, os ensaios de um sistema extintor e a redundância elétrica respondem a segurança, licenciamento e continuidade de serviço; não garantem créditos ambientais. Existem ligações reais, mas condicionais, ao comissionamento, ao desempenho e à medição de energia, ao controlo de poluentes e aos materiais de baixas emissões. LEED certifica projetos, não produtos: uma ficha de fabricante pode apoiar uma demonstração, mas não substitui os cálculos, a execução e a revisão do projeto pelo GBCI.",
+    "en": "LEED BD+C v4/v4.1 has no standalone fire-protection credit. Fire-code compliance, suppression-system testing and electrical redundancy address safety, permitting and continuity of service; they do not guarantee environmental credits. Genuine but conditional links exist to commissioning, energy performance and metering, pollutant control and low-emitting materials. LEED certifies projects, not products: manufacturer documentation can support evidence but cannot replace project calculations, implementation and GBCI review."
+  },
+  "checks": [
+    {
+      "id": "registration-and-credit-boundary",
+      "title": {
+        "pt": "Fixar a versão e não criar um crédito de incêndio",
+        "en": "Lock the version and do not invent a fire credit"
+      },
+      "detail": {
+        "pt": "Registar BD+C: Data Centers, a versão e a opção de cada pré-requisito ou crédito. Aplicar as regras e adendas exigíveis à data de registo e identificar atualizações posteriores voluntariamente adotadas. A atualização energética v4 aplica-se aos registos a partir de 1 de março de 2024; não transforma automaticamente um projeto v4 antigo em v4.1. Para substituições v4.1, o marco de 21 de abril de 2023 determina as regras de escolha da edição das adendas. Não importar requisitos v5. Separar no mapa de conformidade obrigação legal, pré-requisito sem pontos, crédito pretendido e resultado efetivamente revisto. A presença de sprinklers, deteção ou extinção gasosa não é um crédito de incêndio.",
+        "en": "Record BD+C: Data Centers, the version and the option for each prerequisite or credit. Apply the rules and addenda required at registration and identify later updates voluntarily adopted. The v4 energy update applies to registrations from March 1, 2024; it does not automatically convert an older v4 project to v4.1. For v4.1 substitutions, April 21, 2023 is the relevant milestone for choosing the addenda edition. Do not import v5 requirements. Separate legal duties, prerequisites carrying no points, attempted credits and actual reviewed outcomes in the compliance matrix. Sprinklers, detection or gaseous suppression are not a fire credit."
+      },
+      "documents": [
+        "Registo LEED, adaptação e data / LEED registration, adaptation and date",
+        "Matriz de pré-requisitos, créditos, opções e adendas adotadas / Matrix of prerequisites, credits, options and adopted addenda",
+        "Registo de substituições v4.1 e eventuais CIR específicos do projeto / Record of v4.1 substitutions and any project-specific CIRs"
+      ]
+    },
+    {
+      "id": "legal-fire-strategy",
+      "title": {
+        "pt": "Validar a estratégia de segurança e as normas incorporadas",
+        "en": "Validate the safety strategy and incorporated standards"
+      },
+      "detail": {
+        "pt": "Identificar a autoridade competente, utilização, categoria de risco, compartimentação, evacuação e sistemas exigidos antes de selecionar produtos. Em Portugal, verificar o Decreto-Lei n.º 220/2008 e o regulamento técnico aprovado pela Portaria n.º 1532/2008, com alterações e disposições transitórias aplicáveis. Não atribuir automaticamente uma utilização-tipo a todos os centros de dados. NFPA 75 trata da proteção dos equipamentos de TI e respetivas áreas; NFPA 2001 trata de extinção com agentes limpos; NFPA 110 trata de alimentação de emergência e reserva. Estas normas só constituem obrigações onde forem incorporadas pela legislação, autoridade ou contrato. As edições atuais publicadas não substituem, por si, as edições adotadas para o projeto.",
+        "en": "Identify the authority having jurisdiction, occupancy, risk classification, compartmentation, egress and required systems before selecting products. In Portugal, check Decree-Law 220/2008 and the technical regulation approved by Order 1532/2008, with applicable amendments and transitional provisions. Do not automatically assign one Portuguese occupancy classification to every data center. NFPA 75 addresses protection of IT equipment and its areas; NFPA 2001 addresses clean-agent suppression; NFPA 110 addresses emergency and standby power. These standards create duties only where incorporated by law, the authority or contract. Currently published editions do not, by themselves, replace the editions adopted for the project."
+      },
+      "documents": [
+        "Projeto de segurança contra incêndio e aprovação da autoridade / Fire-safety design and authority approval",
+        "Matriz de legislação, normas, edições e critérios contratuais / Matrix of legislation, standards, editions and contractual criteria",
+        "Plantas de compartimentação, evacuação e acessos de socorro / Compartmentation, egress and emergency-access drawings",
+        "Medidas de autoproteção e responsabilidades de manutenção / Emergency-management measures and maintenance responsibilities"
+      ]
+    },
+    {
+      "id": "suppression-system-performance",
+      "title": {
+        "pt": "Demonstrar o desempenho seguro do sistema extintor completo",
+        "en": "Demonstrate safe performance of the complete suppression system"
+      },
+      "detail": {
+        "pt": "Para extinção gasosa, verificar agente e risco protegido, concentração de projeto, exposição dos ocupantes, distribuição, integridade do recinto, retenção, alívio de pressão e sequência de descarga segundo a norma adotada e a aprovação aplicável. Coordenar deteção, alarmes, evacuação, ventilação, registos e interfaces elétricas. Não substituir sprinklers obrigatórios apenas porque existe um agente limpo. A designação «limpo» descreve características funcionais, como ausência de resíduos, e não prova baixo impacte climático nem segurança universal para pessoas. Uma ficha do agente ou uma classificação de resistência ao fogo de um componente não demonstra o desempenho de toda a instalação; os ensaios e a aceitação são próprios da segurança, não um crédito LEED.",
+        "en": "For gaseous suppression, check the agent and protected hazard, design concentration, occupant exposure, distribution, enclosure integrity, retention, pressure relief and release sequence under the adopted standard and applicable approval. Coordinate detection, alarms, evacuation, ventilation, dampers and electrical interfaces. Do not replace mandatory sprinklers merely because a clean agent is present. The term 'clean' describes functional characteristics such as absence of residue; it does not prove low climate impact or universal human safety. An agent datasheet or a component fire-resistance classification does not establish performance of the entire installation; testing and acceptance belong to safety compliance, not a LEED credit."
+      },
+      "documents": [
+        "Memória de cálculo do sistema e limites de exposição / System design calculations and exposure limits",
+        "Ficha técnica e ficha de dados de segurança do agente / Agent technical datasheet and safety data sheet",
+        "Matriz causa-efeito e sequências de funcionamento / Cause-and-effect matrix and operating sequences",
+        "Relatórios de integridade do recinto e ensaios de aceitação aplicáveis / Enclosure-integrity reports and applicable acceptance tests",
+        "Detalhes e evidências dos sistemas completos de selagem corta-fogo / Details and evidence for complete firestop assemblies"
+      ]
+    },
+    {
+      "id": "extinguishing-agents-versus-refrigerants",
+      "title": {
+        "pt": "Separar agentes extintores de refrigerantes AVAC&R",
+        "en": "Separate extinguishing agents from HVAC&R refrigerants"
+      },
+      "detail": {
+        "pt": "Os requisitos v4/v4.1 de Fundamental Refrigerant Management e Enhanced Refrigerant Management incidem sobre refrigerantes AVAC&R. Não inserir agentes extintores no cálculo LEED de impacte dos refrigerantes nem afirmar que um agente de baixo GWP ganha esse crédito. O pré-requisito restringe CFC em AVAC&R; o crédito tem vias de refrigerantes sem ou com baixo impacte e de cálculo agregado, sujeitas à edição escolhida. A interpretação LI 2444 refere-se a versões antigas, incluindo LEED 2009, e não é uma aprovação genérica de FM-200 para v4/v4.1. Na UE, analisar separadamente o Regulamento 2024/573: identificação do gás, carga, restrições de mercado, fugas, registos, recuperação e certificação. A equivalência de inspeções ISO 14520/EN 15004 para fugas depende das condições do artigo 5.º, não apenas do nome da norma.",
+        "en": "The v4/v4.1 Fundamental Refrigerant Management and Enhanced Refrigerant Management requirements concern HVAC&R refrigerants. Do not put extinguishing agents into the LEED refrigerant-impact calculation or claim that a low-GWP extinguishing agent earns that credit. The prerequisite restricts CFCs in HVAC&R; the credit offers no/low-impact refrigerant and aggregate-calculation paths, subject to the selected edition. LI 2444 concerns older versions, including LEED 2009, and is not a generic FM-200 approval for v4/v4.1. In the EU, separately assess Regulation 2024/573: gas identity, charge, market restrictions, leaks, records, recovery and certification. Equivalence of ISO 14520/EN 15004 inspections for leak checks depends on Article 5 conditions, not simply the standard's name."
+      },
+      "documents": [
+        "Listas separadas de agentes extintores e refrigerantes AVAC&R / Separate lists of extinguishing agents and HVAC&R refrigerants",
+        "Composição, carga, ODP e GWP com fonte e horizonte temporal / Composition, charge, ODP and GWP with source and time horizon",
+        "Calculadora LEED de refrigerantes exclusivamente no âmbito elegível / LEED refrigerant calculator restricted to eligible scope",
+        "Análise F-gas, certificados, registos de fugas e recuperação quando aplicáveis / F-gas assessment, certificates, leak and recovery records where applicable"
+      ]
+    },
+    {
+      "id": "generator-legal-duty",
+      "title": {
+        "pt": "Definir serviço, combustível e licenciamento dos geradores",
+        "en": "Define generator duty, fuel and permitting"
+      },
+      "detail": {
+        "pt": "Distinguir cargas de segurança, continuidade de TI, ensaios de manutenção, operação de emergência e operação comercial. Verificar potência, autonomia, transferência, arranque, ventilação, escape, armazenamento de combustível, contenção, ruído e manutenção segundo os requisitos aplicáveis; não impor uma classe ou tempo NFPA 110 universal. A aprovação de um gerador para emergência não autoriza automaticamente funcionamento para reduzir custos ou responder à procura. Nos EUA, a EPA diferencia motores por tecnologia, potência, data, localização e tipo de fonte nos regimes NSPS/NESHAP; os limites de utilização e registos são específicos dessa classificação. Noutros países, confirmar o regime local de emissões e licenciamento. Um nível de emissões, CE ou aprovação técnica não equivale a crédito LEED.",
+        "en": "Distinguish life-safety loads, IT continuity, maintenance testing, emergency operation and commercial operation. Check capacity, autonomy, transfer, starting, ventilation, exhaust, fuel storage, containment, noise and maintenance under applicable requirements; do not impose one universal NFPA 110 class or transfer time. Emergency approval does not automatically authorize cost-saving or demand-response operation. In the US, EPA NSPS/NESHAP requirements differentiate engines by technology, capacity, date, location and source classification; operating limits and records depend on that classification. Elsewhere, confirm local emissions and permitting rules. An emissions tier, CE marking or technical approval is not a LEED credit."
+      },
+      "documents": [
+        "Perfil de serviço e lista de cargas suportadas / Duty profile and supported-load list",
+        "Licenças de emissões, combustível e condições de operação aplicáveis / Applicable emissions and fuel permits and operating conditions",
+        "Diagramas de transferência e interbloqueios / Transfer diagrams and interlocks",
+        "Consumo por carga, autonomia e plano de manutenção / Fuel consumption by load, autonomy and maintenance plan",
+        "Registo de horas separado por emergência, ensaio e operação não emergente / Operating-hours record separating emergency, testing and non-emergency use"
+      ]
+    },
+    {
+      "id": "energy-model-specialist-loads",
+      "title": {
+        "pt": "Incluir auxiliares, perdas elétricas e funcionamento parcial",
+        "en": "Include auxiliaries, electrical losses and part-load operation"
+      },
+      "detail": {
+        "pt": "Relacionar os equipamentos especializados com Minimum Energy Performance e, se pretendido, Optimize Energy Performance através do cálculo do projeto. A orientação USGBC para centros de dados identifica aquecedores de bloco dos geradores, carregamento de baterias, cablagem, transformadores, quadros, UPS e PDU, incluindo perdas e calor libertado. Distinguir potência nominal de consumo anual; documentar horários e redundância efetivamente em funcionamento a carga parcial. Fixar a edição ASHRAE 90.1 e o tratamento de combustível e ensaios no método selecionado. A LI 10497 permite uma alternativa ELC baseada na ASHRAE 90.4-2016, secção 8, com condições de carga e documentação específicas; não permite substituir toda a modelação apenas por uma eficiência UPS de catálogo. Não pressupor poupanças sem uma referência comparável.",
+        "en": "Connect specialist equipment to Minimum Energy Performance and, if pursued, Optimize Energy Performance through project calculations. USGBC data-center guidance identifies generator block heaters, battery charging, wiring, transformers, switchgear, UPS and PDU, including losses and released heat. Distinguish rated power from annual consumption; document schedules and redundant equipment actually operating at part load. Lock the ASHRAE 90.1 edition and treatment of fuel and testing under the selected method. LI 10497 allows an ELC alternative based on ASHRAE 90.4-2016, Section 8, with specific load and documentation conditions; it does not replace the entire energy model with a catalog UPS efficiency. Do not assume savings without a comparable baseline."
+      },
+      "documents": [
+        "Modelo energético, referência e hipóteses de carga TI / Energy model, baseline and IT-load assumptions",
+        "Curvas de eficiência e perdas a carga inicial e de projeto / Efficiency and loss curves at startup and design loading",
+        "Potência e horários dos auxiliares, incluindo aquecedores de bloco / Auxiliary power and schedules, including block heaters",
+        "Cálculos ELC e desenhos exigidos pela LI 10497, se utilizada / ELC calculations and drawings required by LI 10497 if used",
+        "Narrativa de inclusões, exclusões e combustível no método energético adotado / Narrative of inclusions, exclusions and fuel treatment in the adopted energy method"
+      ]
+    },
+    {
+      "id": "commissioning-boundary",
+      "title": {
+        "pt": "Distinguir comissionamento LEED de ensaios de segurança",
+        "en": "Distinguish LEED commissioning from safety testing"
+      },
+      "detail": {
+        "pt": "Fundamental Commissioning and Verification abrange sistemas mecânicos, elétricos, hidráulicos e renováveis na sua relação com energia, água, qualidade do ambiente interior e durabilidade, segundo as orientações ASHRAE citadas. O guia USGBC indica que proteção e alarme de incêndio e outros sistemas de segurança não são obrigatórios neste pré-requisito, embora possam ser incluídos por decisão do dono de obra. Isso não dispensa os ensaios legais. Definir interfaces de incêndio com ventilação, registos, AVAC, energia e controlos e verificar as funções pertinentes nos ensaios dos sistemas LEED abrangidos. Incluir geradores e UPS no âmbito técnico acordado quando pertinente; não declarar inclusão automática de todos os equipamentos de segurança. Enhanced Commissioning exige atividades adicionais e qualificações/independência próprias da autoridade de comissionamento, não apenas um ensaio de descarga ou de blackout.",
+        "en": "Fundamental Commissioning and Verification covers mechanical, electrical, plumbing and renewable systems as they relate to energy, water, indoor environmental quality and durability, using the cited ASHRAE guidance. The USGBC guide states that fire protection, fire alarms and other life-safety systems are not mandatory under this prerequisite, although the owner may add them. This does not waive statutory testing. Define fire interfaces with ventilation, dampers, HVAC, power and controls and verify relevant functions during testing of the covered LEED systems. Include generators and UPS in the agreed technical scope where relevant; do not claim automatic inclusion of every safety device. Enhanced Commissioning requires additional activities and its own commissioning-authority qualifications/independence, not merely a discharge or blackout test."
+      },
+      "documents": [
+        "OPR e BOD com objetivos e limites de comissionamento / OPR and BOD with commissioning objectives and boundaries",
+        "Plano Cx, qualificações da CxA e lista de sistemas / Cx plan, CxA qualifications and system list",
+        "Procedimentos de ensaio funcional e verificação de interfaces / Functional test procedures and interface verification",
+        "Registo de problemas, relatório Cx e plano de operação/manutenção / Issues log, Cx report and operations/maintenance plan",
+        "Relatórios legais de aceitação identificados separadamente / Statutory acceptance reports identified separately"
+      ]
+    },
+    {
+      "id": "exhaust-and-indoor-air",
+      "title": {
+        "pt": "Proteger tomadas de ar e espaços ocupados dos poluentes",
+        "en": "Protect air intakes and occupied spaces from pollutants"
+      },
+      "detail": {
+        "pt": "Verificar escapes dos geradores, saídas de ventilação, salas de baterias e armazenamento de substâncias em relação às tomadas de ar, aberturas e espaços ocupados. Minimum Indoor Air Quality Performance é um pré-requisito, não um crédito de escape de gerador. A via ASHRAE em v4 referencia 62.1-2010; v4.1 referencia 62.1-2016, com opções internacionais dependentes da edição e aplicação da norma local mais exigente quando indicada. Justificar separações e, quando necessário, analisar dispersão sob vento e operação simultânea de ensaio. Em Enhanced Indoor Air Quality Strategies, aplicar o conjunto de medidas da opção escolhida, incluindo controlo de fontes e isolamento/exaustão de espaços relevantes. Não generalizar distâncias ou caudais e não considerar que um filtro de partículas elimina CO ou todos os gases de combustão. Pouca ocupação da sala TI não elimina a avaliação dos espaços.",
+        "en": "Check generator exhausts, ventilation outlets, battery rooms and chemical storage against air intakes, openings and occupied spaces. Minimum Indoor Air Quality Performance is a prerequisite, not a generator-exhaust credit. The ASHRAE path in v4 references 62.1-2010; v4.1 references 62.1-2016, with edition-dependent international alternatives and the more stringent local standard where specified. Justify separation and, where needed, assess dispersion under wind and simultaneous testing operation. Under Enhanced Indoor Air Quality Strategies, implement the selected option's complete package, including source control and isolation/exhaust of relevant spaces. Do not generalize distances or flow rates or assume that a particulate filter removes CO or all combustion gases. Low occupancy of the IT hall does not remove the need to assess spaces."
+      },
+      "documents": [
+        "Plantas e cortes com tomadas de ar, escapes e distâncias / Plans and sections showing intakes, exhausts and distances",
+        "Cálculos de ventilação por espaço e norma/edição utilizada / Space ventilation calculations and adopted standard/edition",
+        "Estudo de dispersão e cenários de ensaio quando necessários / Dispersion study and testing scenarios where needed",
+        "Seleção de filtragem, extração e monitorização com justificação / Justified filtration, exhaust and monitoring selection",
+        "Ensaios de caudais, pressões e sequências de ventilação / Airflow, pressure and ventilation-sequence testing"
+      ]
+    },
+    {
+      "id": "fire-products-low-emitting-materials",
+      "title": {
+        "pt": "Avaliar selantes corta-fogo e revestimentos nas categorias EQ corretas",
+        "en": "Assess firestop sealants and coatings in the correct EQ categories"
+      },
+      "detail": {
+        "pt": "Selantes corta-fogo, adesivos e revestimentos intumescentes aplicados húmidos no interior podem integrar Low-Emitting Materials na categoria efetivamente aplicável. Confirmar localização, aplicação, quantidade e edição do crédito; não tratar um equipamento mecânico completo como material elegível só porque contém um produto certificado. Separar teor de COV, normalmente expresso em g/L, de emissões avaliadas em ensaio de câmara. A declaração deve identificar formulação, norma, método e aplicação pronta a usar; uma FDS ou a indicação «sem solventes» não prova todos os requisitos. A página v4.1 consultada referencia CDPH v1.2-2017 para emissões e normas de teor distintas para revestimentos e selantes; as alternativas do guia inicial não devem ser presumidas válidas em todas as adendas. A resistência ao fogo não substitui evidência COV e um produto conforme não fecha o cálculo agregado das categorias do projeto.",
+        "en": "Interior wet-applied firestop sealants, adhesives and intumescent coatings may contribute to Low-Emitting Materials in the applicable product category. Confirm location, application, quantity and credit edition; do not treat an entire mechanical device as an eligible material merely because it contains a certified product. Separate VOC content, typically expressed in g/L, from chamber-tested emissions. Declarations should identify the formulation, standard, method and ready-to-use application; an SDS or 'solvent-free' label does not establish all requirements. The consulted v4.1 page references CDPH v1.2-2017 for emissions and different content standards for coatings and sealants; alternatives in the initial guide should not be assumed valid in every addenda edition. Fire resistance does not replace VOC evidence, and one compliant product does not complete the project's aggregate category calculations."
+      },
+      "documents": [
+        "Lista dos produtos realmente especificados ou instalados e respetivo estado / List of actually specified or installed products and their status",
+        "Quantidades, localização e categoria LEED justificada / Quantities, location and justified LEED category",
+        "Declaração de teor COV, norma, edição e método / VOC-content declaration, standard, edition and method",
+        "Relatório ou certificação de emissões com cenário e âmbito válidos / Emissions report or certification with valid scenario and scope",
+        "Calculadora de materiais EQ e evidência de resistência ao fogo separada / EQ materials calculator and separate fire-resistance evidence"
+      ]
+    },
+    {
+      "id": "metering-and-grid-strategy",
+      "title": {
+        "pt": "Medir energia sem contar geração de emergência como resposta à procura",
+        "en": "Meter energy without counting emergency generation as demand response"
+      },
+      "detail": {
+        "pt": "Building-Level Energy Metering exige cobertura do consumo de energia do edifício, incluindo os combustíveis relevantes; Advanced Energy Metering exige a cobertura e funcionalidades adicionais da edição aplicável. Reconciliar combustível, energia gerada, energia importada e perdas para evitar dupla contagem. Um contador de horas do motor é evidência operacional, mas não substitui automaticamente um contador de energia. Em Demand Response v4 ou Grid Harmonization v4.1, não contar simplesmente o arranque de um gerador como redução elegível: a geração elétrica no local não satisfaz a intenção desta estratégia. A redução/deslocação de carga ou armazenamento só contribui quando cumprir a via selecionada, com perfil, controlo, medição e ensaios do projeto. Geradores fósseis de reserva também não são produção renovável por serem instalados no local.",
+        "en": "Building-Level Energy Metering requires coverage of building energy consumption, including relevant fuels; Advanced Energy Metering adds edition-specific coverage and functionality. Reconcile fuel, generated electricity, imported electricity and losses to avoid double counting. An engine hour meter is operational evidence, but does not automatically replace energy metering. Under v4 Demand Response or v4.1 Grid Harmonization, do not simply count starting a generator as an eligible reduction: on-site electricity generation does not meet this strategy's intent. Load shedding/shifting or storage contributes only when it meets the selected path with project load profiles, controls, metering and testing. Fossil standby generators are not renewable production merely because they are on site."
+      },
+      "documents": [
+        "Esquema de medição e cobertura de eletricidade e combustíveis / Metering schematic and electricity/fuel coverage",
+        "Especificações dos contadores, comunicações e arquivo de dados / Meter specifications, communications and data storage",
+        "Reconciliação de consumo, geração e perdas / Reconciliation of consumption, generation and losses",
+        "Plano DR/gestão de carga, contratos e ensaios se o crédito for pretendido / DR/load-management plan, contracts and tests if the credit is pursued"
+      ]
+    }
+  ],
+  "typicalCredits": [
+    "EA Prerequisite — Fundamental Commissioning and Verification / Comissionamento fundamental e verificação: obrigatório no âmbito definido; sem pontos autónomos de incêndio.",
+    "EA Credit — Enhanced Commissioning / Comissionamento melhorado: contributo condicionado às atividades, âmbito e independência exigidos; não equivale a aceitação SCIE.",
+    "EA Prerequisite — Minimum Energy Performance / Desempenho energético mínimo: enquadrar perdas e auxiliares no método aplicável; pré-requisito sem pontos.",
+    "EA Credit — Optimize Energy Performance / Otimizar o desempenho energético: resultados do projeto e referência, não pontuação de um gerador ou UPS individual.",
+    "EA Prerequisite — Building-Level Energy Metering; EA Credit — Advanced Energy Metering / Medição global e avançada de energia: contributos dependentes da cobertura e das funcionalidades do projeto.",
+    "EA Prerequisite — Fundamental Refrigerant Management; EA Credit — Enhanced Refrigerant Management / Gestão de refrigerantes: âmbito AVAC&R, não um crédito para agentes extintores.",
+    "EA Credit — Demand Response v4 / Grid Harmonization v4.1: apenas vias elegíveis de gestão de carga ou armazenamento; geração de emergência não é, por si, a estratégia elegível.",
+    "EQ Prerequisite — Minimum Indoor Air Quality Performance; EQ Credit — Enhanced Indoor Air Quality Strategies / Qualidade do ar mínima e estratégias melhoradas: ventilação e controlo de fontes no projeto, sem crédito autónomo de escape de gerador.",
+    "EQ Credit — Low-Emitting Materials / Materiais de baixas emissões: produtos interiores elegíveis e cálculos por categoria; evidência de resistência ao fogo é independente."
+  ],
+  "pitfalls": [
+    {
+      "pt": "Inventar um crédito LEED de incêndio, resiliência do gerador ou aprovação ambiental de um agente extintor; os créditos identificados têm requisitos próprios do projeto.",
+      "en": "Inventing a LEED fire, generator-resilience or extinguishing-agent environmental-approval credit; the identified credits have their own project requirements."
+    },
+    {
+      "pt": "Chamar «produto certificado LEED» a um selante, gerador ou sistema. Uma declaração de contributo, ensaio, EPD ou certificação de produto não é certificação LEED nem atribuição de pontos.",
+      "en": "Calling a sealant, generator or system a 'LEED-certified product'. A contribution statement, test, EPD or product certification is neither LEED certification nor a point award."
+    },
+    {
+      "pt": "Confundir agente limpo com ausência de riscos humanos ou baixo GWP; gases inertes e CO2 também exigem avaliação de exposição e segurança.",
+      "en": "Confusing clean agent with absence of human hazards or low GWP; inert gases and CO2 also require exposure and safety assessment."
+    },
+    {
+      "pt": "Aplicar a LI 2444 ou requisitos de LEED 2009 a v4/v4.1 sem verificar aplicabilidade; não transportar cláusulas históricas sobre extinção para créditos atuais de refrigerantes.",
+      "en": "Applying LI 2444 or LEED 2009 requirements to v4/v4.1 without checking applicability; do not carry historical suppression clauses into current refrigerant credits."
+    },
+    {
+      "pt": "Usar a norma ou legislação mais recente como substituição automática da edição LEED registada. Obrigações legais atuais podem aplicar-se por critérios próprios mesmo quando LEED mantém uma referência histórica.",
+      "en": "Using the newest standard or regulation as an automatic replacement for the registered LEED edition. Current legal duties may apply under their own criteria even when LEED retains a historical reference."
+    },
+    {
+      "pt": "Contar redução da importação de eletricidade obtida com diesel como Demand Response/Grid Harmonization ou chamar renovável a toda a geração no local.",
+      "en": "Counting diesel-based reduction in imported electricity as Demand Response/Grid Harmonization or calling all on-site generation renewable."
+    },
+    {
+      "pt": "Omitir aquecedores de bloco, carregadores, perdas UPS e redundância parcial do estudo energético; ou usar potência de placa como consumo anual comprovado.",
+      "en": "Omitting block heaters, chargers, UPS losses and part-loaded redundancy from energy analysis; or treating nameplate power as verified annual consumption."
+    },
+    {
+      "pt": "Confundir teor de COV com emissões de câmara, segurança contra incêndio ou conformidade da categoria inteira; uma FDS e um único certificado não demonstram todo o crédito EQ.",
+      "en": "Confusing VOC content with chamber emissions, fire safety or whole-category compliance; an SDS and one certificate do not demonstrate the entire EQ credit."
+    },
+    {
+      "pt": "Presumir inventário instalado, horas de utilização, ausência de fugas ou pontos atribuídos sem evidência. Registar valores desconhecidos como não determinados, não como zero.",
+      "en": "Assuming installed inventory, operating hours, absence of leaks or awarded points without evidence. Record unknown values as undetermined, not zero."
+    }
+  ],
+  "carbonFields": [
+    "Estado da evidência: previsto/especificado/instalado/medido, data e responsável / Evidence status: planned/specified/installed/measured, date and responsible party",
+    "Quantidade de equipamentos e vida útil documentada; sem inventário presumido / Documented equipment quantities and service life; no assumed inventory",
+    "Tipo de combustível e consumo anual separado por emergência, ensaios e operação comercial, em L/ano, kg/ano ou kWh/ano / Fuel type and annual use separated by emergency, testing and commercial duty, in L/year, kg/year or kWh/year",
+    "Horas anuais e distribuição de carga, com origem medida ou hipótese declarada / Annual hours and load distribution, identifying measurements or stated assumptions",
+    "Eletricidade gerada e importada, kWh/ano, e método para evitar dupla contagem / Generated and imported electricity, kWh/year, and double-counting prevention method",
+    "Consumo auxiliar de aquecedores de bloco, carregadores e ventilação, kWh/ano / Block-heater, charger and ventilation auxiliary consumption, kWh/year",
+    "Perdas UPS, transformadores e distribuição por carga, kW e kWh/ano; calor libertado no modelo / UPS, transformer and distribution losses by load, kW and kWh/year; released heat in the model",
+    "Fator de emissão de combustível e eletricidade, unidade, fonte, geografia e ano; distinguir combustão direta de ciclo de vida / Fuel and electricity emission factors, unit, source, geography and year; distinguish direct combustion from life cycle",
+    "Emissões operacionais calculadas, kg CO2e/ano, com fronteira, período, método e incerteza / Calculated operational emissions, kg CO2e/year, with boundary, period, method and uncertainty",
+    "Agente extintor: identidade química, carga kg, reposições, fugas/descargas kg e recuperação kg, separadas de refrigerantes AVAC&R / Extinguishing agent: chemical identity, kg charge, replenishment, kg leaks/discharges and kg recovery, separate from HVAC&R refrigerants",
+    "GWP do agente ou refrigerante, fonte, edição e horizonte de 100 anos quando utilizado; emissão não implica descarga total da carga / Agent or refrigerant GWP, source, edition and 100-year horizon when used; emissions do not imply discharge of the full charge",
+    "Carbono incorporado de equipamentos, cilindros, tubagens, baterias e produtos corta-fogo: kg CO2e, unidade declarada/funcional, módulos, PCR e data da EPD se disponível / Embodied carbon of equipment, cylinders, piping, batteries and firestop products: kg CO2e, declared/functional unit, modules, PCR and EPD date if available",
+    "Cenário de manutenção, substituições e fim de vida, recuperação de gases e tratamento de baterias / Maintenance, replacement and end-of-life scenario, gas recovery and battery treatment",
+    "Separação entre inventário de carbono, evidência de produto e cálculo/resultado LEED revisto / Separation between carbon inventory, product evidence and reviewed LEED calculations/outcomes"
+  ],
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects; updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance; registration, addenda and credit-substitution guidance",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Minimum Energy Performance v4, 2024 Update",
+      "url": "https://www.usgbc.org/credits/BDC/v4/ea403/2024update"
+    },
+    {
+      "title": "USGBC — Applying the LEED v4 energy update to your project",
+      "url": "https://support.usgbc.org/hc/en-us/articles/24332416264595-Applying-the-LEED-v4-energy-update-to-your-project"
+    },
+    {
+      "title": "USGBC — LEED v4.1 BD+C guide, April 2019 historical edition",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC — Fundamental Commissioning and Verification, Data Centers v4.1",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea101"
+    },
+    {
+      "title": "USGBC — Fundamental Commissioning and Verification reference guidance; required and optional system scope",
+      "url": "https://www.usgbc.org/node/2769851"
+    },
+    {
+      "title": "USGBC — Enhanced Refrigerant Management, v4",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-data-centers-new-construction"
+    },
+    {
+      "title": "USGBC — LEED Interpretation 2444, historical versions only as listed",
+      "url": "https://www.usgbc.org/leedaddenda/2444"
+    },
+    {
+      "title": "USGBC — LEED Interpretation 10497, ASHRAE 90.4 Data Centers Ruling",
+      "url": "https://www.usgbc.org/leedaddenda/10497"
+    },
+    {
+      "title": "USGBC — Minimum Energy Performance, v4.1 published credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-21"
+    },
+    {
+      "title": "USGBC — Grid Harmonization, v4.1; on-site generation exclusion",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-35"
+    },
+    {
+      "title": "USGBC — Low-Emitting Materials, v4.1 published credit requirements",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"
+    },
+    {
+      "title": "USGBC — LEED certification information for product manufacturers",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4422790232339-LEED-certification-information-for-product-manufacturers"
+    },
+    {
+      "title": "NFPA — NFPA 75, Standard for the Fire Protection of Information Technology Equipment; scope and editions",
+      "url": "https://www.nfpa.org/codes-and-standards/nfpa-75-standard-development/75"
+    },
+    {
+      "title": "NFPA — NFPA 2001, Standard on Clean Agent Fire Extinguishing Systems; scope and editions",
+      "url": "https://www.nfpa.org/codes-and-standards/nfpa-2001-standard-development/2001"
+    },
+    {
+      "title": "NFPA — NFPA 110, Standard for Emergency and Standby Power Systems; scope and editions",
+      "url": "https://www.nfpa.org/codes-and-standards/nfpa-110-standard-development/110"
+    },
+    {
+      "title": "NFPA — Clean Agent System Basics; explanatory overview, not a substitute for adopted standards",
+      "url": "https://www.nfpa.org/news-blogs-and-articles/blogs/2022/05/06/clean-agent-system-basics"
+    },
+    {
+      "title": "ASHRAE — Standards 62.1 and 62.2; ventilation and indoor air quality scope, with superseded editions",
+      "url": "https://www.ashrae.org/technical-resources/bookstore/standards-62-1-62-2"
+    },
+    {
+      "title": "ANEPC — Geral SCIE; Portuguese legal and technical fire-safety instruments",
+      "url": "https://prociv.gov.pt/pt/seguranca-contra-incendio/legislacao/geral-scie/"
+    },
+    {
+      "title": "Diário da República — Decree-Law 220/2008, consolidated fire-safety legal regime",
+      "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2008-72828985"
+    },
+    {
+      "title": "EUR-Lex — Regulation EU 2024/573 on fluorinated greenhouse gases; original official text, including Articles 5–10",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng"
+    },
+    {
+      "title": "US EPA — Understanding the Stationary Engines Rules; updated June 22, 2026",
+      "url": "https://www.epa.gov/stationary-engines/understanding-stationary-engines-rules"
+    }
+  ],
+  "checkedAt": "2026-11-04"
+}

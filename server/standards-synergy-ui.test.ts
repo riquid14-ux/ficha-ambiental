@@ -151,16 +151,29 @@ const targetRegion = (code = "ISO Target") =>
   screen.getByRole("region", {
     name: new RegExp(`Revisão independente · ${code}`),
   });
+const targetArticle = (code = "ISO Target") =>
+  screen.getByRole("article", { name: new RegExp(`^${code} ·`) });
 const ownConfirm = (code = "ISO Target") =>
-  within(targetRegion(code)).getByRole("checkbox", {
-    name: /Revi pessoalmente TODOS/,
+  within(targetArticle(code)).getByRole("checkbox", {
+    name: new RegExp(
+      `Revi pessoalmente todos os itens, a orientação e as fontes para ${code}`
+    ),
   });
 const batchConfirm = () =>
   screen.getByRole("checkbox", { name: /Confirmo a submissão conjunta/ });
-async function completeTarget(code = "ISO Target") {
-  const article = screen.getByRole("article", {
-    name: new RegExp(`Pode também apoiar ${code}`),
+async function openJointActions() {
+  const summary = screen.getByRole("heading", {
+    name: "Aplicar também noutra ISO",
   });
+  if (!summary.closest("details")!.open) await userEvent.click(summary);
+  await waitFor(() =>
+    expect(
+      screen.getByRole("combobox", { name: "Norma de destino" })
+    ).toBeTruthy()
+  );
+}
+async function completeTarget(code = "ISO Target") {
+  const article = targetArticle(code);
   await userEvent.click(
     within(article).getByRole("checkbox", { name: "mapa de interfaces" })
   );
@@ -178,6 +191,11 @@ async function completeTarget(code = "ISO Target") {
         value: `Independent conclusion for ${code}: reviewed both expected items.`,
       },
     }
+  );
+  await userEvent.click(
+    within(article).getByText(`Orientação completa para ${code}`, {
+      selector: "summary",
+    })
   );
   await userEvent.click(ownConfirm(code));
 }
@@ -200,30 +218,38 @@ describe("Independent green cross-standard review", () => {
       expect(entry.en.trim()).not.toBe("");
     }
   });
-  it("shows actual clause, all expected items, exact wording tags and complete guidance", () => {
+  it("shows actual clause, all expected items, exact wording tags and complete guidance", async () => {
     mount();
+    expect(screen.queryByRole("article", { name: /^ISO Target ·/ })).toBeNull();
+    await openJointActions();
     expect(
-      screen.getByText("Pode também apoiar ISO Target · cláusula 4.2")
+      screen.getByText("ISO Source · 4.1 → ISO Target · 4.2")
     ).toBeTruthy();
-    expect(screen.getByText("Registo de partes interessadas")).toBeTruthy();
-    expect(screen.getByText("Extra a conferir para esta norma")).toBeTruthy();
+    await userEvent.click(selection());
+    const article = targetArticle();
     expect(
-      screen.getByText(
-        "Mesmo texto da checklist principal · confirmar novamente"
-      )
+      within(article).getByRole("checkbox", {
+        name: "Registo de partes interessadas",
+      })
     ).toBeTruthy();
-    expect(screen.getByText(target.requirements[0].guideline.pt)).toBeTruthy();
+    expect(within(article).getByText("Extra do destino")).toBeTruthy();
+    expect(within(article).getByText("Texto igual à principal")).toBeTruthy();
+    await userEvent.click(
+      within(article).getByText("Orientação completa para ISO Target", {
+        selector: "summary",
+      })
+    );
     expect(
-      screen.queryByText("Pode também apoiar ISO Source · cláusula 4.1")
-    ).toBeNull();
+      within(article).getByText(target.requirements[0].guideline.pt)
+    ).toBeTruthy();
+    expect(screen.queryByRole("article", { name: /^ISO Source ·/ })).toBeNull();
     expect(ui.joint).not.toHaveBeenCalled();
   });
   it("copies document IDs only, never checks, notes or human confirmation", async () => {
     mount();
+    await openJointActions();
     await userEvent.click(selection());
-    const article = screen.getByRole("article", {
-      name: /Pode também apoiar ISO Target/,
-    });
+    const article = targetArticle();
     expect(
       within(article)
         .getByRole("checkbox", { name: "mapa de interfaces" })
@@ -236,6 +262,9 @@ describe("Independent green cross-standard review", () => {
         ) as HTMLTextAreaElement
       ).value
     ).toBe("");
+    await userEvent.click(
+      within(targetRegion()).getByText("Fontes partilhadas (1)")
+    );
     expect(
       within(targetRegion())
         .getByRole("link", { name: "Shared original" })
@@ -250,6 +279,7 @@ describe("Independent green cross-standard review", () => {
   });
   it("requires separate primary, target and batch confirmations before verifying both", async () => {
     const props = mount();
+    await openJointActions();
     await userEvent.click(selection());
     await completeTarget();
     expect((batchConfirm() as HTMLButtonElement).disabled).toBe(true);
@@ -269,6 +299,7 @@ describe("Independent green cross-standard review", () => {
     );
     await waitFor(() => expect(ui.joint).toHaveBeenCalledOnce());
     const payload = ui.joint.mock.calls[0][0];
+    expect(payload.projectId).toBeNull();
     expect(payload.humanConfirmed).toBe(true);
     expect(payload.assessments.map((item: any) => item.standardId)).toEqual([
       "source",
@@ -277,6 +308,7 @@ describe("Independent green cross-standard review", () => {
     expect(
       payload.assessments.every(
         (item: any) =>
+          item.projectId === null &&
           item.status === "verified" &&
           item.humanConfirmed &&
           JSON.stringify(item.evidenceIds) === "[10]"
@@ -289,6 +321,7 @@ describe("Independent green cross-standard review", () => {
   });
   it("can save only the primary while target review is incomplete", async () => {
     mount({ assessment: { ...saved, status: "under_review" } });
+    await openJointActions();
     await userEvent.click(selection());
     await userEvent.click(
       screen.getByRole("button", {
@@ -297,9 +330,16 @@ describe("Independent green cross-standard review", () => {
     );
     await waitFor(() => expect(ui.save).toHaveBeenCalledOnce());
     expect(ui.joint).not.toHaveBeenCalled();
+    expect(ui.save.mock.calls[0][0]).toMatchObject({
+      projectId: null,
+      standardId: source.id,
+      requirementId: saved.requirementId,
+      status: "under_review",
+    });
   });
   it("keeps target drafts independent and invalidates all confirmations when shared docs change", async () => {
     mount({ catalog: [source, target, second] });
+    await openJointActions();
     await userEvent.click(selection());
     fireEvent.change(
       screen.getByRole("combobox", { name: "Norma de destino" }),
@@ -314,13 +354,7 @@ describe("Independent green cross-standard review", () => {
     await completeTarget();
     expect(ownConfirm().getAttribute("aria-checked")).toBe("true");
     await userEvent.click(
-      screen.getByRole("tab", { name: "Evidências", exact: true })
-    );
-    await userEvent.click(
       screen.getByRole("checkbox", { name: "Shared original" })
-    );
-    await userEvent.click(
-      screen.getByRole("tab", { name: "Avaliação e ações", exact: true })
     );
     expect(ownConfirm().getAttribute("aria-checked")).toBe("false");
     expect((ownConfirm() as HTMLButtonElement).disabled).toBe(true);
@@ -346,10 +380,9 @@ describe("Independent green cross-standard review", () => {
   });
   it("blocks expired corporate sources and does not offer editing in read-only mode", async () => {
     mount({ evidence: [{ ...evidence, validUntil: 1 }] });
+    await openJointActions();
     await userEvent.click(selection());
-    const article = screen.getByRole("article", {
-      name: /Pode também apoiar ISO Target/,
-    });
+    const article = targetArticle();
     await userEvent.click(
       within(article).getByRole("checkbox", { name: "mapa de interfaces" })
     );
@@ -365,6 +398,7 @@ describe("Independent green cross-standard review", () => {
     expect((ownConfirm() as HTMLButtonElement).disabled).toBe(true);
     cleanup();
     mount({ canWrite: false });
+    await openJointActions();
     expect(
       screen.queryByRole("checkbox", { name: /Incluir ISO Target/ })
     ).toBeNull();
@@ -372,7 +406,7 @@ describe("Independent green cross-standard review", () => {
   it("uses safe empty defaults for callers without catalogue props", () => {
     mount({ catalog: undefined, assessments: undefined, plans: undefined });
     expect(
-      screen.queryByRole("region", { name: /Apoio entre normas/ })
+      screen.queryByRole("region", { name: "Aplicar também noutra ISO" })
     ).toBeNull();
   });
 });

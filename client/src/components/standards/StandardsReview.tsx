@@ -80,11 +80,9 @@ import {
   localDate,
 } from "./StandardsPrimitives";
 import { StandardsAnalysis } from "./StandardsAnalysis";
-import {
-  StandardsSynergyPanel,
-  type StandardsJointDrafts,
-} from "./StandardsSynergyPanel";
-import { StandardsReuseSources } from "./StandardsReuseSources";
+import { type StandardsJointDrafts } from "./StandardsSynergyPanel";
+import { StandardsInlineReuse } from "./StandardsInlineReuse";
+import { StandardsJointActions } from "./StandardsJointActions";
 import "./standards-review-workflow.css";
 
 function makeDraft(
@@ -211,7 +209,7 @@ export function StandardsReview({
         ? "Documents linked to this draft. Check the target additions before verifying."
         : "Documentos associados ao rascunho. Confere os extras do destino antes de verificar."
     );
-    navigate("evidence");
+    navigate("assessment");
   }
   const sourceFingerprint = JSON.stringify(
     draft.evidenceIds.map(id => {
@@ -289,7 +287,6 @@ export function StandardsReview({
   const canConfirmBatch =
     validDraft && draft.status === "verified" && targetsValid;
   const validJoint = canConfirmBatch && batchConfirmed;
-  const outline = guidelineOutline(requirement.guideline[language]);
   type Issue = { key: StandardsReviewKey; tab: "evidence" | "assessment" };
   const verificationIssues: Issue[] = [];
   if (!checklistComplete)
@@ -472,33 +469,6 @@ export function StandardsReview({
     // This is only a requested draft state, never automatic approval or persistence.
     navigate(verificationIssues[0]?.tab || "assessment");
   }
-  function nextAction() {
-    const target = needsJustification
-      ? "assessment"
-      : nextIssue?.tab || "assessment";
-    return (
-      <div className="review-next" role={attempted ? "alert" : "status"}>
-        <div>
-          <p className="text-xs font-semibold text-primary">
-            {copy("nextAction")}
-          </p>
-          <p className="review-copy mt-1">
-            {needsJustification
-              ? text("invalidJustification")
-              : nextIssue
-                ? copy(nextIssue.key)
-                : copy(draft.status === "verified" ? "readyVerify" : "ready")}
-          </p>
-        </div>
-        {(nextIssue || needsJustification || tab !== "assessment") && (
-          <Button variant="outline" size="sm" onClick={() => navigate(target)}>
-            {copy(target === "evidence" ? "goEvidence" : "goAssessment")}
-            <ArrowRight aria-hidden className="size-4" />
-          </Button>
-        )}
-      </div>
-    );
-  }
   function latestAssessment() {
     return (
       <section
@@ -638,33 +608,12 @@ export function StandardsReview({
     );
   }
 
-  function jointReviewPanel() {
-    return (
-      <StandardsSynergyPanel
-        candidates={candidates}
-        sourceStandardId={standard.id}
-        sourceRequirement={requirement}
-        catalog={catalog}
-        targets={targets}
-        assessments={assessments}
-        plans={plans}
-        evidence={scopeEvidence}
-        sharedEvidenceIds={draft.evidenceIds}
-        disabled={disabled}
-        editable={editable}
-        batchConfirmed={batchConfirmed}
-        canConfirmBatch={canConfirmBatch}
-        attempted={jointAttempted}
-        onSelect={selectTarget}
-        onUpdate={updateTarget}
-        onBatchConfirm={confirmed => {
-          setBatchConfirmed(confirmed);
-          setJointAttempted(false);
-        }}
-      />
-    );
-  }
-
+  const activeTab =
+    tab === "guidance" || tab === "requirement"
+      ? "guidance"
+      : tab === "analysis"
+        ? "analysis"
+        : "assessment";
   return (
     <Dialog
       open
@@ -674,7 +623,7 @@ export function StandardsReview({
     >
       <DialogContent
         showCloseButton={false}
-        className="standards-review-workflow sm:max-w-[1120px]"
+        className="standards-review-workflow iso-review-simple sm:max-w-[960px]"
         onInteractOutside={e => {
           if (pending) e.preventDefault();
         }}
@@ -685,17 +634,14 @@ export function StandardsReview({
         <DialogHeader className="review-heading">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="standards-kicker mb-2 text-primary">
-                {standard.code} ·{" "}
-                {standardFamilyText[requirement.familyKey][language]}
+              <p className="standards-kicker mb-2 text-muted-foreground">
+                {standard.code} · {requirement.clause}
               </p>
-              <DialogTitle className="pr-3 text-lg leading-6 md:text-2xl md:leading-7">
+              <DialogTitle className="text-lg leading-7 md:text-xl">
                 {requirement.title[language]}
               </DialogTitle>
-              <DialogDescription className="mt-2 text-xs leading-5">
-                {text("corporateScope")} ·{" "}
-                {standardPhaseText[requirement.phase][language]} ·{" "}
-                {text("priority")}: {text(requirement.priority)}
+              <DialogDescription className="mt-2">
+                {text("corporateScope")}
               </DialogDescription>
             </div>
             <DialogClose asChild>
@@ -709,476 +655,334 @@ export function StandardsReview({
               </Button>
             </DialogClose>
           </div>
-          <div className="review-current mt-2">
-            <span>{copy("savedStatus")}:</span>
-            <AssessmentBadge
-              requirement={requirement}
-              assessment={assessment}
-              evidence={scopeEvidence}
-            />
-            <span className="review-hint">
-              {text("latestReview")}:{" "}
-              {assessment?.reviewedAt
-                ? localDate(assessment.reviewedAt, language, true)
-                : text("notReviewed")}
-              {assessment?.reviewedBy
-                ? ` · ${text("reviewBy")} #${assessment.reviewedBy}`
-                : ""}
-            </span>
-            {!editable && <Badge variant="outline">{text("readOnly")}</Badge>}
-          </div>
         </DialogHeader>
         <Tabs
-          value={tab}
+          value={activeTab}
           onValueChange={value => navigate(value as StandardsReviewTab)}
           className="review-tabs"
         >
           <TabsList className="review-tab-list" aria-label={copy("navigation")}>
-            <TabsTrigger value="requirement">
-              <BookOpen aria-hidden className="size-4" />
-              {copy("requirement")}
+            <TabsTrigger value="assessment">
+              {language === "en"
+                ? "Work on this requirement"
+                : "Trabalhar neste ponto"}
             </TabsTrigger>
             <TabsTrigger value="guidance">
-              <FileCheck2 aria-hidden className="size-4" />
-              {copy("guidance")}
+              {language === "en" ? "Help and history" : "Ajuda e histórico"}
             </TabsTrigger>
-            <TabsTrigger value="evidence">
-              <Files aria-hidden className="size-4" />
-              {copy("evidence")}
-            </TabsTrigger>
-            <TabsTrigger value="assessment">
-              <ClipboardCheck aria-hidden className="size-4" />
-              {copy("assessment")}
-            </TabsTrigger>
-            <TabsTrigger value="connections">
-              <Link2 aria-hidden className="size-4" />
-              {language === "en" ? "ISO connections" : "Conexões ISO"}
-            </TabsTrigger>
-            <TabsTrigger value="analysis">
-              <FileSearch aria-hidden className="size-4" />
-              {text("analysis")}
-            </TabsTrigger>
+            <TabsTrigger value="analysis">{text("analysis")}</TabsTrigger>
           </TabsList>
           <div className="review-body" ref={bodyRef}>
-            <nav className="review-steps" aria-label={copy("navigation")}>
-              {(
-                [
-                  ["guidance", "readGuidance"],
-                  ["evidence", "linkEvidence"],
-                  ["assessment", "reviewSave"],
-                ] as const
-              ).map(([target, label], index) => (
-                <button
-                  type="button"
-                  key={target}
-                  aria-current={tab === target ? "step" : undefined}
-                  onClick={() => navigate(target)}
-                >
-                  <span aria-hidden>{index + 1}</span>
-                  {copy(label)}
-                </button>
-              ))}
-            </nav>
-            {reuseOffers.some(offer => offer.documents.length) &&
-              tab !== "connections" && (
-                <div className="iso-reuse-banner">
-                  <div className="text-sm">
-                    <strong>
-                      {language === "en"
-                        ? "You have documents in another ISO"
-                        : "Já tens documentos noutra ISO"}
-                    </strong>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {Array.from(
-                        new Set(
-                          reuseOffers
-                            .filter(offer => offer.documents.length)
-                            .map(offer => offer.link.sourceStandard.code)
-                        )
-                      ).join(" · ")}
-                    </p>
+            <TabsContent value="assessment" className="review-panel space-y-4">
+              <p className="text-sm leading-6 text-muted-foreground">
+                {requirement.overview[language]}
+              </p>
+              <StandardsInlineReuse
+                catalog={catalog}
+                standard={standard}
+                requirement={requirement}
+                assessments={assessments}
+                evidence={scopeEvidence}
+                selectedEvidenceIds={draft.evidenceIds}
+                disabled={disabled}
+                onReuse={reuseOffer}
+              />
+              <section className="review-card" aria-label={copy("evidence")}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="review-title">
+                    {language === "en"
+                      ? "1. Link the document"
+                      : "1. Associar o documento"}
+                  </h3>
+                  <span className="text-xs text-muted-foreground">
+                    {copy("linkedCount", { count: draft.evidenceIds.length })}
+                  </span>
+                </div>
+                {draft.evidenceIds.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {draft.evidenceIds.map(id =>
+                      evidenceDocument(
+                        id,
+                        scopeEvidence.find(item => item.id === id),
+                        scopeEvidence.find(item => item.id === id)
+                          ?.familyKey !== requirement.familyKey
+                      )
+                    )}
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => navigate("connections")}
+                )}
+                {familyEvidence.some(
+                  item => !draft.evidenceIds.includes(item.id)
+                ) && (
+                  <details
+                    className="review-outline mt-3"
+                    open={!draft.evidenceIds.length}
                   >
-                    {language === "en" ? "View and reuse" : "Ver e reutilizar"}
-                    <ArrowRight className="size-4" />
-                  </Button>
-                </div>
-              )}
-            <TabsContent value="requirement" className="review-panel">
-              <div className="review-grid">
-                <div className="space-y-5">
-                  <section className="review-card">
-                    <h3 className="review-title">{text("overview")}</h3>
-                    <p className="review-copy mt-3">
-                      {requirement.overview[language]}
-                    </p>
-                    <p className="review-hint mt-3">{copy("reviewPurpose")}</p>
-                    <Button
-                      variant="outline"
-                      className="mt-4"
-                      onClick={() => navigate("guidance")}
+                    <summary>
+                      {language === "en"
+                        ? "Choose a registered document"
+                        : "Escolher um documento registado"}
+                    </summary>
+                    <div className="mt-3 space-y-2">
+                      {familyEvidence
+                        .filter(item => !draft.evidenceIds.includes(item.id))
+                        .map(item => evidenceDocument(item.id, item))}
+                    </div>
+                  </details>
+                )}
+                {!familyEvidence.length && !draft.evidenceIds.length && (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {language === "en"
+                      ? "Register a SharePoint or ACC reference in Shared documents, then link it here."
+                      : "Regista uma referência do SharePoint ou ACC em Documentos comuns e associa-a aqui."}
+                  </p>
+                )}
+              </section>
+              <section className="review-card" aria-label={copy("draft")}>
+                <h3 className="review-title">
+                  {language === "en"
+                    ? "2. Record what is covered"
+                    : "2. Indicar o que está cumprido"}
+                </h3>
+                <label
+                  htmlFor="standards-assessment-notes"
+                  className="standards-field-label mt-4"
+                >
+                  {text("reviewNotes")}
+                </label>
+                <Textarea
+                  id="standards-assessment-notes"
+                  value={draft.notes || ""}
+                  maxLength={2000}
+                  disabled={disabled}
+                  placeholder={text("reviewNotesPlaceholder")}
+                  className="min-h-24 text-sm leading-6"
+                  onChange={e => update("notes", e.target.value)}
+                />
+                <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label
+                      htmlFor="standards-assessment-status"
+                      className="standards-field-label"
                     >
-                      {copy("readGuidance")}
-                      <ArrowRight aria-hidden className="size-4" />
-                    </Button>
-                  </section>
-                  <section className="review-card">
-                    <h3 className="review-title">{text("clause")}</h3>
-                    <p className="review-copy mt-3 font-medium">
-                      {standard.code} · {requirement.clause}
-                    </p>
-                    <p className="review-hint mt-2">
-                      {text("edition")}: {standard.edition}
-                    </p>
-                    <p className="review-hint mt-3">{copy("referenceNote")}</p>
-                    <h4 className="standards-field-label mt-5">
-                      {text("scope")}
-                    </h4>
-                    <p className="review-copy">
-                      {standard.scopeNote[language]}
-                    </p>
-                    <h4 className="standards-field-label mt-5">
-                      {text("officialSources")}
-                    </h4>
-                    <ul className="space-y-3">
-                      {standard.sources.length ? (
-                        standard.sources.map(source => (
-                          <li key={source.url} className="review-copy">
-                            {isSafeHttps(source.url) ? (
-                              <a
-                                href={source.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="standards-source-link"
-                              >
-                                {source.title}
-                                <ExternalLink
-                                  aria-hidden
-                                  className="size-3.5 shrink-0"
-                                />
-                              </a>
-                            ) : (
-                              <span>{source.title}</span>
-                            )}
-                          </li>
-                        ))
-                      ) : (
-                        <li className="review-hint">{copy("noSources")}</li>
-                      )}
-                    </ul>
-                  </section>
+                      {text("status")} · {copy("draftStatus")}
+                    </label>
+                    <select
+                      id="standards-assessment-status"
+                      className="standards-select w-full"
+                      value={draft.status}
+                      disabled={disabled}
+                      onChange={e =>
+                        update(
+                          "status",
+                          e.target.value as AssessmentInput["status"]
+                        )
+                      }
+                    >
+                      {STANDARD_STATUSES.map(status => (
+                        <option key={status} value={status}>
+                          {standardStatusText[status][language]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="standards-assessment-owner"
+                      className="standards-field-label"
+                    >
+                      {text("owner")}
+                    </label>
+                    <Input
+                      id="standards-assessment-owner"
+                      value={draft.responsible || ""}
+                      maxLength={200}
+                      disabled={disabled}
+                      onChange={e => update("responsible", e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="standards-assessment-due"
+                      className="standards-field-label"
+                    >
+                      {text("due")}
+                    </label>
+                    <Input
+                      id="standards-assessment-due"
+                      type="date"
+                      value={dateInput(draft.dueAt)}
+                      disabled={disabled}
+                      onChange={e =>
+                        update("dueAt", dateTimestamp(e.target.value))
+                      }
+                    />
+                  </div>
                 </div>
-                {latestAssessment()}
-              </div>
+                <details className="review-outline mt-4" open={!!draft.gap}>
+                  <summary>{text("gap")}</summary>
+                  <label htmlFor="standards-assessment-gap" className="sr-only">
+                    {text("gap")}
+                  </label>
+                  <Textarea
+                    id="standards-assessment-gap"
+                    value={draft.gap || ""}
+                    maxLength={2000}
+                    disabled={disabled}
+                    placeholder={text("gapPlaceholder")}
+                    className="mt-3 min-h-20"
+                    onChange={e => update("gap", e.target.value)}
+                  />
+                </details>
+                {draft.status === "not_applicable" && (
+                  <div className="mt-4">
+                    <label
+                      htmlFor="standards-assessment-justification"
+                      className="standards-field-label"
+                    >
+                      {text("justification")}
+                    </label>
+                    <Textarea
+                      id="standards-assessment-justification"
+                      value={draft.justification || ""}
+                      maxLength={2000}
+                      disabled={disabled}
+                      onChange={e => update("justification", e.target.value)}
+                    />
+                  </div>
+                )}
+              </section>
+              <details
+                className="review-card review-outline"
+                open={
+                  draft.status === "verified" ||
+                  invalidChecked.length > 0 ||
+                  attempted
+                }
+              >
+                <summary>
+                  {language === "en"
+                    ? "3. Confirm the evidence before closing"
+                    : "3. Confirmar as evidências antes de concluir"}{" "}
+                  <span className="text-muted-foreground">
+                    · {confirmedCount}/{requirement.evidence.length}
+                  </span>
+                </summary>
+                <p className="review-hint mt-3">{text("checklistNote")}</p>
+                <div className="mt-3 space-y-2">
+                  {requirement.evidence.map((item, index) => (
+                    <label
+                      key={index}
+                      className={`standards-check-row ${draft.checkedEvidence.includes(index) ? "is-checked" : ""}`}
+                    >
+                      <Checkbox
+                        disabled={disabled}
+                        checked={draft.checkedEvidence.includes(index)}
+                        onCheckedChange={checked =>
+                          toggle("checkedEvidence", index, checked === true)
+                        }
+                        className="mt-1"
+                      />
+                      <span className="review-copy">{item[language]}</span>
+                    </label>
+                  ))}
+                  {invalidChecked.map(id => (
+                    <label key={id} className="standards-check-row">
+                      <Checkbox
+                        checked
+                        disabled={disabled}
+                        onCheckedChange={checked =>
+                          toggle("checkedEvidence", id, checked === true)
+                        }
+                      />
+                      <span className="review-hint review-invalid">
+                        {copy("invalidChecklist")} #{id}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {draft.status === "verified" && editable && (
+                  <label className="standards-check-row mt-4">
+                    <Checkbox
+                      checked={humanConfirmed}
+                      disabled={
+                        !checklistComplete ||
+                        !sourcesCurrent ||
+                        !notesComplete ||
+                        pending
+                      }
+                      onCheckedChange={checked => {
+                        setHumanConfirmed(checked === true);
+                        setAttempted(false);
+                        setBatchConfirmed(false);
+                        setJointAttempted(false);
+                      }}
+                    />
+                    <span className="review-copy">{text("humanConfirm")}</span>
+                  </label>
+                )}
+              </details>
+              <StandardsJointActions
+                candidates={candidates}
+                sourceStandardId={standard.id}
+                sourceRequirement={requirement}
+                catalog={catalog}
+                targets={targets}
+                assessments={assessments}
+                plans={plans}
+                evidence={scopeEvidence}
+                sharedEvidenceIds={draft.evidenceIds}
+                primaryNotes={draft.notes || ""}
+                disabled={disabled}
+                editable={editable}
+                batchConfirmed={batchConfirmed}
+                canConfirmBatch={canConfirmBatch}
+                attempted={jointAttempted}
+                onSelect={selectTarget}
+                onUpdate={updateTarget}
+                onBatchConfirm={confirmed => {
+                  setBatchConfirmed(confirmed);
+                  setJointAttempted(false);
+                }}
+              />
             </TabsContent>
-            <TabsContent value="guidance" className="review-panel space-y-5">
+            <TabsContent value="guidance" className="review-panel space-y-4">
               <section className="review-card review-guidance">
                 <h3 className="review-title">{copy("prepare")}</h3>
-                <p className="review-hint mt-2">{copy("guidanceNote")}</p>
-                <p className="review-copy mt-5 whitespace-pre-wrap">
+                <p className="review-copy mt-3 whitespace-pre-wrap">
                   {requirement.guideline[language]}
                 </p>
               </section>
-              {outline.length > 0 && (
-                <details className="review-card review-outline">
-                  <summary>{copy("outline")}</summary>
-                  <p className="review-hint mt-3">{copy("outlineNote")}</p>
-                  <ol>
-                    {outline.map((topic, index) => (
-                      <li key={index} className="review-copy">
-                        {topic}
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              )}
-              <div className="flex justify-end">
-                <Button variant="outline" onClick={() => navigate("evidence")}>
-                  {copy("linkEvidence")}
-                  <ArrowRight aria-hidden className="size-4" />
-                </Button>
-              </div>
-            </TabsContent>
-            <TabsContent value="evidence" className="review-panel">
-              <div className="mb-5">
-                <h3 className="review-title">{copy("evidence")}</h3>
-                <p className="review-hint mt-1">{copy("evidencePurpose")}</p>
-              </div>
-              <div className="review-grid review-evidence-grid">
-                <section className="review-card">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="review-title">{copy("checklistStep")}</h4>
-                    <Badge variant="outline">{copy("expectedRequired")}</Badge>
-                  </div>
-                  <p className="review-hint mt-2">{text("checklistNote")}</p>
-                  <p className="mt-4 text-xs font-semibold text-primary">
-                    {copy("confirmedCount", {
-                      count: confirmedCount,
-                      total: requirement.evidence.length,
-                    })}
-                  </p>
-                  <div className="mt-3 space-y-2">
-                    {requirement.evidence.map((item, index) => (
-                      <label
-                        key={index}
-                        className={`standards-check-row ${draft.checkedEvidence.includes(index) ? "is-checked" : ""}`}
-                      >
-                        <Checkbox
-                          disabled={disabled}
-                          checked={draft.checkedEvidence.includes(index)}
-                          onCheckedChange={checked =>
-                            toggle("checkedEvidence", index, checked === true)
-                          }
-                          className="mt-0.5"
-                        />
-                        <span className="review-copy">{item[language]}</span>
-                      </label>
-                    ))}
-                    {invalidChecked.map(id => (
-                      <label key={id} className="standards-check-row">
-                        <Checkbox
-                          checked
-                          disabled={disabled}
-                          onCheckedChange={checked =>
-                            toggle("checkedEvidence", id, checked === true)
-                          }
-                        />
-                        <span className="review-hint review-invalid">
-                          {copy("invalidChecklist")} #{id}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </section>
-                <section className="review-card">
-                  <h4 className="review-title">{copy("sourcesStep")}</h4>
-                  <p className="review-hint mt-2">{text("reuseNote")}</p>
-                  <p className="mt-4 text-xs font-semibold text-primary">
-                    {copy("linkedCount", { count: draft.evidenceIds.length })}
-                  </p>
-                  <div className="mt-3 space-y-2">
-                    {familyEvidence.length ? (
-                      familyEvidence.map(item =>
-                        evidenceDocument(item.id, item)
-                      )
-                    ) : (
-                      <p className="rounded-xl border border-dashed p-4 review-copy text-muted-foreground">
-                        {text("noEvidence")}
-                      </p>
-                    )}
-                    {otherSelected.map(id =>
-                      evidenceDocument(
-                        id,
-                        scopeEvidence.find(e => e.id === id),
-                        true
-                      )
-                    )}
-                  </div>
-                </section>
-              </div>
-              <div className="mt-5 flex justify-end">
-                <Button
-                  variant="outline"
-                  onClick={() => navigate("assessment")}
-                >
-                  {copy("reviewSave")}
-                  <ArrowRight aria-hidden className="size-4" />
-                </Button>
-              </div>
-            </TabsContent>
-            <TabsContent value="assessment" className="review-panel">
-              {editable && nextAction()}
-              <div className="review-grid">
-                <section className="review-card" aria-label={copy("draft")}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="review-title">{copy("assessment")}</h3>
-                    <Badge variant="outline">{copy("draft")}</Badge>
-                  </div>
-                  <p className="review-hint mt-2">
-                    {copy("assessmentPurpose")}
-                  </p>
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                      <label
-                        htmlFor="standards-assessment-status"
-                        className="standards-field-label"
-                      >
-                        {text("status")} · {copy("draftStatus")}
-                      </label>
-                      <select
-                        id="standards-assessment-status"
-                        className="standards-select w-full"
-                        value={draft.status}
-                        disabled={disabled}
-                        onChange={e =>
-                          update(
-                            "status",
-                            e.target.value as AssessmentInput["status"]
-                          )
-                        }
-                      >
-                        {STANDARD_STATUSES.map(status => (
-                          <option key={status} value={status}>
-                            {standardStatusText[status][language]}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="standards-assessment-owner"
-                        className="standards-field-label"
-                      >
-                        {text("owner")}
-                      </label>
-                      <Input
-                        id="standards-assessment-owner"
-                        value={draft.responsible || ""}
-                        maxLength={200}
-                        placeholder={text("unassigned")}
-                        disabled={disabled}
-                        onChange={e => update("responsible", e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="standards-assessment-due"
-                        className="standards-field-label"
-                      >
-                        {text("due")}
-                      </label>
-                      <Input
-                        id="standards-assessment-due"
-                        type="date"
-                        value={dateInput(draft.dueAt)}
-                        disabled={disabled}
-                        onChange={e =>
-                          update("dueAt", dateTimestamp(e.target.value))
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div className="mt-5">
-                    <label
-                      htmlFor="standards-assessment-notes"
-                      className="standards-field-label"
-                    >
-                      {text("reviewNotes")}
-                    </label>
-                    <Textarea
-                      id="standards-assessment-notes"
-                      value={draft.notes || ""}
-                      maxLength={2000}
-                      disabled={disabled}
-                      placeholder={text("reviewNotesPlaceholder")}
-                      className="min-h-32 text-sm leading-6"
-                      aria-describedby="review-conclusion-hint"
-                      onChange={e => update("notes", e.target.value)}
-                    />
-                    <p id="review-conclusion-hint" className="review-hint mt-2">
-                      {copy("conclusionHint")}
-                    </p>
-                  </div>
-                  <div className="mt-5">
-                    <label
-                      htmlFor="standards-assessment-gap"
-                      className="standards-field-label"
-                    >
-                      {text("gap")}
-                    </label>
-                    <Textarea
-                      id="standards-assessment-gap"
-                      value={draft.gap || ""}
-                      maxLength={2000}
-                      disabled={disabled}
-                      placeholder={text("gapPlaceholder")}
-                      className="min-h-28 text-sm leading-6"
-                      aria-describedby="review-actions-hint"
-                      onChange={e => update("gap", e.target.value)}
-                    />
-                    <p id="review-actions-hint" className="review-hint mt-2">
-                      {copy("actionsHint")}
-                    </p>
-                  </div>
-                  {draft.status === "not_applicable" && (
-                    <div className="mt-5">
-                      <label
-                        htmlFor="standards-assessment-justification"
-                        className="standards-field-label"
-                      >
-                        {text("justification")}
-                      </label>
-                      <Textarea
-                        id="standards-assessment-justification"
-                        value={draft.justification || ""}
-                        maxLength={2000}
-                        disabled={disabled}
-                        placeholder={text("justificationPlaceholder")}
-                        className="min-h-28"
-                        onChange={e => update("justification", e.target.value)}
-                      />
-                    </div>
-                  )}
-                  {draft.status === "verified" && editable && (
-                    <section className="review-summary-block">
-                      <h4 className="review-title flex items-center gap-2">
-                        <CheckCircle2
-                          aria-hidden
-                          className="size-4 text-primary"
-                        />
-                        {copy("humanReview")}
-                      </h4>
-                      <p className="review-hint mt-2">{copy("humanHint")}</p>
-                      <label className="standards-check-row mt-3">
-                        <Checkbox
-                          checked={humanConfirmed}
-                          disabled={
-                            !checklistComplete ||
-                            !sourcesCurrent ||
-                            !notesComplete ||
-                            pending
-                          }
-                          onCheckedChange={checked => {
-                            setHumanConfirmed(checked === true);
-                            setAttempted(false);
-                            setBatchConfirmed(false);
-                            setJointAttempted(false);
-                          }}
-                          className="mt-1"
-                        />
-                        <span className="review-copy">
-                          {text("humanConfirm")}
-                        </span>
-                      </label>
-                      <details className="review-outline mt-3">
-                        <summary>{copy("expectedRequired")}</summary>
-                        <p className="review-hint mt-2">
-                          {text("verificationRules")}
-                        </p>
-                      </details>
-                    </section>
-                  )}
-                </section>
-                <div className="space-y-4">
-                  {latestAssessment()}
-                  <p className="review-hint">{text("boundary")}</p>
-                </div>
-              </div>
-              {jointReviewPanel()}
-            </TabsContent>
-            <TabsContent value="connections" className="review-panel space-y-6">
-              <StandardsReuseSources
-                offers={reuseOffers}
-                selectedEvidenceIds={draft.evidenceIds}
-                disabled={disabled}
-                editable={editable}
-                onReuse={reuseOffer}
-              />
-              {jointReviewPanel()}
+              {latestAssessment()}
+              <details className="review-card review-outline">
+                <summary>
+                  {text("scope")} · {text("officialSources")}
+                </summary>
+                <p className="review-copy mt-3">
+                  {standard.scopeNote[language]}
+                </p>
+                <p className="review-hint mt-3">
+                  {text("edition")}: {standard.edition}
+                </p>
+                <ul className="mt-3 space-y-2">
+                  {standard.sources.map(source => (
+                    <li key={source.url}>
+                      {isSafeHttps(source.url) ? (
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="standards-source-link text-sm"
+                        >
+                          {source.title}
+                          <ExternalLink className="size-3" />
+                        </a>
+                      ) : (
+                        source.title
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </TabsContent>
             <TabsContent value="analysis" className="review-panel">
               <StandardsAnalysis
@@ -1188,15 +992,6 @@ export function StandardsReview({
                 requirement={requirement}
                 canWrite={editable}
               />
-              <div className="mt-5 flex justify-end">
-                <Button
-                  variant="outline"
-                  onClick={() => navigate("assessment")}
-                >
-                  {copy("goAssessment")}
-                  <ArrowRight aria-hidden className="size-4" />
-                </Button>
-              </div>
             </TabsContent>
           </div>
         </Tabs>
@@ -1211,37 +1006,16 @@ export function StandardsReview({
                 {synergy("batchInvalid")}
               </p>
             ) : attempted && !validDraft ? (
-              <div role="alert">
-                <p className="review-hint review-invalid">
-                  {needsJustification
-                    ? text("invalidJustification")
-                    : copy(activeIssues[0]?.key || "verificationPending")}
-                </p>
-                <button
-                  type="button"
-                  className="text-xs font-semibold text-primary underline underline-offset-4"
-                  onClick={() =>
-                    navigate(
-                      needsJustification
-                        ? "assessment"
-                        : activeIssues[0]?.tab || "assessment"
-                    )
-                  }
-                >
-                  {copy(
-                    !needsJustification && activeIssues[0]?.tab === "evidence"
-                      ? "goEvidence"
-                      : "goAssessment"
-                  )}
-                </button>
-              </div>
+              <p role="alert" className="review-hint review-invalid">
+                {needsJustification
+                  ? text("invalidJustification")
+                  : copy(activeIssues[0]?.key || "verificationPending")}
+              </p>
             ) : (
               <p className="review-hint">
-                {copy(
-                  editable && draft.status !== "verified"
-                    ? "draftSaveHint"
-                    : "savedUnchanged"
-                )}
+                {language === "en"
+                  ? "Shared documents. A separate decision for each ISO."
+                  : "Documentos partilhados. Decisão própria em cada ISO."}
               </p>
             )}
           </div>
@@ -1256,7 +1030,6 @@ export function StandardsReview({
                   onClick={requestVerification}
                   disabled={pending}
                 >
-                  <CheckCircle2 aria-hidden className="size-4" />
                   {copy("verify")}
                 </Button>
               )}
@@ -1273,7 +1046,7 @@ export function StandardsReview({
                 {pending ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  <Save aria-hidden className="size-4" />
+                  <Save className="size-4" />
                 )}
                 {pending
                   ? text("saving")

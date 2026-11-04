@@ -121,24 +121,21 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("material references separated from corporate ISO", () => {
-  it("removes the old references tab and preserves the five ISO tab values and controlled state", () => {
+  it("keeps material references separate and preserves the four compact ISO tab values and controlled state", () => {
     const source = readFileSync(
       `${process.cwd()}/client/src/pages/Standards.tsx`,
       "utf8"
     );
     expect(source).not.toContain("BuildingMaterialReference");
     expect(source).not.toMatch(/<Tabs(?:Trigger|Content) value="references"/);
-    const central = source.slice(
-      source.indexOf('<TabsList className="standards-top-tabs">')
-    );
     for (const value of [
       "roadmap",
       "standards",
       "documents",
-      "closure",
       "training",
     ])
-      expect(central).toContain(`<TabsTrigger value="${value}">`);
+      expect(source).toContain(`<TabsTrigger value="${value}">`);
+    expect(source).not.toMatch(/<TabsTrigger value="(?:closure|connections)"/);
     expect(source).toContain('const [tab, setTab] = useState("standards")');
     expect(source).toContain("onValueChange={setTab}");
   });

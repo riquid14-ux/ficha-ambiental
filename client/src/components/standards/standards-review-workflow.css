@@ -306,3 +306,48 @@
     transition: none;
   }
 }
+
+/* One working surface; detailed guidance and history stay secondary. */
+.standards-review-workflow.iso-review-simple {
+  max-width: 960px;
+}
+.iso-review-simple .review-tab-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.iso-review-simple .review-heading {
+  padding-bottom: 14px;
+}
+.iso-review-simple .review-card {
+  padding: 17px 20px;
+}
+.iso-review-simple .review-copy {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.iso-review-simple .review-hint {
+  font-size: 12px;
+}
+.iso-review-simple .review-document {
+  padding: 10px 12px;
+}
+.iso-review-simple .review-body {
+  padding-top: 16px;
+}
+.iso-review-simple summary {
+  cursor: pointer;
+}
+.iso-review-simple summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .iso-review-simple .review-card {
+    padding: 14px;
+  }
+  .iso-review-simple .review-footer {
+    gap: 6px;
+  }
+  .iso-review-simple .review-footer button {
+    font-size: 12px;
+  }
+}

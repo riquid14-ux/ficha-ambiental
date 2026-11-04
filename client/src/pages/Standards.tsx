@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowUpRight,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   ClipboardList,
   Download,
@@ -11,12 +11,10 @@ import {
   FileCheck2,
   FolderOpen,
   Layers3,
-  Link2,
   Loader2,
   LockKeyhole,
   Printer,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,11 +32,7 @@ import {
   readinessForStandard,
   requirementIsVerified,
 } from "@shared/standards-progress";
-import {
-  latestStandardReview,
-  nextStandardAction,
-  standardStepRows,
-} from "@shared/standards-steps";
+import { standardStepRows } from "@shared/standards-steps";
 import { useAuth } from "@/_core/hooks/useAuth";
 import AppLayout from "@/components/AppLayout";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
@@ -71,7 +65,6 @@ import { StandardsRegister } from "@/components/standards/StandardsRegister";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
 import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
 import { StandardsTraining } from "@/components/standards/StandardsTraining";
-import { StandardsConnections } from "@/components/standards/StandardsConnections";
 import { StandardsSteps } from "@/components/standards/StandardsSteps";
 import {
   standardPlanLabel,
@@ -83,6 +76,7 @@ import {
 } from "@/components/standards/StandardsSnapshot";
 import "@/components/standards/standards.css";
 import "@/components/standards/standards-workflow.css";
+import "@/components/standards/standards-simple.css";
 
 type CheckpointRow = {
   standard: StandardDefinition;
@@ -95,6 +89,26 @@ type ReviewTarget = {
   tab?: "review" | "analysis" | "connections";
 };
 const priorityRank = { high: 0, medium: 1, low: 2 };
+const shortStandardTitles: Record<string, { pt: string; en: string }> = {
+  "iso-9001": { pt: "Qualidade", en: "Quality" },
+  "iso-14001": { pt: "Ambiente", en: "Environment" },
+  "iso-27001": { pt: "Segurança da informação", en: "Information security" },
+  "iso-42001": { pt: "Governação de IA", en: "AI governance" },
+  "iso-45001": { pt: "Saúde e segurança", en: "Health and safety" },
+  "iso-50001": { pt: "Energia", en: "Energy" },
+  "iso-14064": { pt: "Inventário GEE", en: "GHG inventory" },
+  "iso-22237": {
+    pt: "Infraestrutura de data center",
+    en: "Data centre infrastructure",
+  },
+  "iso-22301": { pt: "Continuidade do negócio", en: "Business continuity" },
+  "iso-14090": { pt: "Adaptação climática", en: "Climate adaptation" },
+  "iso-31000": { pt: "Gestão do risco", en: "Risk management" },
+  "iso-37001": { pt: "Antissuborno", en: "Anti-bribery" },
+  "iso-20400": { pt: "Compras sustentáveis", en: "Sustainable procurement" },
+  "iso-14040": { pt: "Ciclo de vida", en: "Life cycle assessment" },
+  "iso-14060": { pt: "Gestão de carbono", en: "Carbon management" },
+};
 
 function RequirementList({
   rows,
@@ -310,157 +324,130 @@ function StandardsCatalog({
   const { language } = useLanguage();
   const text = standardsText(language);
   const [search, setSearch] = useState("");
-  const catalog = workspace.catalog.filter(standard =>
-    `${standard.code} ${standard.title[language]} ${standard.domain[language]}`
-      .toLocaleLowerCase(language)
-      .includes(search.toLocaleLowerCase(language))
+  // Browsing never selects a programme or writes a plan.
+  const [filter, setFilter] = useState(() =>
+    workspace.catalog.some(standard =>
+      workspace.plans?.some(
+        plan => plan.standardId === standard.id && plan.selected
+      )
+    )
+      ? "selected"
+      : "all"
+  );
+  const catalog = workspace.catalog.filter(
+    standard =>
+      (filter === "all" ||
+        workspace.plans?.some(
+          plan => plan.standardId === standard.id && plan.selected
+        )) &&
+      `${standard.code} ${standard.title[language]} ${standard.domain[language]}`
+        .toLocaleLowerCase(language)
+        .includes(search.trim().toLocaleLowerCase(language))
   );
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">
-            {text("catalogHeading")}
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-            {text("catalogIntro")}
-          </p>
-        </div>
-        <div className="relative w-full sm:w-72">
-          <Search
-            aria-hidden
-            className="absolute left-3 top-3 size-4 text-muted-foreground"
-          />
+    <section className="std-simple-catalog" aria-label={text("catalogHeading")}>
+      <div className="std-simple-catalog-toolbar">
+        <label className="std-simple-search">
+          <span className="sr-only">{text("searchStandards")}</span>
+          <Search aria-hidden className="size-4" />
           <Input
-            className="h-10 bg-card pl-10"
+            className="h-10 bg-background pl-10"
             placeholder={text("searchStandards")}
-            aria-label={text("searchStandards")}
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={event => setSearch(event.target.value)}
           />
-        </div>
+        </label>
+        <label className="std-simple-catalog-filter">
+          <span className="sr-only">
+            {language === "en" ? "Catalogue filter" : "Filtrar catálogo"}
+          </span>
+          <select
+            className="standards-select"
+            value={filter}
+            onChange={event => setFilter(event.target.value)}
+          >
+            <option value="all">
+              {language === "en" ? "All standards" : "Todas as normas"}
+            </option>
+            <option value="selected">
+              {language === "en" ? "Selected standards" : "Normas selecionadas"}
+            </option>
+          </select>
+        </label>
+        <span className="std-simple-catalog-count">
+          {catalog.length} / {workspace.catalog.length}
+        </span>
       </div>
       {!catalog.length ? (
-        <EmptyState
-          title={text(workspace.catalog.length ? "noStandards" : "noCatalog")}
-        />
+        <div className="space-y-3">
+          <EmptyState
+            title={text(workspace.catalog.length ? "noStandards" : "noCatalog")}
+          />
+          {workspace.catalog.length > 0 && (search || filter !== "all") && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setSearch("");
+                setFilter("all");
+              }}
+            >
+              {text("clearFilters")}
+            </Button>
+          )}
+        </div>
       ) : (
-        <div className="standards-catalog-grid">
+        <div className="std-simple-catalog-grid">
           {catalog.map(standard => {
-            const { tone, Icon } = visualFor(standard);
             const ready = readinessForStandard(
               standard,
               workspace.assessments,
               workspace.evidence,
               projectId
             );
+            const plan = workspace.plans?.find(
+              plan => plan.standardId === standard.id
+            );
             return (
-              <article
-                key={standard.id}
-                className={`standards-standard-card standards-tone-${tone}`}
-              >
-                <button
-                  className="standards-standard-select"
-                  onClick={() => onSelect(standard)}
-                  aria-label={`${text("viewStandard")}: ${standard.code}`}
+              <article key={standard.id} className="std-simple-card">
+                <h2>{standard.code}</h2>
+                <p
+                  className="std-simple-card-title"
+                  title={standard.title[language]}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="standards-domain-icon">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden
-                      className="size-4 text-muted-foreground"
-                    />
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold tracking-tight">
-                    {standard.code}
-                  </h3>
-                  <p className="standards-standard-title">
-                    {standard.title[language]}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Badge variant="outline" className="standards-kind-badge">
-                      {standardKindText[standard.kind][language]}
-                    </Badge>
-                    {workspace.plans?.find(
-                      plan => plan.standardId === standard.id
-                    )?.selected && (
-                      <Badge variant="secondary">
-                        {language === "en"
-                          ? "Selected programme"
-                          : "Programa selecionado"}
-                      </Badge>
-                    )}
-                    {workspace.plans?.find(
-                      plan => plan.standardId === standard.id
-                    )?.mandatory && (
-                      <Badge className="bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
-                        {language === "en"
-                          ? "Internally mandatory"
-                          : "Obrigatória internamente"}
-                      </Badge>
-                    )}
-                  </div>
-                  <span className="standards-catalog-goal">
-                    {standardsWorkflowText(language)("goal")}:{" "}
-                    {standardPlanLabel(
-                      workspace.plans?.find(
-                        plan => plan.standardId === standard.id
-                      ),
-                      language
-                    )}
+                  {shortStandardTitles[standard.id]?.[language] ||
+                    standard.domain[language]}
+                </p>
+                <div className="std-simple-card-progress">
+                  <span>
+                    {ready.verified} / {ready.applicable}{" "}
+                    {language === "en" ? "verified" : "verificados"}
                   </span>
-                  <p className="standards-edition">
-                    <span className="mr-1">{text("edition")}:</span>
-                    {standard.edition}
-                  </p>
-                  <div className="mt-auto pt-4">
-                    <div className="mb-2 flex items-center justify-between gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        {ready.verified} / {ready.applicable}{" "}
-                        {text("verified").toLocaleLowerCase(language)}
-                      </span>
-                      <strong className="text-lg font-semibold tabular-nums">
-                        {ready.percent}%
-                      </strong>
-                    </div>
-                    <ReadinessBar
-                      percent={ready.percent}
-                      label={`${text("readiness")}: ${standard.code}`}
-                    />
-                    <div className="mt-2.5 flex justify-between gap-2 text-[11px] text-muted-foreground">
-                      <span>
-                        {ready.open} {text("open")}
-                      </span>
-                      <span>
-                        {ready.total} {text("checkpoints")}
-                      </span>
-                    </div>
-                  </div>
-                  <span className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary">
-                    {text("continue")}
-                    <ChevronRight aria-hidden className="size-4" />
+                  <span>
+                    {ready.open} {text("open")}
                   </span>
-                </button>
-                {standard.sources[0] &&
-                  isSafeHttps(standard.sources[0].url) && (
-                    <a
-                      className="standards-card-source"
-                      href={standard.sources[0].url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span>{text("officialSources")}</span>
-                      <ExternalLink aria-hidden className="size-3" />
-                    </a>
-                  )}
+                </div>
+                <p
+                  className="std-simple-card-goal"
+                  title={standardPlanLabel(plan, language)}
+                >
+                  {standardsWorkflowText(language)("goal")}:{" "}
+                  {standardPlanLabel(plan, language)}
+                </p>
+                <Button
+                  variant="outline"
+                  className="std-simple-continue"
+                  aria-label={`${text("continue")}: ${standard.code}`}
+                  onClick={() => onSelect(standard)}
+                >
+                  {text("continue")}
+                  <ChevronRight aria-hidden className="size-4" />
+                </Button>
               </article>
             );
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -472,6 +459,7 @@ function StandardDetail({
   onBack,
   onOpen,
   onSaved,
+  canPlan,
 }: {
   workspace: StandardWorkspace;
   projectId: number | null;
@@ -480,9 +468,11 @@ function StandardDetail({
   onBack: () => void;
   onOpen: (
     standard: StandardDefinition,
-    requirement: StandardRequirement
+    requirement: StandardRequirement,
+    initialTab?: "review" | "analysis" | "connections"
   ) => void;
   onSaved: () => Promise<unknown>;
+  canPlan: boolean;
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
@@ -493,27 +483,21 @@ function StandardDetail({
     workspace.evidence,
     projectId
   );
-  const { tone, Icon } = visualFor(standard);
   const rows = standardStepRows(
     standard,
     workspace.assessments,
     workspace.evidence
   );
-  const latest = latestStandardReview(rows);
-  const next = nextStandardAction(rows);
-  const reviewed = rows.filter(row => row.reviewed).length;
-  const notReviewed = rows.filter(row => !row.reviewed && !row.excluded).length;
+  const { tone, Icon } = visualFor(standard);
   return (
-    <div className="std-workflow">
+    <div className="std-workflow std-simple-detail">
       <div className="std-workflow-toolbar">
         <Button variant="ghost" onClick={onBack} className="px-0">
           <ArrowLeft aria-hidden className="size-4" />
           {text("backCatalog")}
         </Button>
         <label className="std-workflow-switch">
-          <span className="text-muted-foreground">
-            {flow("changeStandard")}
-          </span>
+          <span className="sr-only">{flow("changeStandard")}</span>
           <select
             className="standards-select"
             value={standard.id}
@@ -532,206 +516,84 @@ function StandardDetail({
           </select>
         </label>
       </div>
-      <section className={`std-workflow-overview standards-tone-${tone}`}>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="standards-domain-icon">
-                <Icon aria-hidden className="size-5" />
-              </span>
-              <h2 className="text-2xl font-semibold tracking-tight">
-                {standard.code}
-              </h2>
-              <Badge variant="outline" className="standards-kind-badge">
-                {standardKindText[standard.kind][language]}
-              </Badge>
-            </div>
-            <p className="mt-3 text-base font-medium leading-7">
-              {standard.title[language]}
-            </p>
-            <p className="mt-2 text-muted-foreground">
-              {text("edition")}: {standard.edition}
-            </p>
-          </div>
-          <div className="text-right">
-            <strong className="text-3xl font-semibold tabular-nums">
-              {ready.percent}%
-            </strong>
-            <p className="text-muted-foreground">{text("readiness")}</p>
+      <header className={`std-simple-detail-header standards-tone-${tone}`}>
+        <div className="std-simple-detail-title">
+          <span className="standards-domain-icon">
+            <Icon aria-hidden className="size-5" />
+          </span>
+          <div>
+            <h2>{standard.code}</h2>
+            <p>{standard.title[language]}</p>
           </div>
         </div>
-        <div className="std-workflow-progress">
-          <div className="flex flex-wrap justify-between gap-2">
-            <span className="font-medium">{flow("reviewProgress")}</span>
-            <span className="text-muted-foreground">
-              {flow("reviewedCount", { count: reviewed, total: rows.length })}
-            </span>
-          </div>
-          <ReadinessBar percent={ready.percent} label={text("readiness")} />
-        </div>
-        <div className="std-workflow-counters">
-          <div className="std-workflow-counter">
-            <p>{text("verified")}</p>
-            <strong>
-              {ready.verified} / {ready.applicable}
-            </strong>
-            <span>{flow("verifiedHint")}</span>
-          </div>
-          <div className="std-workflow-counter">
-            <p>{flow("needsAttention")}</p>
-            <strong>{ready.open}</strong>
-            <span>
-              {ready.overdue} {text("overdue").toLocaleLowerCase(language)} ·{" "}
-              {ready.missingEvidence}{" "}
-              {text("missing").toLocaleLowerCase(language)}
-            </span>
-          </div>
-          <div className="std-workflow-counter">
-            <p>{flow("notReviewed")}</p>
-            <strong>{notReviewed}</strong>
-            <span>
-              {ready.excluded} {text("excluded")}
-            </span>
-          </div>
-        </div>
-        <p className="mt-4 text-muted-foreground">
-          {flow("assessmentBoundary")}
+        <p className="std-simple-detail-progress">
+          <strong>
+            {ready.verified} / {ready.applicable}
+          </strong>{" "}
+          {text("verified").toLocaleLowerCase(language)}
+          <span>
+            {" "}
+            · {ready.open} {text("open")}
+          </span>
         </p>
-      </section>
-      <StandardsPlan
-        key={`plan-${standard.id}`}
-        standardId={standard.id}
-        plan={workspace.plans?.find(plan => plan.standardId === standard.id)}
-        canPlan={workspace.canRead !== false && workspace.canPlan === true}
-        onSaved={onSaved}
-      />
-      <StandardsRoadmap
-        workspace={workspace}
-        standardId={standard.id}
+      </header>
+      <StandardsSteps
+        key={standard.id}
+        standard={standard}
+        rows={rows}
+        evidence={workspace.evidence}
         onOpen={onOpen}
-        onSelect={onSelect}
       />
-      <section className="std-workflow-review">
-        <article>
-          <h3 className="font-semibold">{flow("latestAssessment")}</h3>
-          {latest ? (
-            <>
-              <p className="mt-2 font-medium">
-                {latest.requirement.title[language]}
-              </p>
-              <p className="mt-1 text-muted-foreground">
-                {text("latestReview")}:{" "}
-                {localDate(latest.assessment?.reviewedAt, language, true)} ·{" "}
-                {text("reviewBy")}: #{latest.assessment?.reviewedBy}
-              </p>
-              <div className="mt-2">
-                <AssessmentBadge
-                  requirement={latest.requirement}
-                  assessment={latest.assessment}
-                  evidence={workspace.evidence}
-                />
-              </div>
-              <blockquote aria-label={flow("reviewConclusion")}>
-                {latest.assessment?.notes || flow("noConclusion")}
-              </blockquote>
-              <Button
-                variant="ghost"
-                className="mt-2 px-0"
-                onClick={() => onOpen(standard, latest.requirement)}
-              >
-                {flow("openRequirement")}
-              </Button>
-            </>
-          ) : (
-            <p className="mt-2 text-muted-foreground">{flow("noAssessment")}</p>
-          )}
-        </article>
-        <article>
-          <h3 className="font-semibold">{flow("nextAction")}</h3>
-          {next ? (
-            <>
-              <p className="mt-2 font-medium">
-                {next.requirement.title[language]}
-              </p>
-              <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
-                {next.assessment?.gap || flow("reviewNext")}
-              </p>
-              <p className="mt-2 text-muted-foreground">
-                {text("owner")}:{" "}
-                {next.assessment?.responsible || text("unassigned")} ·{" "}
-                {text("due")}:{" "}
-                {next.assessment?.dueAt
-                  ? localDate(next.assessment.dueAt, language)
-                  : text("noDue")}
-              </p>
-              <Button
-                variant="outline"
-                className="mt-3"
-                onClick={() => onOpen(standard, next.requirement)}
-              >
-                {flow("openRequirement")}
-              </Button>
-            </>
-          ) : (
-            <p className="mt-2 text-muted-foreground">
-              {flow(ready.applicable ? "allVerified" : "noApplicable")}
-            </p>
-          )}
-        </article>
-      </section>
-      <Tabs defaultValue="requirements" key={standard.id}>
-        <TabsList>
-          <TabsTrigger value="requirements">
-            {text("requirements")}
-            <Badge variant="secondary" className="ml-2">
-              {standard.requirements.length}
-            </Badge>
-          </TabsTrigger>
-          <TabsTrigger value="overview">{text("overview")}</TabsTrigger>
-          <TabsTrigger value="connections">
-            {language === "en" ? "ISO connections" : "Conexões ISO"}
-          </TabsTrigger>
-          <TabsTrigger value="sources">{text("officialSources")}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="requirements" className="mt-5">
-          <StandardsSteps
-            key={standard.id}
-            standard={standard}
-            rows={rows}
-            evidence={workspace.evidence}
-            onOpen={onOpen}
-          />
-        </TabsContent>
-        <TabsContent value="connections" className="mt-5">
-          <StandardsConnections
-            key={standard.id}
-            workspace={workspace}
+      <details className="std-simple-disclosure">
+        <summary>
+          <ChevronDown aria-hidden className="size-4" />
+          {language === "en" ? "Goal and dates" : "Meta e datas"}
+        </summary>
+        <div className="std-simple-disclosure-content">
+          <StandardsPlan
+            key={`plan-${standard.id}`}
             standardId={standard.id}
-            onOpen={onOpen}
+            plan={workspace.plans?.find(
+              plan => plan.standardId === standard.id
+            )}
+            canPlan={canPlan}
+            onSaved={onSaved}
           />
-        </TabsContent>
-        <TabsContent value="overview" className="mt-5 space-y-5">
-          <section className="standards-content-panel">
-            <h3 className="standards-section-title">{text("overview")}</h3>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+        </div>
+      </details>
+      <details className="std-simple-disclosure">
+        <summary>
+          <ChevronDown aria-hidden className="size-4" />
+          {language === "en"
+            ? "About this standard and sources"
+            : "Sobre a norma e fontes"}
+        </summary>
+        <div className="std-simple-disclosure-content space-y-5">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <Badge variant="outline">
+              {standardKindText[standard.kind][language]}
+            </Badge>
+            <span>
+              {text("edition")}: {standard.edition}
+            </span>
+          </div>
+          <section>
+            <h3 className="font-semibold">{text("overview")}</h3>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
               {standard.summary[language]}
             </p>
           </section>
-          <section className="standards-content-panel">
-            <h3 className="standards-section-title">{text("scope")}</h3>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
+          <section>
+            <h3 className="font-semibold">{text("scope")}</h3>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">
               {standard.scopeNote[language]}
             </p>
           </section>
-        </TabsContent>
-        <TabsContent value="sources" className="mt-5">
-          <div className="standards-content-panel">
-            <h3 className="standards-section-title">
-              {text("officialSources")}
-            </h3>
-            <div className="mt-4 space-y-3">
+          <section>
+            <h3 className="font-semibold">{text("officialSources")}</h3>
+            <ul className="mt-3 space-y-3">
               {standard.sources.map(source => (
-                <div key={source.url} className="rounded-xl border p-4">
+                <li key={source.url}>
                   {isSafeHttps(source.url) ? (
                     <a
                       href={source.url}
@@ -745,15 +607,15 @@ function StandardDetail({
                   ) : (
                     <p className="text-sm">{source.title}</p>
                   )}
-                  <p className="mt-2 break-all text-xs text-muted-foreground">
+                  <p className="mt-1 break-all text-xs text-muted-foreground">
                     {source.url}
                   </p>
-                </div>
+                </li>
               ))}
-            </div>
-          </div>
-        </TabsContent>
-      </Tabs>
+            </ul>
+          </section>
+        </div>
+      </details>
     </div>
   );
 }
@@ -812,7 +674,6 @@ function ProjectStandardsWorkspace({
 function CorporateStandardsWorkspace() {
   const { language } = useLanguage();
   const text = standardsText(language);
-  const image = useBrandImage("certificacoes");
   const { user } = useAuth();
   const authorised = user?.role === "admin" || user?.role === "dono_obra";
   const query = trpc.standards.workspace.useQuery(
@@ -828,19 +689,17 @@ function CorporateStandardsWorkspace() {
   const canRead =
     authorised && !!workspace && workspace.canRead !== false && !query.error;
   const canWrite = canRead && !!workspace?.canWrite;
+  const canPlan =
+    canRead && user?.role === "admin" && workspace?.canPlan === true;
   const [tab, setTab] = useState("standards");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
+  const [registerOpen, setRegisterOpen] = useState(false);
   const selected = canRead
     ? workspace?.catalog.find(standard => standard.id === selectedId)
     : undefined;
   const stats = useMemo(() => {
-    const total = {
-      verified: 0,
-      applicable: 0,
-      missingEvidence: 0,
-      overdue: 0,
-    };
+    const total = { verified: 0, applicable: 0 };
     if (!canRead || !workspace) return total;
     // Corporate checkpoints count once, never once per building.
     for (const standard of workspace.catalog) {
@@ -858,8 +717,6 @@ function CorporateStandardsWorkspace() {
       );
       total.verified += ready.verified;
       total.applicable += ready.applicable;
-      total.missingEvidence += ready.missingEvidence;
-      total.overdue += ready.overdue;
     }
     return total;
   }, [workspace, canRead]);
@@ -937,42 +794,46 @@ function CorporateStandardsWorkspace() {
     toast.success(text("snapshotSaved"));
   }
   return (
-    <div className="standards-root stand-page-enter">
-      <div className="standards-screen space-y-6">
-        <StandPageHeader
-          eyebrow={text("eyebrow")}
-          title={text("title")}
-          description={text("description")}
-          context={text("corporateScope")}
-          tone="governance"
-          image={image.url}
-          imagePosition={image.position}
-          imageMode={image.mode}
-          actions={
-            canRead ? (
-              <>
+    <div className="standards-root std-simple-root stand-page-enter">
+      <div className="standards-screen std-simple-screen">
+        <header className="std-simple-page-header">
+          <div>
+            <h1>{language === "en" ? "ISO standards" : "Normas ISO"}</h1>
+            <p>
+              {language === "en"
+                ? "Start Campus · Corporate"
+                : "Start Campus · Corporativo"}
+            </p>
+          </div>
+          {canRead && (
+            <details className="std-simple-export">
+              <summary>
+                {language === "en" ? "Options" : "Opções"}
+                <ChevronDown aria-hidden className="size-4" />
+              </summary>
+              <div className="std-simple-export-menu">
                 <Button
-                  variant="outline"
-                  className="bg-card/90"
+                  variant="ghost"
+                  size="sm"
                   onClick={exportCsv}
                   disabled={query.isLoading}
                 >
-                  <Download className="size-4" />
+                  <Download aria-hidden className="size-4" />
                   {text("snapshot")}
                 </Button>
                 <Button
-                  variant="outline"
-                  className="bg-card/90"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => window.print()}
                   disabled={query.isLoading}
                 >
-                  <Printer className="size-4" />
+                  <Printer aria-hidden className="size-4" />
                   {text("print")}
                 </Button>
-              </>
-            ) : undefined
-          }
-        />
+              </div>
+            </details>
+          )}
+        </header>
         {authorised && query.isLoading ? (
           <div
             role="status"
@@ -1027,145 +888,42 @@ function CorporateStandardsWorkspace() {
         ) : null}
         {canRead && workspace && (
           <>
-            <div className="standards-stat-grid">
-              <div className="standards-stat">
-                <span className="standards-stat-icon standards-stat-blue">
-                  <Layers3 className="size-5" />
-                </span>
-                <div>
-                  <p>{text("catalogCount")}</p>
-                  <strong>{workspace.catalog.length}</strong>
-                </div>
-                <span className="standards-stat-foot">ISO</span>
-              </div>
-              <div className="standards-stat">
-                <span className="standards-stat-icon standards-stat-teal">
-                  <CheckCircle2 className="size-5" />
-                </span>
-                <div>
-                  <p>{text("verified")}</p>
-                  <strong>
-                    {stats.applicable > 0 ? (
-                      <>
-                        {stats.verified}
-                        <span className="ml-2 text-sm font-normal text-muted-foreground">
-                          / {stats.applicable}
-                        </span>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </strong>
-                  {stats.applicable === 0 && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {language === "en"
-                        ? "Choose standards in Audit preparation"
-                        : "Escolha as normas em Preparação de auditoria"}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <div className="standards-stat">
-                <span className="standards-stat-icon standards-stat-slate">
-                  <FolderOpen className="size-5" />
-                </span>
-                <div>
-                  <p>{text("missing")}</p>
-                  <strong>{stats.missingEvidence}</strong>
-                </div>
-              </div>
-              <div className="standards-stat">
-                <span className="standards-stat-icon standards-stat-amber">
-                  <AlertTriangle className="size-5" />
-                </span>
-                <div>
-                  <p>{text("overdue")}</p>
-                  <strong>{stats.overdue}</strong>
-                </div>
-              </div>
-            </div>
-            <div className="standards-boundary">
-              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
-              <p>
-                <strong>{text("shortBoundary")}</strong>
-                <span className="ml-2">{text("boundary")}</span>
-              </p>
-            </div>
             {!canWrite && (
-              <div className="flex items-start gap-2 text-xs leading-6 text-muted-foreground">
-                <LockKeyhole aria-hidden className="mt-1 size-3.5 shrink-0" />
-                <p>
-                  <strong className="font-medium text-foreground">
-                    {text("readOnly")}
-                  </strong>{" "}
-                  · {text("readOnlyNote")}
-                </p>
-              </div>
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <LockKeyhole aria-hidden className="size-3.5" />
+                {text("readOnly")}
+              </p>
             )}
-          </>
-        )}
-        <StandardsRegister
-          key={canRead ? "corporate-readable" : "corporate-register"}
-          isAllProjects
-          workspace={canRead && workspace ? workspace : emptyRegisterWorkspace}
-          isoStats={stats}
-        >
-          {canRead && workspace ? (
             <Tabs
               value={tab}
               onValueChange={setTab}
               className="standards-main-tabs"
             >
-              <TabsList className="standards-top-tabs">
+              <TabsList
+                className="standards-top-tabs std-simple-top-tabs"
+                aria-label={
+                  language === "en" ? "ISO workspace" : "Área de Normas ISO"
+                }
+              >
+                <TabsTrigger value="standards">
+                  <Layers3 aria-hidden className="size-4" />
+                  {text("standards")}
+                </TabsTrigger>
+                <TabsTrigger value="documents">
+                  <FolderOpen aria-hidden className="size-4" />
+                  {text("documents")}
+                </TabsTrigger>
                 <TabsTrigger value="roadmap">
+                  <ClipboardList aria-hidden className="size-4" />
                   {language === "en"
                     ? "Audit preparation"
                     : "Preparação de auditoria"}
-                </TabsTrigger>
-                <TabsTrigger value="standards">
-                  <Layers3 className="mr-2 size-4" />
-                  {text("standards")}
-                  <span className="standards-tab-count">
-                    {workspace.catalog.length}
-                  </span>
-                </TabsTrigger>
-                <TabsTrigger value="connections">
-                  <Link2 className="mr-2 size-4" />
-                  {language === "en" ? "ISO connections" : "Conexões ISO"}
-                </TabsTrigger>
-                <TabsTrigger value="documents">
-                  <FolderOpen className="mr-2 size-4" />
-                  {text("documents")}
-                  <span className="standards-tab-count">
-                    {workspace.evidence.length}
-                  </span>
-                </TabsTrigger>
-                <TabsTrigger value="closure">
-                  <ClipboardList className="mr-2 size-4" />
-                  {text("closure")}
-                  <span className="standards-tab-count">{openRows.length}</span>
                 </TabsTrigger>
                 <TabsTrigger value="training">
                   {language === "en" ? "Training" : "Formação"}
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="roadmap" className="mt-6">
-                <StandardsRoadmap
-                  workspace={workspace}
-                  onOpen={onOpen}
-                  onSelect={standard => {
-                    setSelectedId(standard.id);
-                    setTab("standards");
-                  }}
-                />
-              </TabsContent>
-              <TabsContent value="training" className="mt-6">
-                <StandardsTraining />
-              </TabsContent>
-              <TabsContent value="connections" className="mt-6">
-                <StandardsConnections workspace={workspace} onOpen={onOpen} />
-              </TabsContent>
-              <TabsContent value="standards" className="mt-6">
+              <TabsContent value="standards" className="mt-4">
                 {selected ? (
                   <StandardDetail
                     key={selected.id}
@@ -1176,6 +934,7 @@ function CorporateStandardsWorkspace() {
                     onBack={() => setSelectedId(null)}
                     onOpen={onOpen}
                     onSaved={refresh}
+                    canPlan={canPlan}
                   />
                 ) : (
                   <StandardsCatalog
@@ -1185,7 +944,7 @@ function CorporateStandardsWorkspace() {
                   />
                 )}
               </TabsContent>
-              <TabsContent value="documents" className="mt-6">
+              <TabsContent value="documents" className="mt-4">
                 <StandardsDocuments
                   projectId={null}
                   catalog={workspace.catalog}
@@ -1195,27 +954,67 @@ function CorporateStandardsWorkspace() {
                   onRequirement={onOpen}
                 />
               </TabsContent>
-              <TabsContent value="closure" className="mt-6 space-y-5">
-                <div>
-                  <h2 className="text-xl font-semibold tracking-tight">
-                    {text("closure")}
-                  </h2>
-                  <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">
-                    {language === "en"
-                      ? "Open requirements for the selected ISO programmes. Set owners and deadlines before the audit; choosing a target never completes a requirement."
-                      : "Requisitos em aberto das ISO escolhidas para o programa. Defina responsáveis e prazos antes da auditoria; escolher uma meta nunca conclui um requisito."}
-                  </p>
-                </div>
-                <RequirementList
-                  rows={openRows}
-                  evidence={workspace.evidence}
+              <TabsContent value="roadmap" className="mt-4 space-y-4">
+                <StandardsRoadmap
+                  workspace={workspace}
                   onOpen={onOpen}
-                  closure
+                  onSelect={standard => {
+                    setSelectedId(standard.id);
+                    setTab("standards");
+                  }}
                 />
+                <details className="std-simple-disclosure">
+                  <summary>
+                    <ChevronDown aria-hidden className="size-4" />
+                    {text("closure")}{" "}
+                    <span className="text-muted-foreground">
+                      ({openRows.length})
+                    </span>
+                  </summary>
+                  <div className="std-simple-disclosure-content">
+                    <RequirementList
+                      rows={openRows}
+                      evidence={workspace.evidence}
+                      onOpen={onOpen}
+                      closure
+                    />
+                  </div>
+                </details>
+              </TabsContent>
+              <TabsContent value="training" className="mt-4">
+                <StandardsTraining />
               </TabsContent>
             </Tabs>
-          ) : null}
-        </StandardsRegister>
+          </>
+        )}
+        <details
+          className="std-simple-disclosure std-simple-secondary"
+          onToggle={event => setRegisterOpen(event.currentTarget.open)}
+        >
+          <summary>
+            <ChevronDown aria-hidden className="size-4" />
+            {language === "en"
+              ? "Other references and registers"
+              : "Outros referenciais e registos"}
+          </summary>
+          {registerOpen && (
+            <div className="std-simple-disclosure-content">
+              {/* This secondary library is not the ISO system. Keep its existing guards and data. */}
+              <StandardsRegister
+                isAllProjects
+                workspace={emptyRegisterWorkspace}
+                isoStats={stats}
+              />
+            </div>
+          )}
+        </details>
+        {canRead && (
+          <p className="std-simple-boundary">
+            {language === "en"
+              ? "Internal preparation · not external certification."
+              : "Preparação interna · não é certificação externa."}
+          </p>
+        )}
         {reviewTarget && canRead && workspace && (
           <StandardsReview
             key={`corporate-${reviewTarget.standard.id}-${reviewTarget.requirement.id}`}

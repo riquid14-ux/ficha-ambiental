@@ -2,7 +2,7 @@
 
 ## 1. Escolher o programa ISO
 
-Em **Todos os Projetos → Standards → Normas ISO**, o administrador abre a norma pretendida e define o seu plano. Pode incluí-la no programa corporativo, assinalá-la como **obrigatória internamente**, indicar uma data de início e estabelecer uma meta: preparar agora, num ano específico, numa data concreta ou sem data definida.
+Em **Todos os Projetos → Standards → Normas**, o administrador abre a norma pretendida em **Continuar** e expande **Meta e datas** para definir o seu plano. Pode incluí-la no programa corporativo, assinalá-la como **obrigatória internamente**, indicar uma data de início e estabelecer uma meta: preparar agora, num ano específico, numa data concreta ou sem data definida.
 
 «Obrigatória» é uma decisão interna da Start Campus. Não significa que a lei imponha essa ISO. O catálogo permanece disponível para consultar outras referências; uma norma não se torna concluída por ser selecionada.
 
@@ -18,21 +18,20 @@ A percentagem representa a preparação documental e a revisão da checklist imp
 
 ## 3. Aproveitar a mesma evidência em várias ISO
 
-Em **Todos os Projetos → Standards → Conexões ISO**, escolher a **ISO de origem** e a **ISO de destino**. A comparação mostra o requisito e a cláusula de cada lado, o estado das avaliações, a base que pode ser aproveitada, os extras específicos do destino e os documentos já associados à submissão original. A mesma área está disponível no detalhe de cada norma.
+Em **Todos os Projetos → Standards → Normas**, abrir a ISO e o ponto que se pretende completar. O formulário reúne documentos, resposta e confirmação; a orientação extensa e o histórico ficam em **Ajuda e histórico**. Quando há documentos válidos associados a uma submissão relacionada, a sugestão aparece no próprio ponto, com a ISO de origem, as referências e os extras necessários. Não é preciso procurar uma relação numa tabela separada.
 
 **Se já submeteu na ISO 14001 e quer aproveitar para a ISO 9001:**
 
-1. Selecionar ISO 14001 como origem e ISO 9001 como destino; usar o filtro «Com documentos para reutilizar».
-2. Abrir **Reutilizar no destino**. A revisão abre diretamente em **Conexões ISO**.
-3. Conferir a avaliação original, o responsável, a data e os documentos/versões. Ler «O que podes aproveitar» e «O que acrescentar para ISO 9001».
-4. Escolher **Utilizar documentos da ISO 14001**. São associadas as mesmas referências ao rascunho da ISO 9001, sem repetir upload, alterar a origem ou copiar a sua aprovação, checklist ou conclusão.
-5. Completar as evidências e a conclusão próprias da ISO 9001 e guardar. Só uma verificação humana válida conclui o ponto de destino. Enquanto estiver em rascunho, a origem mantém o estado anterior.
+1. Abrir o ponto relacionado na ISO 9001.
+2. Conferir a sugestão «Já entregaste isto na ISO 14001» e os documentos/versões apresentados.
+3. Escolher **Usar nesta ISO**: as mesmas referências ficam associadas ao rascunho, sem repetir upload ou copiar aprovações.
+4. Completar os extras indicados e registar a conclusão. Guardar um rascunho é diferente de verificar o ponto; a verificação continua a exigir a checklist completa, evidência válida e confirmação humana.
 
 Por exemplo, o mapa de âmbito e partes interessadas pode servir de base aos dois sistemas. Para ISO 9001, acrescentar necessidades do cliente, contratos, serviços incluídos, interfaces e âmbito do sistema da qualidade. No controlo documental, aproveitar versões/aprovações/retenção, mas incluir os desenhos, especificações, transmittals e dossier de qualidade. Nas auditorias, aproveitar o programa e método de amostragem, acrescentando critérios e amostras próprios do sistema da qualidade.
 
 Há orientação concreta e bidirecional para 13 relações ISO 9001–14001; inventário é apresentado como oportunidade parcial. Noutras normas, a família comum identifica uma oportunidade, não equivalência de cláusulas. Não se assume que o mesmo número de cláusula corresponde ao mesmo requisito.
 
-**Se está a preparar ambos agora:** na revisão, a área **Completar também outra ISO** permite escolher uma norma de destino, consultar a base comum e os extras, e incluir os pontos que pretende rever. A checklist completa aparece ao expandir ou selecionar o ponto. Cada destino tem a sua conclusão e confirmação. A revisão conjunta só grava depois de todos os pontos selecionados passarem as validações; não conclui parcialmente os restantes se um deles falhar.
+**Se está a preparar ambos agora:** expandir **Aplicar também noutra ISO**, escolher o destino e incluir o ponto na mesma submissão. Confirmar os itens próprios do destino e registar a respetiva conclusão. A ação de reutilizar a resposta acima exige um clique explícito; não copia uma aprovação. Só se ambos forem revistos e válidos é possível guardar a verificação conjunta.
 
 A mesma referência documental corporativa pode apoiar vários pontos. Alterar essa referência reabre a revisão dos pontos que dependiam dela; não mantém aprovações desatualizadas. As sugestões e a IA nunca concluem automaticamente outra ISO.
 
@@ -65,7 +64,7 @@ A análise depende do fornecedor IA configurado e de um PDF legível. Deve ser r
 
 ## 6. Referencial externo Amazon
 
-**Standards → Referenciais de materiais**, no menu interno lateral, apresenta as orientações públicas da Amazon para betão e aço, com fontes, regiões, unidades e limites de aplicabilidade. Esta área está separada dos separadores das ISO, das suas percentagens e das avaliações corporativas. O link enviado pertence à Amazon, não à Orange. Requisitos contratuais da Orange necessitam do respetivo documento e âmbito; não são presumidos a partir deste link.
+Em **Standards**, expandir **Outros referenciais e registos** e abrir **Referenciais de materiais**. Esta área apresenta as orientações públicas da Amazon para betão e aço, com fontes, regiões, unidades e limites de aplicabilidade, separadas dos separadores das ISO, das suas percentagens e das avaliações corporativas. O link enviado pertence à Amazon, não à Orange. Requisitos contratuais da Orange necessitam do respetivo documento e âmbito; não são presumidos a partir deste link.
 
 Para betão europeu, a posição indica reduções de 30–45% face a soluções tradicionais CEM I/OPC. Para armaduras na Europa/Ásia, indica 0,5–0,8 tCO₂e/t; para produtos longos estruturais, 0,7–1,2 tCO₂e/t. A meta aplicável deve ser confirmada pela Administração, não escolhida automaticamente dentro do intervalo.
 

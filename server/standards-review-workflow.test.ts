@@ -136,6 +136,12 @@ function mount(
 async function openTab(name: string) {
   await userEvent.click(screen.getByRole("tab", { name, exact: true }));
 }
+async function openChecklist() {
+  const summary = screen.getByText(
+    /3\. Confirmar as evidências antes de concluir/
+  );
+  if (!summary.closest("details")!.open) await userEvent.click(summary);
+}
 const statusInput = () => screen.getByLabelText(/Estado · Estado do rascunho/);
 const humanCheckbox = () =>
   screen.getByRole("checkbox", { name: /Revi pessoalmente/ });
@@ -181,13 +187,13 @@ describe("Review-only bilingual vocabulary and source guidance", () => {
   });
 });
 
-describe("Separated corporate review workflow", () => {
-  it("opens the existing review entry point on assessment, with six accessible tabs", async () => {
+describe("Compact corporate review workflow", () => {
+  it("opens the existing review entry point on work, with three accessible tabs", async () => {
     mount();
-    expect(screen.getAllByRole("tab")).toHaveLength(6);
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
     expect(
       screen
-        .getByRole("tab", { name: "Avaliação e ações" })
+        .getByRole("tab", { name: "Trabalhar neste ponto" })
         .getAttribute("aria-selected")
     ).toBe("true");
     expect(
@@ -196,58 +202,80 @@ describe("Separated corporate review workflow", () => {
     expect(
       screen.getByRole("dialog").getAttribute("aria-describedby")
     ).toBeTruthy();
-    expect(
-      screen.queryByRole("checkbox", { name: "Mapa de interfaces" })
-    ).toBeNull();
-    await openTab("Requisito");
     expect(screen.getByText(standard.requirements[0].overview.pt)).toBeTruthy();
+    expect(screen.getByLabelText("Notas e conclusão da revisão")).toBeTruthy();
+    expect(
+      screen.getByRole("checkbox", { name: "Corporate original" })
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByText(/3\. Confirmar as evidências antes de concluir/)
+        .closest("details")!.open
+    ).toBe(false);
+    expect(
+      screen.queryByRole("region", { name: "Última avaliação" })
+    ).toBeNull();
+    await openTab("Ajuda e histórico");
+    await userEvent.click(
+      screen.getByText("Âmbito e limites · Fontes oficiais")
+    );
     expect(
       screen
         .getByRole("link", { name: "Catalogue source" })
         .getAttribute("href")
     ).toBe(standard.sources[0].url);
     expect(screen.getByText(/ISO Fixture · 4 — Context/)).toBeTruthy();
-    await openTab("Orientação");
     expect(
       screen.getByText(standard.requirements[0].guideline.pt)
     ).toBeTruthy();
     expect(screen.queryByLabelText(/Notas e conclusão/)).toBeNull();
-    await userEvent.click(screen.getByText("Ver os tópicos indicados no guia"));
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    await openTab("Evidências");
+    await openTab("Trabalhar neste ponto");
+    await openChecklist();
     expect(
       screen.getByRole("checkbox", { name: "Mapa de interfaces" })
     ).toBeTruthy();
     expect(
       screen.getByRole("checkbox", { name: "Corporate original" })
     ).toBeTruthy();
-    expect(screen.queryByLabelText(/Notas e conclusão/)).toBeNull();
+    expect(screen.getByLabelText("Notas e conclusão da revisão")).toBeTruthy();
   });
   it("supports keyboard tab navigation", async () => {
     mount();
-    const selected = screen.getByRole("tab", { name: "Avaliação e ações" });
+    const selected = screen.getByRole("tab", { name: "Trabalhar neste ponto" });
     selected.focus();
-    await userEvent.keyboard("{ArrowLeft}");
+    await userEvent.keyboard("{ArrowRight}");
     await waitFor(() =>
       expect(
         screen
-          .getByRole("tab", { name: "Evidências" })
+          .getByRole("tab", { name: "Ajuda e histórico" })
           .getAttribute("aria-selected")
       ).toBe("true")
     );
   });
-  it("keeps saved conclusions, actions, reviewer and date separate from edits", () => {
+  it("keeps saved conclusions, actions, reviewer and date separate from edits", async () => {
     mount({ assessment: saved });
+    expect(
+      screen.queryByRole("region", { name: "Última avaliação" })
+    ).toBeNull();
+    await openTab("Ajuda e histórico");
     const summary = screen.getByRole("region", { name: "Última avaliação" });
     expect(within(summary).getByText(saved.notes!)).toBeTruthy();
     expect(within(summary).getByText(saved.gap!)).toBeTruthy();
     expect(within(summary).getByText("#5")).toBeTruthy();
+    await openTab("Trabalhar neste ponto");
     fireEvent.change(screen.getByLabelText("Notas e conclusão da revisão"), {
       target: { value: "An edited conclusion not yet saved." },
     });
-    expect(within(summary).getByText(saved.notes!)).toBeTruthy();
+    await openTab("Ajuda e histórico");
+    const savedSummary = screen.getByRole("region", {
+      name: "Última avaliação",
+    });
     expect(
-      within(summary).queryByText("An edited conclusion not yet saved.")
+      screen.getAllByRole("region", { name: "Última avaliação" })
+    ).toHaveLength(1);
+    expect(within(savedSummary).getByText(saved.notes!)).toBeTruthy();
+    expect(
+      within(savedSummary).queryByText("An edited conclusion not yet saved.")
     ).toBeNull();
     expect(ui.save).not.toHaveBeenCalled();
   });
@@ -276,7 +304,7 @@ describe("Separated corporate review workflow", () => {
       expect(props.onClose).toHaveBeenCalledOnce();
     }
   );
-  it("retains and trims every editable field across guidance, evidence and assessment", async () => {
+  it("retains and trims every editable field across help and work", async () => {
     mount({ assessment: saved });
     fireEvent.change(screen.getByLabelText("Responsável"), {
       target: { value: " New owner " },
@@ -290,14 +318,14 @@ describe("Separated corporate review workflow", () => {
     fireEvent.change(screen.getByLabelText("Lacuna / ação de fecho"), {
       target: { value: " Updated closure action. " },
     });
-    await openTab("Orientação");
-    await openTab("Evidências");
+    await openTab("Ajuda e histórico");
+    await openTab("Trabalhar neste ponto");
+    await openChecklist();
     expect(
       screen
         .getByRole("checkbox", { name: "Mapa de interfaces" })
         .getAttribute("aria-checked")
     ).toBe("true");
-    await openTab("Avaliação e ações");
     await userEvent.click(
       screen.getByRole("button", { name: "Guardar avaliação", exact: true })
     );
@@ -314,17 +342,17 @@ describe("Separated corporate review workflow", () => {
       )
     );
   });
-  it("preserves justification validation and routes a failed save back to assessment", async () => {
+  it("preserves justification validation and routes a failed save back to work", async () => {
     mount();
     fireEvent.change(statusInput(), { target: { value: "not_applicable" } });
-    await openTab("Orientação");
+    await openTab("Ajuda e histórico");
     await userEvent.click(
       screen.getByRole("button", { name: "Guardar avaliação", exact: true })
     );
     expect(ui.save).not.toHaveBeenCalled();
     expect(
       screen
-        .getByRole("tab", { name: "Avaliação e ações" })
+        .getByRole("tab", { name: "Trabalhar neste ponto" })
         .getAttribute("aria-selected")
     ).toBe("true");
     fireEvent.change(
@@ -343,16 +371,21 @@ describe("Separated corporate review workflow", () => {
       )
     );
   });
-  it("routes an attempted verification to evidence without persisting or auto-checking", async () => {
+  it("opens the evidence checklist in work without persisting or auto-checking", async () => {
     mount();
     await userEvent.click(
       screen.getByRole("button", { name: "Verificar requisito", exact: true })
     );
     expect(
       screen
-        .getByRole("tab", { name: "Evidências" })
+        .getByRole("tab", { name: "Trabalhar neste ponto" })
         .getAttribute("aria-selected")
     ).toBe("true");
+    expect(
+      screen
+        .getByText(/3\. Confirmar as evidências antes de concluir/)
+        .closest("details")!.open
+    ).toBe(true);
     expect(
       screen
         .getByRole("checkbox", { name: "Mapa de interfaces" })
@@ -367,9 +400,9 @@ describe("Separated corporate review workflow", () => {
       screen.getByRole("button", { name: "Guardar verificação", exact: true })
     );
     expect(ui.save).not.toHaveBeenCalled();
-    expect(
-      screen.getByRole("button", { name: "Ir para Evidências", exact: true })
-    ).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain(
+      reviewText("pt")("missingChecklist")
+    );
   });
   it("requires complete checklist, current sources, sufficient notes and fresh human confirmation", async () => {
     mount();
@@ -395,7 +428,7 @@ describe("Separated corporate review workflow", () => {
     );
     expect(
       screen
-        .getByRole("tab", { name: "Avaliação e ações" })
+        .getByRole("tab", { name: "Trabalhar neste ponto" })
         .getAttribute("aria-selected")
     ).toBe("true");
     expect((humanCheckbox() as HTMLButtonElement).disabled).toBe(true);
@@ -449,7 +482,7 @@ describe("Separated corporate review workflow", () => {
       );
       expect(
         screen
-          .getByRole("tab", { name: "Evidências" })
+          .getByRole("tab", { name: "Trabalhar neste ponto" })
           .getAttribute("aria-selected")
       ).toBe("true");
       expect(ui.save).not.toHaveBeenCalled();
@@ -522,7 +555,7 @@ describe("Separated corporate review workflow", () => {
         },
       ],
     });
-    await openTab("Evidências");
+    await openChecklist();
     expect(screen.queryByText("Project private")).toBeNull();
     expect(screen.queryByText("Wrong scope")).toBeNull();
     expect(
@@ -551,7 +584,7 @@ describe("Separated corporate review workflow", () => {
       expect(
         screen.queryByRole("button", { name: "Guardar avaliação" })
       ).toBeNull();
-      await openTab("Evidências");
+      await openChecklist();
       expect(
         (
           screen.getByRole("checkbox", {
@@ -594,7 +627,7 @@ describe("Separated corporate review workflow", () => {
       })
     );
     expect(ui.save).not.toHaveBeenCalled();
-    await openTab("Assessment & actions");
+    await openTab("Work on this requirement");
     expect(
       (
         screen.getByLabelText(

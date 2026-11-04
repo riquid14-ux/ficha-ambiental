@@ -51,14 +51,6 @@ vi.mock("@/hooks/useBrandImage", () => ({ useBrandImage: () => ({}) }));
 vi.mock("@/components/standards/StandardsRegister", () => ({
   StandardsRegister: ({ children }: any) => children,
 }));
-vi.mock("@/components/standards/StandardsReview", () => ({
-  StandardsReview: ({ standard, requirement, projectId }: any) =>
-    createElement(
-      "div",
-      { role: "dialog" },
-      `${standard.id}:${requirement.id}:${String(projectId)}`
-    ),
-}));
 vi.mock("@/components/standards/StandardsDocuments", () => ({
   StandardsDocuments: () => null,
 }));
@@ -74,6 +66,12 @@ vi.mock("@/lib/trpc", () => ({
           ui.query(...args);
           return { data: ui.data, isLoading: false, refetch: ui.refetch };
         },
+      },
+      saveAssessment: {
+        useMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+      },
+      saveJointAssessments: {
+        useMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
       },
       savePlan: {
         useMutation: () => {
@@ -206,9 +204,19 @@ async function openStandard() {
   const user = userEvent.setup();
   render(createElement(Standards));
   await user.click(
-    screen.getByRole("button", { name: "Explorar requisitos: ISO Example" })
+    screen.getByRole("button", { name: "Continuar: ISO Example" })
   );
   return user;
+}
+
+async function openDisclosure(name: string) {
+  const summary = screen.getByText(name, { selector: "summary" });
+  fireEvent.click(summary);
+  // Explicitly model the native disclosure state in jsdom.
+  const details = summary.parentElement as HTMLDetailsElement;
+  details.open = true;
+  fireEvent(details, new Event("toggle"));
+  return details;
 }
 
 describe("Accurate reference steps", () => {
@@ -327,6 +335,18 @@ describe("Administrative preparation goals", () => {
     const user = await openStandard();
     expect(ui.savePlan).not.toHaveBeenCalled();
     expect(ui.mutation).not.toHaveBeenCalled();
+    // jsdom does not reliably omit descendants of closed native details from role queries.
+    expect(
+      screen
+        .getByText("Meta e datas", { selector: "summary" })
+        .parentElement?.hasAttribute("open")
+    ).toBe(false);
+    const goals = await openDisclosure("Meta e datas");
+    expect(ui.savePlan).not.toHaveBeenCalled();
+    expect(ui.mutation).not.toHaveBeenCalled();
+    expect(
+      within(goals).getByRole("button", { name: "Definir meta" })
+    ).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Definir meta" }));
     expect(
       screen
@@ -338,6 +358,7 @@ describe("Administrative preparation goals", () => {
   });
   it("supports any bounded year with a strict null corporate payload and refresh", async () => {
     const user = await openStandard();
+    await openDisclosure("Meta e datas");
     await user.click(screen.getByRole("button", { name: "Definir meta" }));
     await user.click(screen.getByRole("radio", { name: /Ano/ }));
     fireEvent.change(screen.getByLabelText("Ano da meta"), {
@@ -444,8 +465,9 @@ describe("Administrative preparation goals", () => {
     ui.role = "dono_obra";
     ui.data = { ...workspace, canPlan: false, plans: [plan] };
     await openStandard();
+    const goals = await openDisclosure("Meta e datas");
     expect(screen.getByText(/Ano 2027/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /meta/ })).toBeNull();
+    expect(within(goals).queryByRole("button", { name: /meta/ })).toBeNull();
     expect(screen.getByText(/Apenas a Administração/)).toBeTruthy();
     expect(ui.mutation).not.toHaveBeenCalled();
   });
@@ -453,6 +475,7 @@ describe("Administrative preparation goals", () => {
     const other = { ...standard, id: "other-standard", code: "ISO Other" };
     ui.data = { ...workspace, catalog: [standard, other], plans: [plan] };
     const user = await openStandard();
+    await openDisclosure("Meta e datas");
     await user.click(screen.getByRole("button", { name: "Editar meta" }));
     await user.clear(screen.getByLabelText("Responsável pela meta"));
     await user.type(
@@ -461,15 +484,34 @@ describe("Administrative preparation goals", () => {
     );
     await user.selectOptions(screen.getByLabelText("Mudar de norma"), other.id);
     expect(screen.queryByRole("radio")).toBeNull();
+    expect(
+      screen
+        .getByText("Meta e datas", { selector: "summary" })
+        .parentElement?.hasAttribute("open")
+    ).toBe(false);
+    await openDisclosure("Meta e datas");
     await user.click(screen.getByRole("button", { name: "Definir meta" }));
     expect(
       (screen.getByLabelText("Responsável pela meta") as HTMLInputElement).value
     ).toBe("");
     expect(ui.savePlan).not.toHaveBeenCalled();
+    await user.selectOptions(
+      screen.getByLabelText("Mudar de norma"),
+      standard.id
+    );
+    expect(screen.queryByRole("radio")).toBeNull();
+    await openDisclosure("Meta e datas");
+    expect(screen.getByText(/Ano 2027/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Editar meta" }));
+    expect(
+      (screen.getByLabelText("Responsável pela meta") as HTMLInputElement).value
+    ).toBe("Admin");
+    expect(ui.savePlan).not.toHaveBeenCalled();
   });
   it("keeps an actionable error after save failure and avoids fake confirmation", async () => {
     ui.savePlan.mockRejectedValue(new Error("Server rejected goal"));
     const user = await openStandard();
+    await openDisclosure("Meta e datas");
     await user.click(screen.getByRole("button", { name: "Definir meta" }));
     await user.click(screen.getByRole("radio", { name: /Agora/ }));
     await user.click(screen.getByRole("button", { name: "Guardar meta" }));
@@ -485,25 +527,74 @@ describe("Administrative preparation goals", () => {
 
 describe("Focused corporate workspace", () => {
   it("shows latest human review and real attention counts without made-up findings", async () => {
-    await openStandard();
-    const latest = screen
-      .getByText("Última avaliação registada")
-      .closest("article")!;
-    expect(latest.textContent).toContain("Política revista pessoalmente");
-    expect(latest.textContent).toContain("02/11/2026");
-    const attention = screen.getByText("Necessitam de atenção").closest("div")!;
-    expect(within(attention).getByText("1")).toBeTruthy();
+    ui.data = {
+      ...workspace,
+      projects: [{ id: 11, code: "P", name: "Project" }],
+      assessments: [
+        assessment,
+        {
+          ...assessment,
+          projectId: 11,
+          requirementId: "scope",
+          notes: "Project confidential",
+        },
+      ],
+      evidence: [
+        evidence,
+        { ...evidence, id: 11, projectId: 11, title: "Project document" },
+      ],
+    };
+    const user = await openStandard();
+    const header = screen
+      .getByRole("heading", { level: 2, name: "ISO Example" })
+      .closest("header")!;
+    expect(header.textContent).toContain("1 / 2 checkpoints verificados");
+    expect(header.textContent).toContain("1 em aberto");
+    const pending = screen.getByRole("button", { name: /Cláusula 4/ });
+    const verified = screen.getByRole("button", { name: /Cláusula 5/ });
+    expect(pending.textContent).toContain("0 / 1");
+    expect(pending.textContent).toContain("1 pendentes");
+    expect(verified.textContent).toContain("1 / 1");
     expect(screen.queryByText(/Minor|Major/i)).toBeNull();
     expect(screen.queryByText("100%")).toBeNull();
+    expect(screen.queryByText("Project confidential")).toBeNull();
+    expect(screen.queryByText("Project document")).toBeNull();
     expect(
-      screen.getByText(/não é uma certificação nem uma auditoria integral/)
+      screen.getByText("Preparação interna · não é certificação externa.")
     ).toBeTruthy();
-    await userEvent.click(
+    await user.click(verified);
+    const reviewedRow = screen
+      .getByRole("button", { name: "Abrir requisito: Rever política" })
+      .closest(".std-checkpoint")!;
+    expect(reviewedRow.textContent).toContain("02/11/2026");
+    await user.click(
+      within(reviewedRow).getByRole("button", {
+        name: "Abrir requisito: Rever política",
+      })
+    );
+    let dialog = screen.getByRole("dialog");
+    await user.click(
+      within(dialog).getByRole("tab", { name: "Ajuda e histórico" })
+    );
+    const latest = within(dialog).getByRole("region", {
+      name: "Última avaliação",
+    });
+    expect(latest.textContent).toContain("Política revista pessoalmente");
+    expect(latest.textContent).toContain("02/11/2026");
+    expect(dialog.textContent).not.toContain("Project confidential");
+    await user.click(
+      within(dialog).getAllByRole("button", { name: "Fechar", exact: true })[0]
+    );
+    await user.click(
       screen.getByRole("button", { name: "Abrir requisito: Definir âmbito" })
     );
-    expect(screen.getByRole("dialog").textContent).toBe(
-      "iso-example:scope:null"
-    );
+    dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByRole("heading", { name: "Definir âmbito" })
+    ).toBeTruthy();
+    expect(dialog.textContent).toContain("Corporativo · Todos os Projetos");
+    expect(dialog.textContent).not.toContain("Project confidential");
+    expect(dialog.textContent).not.toContain("Project document");
   });
   it.each(["pm", "raa"])(
     "disables confidential ISO queries and goals for %s",

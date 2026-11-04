@@ -8,6 +8,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 const ui = vi.hoisted(() => ({
@@ -204,6 +205,16 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+async function openDisclosure(name: string) {
+  const summary = screen.getByText(name, { selector: "summary" });
+  fireEvent.click(summary);
+  // jsdom may not dispatch the native details toggle that mounts the register.
+  const details = summary.parentElement as HTMLDetailsElement;
+  details.open = true;
+  fireEvent(details, new Event("toggle"));
+  return details;
+}
+
 describe("Standards feature vocabulary", () => {
   it("provides both languages for every UI and enum label", () => {
     for (const vocabulary of [
@@ -295,15 +306,49 @@ describe("Standards snapshot", () => {
 describe("Corporate ISO workspace UI", () => {
   it.each(["admin", "dono_obra"])(
     "shows editable corporate cards for %s and counts checkpoints once",
-    role => {
+    async role => {
       ui.role = role;
-      const html = renderToStaticMarkup(createElement(Standards));
-      expect(ui.workspaceQuery).toHaveBeenCalledWith({}, expect.any(Object));
-      expect(html).toContain("Corporativo · Todos os Projetos");
-      expect(html).toContain("Continuar");
-      expect(html).toContain("100%");
-      expect(html).not.toContain("Project A");
-      expect(html).not.toContain("Prontidão por projeto e norma");
+      ui.data = {
+        ...workspace,
+        assessments: [
+          assessment,
+          { ...assessment, projectId: 2, status: "not_started" },
+        ],
+        evidence: [evidence, { ...evidence, id: 11, projectId: 2 }],
+      };
+      const user = userEvent.setup();
+      const { container } = render(createElement(Standards));
+      expect(ui.workspaceQuery).toHaveBeenCalledWith(
+        {},
+        expect.objectContaining({ enabled: true })
+      );
+      expect(screen.getByText("Start Campus · Corporativo")).toBeTruthy();
+      const continueButton = screen.getByRole("button", {
+        name: "Continuar: ISO Example",
+      });
+      const card = continueButton.closest("article")!;
+      expect(container.querySelectorAll(".std-simple-card")).toHaveLength(1);
+      expect(within(card).getByText("1 / 1 verificados")).toBeTruthy();
+      expect(within(card).getByText("0 em aberto")).toBeTruthy();
+      expect(container.querySelector(".standards-stat-grid")).toBeNull();
+      expect(screen.queryByText("Project A")).toBeNull();
+      expect(screen.queryByText("Project B")).toBeNull();
+      expect(screen.queryByText("Prontidão por projeto e norma")).toBeNull();
+      expect(ui.registerQuery).not.toHaveBeenCalled();
+      await user.click(continueButton);
+      await user.click(
+        screen.getByRole("button", { name: /Abrir requisito: Definir âmbito/ })
+      );
+      const dialog = screen.getByRole("dialog");
+      expect(dialog.textContent).toContain("Corporativo · Todos os Projetos");
+      expect(
+        within(dialog)
+          .getByLabelText(/Estado ·/)
+          .hasAttribute("disabled")
+      ).toBe(false);
+      expect(
+        within(dialog).getByRole("button", { name: "Guardar verificação" })
+      ).toBeTruthy();
     }
   );
   it.each(["admin", "dono_obra", "pm", "raa"])(
@@ -329,17 +374,37 @@ describe("Corporate ISO workspace UI", () => {
   );
   it.each(["pm", "raa"])(
     "shows an access notice rather than false readiness or records for %s",
-    role => {
+    async role => {
       ui.role = role;
       ui.data = { ...workspace, canRead: false, canWrite: false };
-      const html = renderToStaticMarkup(createElement(Standards));
-      expect(html).toContain(standardsText("pt")("corporateAccessTitle"));
-      expect(html).not.toContain("ISO Example");
-      expect(html).not.toContain("Scope map");
-      expect(html).not.toContain("0%");
-      expect(html).not.toContain("Checkpoints verificados");
-      expect(html).not.toContain("Exportar snapshot CSV");
-      expect(html).toContain("Planeamento");
+      const { container } = render(createElement(Standards));
+      expect(ui.workspaceQuery).toHaveBeenCalledWith(
+        {},
+        expect.objectContaining({ enabled: false })
+      );
+      expect(
+        screen.getByText(standardsText("pt")("corporateAccessTitle"))
+      ).toBeTruthy();
+      expect(screen.queryByRole("tab")).toBeNull();
+      expect(screen.queryByText("Opções", { selector: "summary" })).toBeNull();
+      expect(container.textContent).not.toContain("ISO Example");
+      expect(container.textContent).not.toContain("Scope map");
+      expect(container.textContent).not.toContain("0%");
+      expect(container.textContent).not.toContain("Checkpoints verificados");
+      expect(
+        screen.queryByRole("button", { name: "Exportar snapshot CSV" })
+      ).toBeNull();
+      expect(ui.registerQuery).not.toHaveBeenCalled();
+      const register = await openDisclosure("Outros referenciais e registos");
+      expect(
+        within(register).getByRole("button", { name: /Planeamento/ })
+      ).toBeTruthy();
+      expect(ui.registerQuery).toHaveBeenCalledWith({}, expect.any(Object));
+      expect(container.textContent).not.toContain("ISO Example");
+      expect(container.textContent).not.toContain("Scope map");
+      expect(
+        screen.queryByRole("button", { name: "Exportar snapshot CSV" })
+      ).toBeNull();
     }
   );
   it("opens a corporate checkpoint and saves its assessment with projectId null", async () => {
@@ -350,9 +415,11 @@ describe("Corporate ISO workspace UI", () => {
     const user = userEvent.setup();
     render(createElement(Standards));
     await user.click(
-      screen.getByRole("button", { name: "Explorar requisitos: ISO Example" })
+      screen.getByRole("button", { name: "Continuar: ISO Example" })
     );
-    await user.click(screen.getByRole("button", { name: /Definir âmbito/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Abrir requisito: Definir âmbito" })
+    );
     expect(screen.getByRole("dialog").textContent).toContain(
       "Corporativo · Todos os Projetos"
     );
@@ -397,9 +464,11 @@ describe("Corporate ISO workspace UI", () => {
     const user = userEvent.setup();
     render(createElement(Standards));
     await user.click(
-      screen.getByRole("button", { name: "Explorar requisitos: ISO Example" })
+      screen.getByRole("button", { name: "Continuar: ISO Example" })
     );
-    await user.click(screen.getByRole("button", { name: /Definir âmbito/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Abrir requisito: Definir âmbito" })
+    );
     await user.click(screen.getByRole("tab", { name: "Analisar conteúdo" }));
     await user.click(
       screen.getByRole("checkbox", { name: /Tenho autorização/ })

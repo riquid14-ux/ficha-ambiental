@@ -1,0 +1,349 @@
+/* Corporate only: individual-project Standards and regulatory components keep their layout. */
+.std-simple-root {
+  min-width: 0;
+  color: var(--foreground);
+}
+.std-simple-screen {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+}
+.std-simple-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.std-simple-page-header h1 {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.std-simple-page-header p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.std-simple-export {
+  position: relative;
+  flex-shrink: 0;
+}
+.std-simple-export > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+}
+.std-simple-export-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  width: max-content;
+  max-width: min(320px, 85vw);
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 8px 24px #00000015;
+}
+.std-simple-export-menu button {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 38px;
+  white-space: normal;
+}
+.std-simple-root .std-simple-top-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px;
+}
+.std-simple-root .std-simple-top-tabs [data-slot="tabs-trigger"] {
+  gap: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+  min-height: 38px;
+  font-size: 13px;
+  white-space: normal;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.std-simple-root .std-simple-top-tabs [data-state="active"] {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-simple-catalog {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.std-simple-catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.std-simple-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.std-simple-search > svg {
+  position: absolute;
+  top: 12px;
+  left: 13px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.std-simple-catalog-filter select {
+  width: 100%;
+  max-width: 100%;
+  font-size: 13px;
+}
+.std-simple-catalog-count {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.std-simple-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 14px;
+}
+.std-simple-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-simple-card h2 {
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.std-simple-card-title {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.std-simple-card-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.std-simple-card-goal {
+  overflow: hidden;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.std-simple-continue {
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--card));
+  color: var(--card-foreground);
+}
+.std-simple-root .std-simple-detail {
+  gap: 16px;
+}
+.std-simple-detail-header {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--std-tone, var(--primary));
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-simple-detail-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.std-simple-detail-title > div {
+  min-width: 0;
+}
+.std-simple-detail-title h2 {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.std-simple-detail-title p {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.std-simple-detail-progress {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.std-simple-detail-progress strong {
+  color: var(--card-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.std-simple-disclosure {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-simple-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.std-simple-disclosure > summary > svg {
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+  transition: transform 160ms ease-out;
+}
+.std-simple-disclosure[open] > summary > svg {
+  transform: rotate(0);
+}
+.std-simple-disclosure > summary::-webkit-details-marker,
+.std-simple-export > summary::-webkit-details-marker {
+  display: none;
+}
+.std-simple-disclosure > summary:focus-visible,
+.std-simple-export > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.std-simple-disclosure-content {
+  min-width: 0;
+  padding: 4px 16px 16px;
+}
+.std-simple-disclosure-content > .std-plan-panel {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.std-simple-secondary {
+  margin-top: 4px;
+}
+/* The full register appears only when requested, never as an inner ISO sidebar. */
+.std-simple-secondary .register-workspace {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.std-simple-secondary .register-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  position: static;
+  gap: 4px;
+  border-radius: 10px;
+}
+.std-simple-secondary .register-section-nav button {
+  width: auto;
+  flex: 1 1 150px;
+  font-size: 13px;
+}
+.std-simple-boundary {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* Available width can be 860px even on a wide viewport with the app sidebar. */
+.std-simple-root .std-plan-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+.std-simple-root .std-checkpoint {
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
+  gap: 10px 16px;
+}
+.std-simple-root .std-checkpoint-open {
+  grid-column: 2;
+  justify-self: start;
+}
+.std-simple-root .std-step-counts {
+  max-width: 260px;
+  font-size: 13px;
+}
+.std-simple-root .standards-filter-bar {
+  flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+  .std-simple-root .std-simple-top-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .std-simple-screen {
+    gap: 16px;
+  }
+  .std-simple-root .std-step-counts {
+    max-width: none;
+  }
+}
+@media (max-width: 560px) {
+  .std-simple-page-header h1 {
+    font-size: 23px;
+  }
+  .std-simple-catalog-filter {
+    flex: 1 1 auto;
+  }
+  .std-simple-root .std-checkpoint,
+  .std-simple-root .std-plan-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .std-simple-root .std-checkpoint-open {
+    grid-column: auto;
+  }
+  .std-simple-root .std-workflow-switch {
+    width: auto;
+  }
+  .std-simple-disclosure-content {
+    padding: 4px 12px 12px;
+  }
+  .std-simple-root .standards-filter-bar .standards-select {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .std-simple-disclosure > summary > svg {
+    transition: none;
+  }
+}

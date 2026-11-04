@@ -14,11 +14,11 @@ Este plano distingue **implementação existente**, **correção em curso** e **
 
 | Prioridade | Bloco | Resultado que tem de ficar claro | Situação na elaboração deste plano |
 |---|---|---|---|
-| P0 | Criar relatório mensal | RAA cria um relatório do projeto/mês e recebe as medidas certas, sem bloqueio ou erro silencioso | Criação bem-sucedida no preview do SIN02; validação do domínio oficial e do perfil RAA ainda por fechar. Robustez e mensagens em correção |
-| P0 | Legibilidade global | Texto, campos, tabelas e navegação maiores; boa leitura sem zoom | Ajuste tipográfico em curso; validação responsiva pendente |
+| P0 | Criar relatório mensal | RAA cria um relatório do projeto/mês e recebe as medidas certas, sem bloqueio ou erro silencioso | Criação confirmada pelo botão normal no domínio oficial com Ana Faustino (RAA), no SIN02 / outubro de 2026, com resposta HTTP 200 e 156 medidas; rascunho sem avaliações ou fotografias fictícias |
+| P0 | Legibilidade global | Texto, campos, tabelas e navegação maiores; boa leitura sem zoom | Camada aplicada; texto principal de desktop medido a 18 px no browser. Validação responsiva completa ainda pendente |
 | P1 | Relatório mensal → RDCD | O anexo semestral compila os relatórios mensais finalizados da fiscalização, não as fichas semanais dos GC | Implementação existe; falta uma demonstração completa com documentos reais finalizados |
 | P1 | Correspondências ISO | Ao preencher um ponto, ver imediatamente a outra ISO, o que se aproveita e o que é preciso acrescentar | Controlos existem; o percurso continua sem aceitação do utilizador e precisa de uma prova funcional origem → destino |
-| P1 | Painel de controlo | Ver o que falta, abrir a entrega, gerir responsável e prazo no mesmo percurso | Redesenho interativo em curso; sem mudar as regras existentes |
+| P1 | Painel de controlo | Ver o que falta, abrir a entrega, gerir responsável e prazo no mesmo percurso | Filtro Fiscalização, detalhe da entrega, configuração pré-preenchida e abertura do mês correto confirmados no preview. Não foi gravado um prazo fictício; persistência de nova configuração ainda por demonstrar |
 | P2 | Previsões KPI | Comparar histórico com previsão, explicar incerteza e eventos e sugerir ações úteis | Modelo e API existem; calibração com histórico suficiente e avaliação operacional pendentes |
 | Transversal | Permissões, PT/EN e publicação | Cada perfil vê e faz apenas o que lhe compete; mesma versão no preview e no domínio oficial | Verificação focada por fluxo, sem repetir toda a suíte a cada alteração |
 
@@ -43,7 +43,7 @@ Este plano distingue **implementação existente**, **correção em curso** e **
 
 ### Critérios de aceitação
 
-- [ ] RAA autorizada cria o relatório no domínio oficial.
+- [x] RAA autorizada cria o relatório no domínio oficial — confirmado com Ana Faustino, SIN02 / outubro de 2026, em 4 de novembro de 2026.
 - [ ] O catálogo contém as medidas semanais corretas do projeto, sem DCAPE nem medidas de outro projeto.
 - [ ] Guardar, sair e reabrir conserva comentário e estado.
 - [ ] Fotografia do GC fica identificada por origem, medida e semana; só são propostas fontes do mês elegíveis.

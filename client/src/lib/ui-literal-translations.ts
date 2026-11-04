@@ -3019,6 +3019,6 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Já tens documentos noutra ISO": "You have documents in another ISO",
   "Ver e reutilizar": "View and reuse",
   "Previsões KPI": "KPI forecasts",
-  "Painel de Controlo": "Control room"
-
+  "Painel de Controlo": "Control room",
+  "Tarefas do ciclo LEED": "LEED lifecycle tasks"
 };

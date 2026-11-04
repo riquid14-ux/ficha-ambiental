@@ -124,6 +124,13 @@ describe("StandardsInlineReuse: documents only, no transferred review", () => {
     expect(container.textContent).not.toContain(
       standardsReuseLinks(catalog, quality.id, target)[0].commonBasis.pt
     );
+    const actions = connectionActionSummary(
+      standardsReuseLinks(catalog, quality.id, target)[0],
+      "pt"
+    );
+    for (const item of [...actions.reuseBullets, ...actions.extraBullets]) {
+      expect(screen.getByText(item).closest("details")).toBeNull();
+    }
     expect(
       screen.getByText("Documentos partilhados; decisão própria em cada ISO.")
     ).toBeTruthy();
@@ -243,9 +250,14 @@ describe("StandardsInlineReuse: documents only, no transferred review", () => {
     mount({ evidence: [{ ...document, ...change }] });
     expect(screen.queryByRole("link", { name: document.title })).toBeNull();
     expect(screen.queryByRole("button", { name: "Usar nesta ISO" })).toBeNull();
+    expect(screen.getByText("Preparação conjunta")).toBeTruthy();
     expect(
-      screen.getByText("Podes preparar este documento também para ISO 14001.")
-    ).toBeTruthy();
+      (
+        screen.getByRole("button", {
+          name: "Preparar as duas ISO",
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
   });
 
   it("offers only the current document in a mixed expired/missing source without exposing blocked metadata", () => {
@@ -274,10 +286,17 @@ describe("StandardsInlineReuse: documents only, no transferred review", () => {
     change => {
       mount({ assessments: [{ ...assessment, ...change }] });
       expect(screen.queryByRole("link")).toBeNull();
-      expect(screen.queryByRole("button")).toBeNull();
       expect(
-        screen.getByText("Podes preparar este documento também para ISO 14001.")
-      ).toBeTruthy();
+        screen.queryByRole("button", { name: "Usar nesta ISO" })
+      ).toBeNull();
+      expect(screen.getByText("Preparação conjunta")).toBeTruthy();
+      expect(
+        (
+          screen.getByRole("button", {
+            name: "Preparar as duas ISO",
+          }) as HTMLButtonElement
+        ).disabled
+      ).toBe(true);
     }
   );
 
@@ -336,7 +355,7 @@ describe("StandardsInlineReuse: documents only, no transferred review", () => {
     ).toBeTruthy();
   });
 
-  it("respects disabled without making the optional joint callback available", () => {
+  it("respects disabled on submitted offers without invoking joint preparation", () => {
     const onReuse = vi.fn();
     const onPrepareTogether = vi.fn();
     mount({ disabled: true, onReuse, onPrepareTogether });
@@ -345,26 +364,228 @@ describe("StandardsInlineReuse: documents only, no transferred review", () => {
     expect(onPrepareTogether).not.toHaveBeenCalled();
   });
 
-  it("shows just the related 9001/14001 preparation first, with the OTHER ISO's extras hidden initially", () => {
-    const { container } = mount({ catalog: STANDARD_CATALOG, assessments: [] });
+  it("shows the explicit 9001/14001 route, reusable basis and OTHER ISO's real extras without opening details", () => {
+    const onPrepareTogether = vi.fn();
+    const onReuse = vi.fn();
+    const { container } = mount({
+      catalog: STANDARD_CATALOG,
+      assessments: [],
+      onPrepareTogether,
+      onReuse,
+    });
     expect(
       container.querySelectorAll(".iso-inline-reuse-preparation")
     ).toHaveLength(1);
+    expect(screen.getByText("Preparação conjunta")).toBeTruthy();
     expect(
-      screen.getByText("Podes preparar este documento também para ISO 14001.")
+      screen.getByText(
+        `${quality.code} ${target.clause} → ${environment.code} ${source.clause}`
+      )
     ).toBeTruthy();
-    const disclosure = container.querySelector("details") as HTMLDetailsElement;
-    expect(disclosure.open).toBe(false);
-    expect(disclosure.querySelector("summary")?.textContent).toBe(
-      "O que acrescentar para ISO 14001"
-    );
-    expect(container.textContent).toContain(
-      "Registar condições de energia, água, clima, comunidade e licenças."
-    );
+    expect(screen.getByText("O que acrescentar para ISO 14001")).toBeTruthy();
+    const outgoing = standardsReuseLinks(catalog, environment.id, source)[0];
+    const actions = connectionActionSummary(outgoing, "pt");
+    for (const item of [...actions.reuseBullets, ...actions.extraBullets]) {
+      expect(screen.getByText(item).closest("details")).toBeNull();
+    }
     expect(container.textContent).not.toContain(
       "Identificar requisitos do cliente, contratos e serviços incluídos."
     );
-    expect(container.querySelectorAll("button")).toHaveLength(0);
+    expect(container.textContent).not.toContain(outgoing.commonBasis.pt);
+    expect(container.textContent).not.toContain(outgoing.targetAdditions.pt);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Usar nesta ISO" })).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Preparar as duas ISO" })
+    );
+    expect(onPrepareTogether).toHaveBeenCalledOnce();
+    expect(onPrepareTogether).toHaveBeenCalledWith(outgoing);
+    expect(onReuse).not.toHaveBeenCalled();
+  });
+
+  it.each(
+    catalog.flatMap(standard =>
+      (["context", "audit", "inventory"] as StandardFamily[]).map(family => ({
+        standard,
+        family,
+      }))
+    )
+  )(
+    "passes a freshly resolved outgoing mapping for $standard.code / $family without transferring fields",
+    ({ standard, family }) => {
+      const current = requirement(standard, family);
+      const [incoming] = standardsReuseLinks(catalog, standard.id, current);
+      const outgoing = standardsReuseLinks(
+        catalog,
+        incoming.sourceStandard.id,
+        incoming.sourceRequirement
+      ).find(
+        link =>
+          link.sourceStandard.id === standard.id &&
+          link.sourceRequirement.id === current.id
+      )!;
+      const onPrepareTogether = vi.fn();
+      const onReuse = vi.fn();
+      const input = props({
+        standard,
+        requirement: current,
+        assessments: [],
+        onPrepareTogether,
+        onReuse,
+      });
+      Object.freeze(input.assessments);
+      Object.freeze(input.evidence);
+      Object.freeze(input.selectedEvidenceIds);
+      const before = JSON.stringify(input);
+      mount(input);
+      expect(onPrepareTogether).not.toHaveBeenCalled();
+      expect(onReuse).not.toHaveBeenCalled();
+      expect(
+        screen.getByText(
+          `${standard.code} ${current.clause} → ${outgoing.targetStandard.code} ${outgoing.targetRequirement.clause}`
+        )
+      ).toBeTruthy();
+      const actions = connectionActionSummary(outgoing, "pt");
+      actions.extraBullets.slice(0, 2).forEach(item => {
+        expect(screen.getByText(item).closest("details")).toBeNull();
+      });
+      if (actions.extraBullets.length > 2) {
+        const remainder = screen
+          .getByText(actions.extraBullets[2])
+          .closest("details")!;
+        expect(remainder.open).toBe(false);
+      }
+      fireEvent.click(
+        screen.getByRole("button", { name: "Preparar as duas ISO" })
+      );
+      expect(onPrepareTogether).toHaveBeenCalledOnce();
+      const passed = onPrepareTogether.mock.calls[0][0];
+      expect(passed).toEqual(outgoing);
+      expect(passed.sourceStandard.id).toBe(standard.id);
+      expect(passed.sourceRequirement.id).toBe(current.id);
+      expect(passed.targetStandard.id).not.toBe(standard.id);
+      expect(passed.targetAdditions).not.toEqual(incoming.targetAdditions);
+      expect(passed).not.toHaveProperty("assessment");
+      expect(passed).not.toHaveProperty("sourceVerified");
+      expect(onReuse).not.toHaveBeenCalled();
+      expect(JSON.stringify(input)).toBe(before);
+    }
+  );
+
+  it.each([true, false])(
+    "keeps discovery visible and blocks preparation when disabled=%s or no callback is wired",
+    disabled => {
+      const onPrepareTogether = vi.fn();
+      const onReuse = vi.fn();
+      mount({
+        assessments: [],
+        disabled,
+        onPrepareTogether: disabled ? onPrepareTogether : undefined,
+        onReuse,
+      });
+      expect(screen.getByText("Preparação conjunta")).toBeTruthy();
+      expect(
+        screen
+          .getByText(
+            "Registar condições de energia, água, clima, comunidade e licenças."
+          )
+          .closest("details")
+      ).toBeNull();
+      const button = screen.getByRole("button", {
+        name: "Preparar as duas ISO",
+      }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+      fireEvent.click(button);
+      expect(onPrepareTogether).not.toHaveBeenCalled();
+      expect(onReuse).not.toHaveBeenCalled();
+    }
+  );
+
+  it("prioritizes a registered 9001/14001 pair over unregistered same-family candidates", () => {
+    const unregistered = {
+      ...environment,
+      requirements: [{ ...source, id: "unregistered-context" }, source],
+    };
+    const generic = {
+      ...environment,
+      id: "iso-custom",
+      code: "ISO Custom",
+      requirements: [{ ...source, id: "custom-context" }],
+    };
+    const onPrepareTogether = vi.fn();
+    mount({
+      catalog: [quality, generic, unregistered],
+      assessments: [],
+      onPrepareTogether,
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Preparar as duas ISO" })
+    );
+    expect(onPrepareTogether.mock.calls[0][0]).toMatchObject({
+      explicit: true,
+      sourceStandard: { id: quality.id },
+      sourceRequirement: { id: target.id },
+      targetStandard: { id: environment.id },
+      targetRequirement: { id: source.id },
+    });
+    expect(screen.queryByText(/ISO Custom/)).toBeNull();
+  });
+
+  it("labels unregistered preparation as possible support and retains the OTHER clause's actual evidence", () => {
+    const otherRequirement = { ...source, id: "unregistered-context" };
+    const unregistered = { ...environment, requirements: [otherRequirement] };
+    const onPrepareTogether = vi.fn();
+    const { container } = mount({
+      catalog: [quality, unregistered],
+      assessments: [],
+      onPrepareTogether,
+    });
+    expect(
+      screen.getByRole("heading", {
+        name: "Possível apoio · Preparação conjunta",
+      })
+    ).toBeTruthy();
+    expect(screen.getByText("Evidência esperada em ISO 14001")).toBeTruthy();
+    otherRequirement.evidence.forEach((item, index) => {
+      const element = screen.getByText(item.pt);
+      if (index < 2) expect(element.closest("details")).toBeNull();
+      else expect(element.closest("details")?.open).toBe(false);
+    });
+    expect(container.textContent).not.toMatch(/equivalência|garantid|aprovad/i);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Preparar as duas ISO" })
+    );
+    const passed = onPrepareTogether.mock.calls[0][0];
+    expect(passed.explicit).toBe(false);
+    expect(passed).toEqual(
+      standardsReuseLinks(
+        [quality, unregistered],
+        environment.id,
+        otherRequirement
+      )[0]
+    );
+    expect(passed.targetAdditions.en).toContain(otherRequirement.title.en);
+  });
+
+  it("localizes the actionable preparation route, basis, extras and CTA in English", () => {
+    locale.language = "en";
+    const onPrepareTogether = vi.fn();
+    const { container } = mount({ assessments: [], onPrepareTogether });
+    expect(
+      screen.getByRole("heading", { name: "Joint preparation" })
+    ).toBeTruthy();
+    const [outgoing] = standardsReuseLinks(catalog, environment.id, source);
+    const actions = connectionActionSummary(outgoing, "en");
+    for (const item of [...actions.reuseBullets, ...actions.extraBullets]) {
+      expect(screen.getByText(item).closest("details")).toBeNull();
+    }
+    expect(container.textContent).not.toMatch(
+      /Preparação|acrescentar|aproveitar|partilhados/
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Prepare both ISO standards" })
+    );
+    expect(onPrepareTogether).toHaveBeenCalledWith(outgoing);
   });
 
   it("localizes all generated copy, retains real document metadata and labels generic support honestly", () => {

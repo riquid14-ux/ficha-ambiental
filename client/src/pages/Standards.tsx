@@ -33,6 +33,10 @@ import {
   requirementIsVerified,
 } from "@shared/standards-progress";
 import { standardStepRows } from "@shared/standards-steps";
+import type {
+  StandardsReuseLink,
+  StandardsReuseOffer,
+} from "@shared/standards-reuse";
 import { useAuth } from "@/_core/hooks/useAuth";
 import AppLayout from "@/components/AppLayout";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
@@ -87,6 +91,8 @@ type ReviewTarget = {
   standard: StandardDefinition;
   requirement: StandardRequirement;
   tab?: "review" | "analysis" | "connections";
+  jointTarget?: { standardId: string; requirementId: string };
+  reuseEvidenceIds?: number[];
 };
 const priorityRank = { high: 0, medium: 1, low: 2 };
 const shortStandardTitles: Record<string, { pt: string; en: string }> = {
@@ -460,6 +466,8 @@ function StandardDetail({
   onOpen,
   onSaved,
   canPlan,
+  onPrepareTogether,
+  onReuseSource,
 }: {
   workspace: StandardWorkspace;
   projectId: number | null;
@@ -473,6 +481,16 @@ function StandardDetail({
   ) => void;
   onSaved: () => Promise<unknown>;
   canPlan: boolean;
+  onPrepareTogether: (
+    standard: StandardDefinition,
+    requirement: StandardRequirement,
+    link: StandardsReuseLink
+  ) => void;
+  onReuseSource: (
+    standard: StandardDefinition,
+    requirement: StandardRequirement,
+    offer: StandardsReuseOffer
+  ) => void;
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
@@ -542,6 +560,11 @@ function StandardDetail({
         standard={standard}
         rows={rows}
         evidence={workspace.evidence}
+        catalog={workspace.catalog}
+        assessments={workspace.assessments}
+        canWrite={workspace.canWrite}
+        onPrepareTogether={onPrepareTogether}
+        onReuseSource={onReuseSource}
         onOpen={onOpen}
       />
       <details className="std-simple-disclosure">
@@ -769,6 +792,33 @@ function CorporateStandardsWorkspace() {
     if (!canRead) return;
     setReviewTarget({ standard, requirement, tab: initialTab });
   }
+  function prepareTogether(
+    standard: StandardDefinition,
+    requirement: StandardRequirement,
+    link: StandardsReuseLink
+  ) {
+    if (!canWrite) return;
+    setReviewTarget({
+      standard,
+      requirement,
+      jointTarget: {
+        standardId: link.targetStandard.id,
+        requirementId: link.targetRequirement.id,
+      },
+    });
+  }
+  function reuseSource(
+    standard: StandardDefinition,
+    requirement: StandardRequirement,
+    offer: StandardsReuseOffer
+  ) {
+    if (!canWrite || !offer.documents.length) return;
+    setReviewTarget({
+      standard,
+      requirement,
+      reuseEvidenceIds: offer.documents.map(document => document.id),
+    });
+  }
   async function refresh() {
     const result = await query.refetch();
     if (result.error) throw result.error;
@@ -935,6 +985,8 @@ function CorporateStandardsWorkspace() {
                     onOpen={onOpen}
                     onSaved={refresh}
                     canPlan={canPlan}
+                    onPrepareTogether={prepareTogether}
+                    onReuseSource={reuseSource}
                   />
                 ) : (
                   <StandardsCatalog
@@ -1035,6 +1087,8 @@ function CorporateStandardsWorkspace() {
             onClose={() => setReviewTarget(null)}
             onSaved={refresh}
             initialTab={reviewTarget.tab}
+            initialJointTarget={reviewTarget.jointTarget}
+            initialReuseEvidenceIds={reviewTarget.reuseEvidenceIds}
           />
         )}
       </div>

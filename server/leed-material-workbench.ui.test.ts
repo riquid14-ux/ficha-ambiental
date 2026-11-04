@@ -32,6 +32,8 @@ describe("LEED material workbench", () => {
   it("keeps reference examples separate from real inventory and searches records in every area", async () => {
     const user = userEvent.setup();
     render(createElement(LeedMaterialWorkbench, { certificationId: 2, leedSystem: "LEED v4.1", credits: [], materials, documentsByMaterial: {}, activeArea: "estrutura", onAreaChange: vi.fn() }));
+    expect(screen.getByRole("button", { name: /Real inventory/ }).getAttribute("aria-pressed")).toBe("true");
+    await user.click(screen.getByRole("button", { name: "Reference guides and help" }));
     expect(screen.getByText("Reference library — not inventory")).toBeTruthy();
     expect(mocks.history).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: /Real inventory/ }));
@@ -76,9 +78,11 @@ describe("LEED material workbench", () => {
   });
   it("uploads a selected EPD type instead of assuming datasheet and requests the active analysis language", async () => {
     const user = userEvent.setup();
-    render(createElement(LeedMaterialEvidence, { material: materials[0], documents: [{ id: 33, filename: "epd.pdf", fileKey: "leed/epd.pdf", documentType: "epd", analysisStatus: "not_requested" }], guides: [], language: "en" }));
+    render(createElement(LeedMaterialEvidence, { material: { ...materials[0], manufacturer: "Acme" }, certificationId: 2, documents: [{ id: 33, filename: "epd.pdf", fileKey: "leed/epd.pdf", documentType: "epd", analysisStatus: "not_requested" }], guides: [], language: "en" }));
     await user.selectOptions(screen.getByLabelText("Document type"), "epd");
     await user.upload(screen.getByLabelText("Attach PDF"), new File(["%PDF-1.4\n%%EOF"], "new-epd.pdf", { type: "application/pdf" }));
+    expect(mocks.upload).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Save PDF in this record" }));
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledWith(expect.objectContaining({ materialId: 12, documentType: "epd", filename: "new-epd.pdf" })));
     await user.click(screen.getByRole("button", { name: "Compare evidence with requirements" }));
     expect(mocks.analyse).toHaveBeenCalledWith({ documentId: 33, language: "en" });

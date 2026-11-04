@@ -1,0 +1,351 @@
+.leed-delivery {
+  color: var(--foreground);
+}
+.leed-delivery-phase-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.leed-delivery-phase {
+  padding: 20px;
+  text-align: left;
+  background: var(--card);
+  color: var(--card-foreground);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+}
+.leed-delivery-phase:last-child {
+  border-right: 0;
+}
+.leed-delivery-phase[aria-selected="true"] {
+  background: color-mix(in oklab, var(--primary) 7%, var(--card));
+  box-shadow: inset 0 3px var(--primary);
+}
+.leed-delivery-phase:focus-visible,
+.leed-delivery-task-marker:focus-visible,
+.leed-delivery-undated button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.leed-delivery-phase-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.leed-delivery-phase-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.leed-delivery-phase-arrow {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+.leed-delivery-phase-count {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.leed-delivery-phase-count strong {
+  font-size: 27px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.leed-delivery-phase-count small {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.leed-delivery-phase-count span,
+.leed-delivery-phase p {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.leed-delivery-phase p {
+  margin-top: 10px;
+  line-height: 1.7;
+}
+.leed-delivery-phase-meter {
+  margin-top: 13px;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border);
+}
+.leed-delivery-phase-meter span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+.leed-delivery-late {
+  color: var(--destructive);
+}
+.leed-delivery-calendar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 23px 0 16px;
+}
+.leed-delivery-calendar-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.leed-delivery-calendar-header p {
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  max-width: 650px;
+}
+.leed-delivery-year {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.leed-delivery-year select {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.leed-delivery-date-scroll {
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+.leed-delivery-date-track {
+  display: flex;
+  min-width: 100%;
+  width: max-content;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.leed-delivery-date-group {
+  width: 244px;
+  flex-shrink: 0;
+  border-top: 2px solid var(--border);
+  padding: 0 16px 0 0;
+}
+.leed-delivery-date-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.leed-delivery-date-label {
+  position: relative;
+  padding: 15px 0 12px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.leed-delivery-date-label > span {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--card);
+}
+.leed-delivery-task-marker {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 7px;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--muted-foreground);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+  cursor: pointer;
+}
+.leed-delivery-task-marker:hover {
+  background: var(--muted);
+}
+.leed-delivery-task-marker.is-overdue {
+  border-left-color: var(--destructive);
+}
+.leed-delivery-task-marker.is-overdue .leed-delivery-marker-status {
+  color: var(--destructive);
+}
+.leed-delivery-task-marker.is-done {
+  border-left-color: var(--primary);
+}
+.leed-delivery-task-marker strong {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.6;
+}
+.leed-delivery-marker-phase {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+.leed-delivery-marker-status,
+.leed-delivery-marker-owner {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.leed-delivery-marker-owner {
+  color: var(--muted-foreground);
+}
+.leed-delivery-calendar-empty {
+  padding: 24px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.leed-delivery-calendar-empty svg {
+  flex-shrink: 0;
+}
+.leed-delivery-undated {
+  margin-top: 14px;
+  padding: 13px 0 0;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+}
+.leed-delivery-undated > div {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.leed-delivery-undated > div span {
+  color: var(--muted-foreground);
+}
+.leed-delivery-undated details {
+  margin-top: 10px;
+}
+.leed-delivery-undated summary {
+  cursor: pointer;
+  color: var(--primary);
+}
+.leed-delivery-undated ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin-top: 10px;
+}
+.leed-delivery-undated button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.leed-delivery-undated small {
+  color: var(--muted-foreground);
+}
+.leed-delivery-checklist-rows {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.leed-delivery-checklist-row {
+  border-bottom: 1px solid var(--border);
+}
+.leed-delivery-checklist-row:last-child {
+  border-bottom: none;
+}
+.leed-delivery-row-main {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 16px;
+}
+.leed-delivery-row-title {
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.7;
+}
+.leed-delivery-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 4px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.leed-delivery-row-alert {
+  font-size: 11px;
+  line-height: 1.7;
+  padding: 0 16px 10px 44px;
+  color: var(--destructive);
+}
+@media (max-width: 640px) {
+  .leed-delivery-phase {
+    padding: 14px 10px;
+  }
+  .leed-delivery-phase-top {
+    font-size: 11px;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 65px;
+  }
+  .leed-delivery-phase-arrow {
+    display: none;
+  }
+  .leed-delivery-phase-count {
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-top: 10px;
+  }
+  .leed-delivery-phase-count strong {
+    font-size: 22px;
+  }
+  .leed-delivery-phase-count span {
+    font-size: 10px;
+  }
+  .leed-delivery-undated ul {
+    grid-template-columns: 1fr;
+  }
+  .leed-delivery-row-main {
+    padding: 12px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .leed-delivery-row-main > [role="checkbox"] {
+    margin-top: 5px;
+  }
+  .leed-delivery-calendar-header {
+    flex-wrap: wrap;
+  }
+}

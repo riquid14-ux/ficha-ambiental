@@ -26,6 +26,7 @@ export type LeedStrategyCredit = {
 };
 export type LeedStrategyCertification = {
   targetLevel?: string | null;
+  leedSystem?: string | null;
   sourceSummaryJson?: unknown;
   sourceFilename?: string | null;
   sourceHash?: string | null;
@@ -69,8 +70,112 @@ export type LeedStrategyCategory = {
   selectedCount: number;
   prerequisiteCount: number;
   unknownSelectedCount: number;
+  unknownVerifiedSelectedCount: number;
+  maximumPoints: number | null;
+  knownMaximumPoints: number;
+  unknownMaximumCount: number;
+  officialMaximumPoints: number | null;
+  decisionMaximumPoints: number | null;
+  progressPercent: number | null;
+  explorePoints: number;
+  unknownExploreCount: number;
+  alternativeCount: number;
+  categoryReviewCount: number;
   contributionPercent: number;
 };
+
+/** Verified USGBC Data Centers worksheets; reference, not project eligibility. */
+export function leedOfficialMaximumReference(system: string | null | undefined) {
+  const version = /^LEED v(4(?:\.1)?) BD\+C:\s*Data Centers\s*$/i.exec(system?.trim() || "")?.[1];
+  if (!version) return null;
+  return {
+    version,
+    totalPoints: 110,
+    categoryPoints: {
+      "Integrative Process": 1,
+      "Location and Transportation": 16,
+      "Sustainable Sites": 10,
+      "Water Efficiency": 11,
+      "Energy and Atmosphere": 33,
+      "Materials and Resources": 13,
+      "Indoor Environmental Quality": 16,
+      Innovation: 6,
+      "Regional Priority": 4,
+    } as Record<string, number>,
+    sourceUrl: version === "4.1"
+      ? "https://www.usgbc.org/resources/leed-v41-bdc-scorecard"
+      : "https://www.usgbc.org/resources/checklist-leed-v4-building-design-and-construction",
+  };
+}
+
+function normalizedCreditTitle(credit: LeedStrategyCredit) {
+  return String(credit.title || "").trim().toLowerCase()
+    .replace(/\s*[-–—:·(]\s*(?:option|path|opção|opcao|alternativa)\s+\d+.*$/i, "")
+    .replace(/\s+/g, " ");
+}
+
+/** Display grouping only: never rewrite the imported category in stored records. */
+export function strategyCategoryForCredit(credit: LeedStrategyCredit, system?: string | null) {
+  const category = credit.category?.trim() || "__uncategorized";
+  if (/^materials? and resources$/i.test(category)) return "Materials and Resources";
+  // The CSV's singular MATERIAL AND RESOURCES header is missed by the legacy
+  // importer. Repair only exact MR titles in imported Data Centers rows.
+  const mrTitles = new Set([
+    "storage and collection of recyclables", "building life-cycle impact reduction",
+    "environmental product declarations", "sourcing of raw materials", "material ingredients",
+    "construction and demolition waste management",
+  ]);
+  if (category === "Energy and Atmosphere" && Number(credit.sourceRow) > 0 &&
+      leedOfficialMaximumReference(system) && mrTitles.has(normalizedCreditTitle(credit)))
+    return "Materials and Resources";
+  return category;
+}
+
+/** Repeated titles / option suffixes are one credit, not independent extra maxima.
+ * Unknown identities stay independent and the UI flags alternatives for review.
+ * LEED ND location is an alternative to the whole remaining LT category.
+ */
+function aggregateStrategyRows(rows: LeedStrategyCreditRow[]) {
+  const groups = new Map<string, LeedStrategyCreditRow[]>();
+  rows.filter(row => row.pointBearing).forEach((row, index) => {
+    const key = normalizedCreditTitle(row.credit) || `__row_${index}`;
+    groups.set(key, [...(groups.get(key) || []), row]);
+  });
+  const values = Array.from(groups.values()).map(group => {
+    const selected = group.filter(row => row.selected);
+    const applicable = group.filter(row => row.credit.technicalStatus !== "not_applicable");
+    const knownMaximum = Math.max(0, ...group.map(row => row.maximumPoints ?? 0));
+    const unknownMaximum = group.some(row => row.maximumPoints === null);
+    const current = Math.max(0, ...selected.map(row => row.countedPoints));
+    const verified = Math.max(0, ...selected.filter(row => row.humanDocumentaryVerified).map(row => row.countedPoints));
+    const unknownExplore = applicable.length > 0 && (applicable.some(row => row.maximumPoints === null) || selected.some(row => row.scenarioPoints === null));
+    const eligibleMaximum = Math.max(0, ...applicable.map(row => row.maximumPoints ?? 0));
+    return { knownMaximum, unknownMaximum, current, verified,
+      extras: selected.length || unknownExplore ? 0 : eligibleMaximum,
+      headroom: selected.length && !unknownExplore ? Math.max(0, eligibleMaximum - current) : 0,
+      unknownExplore, alternatives: Math.max(0, group.length - 1) };
+  });
+  const sum = (key: "knownMaximum" | "current" | "verified" | "extras" | "headroom") => values.reduce((total, value) => total + value[key], 0);
+  const ndKey = Array.from(groups.keys()).find(key => /leed for neighbou?rhood development location/.test(key));
+  const ndIndex = ndKey ? Array.from(groups.keys()).indexOf(ndKey) : -1;
+  let knownMaximum = sum("knownMaximum"), current = sum("current"), verified = sum("verified");
+  let extras = sum("extras"), headroom = sum("headroom");
+  if (ndIndex >= 0 && values.length > 1) {
+    const nd = values[ndIndex];
+    knownMaximum = Math.max(nd.knownMaximum, knownMaximum - nd.knownMaximum);
+    current = Math.max(nd.current, current - nd.current);
+    verified = Math.max(nd.verified, verified - nd.verified);
+    // Do not quantify an alternative route as additive spare capacity.
+    extras = 0; headroom = 0;
+  }
+  const unknownMaximumCount = values.filter(value => value.unknownMaximum).length;
+  return { knownMaximumPoints: knownMaximum, maximumPoints: unknownMaximumCount ? null : knownMaximum,
+    currentPoints: current, verifiedSelectedPoints: verified,
+    theoreticalExtrasPoints: extras, selectedHeadroomPoints: headroom,
+    explorePoints: extras + headroom,
+    unknownExploreCount: values.filter(value => value.unknownExplore).length + (ndIndex >= 0 && values.length > 1 ? 1 : 0),
+    unknownMaximumCount, alternativeCount: values.reduce((n, v) => n + v.alternatives, 0) + (ndIndex >= 0 && values.length > 1 ? 1 : 0) };
+}
 
 /** Strict parsing: blank, partial text, ranges, percentages and negatives stay unknown. */
 export function parseStrategyPoints(value: unknown): number | null {
@@ -94,6 +199,8 @@ export function knownAvailablePoints(
       : "";
   if (label)
     return parseStrategyPoints(label.replace(/\s+(?:points?|pontos?)$/i, ""));
+  // Imported blanks are projected as 0 by the legacy parser. Not a known zero.
+  if (Number(credit.sourceRow) > 0 && !label) return null;
   return parseStrategyPoints(credit.availablePoints);
 }
 
@@ -295,41 +402,29 @@ export function buildLeedStrategySummary(
   const prerequisites = rows.filter(
     row => row.credit.creditType === "prerequisite"
   );
-  const currentPoints = selectedCredits.reduce(
-    (sum, row) => sum + row.countedPoints,
-    0
-  );
-  const verifiedSelectedPoints = selectedCredits
-    .filter(row => row.humanDocumentaryVerified)
-    .reduce((sum, row) => sum + row.countedPoints, 0);
+  const officialReference = leedOfficialMaximumReference(certification?.leedSystem);
   const grouped = new Map<string, LeedStrategyCreditRow[]>();
   for (const row of rows) {
-    const key = row.credit.category?.trim() || "__uncategorized";
+    if (!row.pointBearing && row.credit.creditType !== "prerequisite") continue;
+    const key = strategyCategoryForCredit(row.credit, certification?.leedSystem);
     const group = grouped.get(key) || [];
     group.push(row);
     grouped.set(key, group);
   }
   const categories: LeedStrategyCategory[] = Array.from(grouped.entries()).map(
     ([category, categoryRows]) => {
-      const categoryPoints = categoryRows.reduce(
-        (sum, row) => sum + row.countedPoints,
-        0
-      );
+      const aggregate = aggregateStrategyRows(categoryRows);
+      const officialMaximumPoints = officialReference?.categoryPoints[category] ?? null;
+      const decisionMaximumPoints = officialMaximumPoints ?? aggregate.maximumPoints;
       return {
         category,
         rows: categoryRows,
-        currentPoints: categoryPoints,
-        verifiedSelectedPoints: categoryRows
-          .filter(row => row.humanDocumentaryVerified)
-          .reduce((sum, row) => sum + row.countedPoints, 0),
-        theoreticalExtrasPoints: categoryRows.reduce(
-          (sum, row) => sum + row.theoreticalExtrasPoints,
-          0
-        ),
-        selectedHeadroomPoints: categoryRows.reduce(
-          (sum, row) => sum + row.selectedHeadroomPoints,
-          0
-        ),
+        ...aggregate,
+        officialMaximumPoints,
+        decisionMaximumPoints,
+        progressPercent: decisionMaximumPoints !== null && decisionMaximumPoints > 0
+          ? (aggregate.currentPoints / decisionMaximumPoints) * 100 : null,
+        categoryReviewCount: categoryRows.filter(row => strategyCategoryForCredit(row.credit, certification?.leedSystem) !== row.credit.category?.trim()).length,
         selectedCount: categoryRows.filter(
           row => row.pointBearing && row.selected
         ).length,
@@ -339,11 +434,19 @@ export function buildLeedStrategySummary(
         unknownSelectedCount: categoryRows.filter(
           row => row.pointBearing && row.selected && row.scenarioPoints === null
         ).length,
-        contributionPercent:
-          currentPoints > 0 ? (categoryPoints / currentPoints) * 100 : 0,
+        unknownVerifiedSelectedCount: categoryRows.filter(row => row.pointBearing && row.selected && row.humanDocumentaryVerified && row.scenarioPoints === null).length,
+        contributionPercent: 0,
       };
     }
   );
+  const currentPoints = categories.reduce((sum, category) => sum + category.currentPoints, 0);
+  const verifiedSelectedPoints = categories.reduce((sum, category) => sum + category.verifiedSelectedPoints, 0);
+  const maximumAggregate = {
+    knownMaximumPoints: categories.reduce((sum, category) => sum + category.knownMaximumPoints, 0),
+    unknownMaximumCount: categories.reduce((sum, category) => sum + category.unknownMaximumCount, 0),
+  };
+  const maximumPoints = maximumAggregate.unknownMaximumCount ? null : maximumAggregate.knownMaximumPoints;
+  for (const category of categories) category.contributionPercent = currentPoints > 0 ? category.currentPoints / currentPoints * 100 : 0;
   const minimumPoints =
     LEED_LEVELS.find(level => level.id === targetLevel)?.minimumPoints ?? null;
   const hasStrategy = Boolean(
@@ -365,6 +468,14 @@ export function buildLeedStrategySummary(
     minimumPoints,
     rows,
     categories,
+    projectInformationRows: rows.filter(row => !row.pointBearing && row.credit.creditType !== "prerequisite"),
+    officialReference,
+    ...maximumAggregate,
+    maximumPoints,
+    decisionMaximumPoints: officialReference?.totalPoints ?? maximumPoints,
+    alternativeCount: categories.reduce((sum, category) => sum + category.alternativeCount, 0),
+    explorePoints: categories.reduce((sum, category) => sum + category.explorePoints, 0),
+    unknownExploreCount: categories.reduce((sum, category) => sum + category.unknownExploreCount, 0),
     initial: initialLeedScenarios(certification, credits),
     sourceSummary: parseLeedSourceSummary(certification?.sourceSummaryJson),
     currentPoints,
@@ -380,9 +491,10 @@ export function buildLeedStrategySummary(
     unknownSelectedCount: selectedCredits.filter(
       row => row.scenarioPoints === null
     ).length,
+    unknownVerifiedSelectedCount: selectedCredits.filter(row => row.humanDocumentaryVerified && row.scenarioPoints === null).length,
     overMaximumCount: selectedCredits.filter(row => row.overMaximum).length,
-    theoreticalExtrasPoints: rows.reduce(
-      (sum, row) => sum + row.theoreticalExtrasPoints,
+    theoreticalExtrasPoints: categories.reduce(
+      (sum, category) => sum + category.theoreticalExtrasPoints,
       0
     ),
     outsideCreditCount: rows.filter(row => row.pointBearing && !row.selected)
@@ -394,8 +506,8 @@ export function buildLeedStrategySummary(
         row.credit.technicalStatus !== "not_applicable" &&
         row.maximumPoints === null
     ).length,
-    selectedHeadroomPoints: rows.reduce(
-      (sum, row) => sum + row.selectedHeadroomPoints,
+    selectedHeadroomPoints: categories.reduce(
+      (sum, category) => sum + category.selectedHeadroomPoints,
       0
     ),
     unknownHeadroomCount: rows.filter(row => row.unknownHeadroom).length,

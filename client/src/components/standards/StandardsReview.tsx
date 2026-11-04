@@ -32,6 +32,7 @@ import {
 } from "@shared/standards-synergy";
 import {
   standardsReuseOffers,
+  type StandardsReuseLink,
   type StandardsReuseOffer,
 } from "@shared/standards-reuse";
 import {
@@ -132,6 +133,8 @@ export function StandardsReview({
   assessments = [],
   plans = [],
   initialTab = "review",
+  initialJointTarget,
+  initialReuseEvidenceIds = [],
 }: {
   projectId: number | null;
   standard: StandardDefinition;
@@ -145,14 +148,40 @@ export function StandardsReview({
   assessments?: StandardAssessment[];
   plans?: StandardPlan[];
   initialTab?: "review" | "analysis" | "connections";
+  initialJointTarget?: { standardId: string; requirementId: string };
+  initialReuseEvidenceIds?: number[];
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
   const copy = reviewText(language);
   const synergy = synergyText(language);
-  const [draft, setDraft] = useState(() =>
-    makeDraft(projectId, standard, requirement, assessment)
-  );
+  const [draft, setDraft] = useState(() => {
+    const current = makeDraft(projectId, standard, requirement, assessment);
+    if (!canWrite || projectId !== null || !initialReuseEvidenceIds.length)
+      return current;
+    const offers = standardsReuseOffers(
+      catalog,
+      standard.id,
+      requirement,
+      assessments,
+      evidence
+    );
+    const allowed = new Set(
+      offers.flatMap(offer => offer.documents.map(document => document.id))
+    );
+    const reused = initialReuseEvidenceIds.filter(id => allowed.has(id));
+    // An explicit list action links references, never the source's answers or approval.
+    return reused.length
+      ? {
+          ...current,
+          evidenceIds: Array.from(new Set([...current.evidenceIds, ...reused])),
+          status:
+            current.status === "verified"
+              ? ("in_progress" as const)
+              : current.status,
+        }
+      : current;
+  });
   const [humanConfirmed, setHumanConfirmed] = useState(false);
   const [targets, setTargets] = useState<StandardsJointDrafts>({});
   const [batchConfirmed, setBatchConfirmed] = useState(false);
@@ -170,6 +199,8 @@ export function StandardsReview({
   const [saveError, setSaveError] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const jointRef = useRef<HTMLDivElement>(null);
+  const initialJointHandled = useRef(false);
   const save = trpc.standards.saveAssessment.useMutation();
   const saveJoint = trpc.standards.saveJointAssessments.useMutation();
   const pending = save.isPending || saveJoint.isPending;
@@ -394,6 +425,36 @@ export function StandardsReview({
     setJointAttempted(false);
     setSaveError(false);
   }
+  function prepareTogether(link: StandardsReuseLink) {
+    if (
+      disabled ||
+      link.sourceStandard.id !== standard.id ||
+      link.sourceRequirement.id !== requirement.id
+    )
+      return;
+    const candidate = candidates.find(
+      item =>
+        item.standard.id === link.targetStandard.id &&
+        item.requirement.id === link.targetRequirement.id
+    );
+    if (!candidate) return;
+    selectTarget(candidate, true);
+    navigate("assessment");
+    requestAnimationFrame(() =>
+      jointRef.current?.scrollIntoView?.({ block: "start", behavior: "auto" })
+    );
+  }
+  useEffect(() => {
+    if (initialJointHandled.current || !initialJointTarget) return;
+    initialJointHandled.current = true;
+    const candidate = candidates.find(
+      item =>
+        item.standard.id === initialJointTarget.standardId &&
+        item.requirement.id === initialJointTarget.requirementId
+    );
+    if (candidate && editable) selectTarget(candidate, true);
+    // Selection is a local pending draft; no checklist or approval is copied.
+  }, [initialJointTarget, candidates, editable]);
   function updateTarget(key: string, patch: Partial<JointAssessmentRecord>) {
     if (disabled) return;
     setTargets(previous =>
@@ -655,6 +716,60 @@ export function StandardsReview({
               </Button>
             </DialogClose>
           </div>
+          {selectedTargets.length > 0 && (
+            <div
+              className="iso-joint-route"
+              aria-label={
+                language === "en"
+                  ? "This submission covers"
+                  : "Esta submissão prepara"
+              }
+            >
+              <Link2 aria-hidden className="size-4 shrink-0" />
+              <button type="button" onClick={() => navigate("assessment")}>
+                <strong>
+                  {standard.code} · {requirement.clause.split(/[—–]/)[0].trim()}
+                </strong>
+                <span>
+                  {confirmedCount}/{requirement.evidence.length}{" "}
+                  {language === "en" ? "items checked" : "itens revistos"}
+                </span>
+              </button>
+              <ArrowRight aria-hidden className="size-4 shrink-0" />
+              {selectedTargets.map(target => {
+                const candidate = candidates.find(
+                  item =>
+                    item.standard.id === target.standardId &&
+                    item.requirement.id === target.requirementId
+                );
+                if (!candidate) return null;
+                return (
+                  <button
+                    type="button"
+                    key={`${target.standardId}:${target.requirementId}`}
+                    onClick={() => {
+                      navigate("assessment");
+                      requestAnimationFrame(() =>
+                        jointRef.current?.scrollIntoView?.({ block: "start" })
+                      );
+                    }}
+                  >
+                    <strong>
+                      {candidate.standard.code} ·{" "}
+                      {candidate.requirement.clause.split(/[—–]/)[0].trim()}
+                    </strong>
+                    <span>
+                      {target.checkedEvidence.length}/
+                      {candidate.requirement.evidence.length}{" "}
+                      {language === "en"
+                        ? "items checked · complete extras below"
+                        : "itens revistos · completar extras abaixo"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </DialogHeader>
         <Tabs
           value={activeTab}
@@ -677,16 +792,19 @@ export function StandardsReview({
               <p className="text-sm leading-6 text-muted-foreground">
                 {requirement.overview[language]}
               </p>
-              <StandardsInlineReuse
-                catalog={catalog}
-                standard={standard}
-                requirement={requirement}
-                assessments={assessments}
-                evidence={scopeEvidence}
-                selectedEvidenceIds={draft.evidenceIds}
-                disabled={disabled}
-                onReuse={reuseOffer}
-              />
+              {selectedTargets.length === 0 && (
+                <StandardsInlineReuse
+                  catalog={catalog}
+                  standard={standard}
+                  requirement={requirement}
+                  assessments={assessments}
+                  evidence={scopeEvidence}
+                  selectedEvidenceIds={draft.evidenceIds}
+                  disabled={disabled}
+                  onReuse={reuseOffer}
+                  onPrepareTogether={prepareTogether}
+                />
+              )}
               <section className="review-card" aria-label={copy("evidence")}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="review-title">
@@ -921,29 +1039,31 @@ export function StandardsReview({
                   </label>
                 )}
               </details>
-              <StandardsJointActions
-                candidates={candidates}
-                sourceStandardId={standard.id}
-                sourceRequirement={requirement}
-                catalog={catalog}
-                targets={targets}
-                assessments={assessments}
-                plans={plans}
-                evidence={scopeEvidence}
-                sharedEvidenceIds={draft.evidenceIds}
-                primaryNotes={draft.notes || ""}
-                disabled={disabled}
-                editable={editable}
-                batchConfirmed={batchConfirmed}
-                canConfirmBatch={canConfirmBatch}
-                attempted={jointAttempted}
-                onSelect={selectTarget}
-                onUpdate={updateTarget}
-                onBatchConfirm={confirmed => {
-                  setBatchConfirmed(confirmed);
-                  setJointAttempted(false);
-                }}
-              />
+              <div ref={jointRef} className="iso-joint-workspace">
+                <StandardsJointActions
+                  candidates={candidates}
+                  sourceStandardId={standard.id}
+                  sourceRequirement={requirement}
+                  catalog={catalog}
+                  targets={targets}
+                  assessments={assessments}
+                  plans={plans}
+                  evidence={scopeEvidence}
+                  sharedEvidenceIds={draft.evidenceIds}
+                  primaryNotes={draft.notes || ""}
+                  disabled={disabled}
+                  editable={editable}
+                  batchConfirmed={batchConfirmed}
+                  canConfirmBatch={canConfirmBatch}
+                  attempted={jointAttempted}
+                  onSelect={selectTarget}
+                  onUpdate={updateTarget}
+                  onBatchConfirm={confirmed => {
+                    setBatchConfirmed(confirmed);
+                    setJointAttempted(false);
+                  }}
+                />
+              </div>
             </TabsContent>
             <TabsContent value="guidance" className="review-panel space-y-4">
               <section className="review-card review-guidance">

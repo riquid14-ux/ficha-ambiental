@@ -104,7 +104,8 @@ describe("LEED strategy conservative parsing", () => {
       knownAvailablePoints(
         credit({ availablePointsLabel: null, availablePoints: 0 })
       )
-    ).toBe(0);
+    ).toBeNull();
+    expect(knownAvailablePoints(credit({ sourceRow: null, availablePointsLabel: null, availablePoints: 0 }))).toBe(0);
   });
   it("ignores false strings and only accepts explicit selection values", () => {
     for (const value of [true, 1, "1", "true"])
@@ -307,6 +308,7 @@ describe("counted points, documentary verification and possible extras", () => {
       }),
       credit({
         id: 2,
+        title: "Independent extra credit",
         selectedForTarget: false,
         availablePoints: 5,
         availablePointsLabel: "5 points",
@@ -314,6 +316,7 @@ describe("counted points, documentary verification and possible extras", () => {
       }),
       credit({
         id: 3,
+        title: "Independent unknown credit",
         selectedForTarget: false,
         availablePoints: 100,
         availablePointsLabel: "TBC 100 points",
@@ -383,6 +386,10 @@ describe("strategy panel local bilingual rendering", () => {
     expect(pt).toContain("Estratégia inicial LEED");
     expect(pt).toContain("Extras fora do cenário");
     expect(pt).toContain("<details");
+    expect(pt).toContain("Máximo");
+    expect(pt).toContain("Validado");
+    expect(pt).toContain("Por explorar");
+    expect(pt).not.toMatch(/text-\[(?:10|11|12)px\]|text-xs/);
     expect(pt).toContain("Original requirement");
     expect(pt).toContain("&lt;script&gt;");
     expect(pt).not.toContain("<script>bad()");

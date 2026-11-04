@@ -20,6 +20,21 @@ import { standardsWorkflowText } from "@/lib/standards-workflow-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AssessmentBadge, EmptyState, localDate } from "./StandardsPrimitives";
+import {
+  StandardsRequirementMatch,
+  type StandardsRequirementMatchProps,
+} from "./StandardsRequirementMatch";
+
+type MatchOptions = Partial<
+  Pick<
+    StandardsRequirementMatchProps,
+    | "catalog"
+    | "assessments"
+    | "canWrite"
+    | "onPrepareTogether"
+    | "onReuseSource"
+  >
+>;
 
 function matchesStatus(row: StandardStepRow, status: string) {
   if (status === "all") return true;
@@ -38,6 +53,11 @@ function StepSection({
   open,
   onToggle,
   standard,
+  catalog = [],
+  assessments = [],
+  canWrite = false,
+  onPrepareTogether,
+  onReuseSource,
 }: {
   step: StandardStep;
   visible: StandardStepRow[];
@@ -49,7 +69,7 @@ function StepSection({
   ) => void;
   open: boolean;
   onToggle: () => void;
-}) {
+} & MatchOptions) {
   const { language } = useLanguage();
   const text = standardsText(language);
   const flow = standardsWorkflowText(language);
@@ -101,64 +121,79 @@ function StepSection({
       {open && (
         <div id={`${id}-content`} className="std-step-content">
           {visible.map(row => (
-            <div className="std-checkpoint" key={row.requirement.id}>
-              <div className="std-checkpoint-main">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
-                  <span>{row.requirement.clause}</span>
-                  <span
-                    className={`standards-priority standards-priority-${row.requirement.priority}`}
-                  >
-                    {text("priority")}: {text(row.requirement.priority)}
-                  </span>
-                </div>
-                <h5 className="mt-1 font-medium leading-6">
-                  {row.requirement.title[language]}
-                </h5>
-                <div className="std-checkpoint-meta">
-                  <span>
-                    {text("owner")}:{" "}
-                    <span className="text-foreground">
-                      {row.assessment?.responsible || text("unassigned")}
+            <div
+              className="std-checkpoint iso-requirement-checkpoint"
+              key={row.requirement.id}
+            >
+              <div className="iso-requirement-checkpoint-header">
+                <div className="std-checkpoint-main">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+                    <span>{row.requirement.clause}</span>
+                    <span
+                      className={`standards-priority standards-priority-${row.requirement.priority}`}
+                    >
+                      {text("priority")}: {text(row.requirement.priority)}
                     </span>
-                  </span>
-                  <span className={row.overdue ? "std-attention-text" : ""}>
-                    {text("due")}:{" "}
-                    {row.assessment?.dueAt
-                      ? localDate(row.assessment.dueAt, language)
-                      : text("noDue")}
-                    {row.overdue && (
-                      <span className="ml-2">· {flow("overdue")}</span>
-                    )}
-                  </span>
+                  </div>
+                  <h5 className="mt-1 font-medium leading-6">
+                    {row.requirement.title[language]}
+                  </h5>
                 </div>
+                <div className="std-checkpoint-status">
+                  <AssessmentBadge
+                    requirement={row.requirement}
+                    assessment={row.assessment}
+                    evidence={evidence}
+                  />
+                  {!row.reviewed && !row.excluded && (
+                    <span className="text-muted-foreground">
+                      {flow("notReviewed")}
+                    </span>
+                  )}
+                  {row.reviewed && (
+                    <span className="text-muted-foreground">
+                      {text("latestReview")}:{" "}
+                      {localDate(row.assessment?.reviewedAt, language)}
+                    </span>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="std-checkpoint-open"
+                  aria-label={`${flow("openRequirement")}: ${row.requirement.title[language]}`}
+                  onClick={() => onOpen(standard, row.requirement)}
+                >
+                  {flow("openRequirement")}
+                </Button>
               </div>
-              <div className="std-checkpoint-status">
-                <AssessmentBadge
-                  requirement={row.requirement}
-                  assessment={row.assessment}
-                  evidence={evidence}
-                />
-                {!row.reviewed && !row.excluded && (
-                  <span className="text-muted-foreground">
-                    {flow("notReviewed")}
+              <StandardsRequirementMatch
+                standard={standard}
+                requirement={row.requirement}
+                catalog={catalog}
+                assessments={assessments}
+                evidence={evidence}
+                canWrite={canWrite}
+                onPrepareTogether={onPrepareTogether}
+                onReuseSource={onReuseSource}
+              />
+              <div className="std-checkpoint-meta">
+                <span>
+                  {text("owner")}:{" "}
+                  <span className="text-foreground">
+                    {row.assessment?.responsible || text("unassigned")}
                   </span>
-                )}
-                {row.reviewed && (
-                  <span className="text-muted-foreground">
-                    {text("latestReview")}:{" "}
-                    {localDate(row.assessment?.reviewedAt, language)}
-                  </span>
-                )}
+                </span>
+                <span className={row.overdue ? "std-attention-text" : ""}>
+                  {text("due")}:{" "}
+                  {row.assessment?.dueAt
+                    ? localDate(row.assessment.dueAt, language)
+                    : text("noDue")}
+                  {row.overdue && (
+                    <span className="ml-2">· {flow("overdue")}</span>
+                  )}
+                </span>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                className="std-checkpoint-open"
-                aria-label={`${flow("openRequirement")}: ${row.requirement.title[language]}`}
-                onClick={() => onOpen(standard, row.requirement)}
-              >
-                {flow("openRequirement")}
-              </Button>
             </div>
           ))}
         </div>
@@ -172,6 +207,11 @@ export function StandardsSteps({
   rows,
   evidence,
   onOpen,
+  catalog = [],
+  assessments = [],
+  canWrite = false,
+  onPrepareTogether,
+  onReuseSource,
 }: {
   standard: StandardDefinition;
   rows: StandardStepRow[];
@@ -180,7 +220,7 @@ export function StandardsSteps({
     standard: StandardDefinition,
     requirement: StandardStepRow["requirement"]
   ) => void;
-}) {
+} & MatchOptions) {
   const { language } = useLanguage();
   const text = standardsText(language);
   const flow = standardsWorkflowText(language);
@@ -221,6 +261,21 @@ export function StandardsSteps({
         <div>
           <h3 className="text-lg font-semibold">{flow("steps")}</h3>
           <p className="mt-1 text-muted-foreground">{flow("stepsHint")}</p>
+          {catalog.some(
+            other =>
+              other.id !== standard.id &&
+              other.requirements.some(requirement =>
+                rows.some(
+                  row => row.requirement.familyKey === requirement.familyKey
+                )
+              )
+          ) && (
+            <p className="iso-requirement-match-hint">
+              {language === "pt"
+                ? "Reutilizar exige adaptação; aprovação independente em cada ISO."
+                : "Reuse requires adaptation; approval is independent in each ISO."}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -329,6 +384,11 @@ export function StandardsSteps({
               evidence={evidence}
               standard={standard}
               onOpen={onOpen}
+              catalog={catalog}
+              assessments={assessments}
+              canWrite={canWrite}
+              onPrepareTogether={onPrepareTogether}
+              onReuseSource={onReuseSource}
               open={expanded.has(step.key)}
               onToggle={() =>
                 setExpanded(current => {

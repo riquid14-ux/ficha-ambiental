@@ -6,13 +6,11 @@
 .iso-inline-reuse-card,
 .iso-inline-reuse-preparation {
   border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
   border-radius: 0.7rem;
   padding: 0.8rem 0.95rem;
   background: var(--card);
   color: var(--card-foreground);
-}
-.iso-inline-reuse-card {
-  border-left: 3px solid var(--primary);
 }
 .iso-inline-reuse-heading {
   display: flex;
@@ -27,6 +25,12 @@
 .iso-inline-reuse-preparation-title {
   font-weight: 650;
   line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.iso-inline-reuse-route {
+  margin-top: 0.35rem;
+  font-weight: 600;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .iso-inline-reuse-source {
@@ -61,11 +65,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0.6rem;
+  margin-top: 0.7rem;
 }
 .iso-inline-reuse-details {
-  flex: 1 1 15rem;
   min-width: 0;
   font-size: 0.78rem;
   line-height: 1.5;
@@ -84,10 +88,19 @@
 .iso-inline-reuse-actions {
   display: grid;
   gap: 0.6rem;
-  margin-top: 0.4rem;
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.iso-inline-reuse-actions > div {
+  min-width: 0;
 }
 .iso-inline-reuse-list-label {
   font-weight: 600;
+}
+.iso-inline-reuse-basis {
+  margin-top: 0.2rem;
+  overflow-wrap: anywhere;
 }
 .iso-inline-reuse-actions ul {
   list-style: disc;
@@ -113,17 +126,19 @@
   line-height: 1.4;
   color: var(--muted-foreground);
 }
+@media (min-width: 640px) {
+  .iso-inline-reuse-actions {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 1rem;
+  }
+}
 @media (max-width: 480px) {
   .iso-inline-reuse-card,
   .iso-inline-reuse-preparation {
     padding: 0.7rem;
   }
   .iso-inline-reuse-footer {
-    flex-direction: column-reverse;
-  }
-  .iso-inline-reuse-footer > details {
-    flex-basis: auto;
-    width: 100%;
+    justify-content: flex-start;
   }
   .iso-inline-reuse-documents > li > span {
     flex-basis: 100%;

@@ -4,8 +4,8 @@ export type LocalPair = { pt: string; en: string };
 const pair = (pt: string, en: string): LocalPair => ({ pt, en });
 export const workbenchText = {
   title: pair("Dossiê de materiais", "Material workbench"),
-  intro: pair("Do produto proposto à evidência da obra: guia, inventário real e decisão rastreável.", "From proposed product to site evidence: guidance, real inventory and traceable decisions."),
-  guide: pair("Guia simples", "Simple guide"), inventory: pair("Inventário real", "Real inventory"),
+  intro: pair("Escolha o material, identifique o produto real e guarde os PDFs no respetivo dossiê.", "Choose a material, identify the actual product and save its PDFs in the matching record."),
+  guide: pair("Ajuda e guias de referência", "Reference guides and help"), inventory: pair("Inventário real", "Real inventory"),
   all: pair("Todos", "All"), allAreas: pair("Todas as áreas", "All areas"), area: pair("Área do edifício", "Building area"),
   search: pair("Pesquisar elemento, produto, fabricante ou fornecedor", "Search element, product, manufacturer or supplier"),
   guideSearch: pair("Pesquisar a biblioteca de referência", "Search the reference library"),
@@ -14,7 +14,7 @@ export const workbenchText = {
   libraryHint: pair("Escolha um exemplo para compreender as verificações. Só um registo guardado entra no inventário; nenhum exemplo é assumido instalado.", "Choose an example to understand the checks. Only a saved record enters the inventory; no example is assumed installed."),
   createFromGuide: pair("Criar registo a verificar", "Create a record to verify"),
   guardrail: pair("Guia indicativo. Confirme o sistema, a versão, adendas, âmbito e requisitos do scorecard com o LEED AP. Uma EPD ou uma leitura de IA não torna um material conforme nem atribui pontos.", "Indicative guidance. Confirm the system, version, addenda, scope and scorecard requirements with the LEED AP. An EPD or AI reading does not make a material compliant or award points."),
-  empty: pair("Ainda não há materiais registados. Comece por um produto real ou por um exemplo da biblioteca a confirmar.", "No materials have been recorded. Start with a real product or a library example to confirm."),
+  empty: pair("Ainda não há materiais registados. Crie um dossiê e identifique o produto real antes de anexar o PDF.", "No materials have been recorded. Create a record and identify the actual product before attaching a PDF."),
   noMatches: pair("Nenhum registo corresponde aos filtros.", "No records match the filters."),
   installed: pair("Instalado", "Installed"), proposed: pair("Proposto", "Proposed"), to_verify: pair("A verificar", "To verify"),
   recordStatus: pair("Estado do inventário", "Inventory status"), technicalStatus: pair("Estado técnico", "Technical status"),
@@ -31,7 +31,7 @@ export const workbenchText = {
   creditLinks: pair("Créditos do scorecard relacionados (até 20)", "Related scorecard credits (up to 20)"),
   noCredits: pair("Sem créditos importados. Pode guardar o material sem ligação ao scorecard.", "No credits imported. You can save the material without a scorecard link."),
   save: pair("Guardar registo", "Save record"), saving: pair("A guardar…", "Saving…"), saved: pair("Registo guardado", "Record saved"), cancel: pair("Cancelar", "Cancel"),
-  newHelp: pair("Este formulário cria um registo, não uma aprovação. Os campos de rastreabilidade e carbono ficam disponíveis em Editar após guardar.", "This form creates a record, not an approval. Traceability and carbon fields become available in Edit after saving."),
+  newHelp: pair("Identifique o elemento, o produto/modelo exato e o fabricante. Depois de guardar poderá anexar o PDF ao ID atribuído.", "Identify the element, exact product/model and manufacturer. After saving, you can attach the PDF to the assigned ID."),
   editHelp: pair("Altera o registo existente; não cria uma cópia. A alteração fica no histórico e pode exigir nova revisão da evidência.", "Changes the existing record; does not create a copy. The change is recorded in history and may require evidence to be reviewed again."),
   installationDate: pair("Data de instalação", "Installation date"), location: pair("Localização na obra", "Site location"), batchReference: pair("Lote / guia de entrega", "Batch / delivery reference"),
   epdNumber: pair("Número da EPD", "EPD number"), epdValidUntil: pair("Validade da EPD", "EPD valid until"), declaredUnit: pair("Unidade declarada na EPD", "EPD declared unit"),

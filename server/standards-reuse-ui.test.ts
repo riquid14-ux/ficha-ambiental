@@ -81,7 +81,12 @@ const assessment: StandardAssessment = {
 };
 function mount(
   docs: StandardEvidence[] = [original],
-  rows: StandardAssessment[] = [assessment]
+  rows: StandardAssessment[] = [assessment],
+  initial: {
+    initialJointTarget?: { standardId: string; requirementId: string };
+    initialReuseEvidenceIds?: number[];
+    initialTab?: "review" | "connections";
+  } = {}
 ) {
   render(
     createElement(StandardsReview, {
@@ -94,6 +99,7 @@ function mount(
       plans: [],
       canWrite: true,
       initialTab: "connections",
+      ...initial,
       onClose: vi.fn(),
       onSaved: vi.fn().mockResolvedValue(undefined),
     })
@@ -117,11 +123,9 @@ describe("reuse saved ISO evidence", () => {
     expect(
       within(reuse).getByRole("link", { name: original.title })
     ).toBeTruthy();
-    await userEvent.click(
-      within(reuse).getByText("O que acrescentar para ISO 9001", {
-        selector: "summary",
-      })
-    );
+    expect(
+      within(reuse).getByText("O que acrescentar para ISO 9001")
+    ).toBeTruthy();
     expect(
       within(reuse).getAllByText(/O que acrescentar para/)[0]
     ).toBeTruthy();
@@ -190,9 +194,7 @@ describe("reuse saved ISO evidence", () => {
     expect(
       screen.queryByRole("button", { name: "Usar nesta ISO", exact: true })
     ).toBeNull();
-    expect(
-      screen.getByText("Podes preparar este documento também para ISO 14001.")
-    ).toBeTruthy();
+    expect(screen.getByText("Preparação conjunta")).toBeTruthy();
     expect(screen.queryByText("Já entregaste isto na ISO 14001")).toBeNull();
     expect(ui.save).not.toHaveBeenCalled();
     expect(ui.joint).not.toHaveBeenCalled();
@@ -231,11 +233,70 @@ describe("reuse saved ISO evidence", () => {
       screen.getByRole("button", { name: "Use in this ISO", exact: true })
     ).toBeTruthy();
     const reuse = screen.getByRole("region", { name: "Reuse documents" });
-    await userEvent.click(
-      within(reuse).getByText("What to add for ISO 9001", {
-        selector: "summary",
-      })
-    );
+    expect(within(reuse).getByText("What to add for ISO 9001")).toBeTruthy();
     expect(within(reuse).getAllByText(/What to add for/)[0]).toBeTruthy();
+  });
+});
+
+describe("explicit match action from the ISO requirement list", () => {
+  it("opens the chosen second requirement immediately without copying its approval", async () => {
+    mount([original], [assessment], {
+      initialTab: "review",
+      initialJointTarget: {
+        standardId: environment.id,
+        requirementId: source.id,
+      },
+    });
+    const route = await screen.findByLabelText("Esta submissão prepara");
+    expect(within(route).getByText(/ISO 9001/)).toBeTruthy();
+    expect(within(route).getByText(/ISO 14001/)).toBeTruthy();
+    expect(
+      screen.getByLabelText(/Conclusão própria para ISO 14001/)
+    ).toHaveProperty("value", "");
+    expect(
+      screen
+        .getByRole("checkbox", {
+          name: /Revi pessoalmente todos os itens.*ISO 14001/,
+        })
+        .getAttribute("aria-checked")
+    ).toBe("false");
+    expect(ui.save).not.toHaveBeenCalled();
+    expect(ui.joint).not.toHaveBeenCalled();
+    expect(assessment.status).toBe("verified");
+  });
+  it("links only current submitted evidence IDs after the explicit list action", async () => {
+    mount(
+      [original, { ...original, id: 72, validUntil: Date.now() - 1 }],
+      [assessment],
+      {
+        initialTab: "review",
+        initialReuseEvidenceIds: [71, 72, 999],
+      }
+    );
+    expect(ui.save).not.toHaveBeenCalled();
+    expect(ui.joint).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Guardar avaliação", exact: true })
+    );
+    await waitFor(() => expect(ui.save).toHaveBeenCalled());
+    expect(ui.save.mock.calls[0][0]).toMatchObject({
+      standardId: quality.id,
+      requirementId: target.id,
+      evidenceIds: [71],
+      checkedEvidence: [],
+      notes: null,
+      status: "not_started",
+    });
+  });
+  it("does not preselect an unrelated or unauthorised joint target", () => {
+    mount([original], [assessment], {
+      initialTab: "review",
+      initialJointTarget: {
+        standardId: environment.id,
+        requirementId: "not-a-real-requirement",
+      },
+    });
+    expect(screen.queryByLabelText("Esta submissão prepara")).toBeNull();
+    expect(ui.joint).not.toHaveBeenCalled();
   });
 });

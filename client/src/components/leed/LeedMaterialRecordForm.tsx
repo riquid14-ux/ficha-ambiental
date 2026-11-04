@@ -9,6 +9,7 @@ import { leedMaterialMetadataSchema, readLeedMaterialMetadata } from "@shared/le
 import type { LeedMaterialTemplate } from "@shared/leed-material-library";
 import { materialCreditIds, safeHttps, templateLabel, workbenchAreas, workbenchText as text, type WorkbenchLanguage } from "./leed-material-workbench-text";
 import { submissionText } from "./leed-material-submission-text";
+import { MaterialIdentityCard, MaterialSubmissionSteps } from "./LeedMaterialSubmission";
 
 type RecordStatus = "installed" | "proposed" | "to_verify";
 type Draft = { buildingArea: string; elementName: string; materialFamily: string; productName: string; manufacturer: string; supplier: string; recordStatus: RecordStatus; quantity: string; quantityUnit: string; sourceSystem: string; sourceReferenceUrl: string; creditIds: number[] };
@@ -42,7 +43,10 @@ export function LeedMaterialRecordForm({ certificationId, activeArea, material, 
   const utils = trpc.useUtils();
   const completed = (id: number) => { toast.success(t("saved")); void utils.leed.workspace.invalidate(); void utils.leed.materialHistory.invalidate({ materialId: id }); onSaved(id); };
   const failed = (error: { message: string }) => { submitting.current = false; setBusy(false); setValidation(error.message); };
-  const create = trpc.leed.createMaterial.useMutation({ onSuccess: result => completed(result.id), onError: failed });
+  const create = trpc.leed.createMaterial.useMutation({ onSuccess: result => {
+    if (!Number.isInteger(result.id) || result.id <= 0) { failed({ message: submissionText.destinationMissing[language] }); return; }
+    completed(result.id);
+  }, onError: failed });
   const update = trpc.leed.updateMaterial.useMutation({ onSuccess: () => completed(material.id), onError: failed });
   const pending = busy || create.isPending || update.isPending;
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -51,6 +55,9 @@ export function LeedMaterialRecordForm({ certificationId, activeArea, material, 
     { key: "manufacturer", max: 255 }, { key: "supplier", max: 255 }, { key: "quantity", max: 100 }, { key: "quantityUnit", max: 40 },
     { key: "sourceSystem", max: 80 }, { key: "sourceReferenceUrl", max: 2000, type: "url" },
   ];
+  const identityKeys = ["elementName", "materialFamily", "productName", "manufacturer", "sourceReferenceUrl"];
+  const renderInput = (field: typeof inputFields[number]) => <WorkbenchField key={field.key} label={t(field.key)}><Input value={draft[field.key]} type={field.type ?? "text"} maxLength={field.max}
+    required={field.key === "elementName" || (requireProductIdentity && ["productName", "manufacturer"].includes(field.key))} minLength={field.key === "elementName" ? 2 : undefined} onChange={event => set(field.key, event.target.value)} /></WorkbenchField>;
   function submit(event: FormEvent) {
     event.preventDefault(); if (submitting.current || pending) return; setValidation("");
     if (requireProductIdentity && (!draft.productName.trim() || !draft.manufacturer.trim())) { setValidation(submissionText.actualProduct[language]); return; }
@@ -72,20 +79,24 @@ export function LeedMaterialRecordForm({ certificationId, activeArea, material, 
   return <Dialog open onOpenChange={open => { if (!open && !pending) onClose(); }}><DialogContent className="lmw-form-dialog max-h-[90vh] overflow-y-auto sm:max-w-3xl" showCloseButton={false}><DialogHeader>
     <DialogTitle>{t(material ? "edit" : "new")}</DialogTitle><DialogDescription>{t(material ? "editHelp" : "newHelp")}</DialogDescription>
   </DialogHeader><form onSubmit={submit} className="lmw space-y-5">
-    {requireProductIdentity && <p className="lmw-warning">{submissionText.actualProduct[language]} {submissionText.beforeUpload[language]}</p>}
+    <MaterialSubmissionSteps language={language} current={2} />
+    {material ? <MaterialIdentityCard material={material} certificationId={certificationId} language={language} /> : <p className="lmw-muted">{submissionText.destination[language]} #{certificationId}. {submissionText.unsavedIdentity[language]}</p>}
+    <section className="lmw-panel"><h3>2 · {submissionText.stepIdentify[language]}</h3><p className="lmw-muted">{submissionText.actualProduct[language]}</p>
     <div className="lmw-form-grid"><WorkbenchField label={t("area")}><select value={draft.buildingArea} onChange={event => set("buildingArea", event.target.value)}>
       {!workbenchAreas[draft.buildingArea] && <option value={draft.buildingArea}>{draft.buildingArea}</option>}
       {Object.entries(workbenchAreas).map(([id, label]) => <option key={id} value={id}>{label[language]}</option>)}
-    </select></WorkbenchField><WorkbenchField label={t("recordStatus")}><select value={draft.recordStatus} onChange={event => set("recordStatus", event.target.value as RecordStatus)}>
+    </select></WorkbenchField>{inputFields.filter(field => identityKeys.includes(field.key)).map(renderInput)}</div></section>
+    <details className="lmw-panel" open={!!material}><summary>{submissionText.additionalFields[language]}</summary>
+    <div className="lmw-form-grid"><WorkbenchField label={t("recordStatus")}><select value={draft.recordStatus} onChange={event => set("recordStatus", event.target.value as RecordStatus)}>
       {(["to_verify", "proposed", "installed"] as const).map(status => <option key={status} value={status}>{t(status)}</option>)}
-    </select></WorkbenchField>{inputFields.map(field => <WorkbenchField key={field.key} label={t(field.key)}><Input value={draft[field.key]} type={field.type ?? "text"} maxLength={field.max}
-      required={field.key === "elementName" || (requireProductIdentity && ["productName", "manufacturer"].includes(field.key))} minLength={field.key === "elementName" ? 2 : undefined} onChange={event => set(field.key, event.target.value)} /></WorkbenchField>)}</div>
+    </select></WorkbenchField>{inputFields.filter(field => !identityKeys.includes(field.key)).map(renderInput)}</div>
     <p className="lmw-muted">{t("statusHelp")}</p>
     <fieldset className="lmw-credit-options"><legend>{t("creditLinks")}</legend>{!credits.length ? <p className="lmw-muted">{t("noCredits")}</p> : credits.map(credit => <label key={credit.id}>
       <input type="checkbox" checked={draft.creditIds.includes(credit.id)} disabled={!draft.creditIds.includes(credit.id) && draft.creditIds.length >= 20}
         onChange={event => set("creditIds", event.target.checked ? [...draft.creditIds, credit.id] : draft.creditIds.filter(id => id !== credit.id))} />
       <span>{credit.itemCode} {credit.title}</span>
     </label>)}</fieldset>
+    </details>
     {material && metadataSections.map(section => <section key={section.title} className="lmw-panel"><h3>{t(section.title)}</h3><p className="lmw-muted">{t(section.help)}</p><div className="lmw-form-grid">
       {section.keys.map(key => <WorkbenchField key={key} label={t(key)}>{key === "verificationNote" ? <Textarea value={metadata[key]} maxLength={4000} onChange={event => setMetadata(current => ({ ...current, [key]: event.target.value }))} /> :
         <Input type={key === "installationDate" || key === "epdValidUntil" ? "date" : ["gwpA1A3", "serviceLifeYears", "vocContentGL"].includes(key) ? "number" : key === "epdSourceUrl" ? "url" : "text"}
@@ -93,6 +104,6 @@ export function LeedMaterialRecordForm({ certificationId, activeArea, material, 
           max={key === "gwpA1A3" ? 1e12 : key === "serviceLifeYears" ? 1000 : undefined} maxLength={key === "epdSourceUrl" ? 2000 : key === "declaredUnit" ? 100 : key === "emissionsTestReference" ? 1000 : 255}
           value={metadata[key]} onChange={event => setMetadata(current => ({ ...current, [key]: event.target.value }))} />}</WorkbenchField>)}
     </div></section>)}
-    {validation && <p role="alert" className="lmw-warning">{validation}</p>}<div className="lmw-actions"><Button type="button" variant="outline" disabled={pending} onClick={onClose}>{t("cancel")}</Button><Button type="submit" disabled={pending || draft.elementName.trim().length < 2}>{t(pending ? "saving" : "save")}</Button></div>
+    {validation && <p role="alert" className="lmw-warning">{validation}</p>}<div className="lmw-actions"><Button type="button" variant="outline" disabled={pending} onClick={onClose}>{t("cancel")}</Button><Button type="submit" disabled={pending || draft.elementName.trim().length < 2 || (requireProductIdentity && (!draft.productName.trim() || !draft.manufacturer.trim()))}>{t(pending ? "saving" : "save")}</Button></div>
   </form></DialogContent></Dialog>;
 }

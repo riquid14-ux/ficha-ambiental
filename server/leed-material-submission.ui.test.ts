@@ -44,6 +44,8 @@ describe("visible technical-sheet submission entry", () => {
     const dossier = within(screen.getByRole("dialog"));
     expect(dossier.getByLabelText("Document type")).toHaveProperty("value", "datasheet");
     await user.upload(dossier.getByLabelText("Attach PDF"), new File(["%PDF-1.4\n%%EOF"], "sheet.pdf", { type: "application/pdf" }));
+    expect(mocks.upload).not.toHaveBeenCalled();
+    await user.click(dossier.getByRole("button", { name: "Save PDF in this record" }));
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledOnce());
     const uploadInput = mocks.upload.mock.calls[0][0];
     expect(uploadInput).toEqual(expect.objectContaining({ materialId: 12, documentType: "datasheet", filename: "sheet.pdf", data: expect.any(String) }));
@@ -69,7 +71,7 @@ describe("visible technical-sheet submission entry", () => {
     const user = userEvent.setup();
     const view = render(createElement(LeedMaterialWorkbench, { ...props, materials: [] }));
     await user.click(screen.getByRole("button", { name: "Submit technical sheet" }));
-    await user.selectOptions(screen.getByLabelText("Building area"), "agua");
+    await user.selectOptions(within(screen.getByRole("region", { name: "Submit technical sheet / Verify material" })).getByLabelText("Building area"), "agua");
     await user.click(screen.getByRole("button", { name: "Create actual product record" }));
     const form = within(screen.getByRole("dialog"));
     expect(form.getByLabelText("Building area")).toHaveProperty("value", "agua");
@@ -104,13 +106,15 @@ describe("visible technical-sheet submission entry", () => {
 
   it("shows PDF-only limitations, rejects DOCX and reports upload errors without manufacturing a match", async () => {
     const user = userEvent.setup({ applyAccept: false });
-    render(createElement(LeedMaterialEvidence, { material, documents: [], guides: [], language: "en", leedSystem: "LEED v4.1" }));
+    render(createElement(LeedMaterialEvidence, { material, certificationId: 2, documents: [], guides: [], language: "en", leedSystem: "LEED v4.1" }));
+    await user.click(screen.getByText("PDF formats and limits"));
     expect(screen.getByText(/DOCX is not supported/)).toBeTruthy();
     expect(screen.getByText(/Without a document there is no documentary match/)).toBeTruthy();
     await user.upload(screen.getByLabelText("Attach PDF"), new File(["not PDF"], "sheet.docx", { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
     expect(mocks.upload).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("Select a valid PDF up to 12 MB.");
     await user.upload(screen.getByLabelText("Attach PDF"), new File(["%PDF-1.4\n%%EOF"], "sheet.pdf", { type: "application/pdf" }));
+    await user.click(screen.getByRole("button", { name: "Save PDF in this record" }));
     await waitFor(() => expect(mocks.upload).toHaveBeenCalledOnce());
     await act(async () => mocks.options.upload.onError({ message: "Access denied" }));
     expect(screen.getByRole("alert").textContent).toBe("Access denied");
@@ -164,7 +168,7 @@ describe("documentary verdict safeguards", () => {
     expect(screen.getByText(/Recorded values are user declarations, not AI results/)).toBeTruthy();
     expect(screen.getAllByText("sheet.pdf · p. 4").length).toBeGreaterThan(0);
     expect(screen.getByText("Documentary verdict: Insufficient evidence")).toBeTruthy();
-    expect(screen.getByText(/not ISO certification or LEED approval/)).toBeTruthy();
+    expect(screen.getByText(/does not grant LEED approval or points/)).toBeTruthy();
   });
   it("links only safe same-origin authorized storage paths", () => {
     expect(privateDocumentUrl("leed/materials/1/12/sheet.pdf")).toBe("/api/storage/object/leed/materials/1/12/sheet.pdf");

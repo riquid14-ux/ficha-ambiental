@@ -18,13 +18,15 @@ A percentagem representa a preparação documental e a revisão da checklist imp
 
 ## 3. Aproveitar a mesma evidência em várias ISO
 
-Em **Todos os Projetos → Standards → Normas**, abrir a ISO e o ponto que se pretende completar. O formulário reúne documentos, resposta e confirmação; a orientação extensa e o histórico ficam em **Ajuda e histórico**. Quando há documentos válidos associados a uma submissão relacionada, a sugestão aparece no próprio ponto, com a ISO de origem, as referências e os extras necessários. Não é preciso procurar uma relação numa tabela separada.
+Em **Todos os Projetos → Standards → Normas**, abrir a ISO e expandir a etapa pretendida. Logo abaixo do título de cada ponto aparece a ligação principal: **ISO atual ↔ outra ISO**, a base aproveitável e até dois extras concretos. As restantes ligações ficam recolhidas, para não transformar a página numa lista interminável. Não é preciso abrir primeiro um formulário nem procurar uma tabela de conexões.
+
+**Preparar as duas ISO** abre diretamente o formulário com o ponto atual e o destino correto já escolhidos. A faixa superior identifica as duas normas/cláusulas e o número de itens revistos em cada uma; permite saltar para os extras do destino. O formulário reúne documentos, resposta e confirmação; a orientação extensa e o histórico ficam em **Ajuda e histórico**. Selecionar esta ação não guarda nem aprova avaliações.
 
 **Se já submeteu na ISO 14001 e quer aproveitar para a ISO 9001:**
 
 1. Abrir o ponto relacionado na ISO 9001.
-2. Conferir a sugestão «Já entregaste isto na ISO 14001» e os documentos/versões apresentados.
-3. Escolher **Usar nesta ISO**: as mesmas referências ficam associadas ao rascunho, sem repetir upload ou copiar aprovações.
+2. Na própria linha, conferir **Já submetido na ISO 14001**, a cláusula de origem e os documentos/versões apresentados.
+3. Escolher **Usar esta entrega**: o formulário abre com as mesmas referências válidas associadas ao rascunho, sem repetir upload ou copiar aprovações. Dentro do formulário a ação equivalente mantém o nome **Usar nesta ISO**.
 4. Completar os extras indicados e registar a conclusão. Guardar um rascunho é diferente de verificar o ponto; a verificação continua a exigir a checklist completa, evidência válida e confirmação humana.
 
 Por exemplo, o mapa de âmbito e partes interessadas pode servir de base aos dois sistemas. Para ISO 9001, acrescentar necessidades do cliente, contratos, serviços incluídos, interfaces e âmbito do sistema da qualidade. No controlo documental, aproveitar versões/aprovações/retenção, mas incluir os desenhos, especificações, transmittals e dossier de qualidade. Nas auditorias, aproveitar o programa e método de amostragem, acrescentando critérios e amostras próprios do sistema da qualidade.
@@ -49,7 +51,9 @@ Os ficheiros permanecem no storage privado. A base de dados guarda referências,
 
 ## 5. Submeter e verificar uma ficha técnica LEED
 
-Em **SIN02–SIN07 → LEED → Materiais**, usar a entrada de submissão/verificação de fichas técnicas. Identificar o material e o produto concreto, selecionar ou criar o dossier correspondente e carregar o **PDF da ficha técnica ou EPD**.
+Em **SIN02–SIN07 → LEED → Materiais**, usar os quatro passos: **Escolher material → Identificar produto → Anexar PDF → Verificar**. O inventário mostra os materiais efetivamente registados; o catálogo de referência e os guias permanecem separados. Selecionar ou criar o dossier com o elemento, produto/modelo e fabricante reais. Antes do upload, o cartão confirma o material, o seu ID, a certificação de destino e a versão LEED.
+
+Escolher o **PDF da ficha técnica ou EPD** não envia imediatamente o ficheiro. Conferir o nome, a função documental e o dossier e confirmar **Guardar PDF neste dossiê**. Mudar de material ou certificação limpa o ficheiro pendente. Um registo histórico sem identificação suficiente necessita de edição antes de receber um novo upload; não perde os PDFs ou análises que já tinha.
 
 A verificação confronta o conteúdo com os requisitos do material e da estratégia/versão LEED selecionada. A leitura deve distinguir:
 
@@ -61,6 +65,12 @@ A verificação confronta o conteúdo com os requisitos do material e da estrat�
 Por exemplo, uma tinta pode necessitar de informação sobre teor VOC e ensaios de emissões — são verificações distintas. Uma EPD deve ter o produto, fabricante, unidade declarada, validade e módulos de carbono identificados. A ficha de uma luminária não ganha automaticamente pontos MR por existir.
 
 A análise depende do fornecedor IA configurado e de um PDF legível. Deve ser revista por uma pessoa e **não atribui automaticamente pontos LEED**. Ficheiros, análises e alterações permanecem no dossier e no histórico de materiais. Quantidades aplicadas e localização real devem ser preenchidas pela equipa, para uma futura modelação de carbono; não são inferidas a partir do catálogo de referência.
+
+### Estratégia, pontos e entregas LEED
+
+O scorecard apresenta por tema **Máximo / Estratégia / Validado / Por explorar**, separando a referência oficial do máximo presente no ficheiro importado. Um valor desconhecido não se transforma em zero. Pré-requisitos são obrigatórios e não pontuam; oportunidades e margem não são ganhos garantidos. A alteração de uma seleção ou nível não copia uma validação documental nem confirma elegibilidade perante GBCI.
+
+Em **Ciclo LEED**, as entregas estão divididas em **Design / Final de construção / Commissioning**. A timeline usa apenas datas reais atribuídas às tarefas e permite consultar os anos existentes. Pontos sem data e modelos ainda por criar ficam separados. Cada ponto tem uma caixa de conclusão: com nota e referência válidas já guardadas, permite concluir diretamente; sem elas abre o editor e exige **Guardar e concluir**. Reabrir exige confirmação e preserva a evidência e a nota. As tarefas adicionais existentes continuam acessíveis numa área recolhida, sem dominar a checklist principal.
 
 ## 6. Referencial externo Amazon
 

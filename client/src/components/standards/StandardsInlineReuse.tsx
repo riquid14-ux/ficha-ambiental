@@ -24,30 +24,38 @@ const COPY = {
     label: "Reutilizar documentos",
     submitted: "Já entregaste isto na {standard}",
     support: "Possível apoio",
+    supportBasis:
+      "Rever estrutura, dados e registos pertinentes; confirmar a adequação ao destino.",
     use: "Usar nesta ISO",
     linked: "Documentos associados",
     version: "Versão",
     noVersion: "não indicada",
     otherSources: "Outras fontes ({count})",
-    preparation: "Podes preparar este documento também para {standard}.",
+    preparation: "Preparação conjunta",
+    prepareTogether: "Preparar as duas ISO",
     reuse: "O que aproveitar",
     extra: "O que acrescentar para {standard}",
     expected: "Evidência esperada em {standard}",
+    more: "Mais elementos ({count})",
     note: "Documentos partilhados; decisão própria em cada ISO.",
   },
   en: {
     label: "Reuse documents",
     submitted: "You already submitted this in {standard}",
     support: "Possible support",
+    supportBasis:
+      "Review relevant structure, data and records; confirm suitability for the target.",
     use: "Use in this ISO",
     linked: "Documents linked",
     version: "Version",
     noVersion: "not specified",
     otherSources: "Other sources ({count})",
-    preparation: "You can prepare this document for {standard} too.",
+    preparation: "Joint preparation",
+    prepareTogether: "Prepare both ISO standards",
     reuse: "What to reuse",
     extra: "What to add for {standard}",
     expected: "Expected evidence in {standard}",
+    more: "More items ({count})",
     note: "Shared documents; independent decision in each ISO.",
   },
 } as const;
@@ -67,7 +75,7 @@ export type StandardsInlineReuseProps = {
   disabled: boolean;
   /** The caller associates offer.documents IDs only; no source assessment fields. */
   onReuse: (offer: StandardsReuseOffer) => void;
-  /** Reserved for a separate joint-preparation flow; never invoked here. */
+  /** Opens joint preparation with the current clause as source and the other ISO as target. */
   onPrepareTogether?: (link: StandardsReuseLink) => void;
 };
 
@@ -80,42 +88,45 @@ function ActionDetails({
 }) {
   const copy = COPY[language];
   const actions = connectionActionSummary(link, language);
+  const visibleExtras = actions.extraBullets.slice(0, 2);
+  const remainingExtras = actions.extraBullets.slice(2);
   return (
-    <details className="iso-inline-reuse-details">
-      <summary>
-        {fill(
-          actions.possibleSupport ? copy.expected : copy.extra,
-          "standard",
-          link.targetStandard.code
-        )}
-      </summary>
-      <div className="iso-inline-reuse-actions">
-        {actions.reuseBullets.length > 0 && (
-          <div>
-            <p className="iso-inline-reuse-list-label">{copy.reuse}</p>
+    <div className="iso-inline-reuse-actions">
+      <div>
+        <p className="iso-inline-reuse-list-label">
+          {actions.reuseBullets.length > 0 ? copy.reuse : copy.support}
+        </p>
+        <p className="iso-inline-reuse-basis">
+          {actions.reuseBullets[0] || copy.supportBasis}
+        </p>
+      </div>
+      <div>
+        <p className="iso-inline-reuse-list-label">
+          {fill(
+            actions.possibleSupport ? copy.expected : copy.extra,
+            "standard",
+            link.targetStandard.code
+          )}
+        </p>
+        <ul>
+          {visibleExtras.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+        {remainingExtras.length > 0 && (
+          <details className="iso-inline-reuse-details">
+            <summary>
+              {fill(copy.more, "count", String(remainingExtras.length))}
+            </summary>
             <ul>
-              {actions.reuseBullets.map(item => (
-                <li key={item}>{item}</li>
+              {remainingExtras.map((item, index) => (
+                <li key={index}>{item}</li>
               ))}
             </ul>
-          </div>
+          </details>
         )}
-        <div>
-          <p className="iso-inline-reuse-list-label">
-            {fill(
-              actions.possibleSupport ? copy.expected : copy.extra,
-              "standard",
-              link.targetStandard.code
-            )}
-          </p>
-          <ul>
-            {actions.extraBullets.map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-        </div>
       </div>
-    </details>
+    </div>
   );
 }
 
@@ -168,8 +179,8 @@ function ReuseCard({
           </li>
         ))}
       </ul>
+      <ActionDetails link={link} language={language} />
       <div className="iso-inline-reuse-footer">
-        <ActionDetails link={link} language={language} />
         <Button
           type="button"
           size="sm"
@@ -184,7 +195,7 @@ function ReuseCard({
   );
 }
 
-/** Read-only discovery; the sole action delegates document references to the target draft. */
+/** Read-only discovery; actions delegate references or joint preparation to the caller. */
 export function StandardsInlineReuse({
   catalog,
   standard,
@@ -194,6 +205,7 @@ export function StandardsInlineReuse({
   selectedEvidenceIds,
   disabled,
   onReuse,
+  onPrepareTogether,
 }: StandardsInlineReuseProps) {
   const { language } = useLanguage();
   const copy = COPY[language];
@@ -210,34 +222,61 @@ export function StandardsInlineReuse({
     const related = standardsReuseLinks(catalog, standard.id, requirement).sort(
       (a, b) => {
         const rank = (link: StandardsReuseLink) =>
-          connectionActionSummary(link, language).reuseBullets.length > 0
+          link.explicit
             ? 0
-            : ["iso-9001", "iso-14001"].includes(link.sourceStandard.id)
+            : connectionActionSummary(link, language).reuseBullets.length > 0
               ? 1
-              : 2;
+              : ["iso-9001", "iso-14001"].includes(link.sourceStandard.id)
+                ? 2
+                : 3;
         return rank(a) - rank(b);
       }
     )[0];
     if (!related) return null;
-    // Preparation targets the OTHER ISO, so use its own additions/evidence.
-    const preparationLink: StandardsReuseLink = {
-      ...related,
-      sourceStandard: related.targetStandard,
-      sourceRequirement: related.targetRequirement,
-      targetStandard: related.sourceStandard,
-      targetRequirement: related.sourceRequirement,
-    };
+    // Recompute the outgoing mapping, including the OTHER ISO's actual additions.
+    const preparationLink = standardsReuseLinks(
+      catalog,
+      related.sourceStandard.id,
+      related.sourceRequirement
+    ).find(
+      link =>
+        link.sourceStandard.id === standard.id &&
+        link.sourceRequirement.id === requirement.id
+    );
+    if (!preparationLink) return null;
     const actions = connectionActionSummary(preparationLink, language);
     return (
       <section
         className="iso-inline-reuse iso-inline-reuse-preparation"
         aria-label={copy.label}
       >
-        <p className="iso-inline-reuse-preparation-title">
-          {actions.possibleSupport && <span>{copy.support} · </span>}
-          {fill(copy.preparation, "standard", related.sourceStandard.code)}
+        <h4 className="iso-inline-reuse-preparation-title">
+          {actions.possibleSupport
+            ? `${copy.support} · ${copy.preparation}`
+            : copy.preparation}
+        </h4>
+        <p className="iso-inline-reuse-route">
+          {preparationLink.sourceStandard.code}{" "}
+          {preparationLink.sourceRequirement.clause} →{" "}
+          {preparationLink.targetStandard.code}{" "}
+          {preparationLink.targetRequirement.clause}
+        </p>
+        <p className="iso-inline-reuse-source">
+          {preparationLink.targetRequirement.title[language]}
         </p>
         <ActionDetails link={preparationLink} language={language} />
+        <div className="iso-inline-reuse-footer">
+          <Button
+            type="button"
+            size="sm"
+            disabled={disabled || !onPrepareTogether}
+            onClick={() => {
+              if (!disabled) onPrepareTogether?.(preparationLink);
+            }}
+          >
+            {copy.prepareTogether}
+          </Button>
+        </div>
         <p className="iso-inline-reuse-note">{copy.note}</p>
       </section>
     );

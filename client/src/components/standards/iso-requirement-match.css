@@ -1,0 +1,182 @@
+/* Scoped checkpoint previews: semantic colours, readable copy, no compact tables. */
+.std-simple-root .std-steps-workspace .std-checkpoint.iso-requirement-checkpoint,
+.std-steps-workspace .iso-requirement-checkpoint {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.iso-requirement-checkpoint-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) auto;
+  align-items: center;
+  gap: 12px 16px;
+  min-width: 0;
+}
+.std-simple-root .iso-requirement-checkpoint-header .std-checkpoint-open,
+.iso-requirement-checkpoint-header .std-checkpoint-open {
+  grid-column: auto;
+}
+.iso-requirement-checkpoint > .std-checkpoint-meta {
+  margin-top: 0;
+}
+.iso-requirement-match,
+.iso-requirement-match-hint {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.iso-requirement-match {
+  display: grid;
+  gap: 8px;
+  color: var(--card-foreground);
+}
+.iso-requirement-match-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted) 22%, var(--card));
+  color: var(--card-foreground);
+  overflow-wrap: anywhere;
+}
+.iso-requirement-match-card.is-support {
+  border-left-color: var(--border);
+}
+.iso-requirement-match-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--card-foreground);
+}
+.iso-requirement-match-heading svg {
+  margin-top: 3px;
+}
+.iso-requirement-match-heading h6,
+.iso-requirement-match-list-label {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.iso-requirement-match-hint,
+.iso-requirement-match-muted,
+.iso-requirement-match-documents li > span {
+  color: var(--muted-foreground);
+}
+.iso-requirement-match-hint {
+  margin-top: 6px;
+}
+.iso-requirement-match-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 20px;
+}
+.iso-requirement-match-extras {
+  flex: 1 1 400px;
+  min-width: 0;
+}
+.iso-requirement-match-extras ul {
+  padding-left: 19px;
+  margin-top: 4px;
+  list-style: disc;
+}
+.iso-requirement-match-extras li + li {
+  margin-top: 3px;
+}
+.iso-requirement-match .iso-requirement-match-cta {
+  flex-shrink: 0;
+  max-width: 100%;
+  min-height: 40px;
+  height: auto;
+  padding: 8px 12px;
+  white-space: normal;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.iso-requirement-match .iso-requirement-match-cta:disabled {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.iso-requirement-match-documents {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+.iso-requirement-match-documents li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.iso-requirement-match-documents svg {
+  align-self: center;
+}
+.iso-requirement-match-documents a {
+  min-width: 0;
+  color: var(--card-foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 14px;
+}
+.iso-requirement-match summary {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 0;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 14px;
+}
+.iso-requirement-match summary:focus-visible,
+.iso-requirement-match a:focus-visible,
+.iso-requirement-match button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.iso-requirement-match-others > div {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+@media (max-width: 1250px) {
+  .iso-requirement-checkpoint-header {
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 190px);
+  }
+  .std-simple-root .iso-requirement-checkpoint-header .std-checkpoint-open,
+  .iso-requirement-checkpoint-header .std-checkpoint-open {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 700px) {
+  .iso-requirement-checkpoint-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .std-simple-root .iso-requirement-checkpoint-header .std-checkpoint-open,
+  .iso-requirement-checkpoint-header .std-checkpoint-open {
+    grid-column: auto;
+  }
+  .iso-requirement-checkpoint-header .std-checkpoint-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .iso-requirement-match-card {
+    padding: 10px 12px;
+  }
+  .iso-requirement-match-extras {
+    flex-basis: 100%;
+  }
+  .iso-requirement-match .iso-requirement-match-cta {
+    width: 100%;
+  }
+}

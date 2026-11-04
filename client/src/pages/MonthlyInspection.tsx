@@ -322,6 +322,14 @@ export default function MonthlyInspection() {
     setDirty(false);
     await refresh();
   }
+  async function saveDraftNow() {
+    try {
+      await persist();
+      toast.success(tx("saved"));
+    } catch {
+      /* Mutation displays error; unsaved edits remain available. */
+    }
+  }
   async function finalizeNow() {
     if (!window.confirm(tx("finalizedConfirm"))) return;
     try {
@@ -523,6 +531,7 @@ export default function MonthlyInspection() {
                           language === "pt" ? "pt-PT" : "en-GB"
                         )}
                       </p>
+                      {canEdit && <p className="mi-hint">{tx("draftHelp")}</p>}
                     </div>
                     <div className="mi-toolbar">
                       <select
@@ -564,14 +573,11 @@ export default function MonthlyInspection() {
                         <>
                           <Button
                             disabled={busy}
-                            onClick={() =>
-                              persist()
-                                .then(() => toast.success(tx("saved")))
-                                .catch(() => {})
-                            }
+                            aria-busy={save.isPending}
+                            onClick={saveDraftNow}
                           >
                             <Save size={16} />
-                            {tx("save")}
+                            {tx(save.isPending ? "savingDraft" : "save")}
                           </Button>
                           <Button
                             disabled={
@@ -914,6 +920,15 @@ export default function MonthlyInspection() {
                     </div>
                     <small>{tx("dueHelp")}</small>
                     {canEdit && (
+                      <div className="mi-toolbar">
+                      <Button
+                        disabled={busy}
+                        aria-busy={save.isPending}
+                        onClick={saveDraftNow}
+                      >
+                        <Save size={16} />
+                        {tx(save.isPending ? "savingDraft" : "save")}
+                      </Button>
                       <Button
                         variant="outline"
                         disabled={busy || dirty}
@@ -924,6 +939,7 @@ export default function MonthlyInspection() {
                       >
                         {tx("syncCatalogue")}
                       </Button>
+                      </div>
                     )}
                   </section>
                 </>

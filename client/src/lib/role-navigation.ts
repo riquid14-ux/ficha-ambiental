@@ -84,6 +84,22 @@ function getCoreVisibleNavigationPaths(input: NavigationInput) {
 /** Published induction is available without access to confidential corporate ISO reviews. */
 export function getVisibleNavigationPaths(input: NavigationInput) {
   const paths = getCoreVisibleNavigationPaths(input);
+  // A fiscalização mensal é um produto diferente da ficha semanal do GC.
+  // O PM mantém a atribuição e a permissão do módulo de fichas/KPI.
+  if (!input.isAllProjects && !input.isOperationOnly) {
+    const pmModules = parsePmAccessModules(input.pmAccessModules);
+    if (["admin", "dono_obra", "pm", "raa"].includes(input.role)
+      && isProjectRouteEnabled(input.enabledModules, "/ficha")
+      && (input.role !== "pm" || pmModules.includes("ficha"))) {
+      paths.push("/relatorio-mensal");
+    }
+    if (["admin", "dono_obra", "pm"].includes(input.role)
+      && isProjectRouteEnabled(input.enabledModules, "/kpi")
+      && (input.role !== "pm" || pmModules.includes("kpi"))) {
+      paths.push("/previsoes-kpi");
+    }
+  }
+  const reportingPaths = input.role === "admin" ? [...paths, "/painel-controle"] : paths;
   const trainingRoles = ["admin", "dono_obra", "pm", "ee", "ee_partner", "raa", "rap", "observador", "user"];
-  return trainingRoles.includes(input.role) ? [...paths, "/standards-training"] : paths;
+  return trainingRoles.includes(input.role) ? [...reportingPaths, "/standards-training"] : reportingPaths;
 }

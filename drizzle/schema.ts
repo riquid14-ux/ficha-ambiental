@@ -1174,6 +1174,11 @@ export const rdcdReports = mysqlTable("rdcd_reports", {
   reportYear: int("reportYear").notNull(),
   startWeek: int("startWeek").notNull(),
   endWeek: int("endWeek").notNull(),
+  // Os rascunhos anteriores mantêm explicitamente a origem semanal.
+  sourceType: mysqlEnum("sourceType", ["legacy_weekly", "monthly_inspection"]).default("legacy_weekly").notNull(),
+  startMonth: varchar("startMonth", { length: 7 }),
+  endMonth: varchar("endMonth", { length: 7 }),
+  monthlyReportIdsJson: text("monthlyReportIdsJson"),
   reportPhase: varchar("reportPhase", { length: 160 }).notNull(),
   revision: varchar("revision", { length: 40 }).notNull().default("draft"),
   brandProfile: varchar("brandProfile", { length: 80 }).notNull().default("startcampus_gleeds_quadrante"),
@@ -1579,3 +1584,123 @@ export const standardsTrainingCompletions = mysqlTable("standards_training_compl
 export type StandardsTrainingCourseRow = typeof standardsTrainingCourses.$inferSelect;
 export type StandardsTrainingProgressRow = typeof standardsTrainingProgress.$inferSelect;
 export type StandardsTrainingCompletionRow = typeof standardsTrainingCompletions.$inferSelect;
+
+// ─── Reporting Control Room — prazos internos configuráveis ─────────────────
+// Nenhuma data de configuração é apresentada como obrigação legal da APA.
+export const reportingRequirements = mysqlTable("reporting_requirements", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  kind: mysqlEnum("kind", ["weekly_gc", "weekly_kpi", "monthly_inspection", "waste", "custom"]).notNull(),
+  companyId: int("companyId"),
+  ownerId: int("ownerId"),
+  label: varchar("label", { length: 255 }).notNull(),
+  active: boolean("active").default(true).notNull(),
+  dueDay: int("dueDay").default(10).notNull(),
+  graceDays: int("graceDays").default(0).notNull(),
+  cadence: mysqlEnum("cadence", ["weekly", "monthly", "one_off"]).default("monthly").notNull(),
+  startAt: bigint("startAt", { mode: "number" }).notNull(),
+  endAt: bigint("endAt", { mode: "number" }),
+  expectedCount: int("expectedCount").default(1).notNull(),
+  createdBy: int("createdBy").notNull(),
+  updatedBy: int("updatedBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  projectKindIdx: index("reporting_requirements_project_kind_idx").on(table.projectId, table.kind, table.active),
+  ownerIdx: index("reporting_requirements_owner_idx").on(table.ownerId),
+}));
+export type ReportingRequirement = typeof reportingRequirements.$inferSelect;
+export type InsertReportingRequirement = typeof reportingRequirements.$inferInsert;
+
+// ─── Monthly inspection — independent PAAO catalogue, never DCAPE state ───────
+// All timestamps in this module are UTC epoch milliseconds. Revisions are
+// append-only finalized JSON snapshots; no update/delete API is exposed.
+export const monthlyInspectionCatalog = mysqlTable("monthly_inspection_catalog", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  number: varchar("number", { length: 50 }).notNull(),
+  description: text("description").notNull(),
+  sectionName: varchar("sectionName", { length: 500 }).notNull(),
+  linkedWeeklyMeasureId: int("linkedWeeklyMeasureId"),
+  active: boolean("active").default(true).notNull(),
+  orderIndex: int("orderIndex").default(0).notNull(),
+  createdBy: int("createdBy").notNull(),
+  updatedBy: int("updatedBy").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+}, table => ({
+  projectOrderIdx: index("monthly_catalog_project_order_idx").on(table.projectId, table.active, table.orderIndex),
+  weeklyMappingUnique: uniqueIndex("monthly_catalog_weekly_mapping_uq").on(table.projectId, table.linkedWeeklyMeasureId),
+}));
+export const monthlyInspectionReports = mysqlTable("monthly_inspection_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  year: int("year").notNull(),
+  month: int("month").notNull(),
+  status: mysqlEnum("status", ["draft", "finalized"]).default("draft").notNull(),
+  revision: int("revision").default(1).notNull(),
+  conclusion: text("conclusion"),
+  ownerId: int("ownerId"),
+  dueAt: bigint("dueAt", { mode: "number" }),
+  createdBy: int("createdBy").notNull(),
+  updatedBy: int("updatedBy").notNull(),
+  finalizedBy: int("finalizedBy"),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+  finalizedAt: bigint("finalizedAt", { mode: "number" }),
+}, table => ({
+  projectMonthUnique: uniqueIndex("monthly_report_project_month_uq").on(table.projectId, table.year, table.month),
+  ownerDueIdx: index("monthly_report_owner_due_idx").on(table.ownerId, table.dueAt),
+}));
+export const monthlyInspectionItems = mysqlTable("monthly_inspection_items", {
+  id: int("id").autoincrement().primaryKey(),
+  reportId: int("reportId").notNull(),
+  catalogId: int("catalogId").notNull(),
+  numberSnapshot: varchar("numberSnapshot", { length: 50 }).notNull(),
+  descriptionSnapshot: text("descriptionSnapshot").notNull(),
+  sectionNameSnapshot: varchar("sectionNameSnapshot", { length: 500 }).notNull(),
+  orderIndexSnapshot: int("orderIndexSnapshot").default(0).notNull(),
+  status: mysqlEnum("status", ["C", "NC", "NA", "pendente"]).default("pendente").notNull(),
+  comment: text("comment"),
+  updatedBy: int("updatedBy").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+}, table => ({
+  reportCatalogUnique: uniqueIndex("monthly_item_report_catalog_uq").on(table.reportId, table.catalogId),
+}));
+export const monthlyInspectionEvidence = mysqlTable("monthly_inspection_evidence", {
+  id: int("id").autoincrement().primaryKey(),
+  itemId: int("itemId").notNull(),
+  fileKey: varchar("fileKey", { length: 500 }).notNull(),
+  url: text("url").notNull(),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  mimeType: varchar("mimeType", { length: 100 }).notNull(),
+  fileSize: int("fileSize"),
+  caption: text("caption"),
+  sourceEvidenceId: int("sourceEvidenceId"),
+  sourceSubmissionId: int("sourceSubmissionId"),
+  sourceResponseId: int("sourceResponseId"),
+  sourceMeasureId: int("sourceMeasureId"),
+  sourceStatus: varchar("sourceStatus", { length: 30 }),
+  sourceWeekYear: int("sourceWeekYear"),
+  sourceWeekNumber: int("sourceWeekNumber"),
+  createdBy: int("createdBy").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+}, table => ({
+  itemSourceUnique: uniqueIndex("monthly_evidence_item_source_uq").on(table.itemId, table.sourceEvidenceId),
+  fileKeyIdx: index("monthly_evidence_file_key_idx").on(table.fileKey),
+}));
+export const monthlyInspectionRevisions = mysqlTable("monthly_inspection_revisions", {
+  id: int("id").autoincrement().primaryKey(),
+  reportId: int("reportId").notNull(),
+  revision: int("revision").notNull(),
+  snapshotJson: mediumtext("snapshotJson").notNull(),
+  finalizedBy: int("finalizedBy").notNull(),
+  finalizedAt: bigint("finalizedAt", { mode: "number" }).notNull(),
+}, table => ({
+  reportRevisionUnique: uniqueIndex("monthly_revision_report_revision_uq").on(table.reportId, table.revision),
+}));
+export type MonthlyInspectionCatalog = typeof monthlyInspectionCatalog.$inferSelect;
+export type MonthlyInspectionReport = typeof monthlyInspectionReports.$inferSelect;
+export type MonthlyInspectionItem = typeof monthlyInspectionItems.$inferSelect;
+export type MonthlyInspectionEvidence = typeof monthlyInspectionEvidence.$inferSelect;
+export type MonthlyInspectionRevision = typeof monthlyInspectionRevisions.$inferSelect;

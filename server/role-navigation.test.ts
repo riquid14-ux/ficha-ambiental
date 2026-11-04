@@ -12,7 +12,7 @@ describe("navegação visível por identidade", () => {
 
   it("não mostra Planos à RAA num projeto individual", () => {
     expect(getVisibleNavigationPaths({ role: "raa", ...project })).toEqual([
-      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards", "/standards-training",
+      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards", "/relatorio-mensal", "/standards-training",
     ]);
   });
 
@@ -22,7 +22,7 @@ describe("navegação visível por identidade", () => {
 
   it("respeita os módulos configurados para o PM dentro de cada projeto", () => {
     const paths = getVisibleNavigationPaths({ role: "pm", ...project, pmAccessModules: JSON.stringify(["dashboard", "kpi"]) });
-    expect(paths).toEqual(["/welcome", "/dashboard", "/kpi", "/standards-training"]);
+    expect(paths).toEqual(["/welcome", "/dashboard", "/kpi", "/previsoes-kpi", "/standards-training"]);
     expect(paths).not.toContain("/planos");
     expect(paths).not.toContain("/timeline");
     expect(paths).not.toContain("/documentacao");

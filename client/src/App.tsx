@@ -38,6 +38,9 @@ import EepRequests from "./pages/EepRequests";
 import PartnerDashboard from "./pages/PartnerDashboard";
 import Welcome from "./pages/Welcome";
 import DocumentLibrary from "./pages/DocumentLibrary";
+import MonthlyInspection from "./pages/MonthlyInspection";
+import ReportingControl from "./pages/ReportingControl";
+import KpiForecast from "./pages/KpiForecast";
 
 function Router() {
   return (
@@ -58,6 +61,9 @@ function Router() {
         <Route path="/mirr" component={MIRR} />
         <Route path="/residuos" component={MIRR} />
         <Route path="/kpi" component={KPI} />
+        <Route path="/relatorio-mensal" component={MonthlyInspection} />
+        <Route path="/painel-controle" component={ReportingControl} />
+        <Route path="/previsoes-kpi" component={KpiForecast} />
         <Route path="/operacao" component={Operation} />
         <Route path="/pedidos-eep" component={EepRequests} />
         <Route path="/dashboard-parceiros" component={PartnerDashboard} />

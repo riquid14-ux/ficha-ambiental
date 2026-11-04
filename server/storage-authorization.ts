@@ -124,6 +124,41 @@ async function findRows(query: ReturnType<typeof sql>) {
   return (result as any)?.[0] || [];
 }
 
+async function canReadMonthlyEvidence(user: User, key: string) {
+  if (!["admin", "dono_obra", "raa", "pm"].includes(user.role)) return false;
+  // Snapshots retain exact references even after a draft is corrected. Never
+  // grant access solely from the project/report numbers in an object key.
+  const currentRows = await findRows(sql`
+    SELECT report.projectId, report.status
+      FROM monthly_inspection_evidence evidence
+      INNER JOIN monthly_inspection_items item ON item.id = evidence.itemId
+      INNER JOIN monthly_inspection_reports report ON report.id = item.reportId
+      WHERE evidence.fileKey = ${key}
+  `);
+  const hasGrant = async (rows: any[]) => {
+    for (const row of rows) {
+      if (["dono_obra", "pm"].includes(user.role) && row.status !== "finalized") continue;
+      const project = await db.getProjectById(Number(row.projectId));
+      if (!project || project.code.toUpperCase() === "SIN01") continue;
+      if (project.enabledModules) {
+        try { if (!JSON.parse(project.enabledModules).includes("ficha")) continue; } catch { continue; }
+      }
+      if (await canAccessProject(user, Number(row.projectId), "ficha")) return true;
+    }
+    return false;
+  };
+  if (await hasGrant(currentRows)) return true;
+  const reportId = key.match(/^monthly-inspection\/\d+\/(\d+)\//)?.[1];
+  const historyRows = await findRows(sql`
+    SELECT report.projectId, 'finalized' AS status
+      FROM monthly_inspection_revisions revision
+      INNER JOIN monthly_inspection_reports report ON report.id = revision.reportId
+      WHERE ${reportId ? sql`report.id = ${Number(reportId)} AND` : sql``}
+        JSON_CONTAINS(JSON_EXTRACT(IF(JSON_VALID(revision.snapshotJson), revision.snapshotJson, '{}'), '$.evidence'), JSON_OBJECT('fileKey', ${key})) = 1
+  `);
+  return hasGrant(historyRows);
+}
+
 /**
  * Resolves a stored object by exact key and checks the same resource scope used
  * by the application. Unknown, malformed and ambiguous keys are denied.
@@ -133,6 +168,10 @@ export async function authorizeStorageRead(user: User, key: string) {
 
   if (key.startsWith("standards-training/")) {
     return canReadStandardsTrainingObject(user, key);
+  }
+
+  if (key.startsWith("monthly-inspection/")) {
+    return canReadMonthlyEvidence(user, key);
   }
 
   // LEED files are never public assets. Resolve the exact persisted key;
@@ -231,5 +270,7 @@ export async function authorizeStorageRead(user: User, key: string) {
 
   // A Biblioteca Documental e as pré-visualizações de importação têm rotas ou
   // ciclos de vida próprios; uma chave avulsa nunca pode autorizar a descarga.
-  return false;
+  // GC photos retain their original key; only an exact monthly snapshot can
+  // preserve access if the original weekly reference no longer exists.
+  return canReadMonthlyEvidence(user, key);
 }

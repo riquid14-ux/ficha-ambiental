@@ -18,7 +18,10 @@ export async function deadlineReminderHandler(req: Request, res: Response) {
     const now = new Date();
 
     // Get all active calendar events
-    const events = await db.getCalendarEvents(undefined, false);
+    // Forecast context dates are historical/analytical, not report deadlines.
+    const events = (await db.getCalendarEvents(undefined, false)).filter(
+      event => event.sourceType !== "kpi_forecast_event"
+    );
     const reminders: Array<{ event: string; daysLeft: number; recipient: string }> = [];
 
     for (const event of events) {

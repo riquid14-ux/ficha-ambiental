@@ -137,7 +137,7 @@ describe("RDCD — relatório estruturado e rastreável", () => {
     );
   });
 
-  it("gera o Word a partir de semanas, fotografias e e-GAR selecionados pelo responsável", () => {
+  it("gera o Word a partir de relatórios mensais, fotografias e e-GAR selecionados pelo responsável", () => {
     expect(pageSource).toContain("selectedImageUrls");
     expect(pageSource).toContain("selectedWeeks");
     expect(pageSource).toContain("trpc.rdcd.save.useMutation");
@@ -156,7 +156,11 @@ describe("RDCD — relatório estruturado e rastreável", () => {
     expect(pageSource).toContain("uploadLogoMutation");
     expect(pageSource).toContain("reportLogos");
     expect(pageSource).toContain("/api/rdcd/media/logo?projectId=");
-    expect(pageSource).toContain("Medidas OPS — Operação DCAPE SIN01");
+    expect(pageSource).toContain("monthlyRdcdMeasureRows(monthlyDocument)");
+    expect(pageSource).toContain("monthlyApi.compile.useQuery");
+    expect(pageSource).toContain("emissionBlockers.length > 0");
+    expect(pageSource).not.toContain("trpc.responses.getBySubmissions");
+    expect(pageSource).not.toContain("trpc.submissions.listAll");
     expect(pageSource).toContain("phaseMeasures.transitionReport.useQuery");
   });
 

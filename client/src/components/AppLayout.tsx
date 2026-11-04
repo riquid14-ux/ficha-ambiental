@@ -62,8 +62,10 @@ const projectMenuItems = [
   { icon: CalendarDays, label: "Calendário", path: "/calendario" },
   { icon: GitBranch, label: "Timeline", path: "/timeline" },
   { icon: ClipboardList, label: "Ficha Semanal", path: "/ficha" },
+  { icon: FileText, label: "Relatório Mensal", path: "/relatorio-mensal" },
   { icon: Recycle, label: "Gestão de Resíduos", path: "/residuos" },
   { icon: BarChart3, label: "KPI's", path: "/kpi" },
+  { icon: FileBarChart, label: "Previsões KPI", path: "/previsoes-kpi" },
   { icon: BookOpen, label: "Documentação", path: "/documentacao" },
   { icon: Shield, label: "LEED", path: "/leed" },
   { icon: ClipboardList, label: "Standards", path: "/standards" },
@@ -98,7 +100,7 @@ const allProjectsMenuItems = [
 ];
 
 const adminMenuItems = [
-  // Control Room is now integrated into Calendário page
+  { icon: LayoutDashboard, label: "Painel de Controlo", path: "/painel-controle" },
   { icon: Shield, label: "Administração", path: "/admin" },
 ];
 const reviewMenuItems: typeof projectMenuItems = [
@@ -230,9 +232,9 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
   ];
   const activeMenuItem = allItems.filter(item => location === item.path || location.startsWith(`${item.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
   const navigationGroups = [
-    { label: t("Visão"), items: allItems.filter(item => ["Bem-vindo", "Dashboard", "Dashboard Parceiros"].includes(item.label)) },
-    { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "RDCD", "Fases", "Certificações", "LEED", "Standards"].includes(item.label)) },
-    { label: t("Desempenho e Monitorização Ambiental"), items: allItems.filter(item => ["Operação", "Gestão de Resíduos", "MIRR", "KPI's"].includes(item.label)) },
+    { label: t("Visão"), items: allItems.filter(item => ["Bem-vindo", "Dashboard", "Dashboard Parceiros", "Painel de Controlo"].includes(item.label)) },
+    { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "Relatório Mensal", "RDCD", "Fases", "Certificações", "LEED", "Standards"].includes(item.label)) },
+    { label: t("Desempenho e Monitorização Ambiental"), items: allItems.filter(item => ["Operação", "Gestão de Resíduos", "MIRR", "KPI's", "Previsões KPI"].includes(item.label)) },
     { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Administração"].includes(item.label)) },
   ].filter(group => group.items.length > 0);
 

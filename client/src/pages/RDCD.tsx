@@ -79,30 +79,49 @@ import {
 } from "docx";
 import { saveAs } from "file-saver";
 import {
-  buildRdcdNonConformityRows,
-  buildRdcdPhaseRows,
-  buildRdcdWeeklyRows,
   getRdcdProjectModel,
-  localizeRdcdSectionName,
   RDCD_BRAND_PROFILES,
   SIN02_RDCD_METADATA,
   type RdcdBrandProfileId,
 } from "@/lib/rdcd-template";
 import { localizeDcapeDescription } from "@/lib/dcape-descriptions-en";
+import { localizeWeeklyControlDescription } from "@/lib/weekly-control-presentation";
 import {
-  localizeWeeklyControlDescription,
-  localizeWeeklyControlSectionName,
-} from "@/lib/weekly-control-presentation";
+  MONTHLY_RDCD_ASSET_LIMITS,
+  readMonthlyRdcdAsset,
+} from "@/lib/monthly-rdcd-assets";
+import { monthlyRdcdTranslator } from "@/lib/monthly-rdcd-text";
+import { MonthlyRdcdAnnex } from "@/components/MonthlyRdcdAnnex";
 import {
-  summarizeWeeklyRdcdResponses,
-  type WeeklyRdcdSummary,
-} from "@/lib/weekly-rdcd-consolidation";
+  buildMonthlyRdcdDocument,
+  defaultMonthlyRdcdPeriod,
+  finalizedReportsInPeriod,
+  LEGACY_RDCD_BANNER,
+  MONTHLY_RDCD_PHOTO_LIMIT,
+  monthKey,
+  monthRange,
+  monthlyLegacyPeriodFields,
+  monthlyPeriodBounds,
+  monthlyRdcdEmissionBlockers,
+  monthlyRdcdMeasureRows,
+  monthlyRdcdOverviewRows,
+  monthlyRdcdSummary,
+  monthlyReportSummary,
+  monthlyStatusKind,
+  monthlyStatusLabel,
+  restoreMonthlyRdcdSource,
+  type MonthlyInspectionReport,
+} from "@/lib/monthly-rdcd";
 
 // Wizard steps
 const STEPS = [
   { id: 1, labelKey: "Projeto", descKey: "Selecionar projeto" },
-  { id: 2, labelKey: "Período", descKey: "Definir semanas do relatório" },
-  { id: 3, labelKey: "Fichas", descKey: "Compilar medidas e evidências" },
+  { id: 2, labelKey: "Período", descKey: "Definir meses do relatório" },
+  {
+    id: 3,
+    labelKey: "Relatórios mensais",
+    descKey: "Compilar fiscalização mensal",
+  },
   { id: 4, labelKey: "Conteúdo", descKey: "Completar capítulos do relatório" },
   { id: 5, labelKey: "Revisão", descKey: "Rever e gerar Word" },
 ];
@@ -155,9 +174,6 @@ type MeasureSelection = {
   selectedImageUrls: string[];
   notes: string;
 };
-
-const describeWeeklySource = (summary: WeeklyRdcdSummary) =>
-  `S${summary.week}/${summary.year}`;
 
 type ReportLogo = {
   name: string;
@@ -225,7 +241,13 @@ function presentRdcdModel(
   language: "pt" | "en"
 ) {
   const model = getRdcdProjectModel(projectCode);
-  if (language !== "en") return model;
+  const monthlyModel = {
+    ...model,
+    sourceLabel:
+      "Relatórios mensais de fiscalização finalizados, evidências, planos de monitorização e e-GAR",
+    chapterFiveLabel: "Compilação da fiscalização mensal",
+  };
+  if (language !== "en") return projectCode === "SIN01" ? model : monthlyModel;
 
   if (projectCode === "SIN01") {
     return {
@@ -248,8 +270,8 @@ function presentRdcdModel(
       reportTitle: "Decision Compliance Demonstration Report (DCAPE)",
       defaultPhase: "Construction execution",
       sourceLabel:
-        "Approved weekly forms, evidence, monitoring plans and e-GARs",
-      chapterFiveLabel: "Approved weekly forms compilation",
+        "Finalized monthly inspection reports, evidence, monitoring plans and e-GARs",
+      chapterFiveLabel: "Monthly inspection reports compilation",
       guidance:
         "The SIN02 model only pre-fills the institutional context confirmed in the template. Technical human review remains mandatory before issue.",
     };
@@ -261,8 +283,8 @@ function presentRdcdModel(
     reportTitle: "Decision Compliance Demonstration Report (DCAPE)",
     defaultPhase: "Construction execution",
     sourceLabel:
-      "Approved weekly forms, evidence, monitoring plans and project e-GARs",
-    chapterFiveLabel: "Approved weekly forms compilation",
+      "Finalized monthly inspection reports, evidence, monitoring plans and project e-GARs",
+    chapterFiveLabel: "Monthly inspection reports compilation",
     guidance:
       "This RDCD is independent from SIN02. Confirm and enter the legal and institutional references for this project before issuing the Word document.",
   };
@@ -337,17 +359,6 @@ const EDITORIAL_SECTIONS: EditorialSection[] = [
   },
 ];
 
-function getIsoWeekDate(year: number, week: number, endOfWeek: boolean) {
-  const jan4 = new Date(Date.UTC(year, 0, 4));
-  const day = jan4.getUTCDay() || 7;
-  const monday = new Date(jan4);
-  monday.setUTCDate(
-    jan4.getUTCDate() - day + 1 + (week - 1) * 7 + (endOfWeek ? 6 : 0)
-  );
-  if (endOfWeek) monday.setUTCHours(23, 59, 59, 999);
-  return monday;
-}
-
 function rdcdCell(value: string, bold = false) {
   return new TableCell({
     children: [
@@ -371,7 +382,9 @@ function rdcdTable(headers: string[], rows: string[][]) {
 }
 
 export default function RDCD() {
-  const { t, language } = useLanguage();
+  const { t: baseTranslate, language } = useLanguage();
+  const t = monthlyRdcdTranslator(language, baseTranslate);
+  const mt = t;
   const rdcdImage = useBrandImage("rdcd");
   const { user } = useAuth();
   const { projects, activeProject } = useProject();
@@ -383,6 +396,17 @@ export default function RDCD() {
   const [startWeek, setStartWeek] = useState("");
   const [endWeek, setEndWeek] = useState("");
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [sourceType, setSourceType] = useState<
+    "monthly_inspection" | "legacy_weekly"
+  >("monthly_inspection");
+  const [startMonth, setStartMonth] = useState(
+    () => defaultMonthlyRdcdPeriod().startMonth
+  );
+  const [endMonth, setEndMonth] = useState(
+    () => defaultMonthlyRdcdPeriod().endMonth
+  );
+  const [monthlyReportIds, setMonthlyReportIds] = useState<number[]>([]);
+  const [sourceSelectionExplicit, setSourceSelectionExplicit] = useState(false);
   const [includePlans, setIncludePlans] = useState(true);
   const [includeWaste, setIncludeWaste] = useState(true);
   const [selectedPlanIds, setSelectedPlanIds] = useState<number[]>([]);
@@ -424,21 +448,96 @@ export default function RDCD() {
     )?.code || null;
   const isOperationsReport = selectedProjectCode === "SIN01";
 
-  // Fetch submissions for selected projects and period
-  const { data: allSubmissions, isLoading: loadingSubs } =
-    trpc.submissions.listAll.useQuery(undefined, { enabled: step >= 3 });
   const catalogueProjectId = selectedProjects[0] ?? 0;
   const { data: savedDrafts = [] } = trpc.rdcd.list.useQuery(
     { projectId: catalogueProjectId },
     { enabled: catalogueProjectId > 0 }
   );
-  const { data: sections } = trpc.sections.list.useQuery(
-    { projectId: catalogueProjectId, catalogueScope: "weekly" },
-    { enabled: step >= 3 && catalogueProjectId > 0 }
+  // Backend contract: project-authorised, finalized monthly inspection sources only.
+  const monthlyApi = trpc.monthlyInspection;
+  const {
+    data: monthlyReportsData,
+    isLoading: loadingMonthlyReports,
+    error: monthlyReportsError,
+  } = monthlyApi.list.useQuery(
+    { projectId: catalogueProjectId },
+    { enabled: isAdminOrDono && catalogueProjectId > 0 && !isOperationsReport }
   );
-  const { data: measures } = trpc.measures.list.useQuery(
-    { projectId: catalogueProjectId, catalogueScope: "weekly" },
-    { enabled: step >= 3 && catalogueProjectId > 0 }
+  const monthlyReports: MonthlyInspectionReport[] = monthlyReportsData || [];
+  const eligibleMonthlyReports = useMemo(
+    () =>
+      finalizedReportsInPeriod(
+        monthlyReports,
+        catalogueProjectId,
+        startMonth,
+        endMonth
+      ),
+    [monthlyReportsData, catalogueProjectId, startMonth, endMonth]
+  );
+  const selectedMonthlyReportIds = useMemo(
+    () =>
+      sourceSelectionExplicit
+        ? monthlyReportIds
+        : eligibleMonthlyReports.map(report => report.id),
+    [sourceSelectionExplicit, monthlyReportIds, eligibleMonthlyReports]
+  );
+  const compileInput = useMemo(
+    () => ({
+      projectId: catalogueProjectId,
+      startMonth,
+      endMonth,
+      reportIds: selectedMonthlyReportIds.filter(id =>
+        eligibleMonthlyReports.some(report => report.id === id)
+      ),
+    }),
+    [
+      catalogueProjectId,
+      startMonth,
+      endMonth,
+      selectedMonthlyReportIds,
+      eligibleMonthlyReports,
+    ]
+  );
+  const {
+    data: monthlyCompilation,
+    isFetching: loadingMonthlyCompilation,
+    error: monthlyCompilationError,
+  } = monthlyApi.compile.useQuery(compileInput, {
+    enabled:
+      isAdminOrDono &&
+      catalogueProjectId > 0 &&
+      sourceType === "monthly_inspection" &&
+      !!monthRange(startMonth, endMonth).length &&
+      step >= 3,
+  });
+  const monthlyDocument = useMemo(
+    () =>
+      buildMonthlyRdcdDocument(
+        monthlyCompilation,
+        monthlyReports,
+        catalogueProjectId,
+        startMonth,
+        endMonth,
+        sourceType === "monthly_inspection" ? selectedMonthlyReportIds : [],
+        measureSelections
+      ),
+    [
+      monthlyCompilation,
+      monthlyReportsData,
+      catalogueProjectId,
+      startMonth,
+      endMonth,
+      selectedMonthlyReportIds,
+      sourceType,
+      measureSelections,
+    ]
+  );
+  const emissionBlockers = monthlyRdcdEmissionBlockers(
+    sourceType,
+    monthlyDocument,
+    selectedMonthlyReportIds,
+    loadingMonthlyReports || loadingMonthlyCompilation,
+    monthlyReportsError || monthlyCompilationError
   );
   const { data: plans } = trpc.monitoringPlans.list.useQuery(undefined, {
     enabled: step >= 2 && includePlans,
@@ -453,16 +552,10 @@ export default function RDCD() {
       { enabled: step >= 3 && catalogueProjectId > 0 && isOperationsReport }
     );
 
-  const periodBounds = useMemo(() => {
-    if (!startWeek || !endWeek) return null;
-    const start = Number(startWeek.split("-W")[1]);
-    const end = Number(endWeek.split("-W")[1]);
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start)
-      return null;
-    const startDate = getIsoWeekDate(selectedYear, start, false);
-    const endDate = getIsoWeekDate(selectedYear, end, true);
-    return { startAt: startDate.getTime(), endAt: endDate.getTime() };
-  }, [startWeek, endWeek, selectedYear]);
+  const periodBounds = useMemo(
+    () => monthlyPeriodBounds(startMonth, endMonth),
+    [startMonth, endMonth]
+  );
   const { data: wasteRows = [] } = trpc.rdcd.wasteRows.useQuery(
     {
       projectId: catalogueProjectId,
@@ -488,73 +581,19 @@ export default function RDCD() {
   const uploadLogoMutation = trpc.rdcd.uploadLogo.useMutation();
   const uploadFigureMutation = trpc.rdcd.uploadFigure.useMutation();
 
-  // Filter submissions by selected projects and period
-  const filteredSubmissions = useMemo(() => {
-    if (!allSubmissions || !startWeek || !endWeek) return [];
-    return allSubmissions.filter((s: any) => {
-      if (
-        selectedProjects.length > 0 &&
-        !selectedProjects.includes(s.projectId)
-      )
-        return false;
-      const weekKey = `${s.weekYear}-W${String(s.weekNumber).padStart(2, "0")}`;
-      return (
-        weekKey >= startWeek && weekKey <= endWeek && s.status === "approved"
-      );
-    });
-  }, [allSubmissions, selectedProjects, startWeek, endWeek]);
-
-  // Fetch actual measure responses for filtered submissions
-  const submissionIds = useMemo(
-    () => filteredSubmissions.map((s: any) => s.id),
-    [filteredSubmissions]
+  const evidenceByMeasure = useMemo(
+    () =>
+      Object.fromEntries(
+        monthlyDocument.measures.map(measure => [
+          measure.id,
+          measure.availableEvidence.map(image => ({
+            ...image,
+            filename: image.caption || "Evidência mensal",
+          })),
+        ])
+      ),
+    [monthlyDocument]
   );
-  const { data: allResponses, isLoading: loadingResponses } =
-    trpc.responses.getBySubmissions.useQuery(
-      { submissionIds },
-      { enabled: submissionIds.length > 0 && step >= 3 }
-    );
-  // Fetch evidence images for filtered submissions
-  const { data: allEvidence } = trpc.evidence.getBySubmissions.useQuery(
-    { submissionIds },
-    { enabled: submissionIds.length > 0 && step >= 3 }
-  );
-  // Build evidence map: measureId -> array of image URLs
-  const evidenceByMeasure = useMemo(() => {
-    const map: Record<
-      number,
-      Array<{
-        url: string;
-        filename: string;
-        submissionId: number;
-        mimeType?: string | null;
-      }>
-    > = {};
-    if (isOperationsReport) {
-      for (const evidence of phaseEvidence as any[]) {
-        if (evidence.type !== "photo" || !evidence.content) continue;
-        if (!map[evidence.measureId]) map[evidence.measureId] = [];
-        map[evidence.measureId].push({
-          url: evidence.content,
-          filename: evidence.filename || "evidência operacional",
-          submissionId: 0,
-          mimeType: evidence.mimeType,
-        });
-      }
-      return map;
-    }
-    if (!allEvidence) return map;
-    for (const img of allEvidence as any[]) {
-      if (!map[img.measureId]) map[img.measureId] = [];
-      map[img.measureId].push({
-        url: img.url,
-        filename: img.filename || "evidência",
-        submissionId: img.submissionId,
-        mimeType: img.mimeType,
-      });
-    }
-    return map;
-  }, [allEvidence, isOperationsReport, phaseEvidence]);
 
   // Compile measures with real response data
   const compiledMeasures = useMemo(() => {
@@ -581,129 +620,36 @@ export default function RDCD() {
         latestObservation: obligation.latestUpdate?.updateText || "",
       }));
     }
-    if (!measures || !filteredSubmissions.length || !allResponses) return [];
-
-    // Build a map: measureId -> array of responses with status
-    const responseMap: Record<
-      number,
-      Array<{
-        submissionId: number;
-        status: string;
-        observations: string | null;
-        week: number;
-        year: number;
-        companyId: number;
-      }>
-    > = {};
-
-    for (const resp of allResponses as any[]) {
-      if (!responseMap[resp.measureId]) responseMap[resp.measureId] = [];
-      // Find the submission to get week/year/company
-      const sub = filteredSubmissions.find(
-        (s: any) => s.id === resp.submissionId
-      );
-      if (sub) {
-        responseMap[resp.measureId].push({
-          submissionId: resp.submissionId,
-          status: resp.status,
-          observations: resp.observations,
-          week: (sub as any).weekNumber,
-          year: (sub as any).weekYear,
-          companyId: (sub as any).companyId,
-        });
-      }
-    }
-
-    // O capítulo 5 não é um espelho do catálogo DCAPE. Só pode apresentar
-    // medidas que tenham sido efetivamente registadas numa ficha semanal
-    // aprovada, dentro do período escolhido pelo responsável.
-    return measures
-      .filter((m: any) => (responseMap[m.id] || []).length > 0)
-      .map((m: any) => {
-        const responses = responseMap[m.id] || [];
-        const statuses = responses.map(r => r.status).filter(Boolean);
-
-        // Determine dominant status
-        const allNA = statuses.length > 0 && statuses.every(s => s === "NA");
-        const hasNC = statuses.some(s => s === "NC");
-        const allConform =
-          statuses.length > 0 && statuses.every(s => s === "C" || s === "I");
-        let autoStatus = "pending";
-        if (statuses.length === 0) autoStatus = "no_data";
-        else if (allNA) autoStatus = "na";
-        else if (hasNC) autoStatus = "nc";
-        else if (allConform) autoStatus = "conform";
-        else autoStatus = "partial";
-
-        return {
-          ...m,
-          responses,
-          autoStatus,
-          totalResponses: responses.length,
-          conformCount: statuses.filter(s => s === "C" || s === "I").length,
-          ncCount: statuses.filter(s => s === "NC").length,
-          naCount: statuses.filter(s => s === "NA").length,
-          latestObservation:
-            responses.find(r => r.observations)?.observations || "",
-        };
-      });
-  }, [
-    isOperationsReport,
-    operationTransition,
-    measures,
-    filteredSubmissions,
-    allResponses,
-  ]);
-
-  // Group compiled measures by section
-  const measuresBySection = useMemo(() => {
-    if (isOperationsReport)
-      return compiledMeasures.length > 0
-        ? [
-            {
-              id: "ops",
-              name: "OPS — Medidas de Operação DCAPE",
-              measures: compiledMeasures,
-            },
-          ]
-        : [];
-    if (!sections || !compiledMeasures.length) return [];
-    return sections
-      .map((sec: any) => ({
-        ...sec,
-        measures: compiledMeasures.filter((m: any) => m.sectionId === sec.id),
-      }))
-      .filter(s => s.measures.length > 0);
-  }, [isOperationsReport, sections, compiledMeasures]);
-
-  const weeklyFormsForRdcd = useMemo(() => {
-    if (!filteredSubmissions.length || !allResponses || !measures) return [];
-    const measureById = new Map(
-      (measures as any[]).map(measure => [measure.id, measure])
-    );
-    return filteredSubmissions
-      .map((submission: any) => ({
-        submission,
-        responses: (allResponses as any[])
-          .filter(response => response.submissionId === submission.id)
-          .map(response => ({
-            ...response,
-            measure: measureById.get(response.measureId),
-          }))
-          .filter(response => response.measure),
-      }))
-      .filter(item => item.responses.length > 0);
-  }, [filteredSubmissions, allResponses, measures]);
+    return monthlyDocument.measures.map(measure => ({
+      ...measure,
+      responses: [],
+      totalResponses: measure.monthly.length,
+      conformCount: measure.monthly.filter(
+        item => monthlyStatusKind(item.status) === "conform"
+      ).length,
+      ncCount: measure.monthly.filter(
+        item => monthlyStatusKind(item.status) === "nc"
+      ).length,
+      naCount: measure.monthly.filter(
+        item => monthlyStatusKind(item.status) === "na"
+      ).length,
+      latestObservation: measure.monthly
+        .map(item => item.comment)
+        .filter(Boolean)
+        .join(" · "),
+    }));
+  }, [isOperationsReport, operationTransition, monthlyDocument]);
 
   const projectChoices = projects.length > 0 ? projects : authorisedProjects;
   // SIN01 é acompanhado no cockpit de Operação/NEST. O emissor RDCD de obra
-  // compila exclusivamente fichas semanais de construção e não apresenta esse
+  // compila exclusivamente relatórios mensais de fiscalização da construção e não apresenta esse
   // projeto como uma opção de relatório.
   const availableProjects = projectChoices.filter(
     project => project.code !== "SIN01"
   );
   const selectedProject =
-    availableProjects.find(project => project.id === selectedProjects[0]) || null;
+    availableProjects.find(project => project.id === selectedProjects[0]) ||
+    null;
   const reportModel = getRdcdProjectModel(selectedProject?.code);
   const presentedReportModel = presentRdcdModel(
     selectedProject?.code,
@@ -718,7 +664,9 @@ export default function RDCD() {
       ? `/api/rdcd/media/asset?projectId=${selectedProject.id}&key=${encodeURIComponent(figureUrl.replace(/^\/manus-storage\//, ""))}`
       : figureUrl;
   const usesSin02Template = selectedProject?.code === "SIN02";
-  const presentMeasureDescription = (measure: { description?: string | null }) =>
+  const presentMeasureDescription = (measure: {
+    description?: string | null;
+  }) =>
     isOperationsReport
       ? localizeDcapeDescription(measure.description, language)
       : localizeWeeklyControlDescription(measure.description, language);
@@ -735,29 +683,18 @@ export default function RDCD() {
     }
   }, [activeProject?.id, activeProject?.code, projectWasChosen]);
 
-  // Year options
-  const yearOptions = [2025, 2026, 2027, 2028, 2029, 2030];
-
   function toggleProject(id: number) {
     setProjectWasChosen(true);
     const selected = availableProjects.find(project => project.id === id);
     const wasSelected = selectedProjects.includes(id);
     setSelectedProjects(wasSelected ? [] : [id]);
+    setDraftId(null);
+    setMonthlyReportIds([]);
+    setSourceSelectionExplicit(false);
+    setMeasureSelections({});
+    setSourceType("monthly_inspection");
     if (!wasSelected && selected)
       setReportPhase(getRdcdProjectModel(selected.code).defaultPhase);
-  }
-
-  // Week date formatter
-  function getWeekDates(year: number, week: number) {
-    const jan4 = new Date(year, 0, 4);
-    const dow = jan4.getDay() || 7;
-    const mon = new Date(jan4);
-    mon.setDate(jan4.getDate() - dow + 1 + (week - 1) * 7);
-    const sun = new Date(mon);
-    sun.setDate(mon.getDate() + 6);
-    const fmt = (d: Date) =>
-      `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth() + 1).toString().padStart(2, "0")}`;
-    return { mon, sun, label: `S${week} — ${fmt(mon)} a ${fmt(sun)}` };
   }
 
   function serialiseSelections() {
@@ -873,27 +810,38 @@ export default function RDCD() {
   }
 
   async function saveDraft() {
-    if (!selectedProject || !startWeek || !endWeek) {
+    if (
+      !selectedProject ||
+      (sourceType === "monthly_inspection" && !periodBounds)
+    ) {
       toast.error(
-        t("Selecione um projeto e um período antes de guardar o rascunho.")
+        mt(
+          "Selecione um projeto e um período válido entre 1 e 6 meses antes de guardar o rascunho."
+        )
       );
       return;
     }
-    const start = Number(startWeek.split("-W")[1]);
-    const end = Number(endWeek.split("-W")[1]);
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
-      toast.error(t("O período do RDCD é inválido."));
-      return;
-    }
+    const compatibility =
+      sourceType === "monthly_inspection"
+        ? monthlyLegacyPeriodFields(startMonth, endMonth)
+        : {
+            reportYear: selectedYear,
+            startWeek: Number(startWeek.split("-W")[1]),
+            endWeek: Number(endWeek.split("-W")[1]),
+          };
     setIsSavingDraft(true);
     try {
       const result = await saveDraftMutation.mutateAsync({
         id: draftId || undefined,
         projectId: selectedProject.id,
         reportNumber,
-        reportYear: selectedYear,
-        startWeek: start,
-        endWeek: end,
+        ...compatibility,
+        sourceType,
+        startMonth:
+          sourceType === "monthly_inspection" ? startMonth : undefined,
+        endMonth: sourceType === "monthly_inspection" ? endMonth : undefined,
+        monthlyReportIds:
+          sourceType === "monthly_inspection" ? selectedMonthlyReportIds : [],
         reportPhase,
         revision: revision.trim() || "00",
         brandProfile,
@@ -922,6 +870,12 @@ export default function RDCD() {
   }
 
   function loadDraft(draft: any) {
+    const restoredSource = restoreMonthlyRdcdSource(draft);
+    setSourceType(restoredSource.sourceType);
+    setStartMonth(restoredSource.startMonth);
+    setEndMonth(restoredSource.endMonth);
+    setMonthlyReportIds(restoredSource.monthlyReportIds);
+    setSourceSelectionExplicit(true);
     setDraftId(draft.id);
     setSelectedProjects([draft.projectId]);
     setProjectWasChosen(true);
@@ -1096,33 +1050,52 @@ export default function RDCD() {
   async function generateWord() {
     setIsGenerating(true);
     try {
-      if (!selectedProject || !startWeek || !endWeek || !periodBounds) {
+      if (!selectedProject || !periodBounds || emissionBlockers.length) {
         toast.error(
-          t("Selecione um projeto e um período válidos antes de gerar o RDCD.")
+          emissionBlockers[0] ||
+            t(
+              "Selecione um projeto e um período válidos antes de gerar o RDCD."
+            )
         );
         return;
       }
       const projNames = `${selectedProject.code} — ${selectedProject.name}`;
-      const weeklyRows = buildRdcdWeeklyRows(
-        filteredSubmissions as any[],
-        (allResponses || []) as any[],
-        measures || [],
-        sections || [],
-        reportPhase,
-        language
+      const monthlyOverviewRows = monthlyRdcdOverviewRows(monthlyDocument);
+      const monthlyMeasureRows = monthlyRdcdMeasureRows(monthlyDocument);
+      const nonConformityRows = monthlyDocument.measures.flatMap(measure =>
+        measure.monthly
+          .filter(
+            item => monthlyStatusKind(item.status) === "nc" || !!item.comment
+          )
+          .map(item => ({
+            number: measure.number,
+            description: measure.description,
+            reference: `${monthKey(item.year, item.month)} · Relatório #${item.reportId}`,
+            finding: monthlyStatusLabel(item.status),
+            observation: item.comment || "—",
+          }))
       );
-      const phaseRows = buildRdcdPhaseRows(
-        (allResponses || []) as any[],
-        measures || [],
-        sections || [],
-        language
-      );
-      const nonConformityRows = buildRdcdNonConformityRows(
-        (allResponses || []) as any[],
-        measures || [],
-        filteredSubmissions as any[],
-        language
-      );
+      const phaseRows = Array.from(
+        new Set(monthlyDocument.measures.map(measure => measure.sectionName))
+      ).map(section => {
+        const sectionMeasures = monthlyDocument.measures.filter(
+          measure => measure.sectionName === section
+        );
+        const items = sectionMeasures.flatMap(measure => measure.monthly);
+        return {
+          section,
+          totalMeasures: sectionMeasures.length,
+          i: items.filter(
+            item => monthlyStatusKind(item.status) === "implemented"
+          ).length,
+          c: items.filter(item => monthlyStatusKind(item.status) === "conform")
+            .length,
+          nc: items.filter(item => monthlyStatusKind(item.status) === "nc")
+            .length,
+          na: items.filter(item => monthlyStatusKind(item.status) === "na")
+            .length,
+        };
+      });
       const operationRows = compiledMeasures.map((measure: any) => [
         String(measure.number),
         String(measure.description || "").slice(0, 190),
@@ -1131,16 +1104,7 @@ export default function RDCD() {
         measure.supportName || "Por definir",
         measure.latestUpdate?.updateText || "Sem status update registado",
       ]);
-      const periodLabel = `Semana ${startWeek.split("-W")[1]} a Semana ${endWeek.split("-W")[1]} de ${selectedYear}`;
-      const totals = weeklyRows.reduce(
-        (acc, row) => ({
-          i: acc.i + row.i,
-          c: acc.c + row.c,
-          nc: acc.nc + row.nc,
-          na: acc.na + row.na,
-        }),
-        { i: 0, c: 0, nc: 0, na: 0 }
-      );
+      const periodLabel = `${startMonth} a ${endMonth}`;
       const metadata = usesSin02Template ? SIN02_RDCD_METADATA : null;
       const resolvedReportNumber =
         reportNumber.trim() || `RDCD-${selectedProject.code}-001`;
@@ -1150,50 +1114,15 @@ export default function RDCD() {
       const profile = RDCD_BRAND_PROFILES[brandProfile];
       const reportIdentityLogos =
         reportLogos.length > 0 ? reportLogos : profile.logos;
-      const submissionById = new Map(
-        filteredSubmissions.map((submission: any) => [
-          submission.id,
-          submission,
-        ])
-      );
-      const selectedMeasures = compiledMeasures
-        .map((measure: any) => {
-          const selection = measureSelections[measure.id];
-          if (!selection) return null;
-          const selectedWeeks = new Set(selection.selectedWeeks);
-          const responses = isOperationsReport
-            ? []
-            : measure.responses.filter((response: any) =>
-                selectedWeeks.has(
-                  `${response.year}-W${String(response.week).padStart(2, "0")}`
-                )
-              );
-          const weeklySummaries = summarizeWeeklyRdcdResponses(responses);
-          const images = (evidenceByMeasure[measure.id] || []).filter(image =>
-            selection.selectedImageUrls.includes(image.url)
-          );
-          const selectedForReport = isOperationsReport
-            ? selection.selectedWeeks.length > 0
-            : responses.length > 0;
-          if (
-            !selectedForReport &&
-            images.length === 0 &&
-            !selection.notes.trim()
-          )
-            return null;
-          return { measure, selection, responses, weeklySummaries, images };
-        })
-        .filter(Boolean) as Array<{
-        measure: any;
-        selection: MeasureSelection;
-        responses: any[];
-        weeklySummaries: WeeklyRdcdSummary[];
-        images: Array<{
-          url: string;
-          filename: string;
-          mimeType?: string | null;
-        }>;
-      }>;
+      const selectedMeasures = monthlyDocument.measures.map(measure => ({
+        measure,
+        selection: {
+          selectedWeeks: [],
+          selectedImageUrls: measure.images.map(image => image.url),
+          notes: measure.notes,
+        },
+        images: measure.images,
+      }));
 
       const chapterDetails = (key: keyof RdcdContent) => {
         const block = chapterBlocks[key];
@@ -1353,6 +1282,11 @@ export default function RDCD() {
         (item, index, values) =>
           values.findIndex(value => value.url === item.url) === index
       );
+      if (assetRequests.length > MONTHLY_RDCD_ASSET_LIMITS.count)
+        throw new Error(
+          "Demasiadas imagens para um único Word. Reduza as figuras editoriais antes da emissão."
+        );
+      const assetBudget = { usedBytes: 0 };
       if (assetRequests.length > 0) {
         toast.info(
           `${t("A descarregar")} ${assetRequests.length} ${t("imagem(ns) selecionada(s)...")}`
@@ -1363,10 +1297,14 @@ export default function RDCD() {
             batch.map(async asset => {
               const response = await fetch(asset.url);
               if (!response.ok) return null;
-              return { ...asset, data: await response.arrayBuffer() };
+              return {
+                ...asset,
+                data: await readMonthlyRdcdAsset(response, assetBudget),
+              };
             })
           );
           for (const result of results) {
+            if (result.status === "rejected") throw result.reason;
             if (result.status === "fulfilled" && result.value)
               assets.set(result.value.url, {
                 data: result.value.data,
@@ -1380,7 +1318,7 @@ export default function RDCD() {
         ["Modelo de relatório", reportModel.label],
         ["Designação do relatório", reportModel.reportTitle],
         ["Projeto", metadata?.projectName || projNames],
-        ["Fontes de origem", reportModel.sourceLabel],
+        ["Fontes de origem", "Relatórios mensais de fiscalização finalizados"],
         ...(isOperationsReport
           ? [
               ["Âmbito OPS", "Medidas de operação DCAPE do SIN01/NEST"],
@@ -1420,14 +1358,13 @@ export default function RDCD() {
         ["N.º do relatório", resolvedReportNumber],
         ["Período de reporte", periodLabel],
         [
-          isOperationsReport
-            ? "Medidas OPS incluídas"
-            : "Fichas aprovadas incluídas",
-          isOperationsReport
-            ? `${selectedMeasures.length} de ${compiledMeasures.length} medidas selecionadas`
-            : weeklyRows.length > 0
-              ? weeklyRows.map(row => `S${row.week} (${row.period})`).join("; ")
-              : "Sem fichas aprovadas no período",
+          "Relatórios mensais incluídos",
+          monthlyDocument.months
+            .map(
+              month =>
+                `${monthKey(month.year, month.month)} · #${month.id} · revisão ${month.revision} · finalizado`
+            )
+            .join("; "),
         ],
         [
           "Elaborado por",
@@ -1530,7 +1467,7 @@ export default function RDCD() {
             "2 Breve descrição do projeto",
             "3 Ponto de situação do desenvolvimento do projeto",
             "4 Demonstração do cumprimento das condições ambientais",
-            "5 Compilação das fichas semanais aprovadas",
+            "5 Compilação dos relatórios mensais de fiscalização",
             "6 Ações corretivas e seguimento",
             "7 Monitorização",
             "8 Questões em aberto de períodos anteriores",
@@ -1654,7 +1591,7 @@ export default function RDCD() {
               new Paragraph({
                 text: isOperationsReport
                   ? "Tabela 1 — Medidas OPS DCAPE incluídas"
-                  : "Tabela 1 — Fichas semanais aprovadas incluídas",
+                  : "Tabela 1 — Relatórios mensais de fiscalização finalizados",
               }),
               new Paragraph({
                 text: "Tabela 2 — Matriz demonstrativa do cumprimento das condições da DCAPE",
@@ -1680,7 +1617,7 @@ export default function RDCD() {
                   content.introduction,
                   isOperationsReport
                     ? `O presente relatório operacional DCAPE é elaborado para ${projNames}, no período ${periodLabel}. Consolida o acompanhamento das medidas OPS de exploração, respetivos responsáveis, status updates e evidências. A emissão e assinatura permanecem sujeitas a revisão humana.`
-                    : `O presente Relatório de Demonstração do Cumprimento da DCAPE é elaborado para ${metadata?.projectName || projNames}, no período ${periodLabel}. Consolida ${weeklyRows.length} ficha(s) de controlo semanal aprovada(s). A emissão e assinatura permanecem sujeitas a revisão humana.`
+                    : `O presente Relatório de Demonstração do Cumprimento da DCAPE é elaborado para ${metadata?.projectName || projNames}, no período ${periodLabel}. Compila ${monthlyDocument.months.length} relatório(s) mensal(is) de fiscalização finalizado(s) e inclui a ficha semestral anexa. A emissão e assinatura permanecem sujeitas a revisão humana.`
                 ),
               }),
               ...chapterDetails("introduction"),
@@ -1716,7 +1653,13 @@ export default function RDCD() {
               rdcdTable(
                 isOperationsReport
                   ? ["Indicador", "Valor mais recente", "Origem"]
-                  : ["Sem.", "Período", "Ficha aprovada", "I", "C", "NC", "NA"],
+                  : [
+                      "Mês",
+                      "Relatório",
+                      "Revisão",
+                      "Estado",
+                      "Conclusão da fiscalização",
+                    ],
                 isOperationsReport
                   ? ["pue", "wue", "cue", "cop"].map(code => [
                       code.toUpperCase(),
@@ -1725,25 +1668,15 @@ export default function RDCD() {
                       operationOverview?.latest?.[code]?.source ||
                         "Sem leitura disponível",
                     ])
-                  : weeklyRows.length > 0
-                    ? weeklyRows.map(row => [
-                        String(row.week),
-                        row.period,
-                        row.reference,
-                        String(row.i),
-                        String(row.c),
-                        String(row.nc),
-                        String(row.na),
-                      ])
+                  : monthlyOverviewRows.length > 0
+                    ? monthlyOverviewRows
                     : [
                         [
                           "—",
+                          "Sem relatórios mensais finalizados selecionados",
                           "—",
-                          "Sem fichas aprovadas no período",
-                          "0",
-                          "0",
-                          "0",
-                          "0",
+                          "—",
+                          "—",
                         ],
                       ]
               ),
@@ -1799,7 +1732,7 @@ export default function RDCD() {
                   : [
                       "N.º",
                       "Medida / grupo",
-                      "Semana / ficha",
+                      "Mês / relatório mensal",
                       "Registo",
                       "Seguimento",
                     ],
@@ -1841,89 +1774,23 @@ export default function RDCD() {
               ),
               new Paragraph({ text: "" }),
               new Paragraph({
-                text: isOperationsReport
-                  ? "5. Estado Detalhado das Medidas OPS DCAPE"
-                  : "5. Compilação das Fichas Semanais",
+                text: "5. Compilação dos Relatórios Mensais de Fiscalização",
                 heading: HeadingLevel.HEADING_1,
               }),
               new Paragraph({
-                text: isOperationsReport
-                  ? "Inclui exclusivamente as medidas OPS, evidências e notas selecionadas pelo responsável. A seleção não altera o acompanhamento de origem nem substitui a validação técnica."
-                  : "Inclui exclusivamente as semanas, notas e evidências selecionadas pelo responsável na aplicação. A seleção não altera as fichas de origem nem substitui a validação técnica.",
+                text: "Inclui as medidas, decisões e comentários dos relatórios mensais finalizados selecionados. As notas editoriais não substituem os comentários nem alteram a decisão da fiscalização. As evidências de GC permanecem apenas como evidência através da fiscalização mensal.",
               }),
               rdcdTable(
-                isOperationsReport
-                  ? [
-                      "Medida OPS",
-                      "Período",
-                      "Estado",
-                      "Responsável",
-                      "Status update / nota editorial",
-                    ]
-                  : [
-                      "Medida",
-                      "Semanas selecionadas",
-                      "Estados",
-                      "Atualização / nota editorial",
-                    ],
-                selectedMeasures.length > 0
-                  ? selectedMeasures.map(item => [
-                      `${item.measure.number || item.measure.id} — ${(item.measure.description || "").slice(0, 140)}`,
-                      isOperationsReport
-                        ? periodLabel
-                        : item.weeklySummaries.length > 0
-                          ? item.weeklySummaries
-                              .map(summary => describeWeeklySource(summary))
-                              .join(", ")
-                          : "Sem semanas selecionadas",
-                      isOperationsReport
-                        ? statusLabels[item.measure.autoStatus] ||
-                          item.measure.status ||
-                          "—"
-                        : item.weeklySummaries.length > 0
-                          ? item.weeklySummaries
-                              .map(summary =>
-                                `${describeWeeklySource(summary)}: ${summary.statuses
-                                  .map(
-                                    status =>
-                                      responseStatusLabels[status] || status
-                                  )
-                                  .join(" · ")}`
-                              )
-                              .join(", ")
-                          : "—",
-                      ...(isOperationsReport
-                        ? [item.measure.ownerName || "Por definir"]
-                        : []),
-                      item.selection.notes.trim() ||
-                        item.weeklySummaries
-                          .map(summary => {
-                            const observation = summary.observations.join(" · ");
-                            return observation
-                              ? `${describeWeeklySource(summary)} — ${observation}`
-                              : "";
-                          })
-                          .filter(Boolean)
-                          .join(" | ") ||
-                        item.measure.latestUpdate?.updateText ||
-                        "—",
-                    ])
-                  : [
-                      isOperationsReport
-                        ? [
-                            "—",
-                            "Nenhuma medida OPS foi selecionada para compilar.",
-                            "—",
-                            "—",
-                            "—",
-                          ]
-                        : [
-                            "—",
-                            "Nenhuma medida/semana foi selecionada para compilar.",
-                            "—",
-                            "—",
-                          ],
-                    ]
+                [
+                  "N.º",
+                  "Secção",
+                  "Medida",
+                  "Estados e comentários mensais",
+                  "Nota editorial",
+                ],
+                monthlyMeasureRows.length
+                  ? monthlyMeasureRows
+                  : [["—", "—", "Sem medidas mensais compiladas", "—", "—"]]
               ),
               new Paragraph({ text: "" }),
               new Paragraph({
@@ -1933,9 +1800,9 @@ export default function RDCD() {
               new Paragraph({
                 text: textOr(
                   content.correctiveActions,
-                  nonConformityRows.length > 0
-                    ? "As ações corretivas associadas às não conformidades devem ser confirmadas e completadas pelo responsável técnico antes da emissão."
-                    : "Não foram identificadas não conformidades no conjunto de fichas aprovado selecionado."
+                  monthlyDocument.totals.nc > 0
+                    ? "Existem registos de não conformidade na fiscalização mensal. Confirmar as ações corretivas e o seguimento antes da emissão."
+                    : "Sem registos de NC na compilação mensal selecionada; isto não constitui declaração de conformidade. Confirmar o seguimento técnico antes de emissão."
                 ),
               }),
               ...chapterDetails("correctiveActions"),
@@ -2043,53 +1910,38 @@ export default function RDCD() {
                   content.conclusions,
                   isOperationsReport
                     ? `No período ${periodLabel}, foram avaliadas ${compiledMeasures.length} medidas OPS DCAPE: ${opsCompletedCount} reportadas e ${opsPendingCount} em acompanhamento. O conteúdo, indicadores e evidências devem ser revistos e aprovados pelo responsável técnico antes da emissão.`
-                    : `No período ${periodLabel}, foram consolidadas ${weeklyRows.length} ficha(s) aprovada(s), com ${totals.i} registo(s) Implementada(s), ${totals.c} Conforme(s), ${totals.nc} Não Conforme(s) e ${totals.na} Não Aplicável(eis). O conteúdo deve ser revisto e aprovado pelo responsável técnico antes da emissão.`
+                    : monthlyRdcdSummary(monthlyDocument)
                 ),
               }),
               ...chapterDetails("conclusions"),
               new Paragraph({ text: "" }),
               new Paragraph({
-                text: isOperationsReport
-                  ? "Anexo I — Matriz das Medidas OPS DCAPE"
-                  : "Anexo I — Referência às Fichas de Controlo de Medidas",
+                text: "Anexo I — Ficha Semestral Compilada da Fiscalização Mensal",
                 heading: HeadingLevel.HEADING_1,
               }),
-              ...(isOperationsReport
-                ? [
-                    new Paragraph({
-                      text: "Matriz completa de medidas OPS, respetivo estado, responsável, suporte e último update disponível à data de emissão.",
-                    }),
-                    rdcdTable(
-                      [
-                        "N.º",
-                        "Medida OPS",
-                        "Estado",
-                        "Responsável",
-                        "Suporte",
-                        "Último update",
-                      ],
-                      operationRows.length > 0
-                        ? operationRows
-                        : [
-                            [
-                              "—",
-                              "Sem medidas OPS disponíveis.",
-                              "—",
-                              "—",
-                              "—",
-                              "—",
-                            ],
-                          ]
-                    ),
-                  ]
-                : [
-                    new Paragraph({
-                      text:
-                        weeklyRows.length > 0
-                          ? `Fichas aprovadas do período, mantidas no repositório documental: ${weeklyRows.map(row => row.reference).join(", ")}.`
-                          : "Sem fichas aprovadas selecionadas.",
-                    }),
-                  ]),
+              new Paragraph({ text: monthlyRdcdSummary(monthlyDocument) }),
+              rdcdTable(
+                [
+                  "Mês",
+                  "Relatório",
+                  "Revisão",
+                  "Estado",
+                  "Conclusão da fiscalização",
+                ],
+                monthlyOverviewRows
+              ),
+              rdcdTable(
+                [
+                  "N.º",
+                  "Secção",
+                  "Medida",
+                  "Estados e comentários mensais",
+                  "Nota editorial",
+                ],
+                monthlyMeasureRows.length
+                  ? monthlyMeasureRows
+                  : [["—", "—", "Sem medidas mensais compiladas", "—", "—"]]
+              ),
               ...(selectedPhotoAnnex.length > 0
                 ? [
                     new Paragraph({ text: "" }),
@@ -2100,7 +1952,7 @@ export default function RDCD() {
                     new Paragraph({
                       text: isOperationsReport
                         ? "Fotografias selecionadas por medida OPS no rascunho. Os originais permanecem associados ao acompanhamento de fases e medidas."
-                        : "Fotografias selecionadas por medida e semana no rascunho RDCD. As imagens originais permanecem associadas às fichas de controlo de origem.",
+                        : "Até 120 fotografias selecionadas, rastreadas por mês e relatório mensal de fiscalização. Evidências de GC não constituem decisão de conformidade.",
                     }),
                     ...selectedPhotoAnnex,
                   ]
@@ -2157,7 +2009,7 @@ export default function RDCD() {
       });
 
       const blob = await Packer.toBlob(document);
-      const filename = `RDCD_${projNames.replace(/[^a-zA-Z0-9]/g, "_").substring(0, 30)}_S${startWeek.split("-W")[1]}-S${endWeek.split("-W")[1]}_${selectedYear}.docx`;
+      const filename = `RDCD_${projNames.replace(/[^a-zA-Z0-9]/g, "_").substring(0, 30)}_${startMonth}_${endMonth}.docx`;
       saveAs(blob, filename);
       toast.success(t("RDCD gerado com sucesso!"));
     } catch (error: any) {
@@ -2191,16 +2043,16 @@ export default function RDCD() {
   };
   const statusLabels: Record<string, string> = {
     conform: t("Cumprido"),
-    nc: t("Não Conforme"),
+    nc: mt("Não Conforme"),
     na: t("N.A."),
     pending: t("Em curso"),
     partial: t("Parcial"),
     no_data: t("Sem dados"),
   };
   const responseStatusLabels: Record<string, string> = {
-    I: t("Implementada"),
-    C: t("Conforme"),
-    NC: t("Não Conforme"),
+    I: mt("Implementada"),
+    C: mt("Conforme"),
+    NC: mt("Não Conforme"),
     NA: t("N/A"),
   };
   const activeEditorial =
@@ -2210,19 +2062,12 @@ export default function RDCD() {
   const completedEditorialSections = EDITORIAL_SECTIONS.filter(
     section => content[section.key].trim().length > 0
   ).length;
-  const selectedDocumentMeasures = compiledMeasures.filter((measure: any) =>
-    (measureSelections[measure.id]?.selectedWeeks || []).length > 0
-  );
+  const selectedDocumentMeasures = monthlyDocument.measures;
   const selectedDocumentPlans = (plans || []).filter((plan: any) =>
     selectedPlanIds.includes(plan.id)
   );
-  const selectedMeasureCount = Object.values(measureSelections).filter(
-    selection => selection.selectedWeeks.length > 0
-  ).length;
-  const selectedPhotoCount = Object.values(measureSelections).reduce(
-    (total, selection) => total + selection.selectedImageUrls.length,
-    0
-  );
+  const selectedMeasureCount = monthlyDocument.measures.length;
+  const selectedPhotoCount = monthlyDocument.requestedPhotoCount;
   const opsCompletedCount = compiledMeasures.filter(
     (measure: any) => measure.status === "concluido"
   ).length;
@@ -2260,14 +2105,14 @@ export default function RDCD() {
       ]
     : [
         {
-          label: t("Fichas aprovadas"),
-          value: `${filteredSubmissions.length}`,
+          label: mt("Relatórios mensais finalizados"),
+          value: `${monthlyDocument.months.length}`,
           detail: t("Fonte exclusiva do capítulo 5"),
         },
         {
           label: t("Medidas com registo"),
           value: `${compiledMeasures.length}`,
-          detail: t("Apenas respostas aprovadas no período"),
+          detail: mt("Decisões da fiscalização mensal no período"),
         },
         {
           label: t("Planos selecionados"),
@@ -2286,38 +2131,9 @@ export default function RDCD() {
     compiledMeasures.find(
       (measure: any) => measure.id === activeMeasurePreviewId
     ) || compiledMeasures[0];
-  const curationPreviewSelection = curationPreviewMeasure
-    ? measureSelections[curationPreviewMeasure.id] || {
-        selectedWeeks: [],
-        selectedImageUrls: [],
-        notes: "",
-      }
-    : null;
-  const curationPreviewResponses = curationPreviewMeasure
-    ? isOperationsReport
-      ? []
-      : curationPreviewMeasure.responses.filter((response: any) =>
-          curationPreviewSelection?.selectedWeeks.includes(
-            `${response.year}-W${String(response.week).padStart(2, "0")}`
-          )
-        )
-    : [];
-  const curationPreviewWeeklySummaries = summarizeWeeklyRdcdResponses(
-    curationPreviewResponses
-  );
-  const curationPreviewImages = curationPreviewMeasure
-    ? (evidenceByMeasure[curationPreviewMeasure.id] || []).filter(image =>
-        curationPreviewSelection?.selectedImageUrls.includes(image.url)
-      )
-    : [];
-  const selectedMeasureImageLibrary = compiledMeasures.flatMap(
-    (measure: any) => {
-      const selection = measureSelections[measure.id];
-      if (!selection?.selectedImageUrls.length) return [];
-      return (evidenceByMeasure[measure.id] || [])
-        .filter(image => selection.selectedImageUrls.includes(image.url))
-        .map(image => ({ ...image, measureNumber: measure.number }));
-    }
+  const selectedMeasureImageLibrary = monthlyDocument.measures.flatMap(
+    measure =>
+      measure.images.map(image => ({ ...image, measureNumber: measure.number }))
   );
   const updateActiveChapterBlock = (
     update: (current: ChapterBlock) => ChapterBlock
@@ -2335,9 +2151,7 @@ export default function RDCD() {
   };
 
   const reportPeriodLabel =
-    startWeek && endWeek
-      ? `S${startWeek.split("-W")[1]}–S${endWeek.split("-W")[1]}/${selectedYear}`
-      : "—";
+    startMonth && endMonth ? `${startMonth} — ${endMonth}` : "—";
 
   const renderLiveDocumentPage = (mode: "measure" | "chapter") => {
     const isMeasurePreview = mode === "measure";
@@ -2381,115 +2195,17 @@ export default function RDCD() {
         {isMeasurePreview ? (
           <article className="rdcd-document-body">
             <div className="rdcd-document-chapter-label">
-              {t("CAPÍTULO 5 · FICHAS SEMANAIS APROVADAS")}
+              {mt("CAPÍTULO 5 · FISCALIZAÇÃO MENSAL")}
             </div>
-            {curationPreviewMeasure ? (
-              <>
-                <div className="rdcd-document-heading-row">
-                  <div>
-                    <h4>
-                      {t("Medida")} {curationPreviewMeasure.number}
-                    </h4>
-                    <p>
-                      {presentMeasureDescription(curationPreviewMeasure)}
-                    </p>
-                  </div>
-                  <span className="rdcd-document-status">{measureStatus}</span>
-                </div>
-
-                <section className="rdcd-document-section">
-                  <p className="rdcd-document-section-label">
-                    {t("Semanas selecionadas")}
-                  </p>
-                  {isOperationsReport ? (
-                    <div className="rdcd-document-table-wrap">
-                      <table className="rdcd-document-table">
-                        <thead>
-                          <tr>
-                            <th>{t("Período")}</th>
-                            <th>{t("Estado")}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>{reportPeriodLabel}</td>
-                            <td>{measureStatus}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : curationPreviewWeeklySummaries.length > 0 ? (
-                    <div className="rdcd-document-table-wrap">
-                      <table className="rdcd-document-table">
-                        <thead>
-                          <tr>
-                            <th>{t("Semana")}</th>
-                            <th>{t("Estado")}</th>
-                            <th>{t("Observações")}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {curationPreviewWeeklySummaries.map(summary => (
-                            <tr
-                              key={summary.key}
-                            >
-                              <td>
-                                {describeWeeklySource(summary)}
-                              </td>
-                              <td>
-                                {summary.statuses
-                                  .map(
-                                    status =>
-                                      responseStatusLabels[status] || status
-                                  )
-                                  .join(" · ")}
-                              </td>
-                              <td>{summary.observations.join(" · ") || "—"}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <p className="rdcd-document-empty">
-                      {t("Sem registos selecionados nesta medida.")}
-                    </p>
-                  )}
-                </section>
-
-                <section className="rdcd-document-section">
-                  <p className="rdcd-document-section-label">
-                    {t("Nota editorial")}
-                  </p>
-                  <p className="rdcd-document-paragraph">
-                    {curationPreviewSelection?.notes.trim() ||
-                      t("Sem nota editorial adicional.")}
-                  </p>
-                </section>
-
-                {curationPreviewImages.length > 0 && (
-                  <section className="rdcd-document-section">
-                    <p className="rdcd-document-section-label">
-                      {t("Fotografias selecionadas")}
-                    </p>
-                    <div className="rdcd-document-figure-grid">
-                      {curationPreviewImages.slice(0, 2).map(image => (
-                        <figure key={image.url}>
-                          <img src={image.url} alt={image.filename} />
-                          <figcaption>{image.filename}</figcaption>
-                        </figure>
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </>
-            ) : (
-              <p className="rdcd-document-empty">
-                {t(
-                  "Selecione uma medida à esquerda para compor o respetivo excerto."
-                )}
-              </p>
-            )}
+            <MonthlyRdcdAnnex
+              document={{
+                ...monthlyDocument,
+                measures: monthlyDocument.measures.filter(
+                  measure => measure.id === curationPreviewMeasure?.id
+                ),
+              }}
+              t={t}
+            />
           </article>
         ) : (
           <article className="rdcd-document-body">
@@ -2626,12 +2342,30 @@ export default function RDCD() {
     const reportId =
       reportNumber.trim() || `RDCD-${selectedProject?.code || "PROJ"}-001`;
     const documentChapters = [
-      { number: "1", label: EDITORIAL_SECTIONS[0]?.label || "1. Introdução", editable: "introduction" as keyof RdcdContent },
+      {
+        number: "1",
+        label: EDITORIAL_SECTIONS[0]?.label || "1. Introdução",
+        editable: "introduction" as keyof RdcdContent,
+      },
       { number: "2", label: t("Enquadramento do projeto no TUA") },
-      { number: "3", label: EDITORIAL_SECTIONS[1]?.label || "3. Ponto de Situação do Desenvolvimento da Obra", editable: "projectStatus" as keyof RdcdContent },
+      {
+        number: "3",
+        label:
+          EDITORIAL_SECTIONS[1]?.label ||
+          "3. Ponto de Situação do Desenvolvimento da Obra",
+        editable: "projectStatus" as keyof RdcdContent,
+      },
       { number: "4", label: t("Resumo do estado das medidas DCAPE") },
-      { number: "5", label: t("Compilação das fichas semanais selecionadas") },
-      { number: "6", label: EDITORIAL_SECTIONS[2]?.label || "6. Ações Corretivas e Seguimento", editable: "correctiveActions" as keyof RdcdContent },
+      {
+        number: "5",
+        label: mt("Compilação dos relatórios mensais de fiscalização"),
+      },
+      {
+        number: "6",
+        label:
+          EDITORIAL_SECTIONS[2]?.label || "6. Ações Corretivas e Seguimento",
+        editable: "correctiveActions" as keyof RdcdContent,
+      },
       { number: "7", label: t("Relatórios de monitorização") },
       ...EDITORIAL_SECTIONS.slice(3).map(section => ({
         number: section.label.split(".")[0] || "—",
@@ -2639,13 +2373,6 @@ export default function RDCD() {
         editable: section.key,
       })),
     ];
-
-    const sourceForms = filteredSubmissions
-      .slice()
-      .sort((a: any, b: any) =>
-        Number(a.weekYear) - Number(b.weekYear) ||
-        Number(a.weekNumber) - Number(b.weekNumber)
-      );
 
     const renderEditorialPage = (section: EditorialSection) => {
       const block = chapterBlocks[section.key] || EMPTY_CHAPTER_BLOCK;
@@ -2690,7 +2417,9 @@ export default function RDCD() {
                     <thead>
                       <tr>
                         {table.columns.map((column, index) => (
-                          <th key={`${table.id}-head-${index}`}>{column || "—"}</th>
+                          <th key={`${table.id}-head-${index}`}>
+                            {column || "—"}
+                          </th>
                         ))}
                       </tr>
                     </thead>
@@ -2718,22 +2447,39 @@ export default function RDCD() {
                         src={reportFigureMediaUrl(figure.url)}
                         alt={figure.caption || t("Figura do RDCD")}
                       />
-                      <figcaption>{figure.caption || t("Sem legenda")}</figcaption>
+                      <figcaption>
+                        {figure.caption || t("Sem legenda")}
+                      </figcaption>
                     </figure>
                   ))}
                 </div>
               </section>
             )}
-            {block.actions.filter(action => action.action || action.owner || action.dueDate || action.status).length > 0 && (
+            {block.actions.filter(
+              action =>
+                action.action || action.owner || action.dueDate || action.status
+            ).length > 0 && (
               <section className="rdcd-document-section">
-                <p className="rdcd-document-section-label">{t("Ações e seguimento")}</p>
+                <p className="rdcd-document-section-label">
+                  {t("Ações e seguimento")}
+                </p>
                 <div className="rdcd-document-action-list">
                   {block.actions
-                    .filter(action => action.action || action.owner || action.dueDate || action.status)
+                    .filter(
+                      action =>
+                        action.action ||
+                        action.owner ||
+                        action.dueDate ||
+                        action.status
+                    )
                     .map((action, index) => (
                       <div key={`${section.key}-action-${index}`}>
                         <strong>{action.action || "—"}</strong>
-                        <span>{[action.owner, action.dueDate, action.status].filter(Boolean).join(" · ") || "—"}</span>
+                        <span>
+                          {[action.owner, action.dueDate, action.status]
+                            .filter(Boolean)
+                            .join(" · ") || "—"}
+                        </span>
                       </div>
                     ))}
                 </div>
@@ -2749,7 +2495,11 @@ export default function RDCD() {
             )}
           </div>
           <div className="rdcd-document-sheet-footer">
-            <span>{isActive ? t("Página em atualização") : t("Rascunho de trabalho")}</span>
+            <span>
+              {isActive
+                ? t("Página em atualização")
+                : t("Rascunho de trabalho")}
+            </span>
             <span>{t("Revisão humana obrigatória")}</span>
           </div>
         </article>
@@ -2764,11 +2514,15 @@ export default function RDCD() {
             <span>{reportId}</span>
           </div>
           <div className="rdcd-document-cover-main">
-            <p className="rdcd-document-sheet-kicker">{t("Pré-visualização integral")}</p>
+            <p className="rdcd-document-sheet-kicker">
+              {t("Pré-visualização integral")}
+            </p>
             <h3>{t("RELATÓRIO DE DEMONSTRAÇÃO DE CUMPRIMENTO")}</h3>
             <p>{presentedReportModel.reportTitle}</p>
             <div className="rdcd-document-cover-project">
-              <strong>{selectedProject?.code || t("Projeto por confirmar")}</strong>
+              <strong>
+                {selectedProject?.code || t("Projeto por confirmar")}
+              </strong>
               <span>{selectedProject?.name || t("Projeto por confirmar")}</span>
               <span>{reportPeriodLabel}</span>
             </div>
@@ -2784,114 +2538,263 @@ export default function RDCD() {
           </div>
           <div className="rdcd-document-sheet-footer">
             <span>{t("Rascunho para revisão técnica")}</span>
-            <span>{t("Revisão")} {revision || "00"}</span>
+            <span>
+              {t("Revisão")} {revision || "00"}
+            </span>
           </div>
         </article>
 
         <article className="rdcd-document-sheet">
-          <div className="rdcd-document-sheet-running"><span>{t("ÍNDICE")}</span><span>{reportId}</span></div>
+          <div className="rdcd-document-sheet-running">
+            <span>{t("ÍNDICE")}</span>
+            <span>{reportId}</span>
+          </div>
           <div className="rdcd-document-sheet-body">
-            <p className="rdcd-document-sheet-kicker">{t("Estrutura do Word")}</p>
-            <h4 className="rdcd-document-sheet-title">{t("Índice e fontes")}</h4>
+            <p className="rdcd-document-sheet-kicker">
+              {t("Estrutura do Word")}
+            </p>
+            <h4 className="rdcd-document-sheet-title">
+              {t("Índice e fontes")}
+            </h4>
             <ol className="rdcd-document-toc">
               {documentChapters.map(chapter => (
-                <li key={`${chapter.number}-${chapter.label}`} className={chapter.editable === activeEditorialSection ? "is-active" : ""}>
+                <li
+                  key={`${chapter.number}-${chapter.label}`}
+                  className={
+                    chapter.editable === activeEditorialSection
+                      ? "is-active"
+                      : ""
+                  }
+                >
                   <span>{t(chapter.label)}</span>
-                  <b>{chapter.editable === activeEditorialSection ? t("em edição") : chapter.editable && content[chapter.editable].trim() ? t("redigido") : t("por completar")}</b>
+                  <b>
+                    {chapter.editable === activeEditorialSection
+                      ? t("em edição")
+                      : chapter.editable && content[chapter.editable].trim()
+                        ? t("redigido")
+                        : t("por completar")}
+                  </b>
                 </li>
               ))}
-              <li><span>{t("Anexos técnicos e rastreabilidade")}</span><b>{t("automático")}</b></li>
+              <li>
+                <span>{t("Anexos técnicos e rastreabilidade")}</span>
+                <b>{t("automático")}</b>
+              </li>
             </ol>
           </div>
-          <div className="rdcd-document-sheet-footer"><span>{t("Documento completo")}</span><span>{reportPeriodLabel}</span></div>
+          <div className="rdcd-document-sheet-footer">
+            <span>{t("Documento completo")}</span>
+            <span>{reportPeriodLabel}</span>
+          </div>
         </article>
 
         {renderEditorialPage(EDITORIAL_SECTIONS[0])}
 
         <article className="rdcd-document-sheet">
-          <div className="rdcd-document-sheet-running"><span>{t("ENQUADRAMENTO")}</span><span>{reportId}</span></div>
+          <div className="rdcd-document-sheet-running">
+            <span>{t("ENQUADRAMENTO")}</span>
+            <span>{reportId}</span>
+          </div>
           <div className="rdcd-document-sheet-body">
             <p className="rdcd-document-sheet-kicker">{t("CAPÍTULO 2")}</p>
-            <h4 className="rdcd-document-sheet-title">{t("Enquadramento do projeto no TUA")}</h4>
-            <p className="rdcd-document-paragraph">{presentedReportModel.guidance}</p>
-            <p className="rdcd-document-empty mt-3">{t("Referências institucionais, TUA e licenças devem ser confirmados pelo responsável técnico antes da emissão.")}</p>
+            <h4 className="rdcd-document-sheet-title">
+              {t("Enquadramento do projeto no TUA")}
+            </h4>
+            <p className="rdcd-document-paragraph">
+              {presentedReportModel.guidance}
+            </p>
+            <p className="rdcd-document-empty mt-3">
+              {t(
+                "Referências institucionais, TUA e licenças devem ser confirmados pelo responsável técnico antes da emissão."
+              )}
+            </p>
           </div>
-          <div className="rdcd-document-sheet-footer"><span>{t("Rascunho de trabalho")}</span><span>{t("Página 2")}</span></div>
+          <div className="rdcd-document-sheet-footer">
+            <span>{t("Rascunho de trabalho")}</span>
+            <span>{t("Página 2")}</span>
+          </div>
         </article>
 
         {renderEditorialPage(EDITORIAL_SECTIONS[1])}
 
         <article className="rdcd-document-sheet">
-          <div className="rdcd-document-sheet-running"><span>{t("MEDIDAS DCAPE")}</span><span>{reportId}</span></div>
+          <div className="rdcd-document-sheet-running">
+            <span>{t("MEDIDAS DCAPE")}</span>
+            <span>{reportId}</span>
+          </div>
           <div className="rdcd-document-sheet-body">
             <p className="rdcd-document-sheet-kicker">{t("CAPÍTULO 4")}</p>
-            <h4 className="rdcd-document-sheet-title">{t("Resumo do estado das medidas DCAPE")}</h4>
+            <h4 className="rdcd-document-sheet-title">
+              {t("Resumo do estado das medidas DCAPE")}
+            </h4>
             <div className="rdcd-document-table-wrap">
               <table className="rdcd-document-table">
-                <thead><tr><th>{t("Indicador")}</th><th>{t("Valor")}</th><th>{t("Origem")}</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>{t("Indicador")}</th>
+                    <th>{t("Valor")}</th>
+                    <th>{t("Origem")}</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  <tr><td>{t("Medidas com registo")}</td><td>{compiledMeasures.length}</td><td>{isOperationsReport ? t("OPS SIN01") : t("Fichas semanais aprovadas")}</td></tr>
-                  <tr><td>{t("Medidas selecionadas")}</td><td>{selectedDocumentMeasures.length}</td><td>{t("Curadoria por medida e semana")}</td></tr>
-                  <tr><td>{t("Não conformidades")}</td><td>{compiledMeasures.filter((measure: any) => measure.autoStatus === "non_conform").length}</td><td>{t("Seguimento técnico")}</td></tr>
+                  <tr>
+                    <td>{t("Medidas com registo")}</td>
+                    <td>{compiledMeasures.length}</td>
+                    <td>
+                      {isOperationsReport
+                        ? t("OPS SIN01")
+                        : mt("Relatórios mensais de fiscalização finalizados")}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>{t("Medidas selecionadas")}</td>
+                    <td>{selectedDocumentMeasures.length}</td>
+                    <td>{mt("Compilação mensal por medida")}</td>
+                  </tr>
+                  <tr>
+                    <td>{t("Não conformidades")}</td>
+                    <td>
+                      {
+                        compiledMeasures.filter(
+                          (measure: any) => measure.autoStatus === "nc"
+                        ).length
+                      }
+                    </td>
+                    <td>{t("Seguimento técnico")}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
-          <div className="rdcd-document-sheet-footer"><span>{t("Dados rastreáveis")}</span><span>{t("Página 4")}</span></div>
+          <div className="rdcd-document-sheet-footer">
+            <span>{t("Dados rastreáveis")}</span>
+            <span>{t("Página 4")}</span>
+          </div>
         </article>
 
         <article className="rdcd-document-sheet rdcd-document-sheet--chapter-five">
-          <div className="rdcd-document-sheet-running"><span>{t("CAPÍTULO 5 · FICHAS SEMANAIS APROVADAS")}</span><span>{reportId}</span></div>
-          <div className="rdcd-document-sheet-body">
-            <p className="rdcd-document-sheet-kicker">{t("Compilação de origem aprovada")}</p>
-            <h4 className="rdcd-document-sheet-title">{isOperationsReport ? presentedReportModel.chapterFiveLabel : t("Compilação das fichas semanais selecionadas")}</h4>
-            {selectedDocumentMeasures.length > 0 ? selectedDocumentMeasures.map((measure: any) => {
-              const selection = measureSelections[measure.id];
-              const selectedResponses = isOperationsReport ? [] : (measure.responses || []).filter((response: any) => selection.selectedWeeks.includes(`${response.year}-W${String(response.week).padStart(2, "0")}`));
-              const selectedWeeklySummaries = summarizeWeeklyRdcdResponses(selectedResponses);
-              return (
-                <section key={`preview-measure-${measure.id}`} className={`rdcd-document-measure ${measure.id === activeMeasurePreviewId ? "is-active" : ""}`}>
-                  <div className="rdcd-document-heading-row">
-                    <div><h5>{t("Medida")} {measure.number}</h5><p>{presentMeasureDescription(measure)}</p></div>
-                    <span className="rdcd-document-status">{t(statusLabels[measure.autoStatus] || measure.autoStatus)}</span>
-                  </div>
-                  <p className="rdcd-document-measure-meta">{selection.selectedWeeks.length} {t("semanas selecionadas")} · {selection.selectedImageUrls.length} {t("fotografias selecionadas")}</p>
-                  {selectedWeeklySummaries.length > 0 && <div className="rdcd-document-table-wrap"><table className="rdcd-document-table"><thead><tr><th>{t("Semana")}</th><th>{t("Estado")}</th><th>{t("Observações")}</th></tr></thead><tbody>{selectedWeeklySummaries.map(summary => <tr key={summary.key}><td>{describeWeeklySource(summary)}</td><td>{summary.statuses.map(status => responseStatusLabels[status] || status).join(" · ")}</td><td>{summary.observations.join(" · ") || "—"}</td></tr>)}</tbody></table></div>}
-                  {selection.notes.trim() && <p className="rdcd-document-paragraph mt-2"><strong>{t("Nota editorial")}:</strong> {selection.notes}</p>}
-                </section>
-              );
-            }) : <p className="rdcd-document-empty">{t("Nenhuma medida foi selecionada para este capítulo.")}</p>}
+          <div className="rdcd-document-sheet-running">
+            <span>{mt("CAPÍTULO 5 · FISCALIZAÇÃO MENSAL")}</span>
+            <span>{reportId}</span>
           </div>
-          <div className="rdcd-document-sheet-footer"><span>{t("Apenas fontes aprovadas")}</span><span>{t("Capítulo 5")}</span></div>
+          <div className="rdcd-document-sheet-body">
+            <p className="rdcd-document-sheet-kicker">
+              {t("Compilação de origem aprovada")}
+            </p>
+            <h4 className="rdcd-document-sheet-title">
+              {isOperationsReport
+                ? presentedReportModel.chapterFiveLabel
+                : mt("Compilação dos relatórios mensais de fiscalização")}
+            </h4>
+            <MonthlyRdcdAnnex
+              document={monthlyDocument}
+              t={t}
+              showPhotos={false}
+            />
+          </div>
+          <div className="rdcd-document-sheet-footer">
+            <span>{t("Apenas fontes aprovadas")}</span>
+            <span>{t("Capítulo 5")}</span>
+          </div>
         </article>
 
         {renderEditorialPage(EDITORIAL_SECTIONS[2])}
 
         <article className="rdcd-document-sheet">
-          <div className="rdcd-document-sheet-running"><span>{t("MONITORIZAÇÃO")}</span><span>{reportId}</span></div>
+          <div className="rdcd-document-sheet-running">
+            <span>{t("MONITORIZAÇÃO")}</span>
+            <span>{reportId}</span>
+          </div>
           <div className="rdcd-document-sheet-body">
             <p className="rdcd-document-sheet-kicker">{t("CAPÍTULO 7")}</p>
-            <h4 className="rdcd-document-sheet-title">{t("Relatórios de monitorização")}</h4>
-            {includePlans && selectedDocumentPlans.length > 0 ? <div className="rdcd-document-table-wrap"><table className="rdcd-document-table"><thead><tr><th>{t("Plano")}</th><th>{t("Periodicidade")}</th><th>{t("Estado")}</th></tr></thead><tbody>{selectedDocumentPlans.map((plan: any) => <tr key={plan.id}><td>{plan.name}</td><td>{plan.periodicity || "—"}</td><td>{plan.submissionStatus === "delivered" ? t("Entregue") : t("Em acompanhamento")}</td></tr>)}</tbody></table></div> : <p className="rdcd-document-empty">{t("Não existem planos selecionados para este relatório.")}</p>}
+            <h4 className="rdcd-document-sheet-title">
+              {t("Relatórios de monitorização")}
+            </h4>
+            {includePlans && selectedDocumentPlans.length > 0 ? (
+              <div className="rdcd-document-table-wrap">
+                <table className="rdcd-document-table">
+                  <thead>
+                    <tr>
+                      <th>{t("Plano")}</th>
+                      <th>{t("Periodicidade")}</th>
+                      <th>{mt("Estado")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedDocumentPlans.map((plan: any) => (
+                      <tr key={plan.id}>
+                        <td>{plan.name}</td>
+                        <td>{plan.periodicity || "—"}</td>
+                        <td>
+                          {plan.submissionStatus === "delivered"
+                            ? t("Entregue")
+                            : t("Em acompanhamento")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="rdcd-document-empty">
+                {t("Não existem planos selecionados para este relatório.")}
+              </p>
+            )}
           </div>
-          <div className="rdcd-document-sheet-footer"><span>{t("Planos selecionados")}</span><span>{t("Página 7")}</span></div>
+          <div className="rdcd-document-sheet-footer">
+            <span>{t("Planos selecionados")}</span>
+            <span>{t("Página 7")}</span>
+          </div>
         </article>
 
         {EDITORIAL_SECTIONS.slice(3).map(renderEditorialPage)}
 
         <article className="rdcd-document-sheet">
-          <div className="rdcd-document-sheet-running"><span>{t("ANEXOS")}</span><span>{reportId}</span></div>
-          <div className="rdcd-document-sheet-body">
-            <p className="rdcd-document-sheet-kicker">{t("Anexos técnicos e rastreabilidade")}</p>
-            <h4 className="rdcd-document-sheet-title">{t("Fontes que acompanham a emissão")}</h4>
-            <div className="rdcd-document-annex-list">
-              <div><strong>{t("Anexo I · Fichas aprovadas")}</strong><span>{sourceForms.length} {t("fichas aprovadas no período")}</span></div>
-              <div><strong>{t("Anexo II · Registo fotográfico")}</strong><span>{selectedPhotoCount} {t("fotografias selecionadas")}</span></div>
-              <div><strong>{t("Anexo III · Resíduos e-GAR")}</strong><span>{includeWaste ? `${wasteRows.length} e-GARs` : t("não selecionado")}</span></div>
-            </div>
-            <p className="rdcd-document-empty mt-4">{t("A pré-visualização organiza fontes e composição. A emissão Word e a validação de conteúdo continuam sujeitas a revisão humana.")}</p>
+          <div className="rdcd-document-sheet-running">
+            <span>{t("ANEXOS")}</span>
+            <span>{reportId}</span>
           </div>
-          <div className="rdcd-document-sheet-footer"><span>{t("Fim do rascunho")}</span><span>{reportId}</span></div>
+          <div className="rdcd-document-sheet-body">
+            <p className="rdcd-document-sheet-kicker">
+              {t("Anexos técnicos e rastreabilidade")}
+            </p>
+            <h4 className="rdcd-document-sheet-title">
+              {t("Fontes que acompanham a emissão")}
+            </h4>
+            <div className="rdcd-document-annex-list">
+              <div>
+                <strong>{mt("Anexo I · Ficha semestral compilada")}</strong>
+                <span>
+                  {monthlyDocument.months.length}{" "}
+                  {mt("relatórios mensais finalizados")}
+                </span>
+              </div>
+              <div>
+                <strong>{t("Anexo II · Registo fotográfico")}</strong>
+                <span>
+                  {selectedPhotoCount} {t("fotografias selecionadas")}
+                </span>
+              </div>
+              <div>
+                <strong>{t("Anexo III · Resíduos e-GAR")}</strong>
+                <span>
+                  {includeWaste
+                    ? `${wasteRows.length} e-GARs`
+                    : t("não selecionado")}
+                </span>
+              </div>
+            </div>
+            <MonthlyRdcdAnnex document={monthlyDocument} t={t} />
+            <p className="rdcd-document-empty mt-4">
+              {t(
+                "A pré-visualização organiza fontes e composição. A emissão Word e a validação de conteúdo continuam sujeitas a revisão humana."
+              )}
+            </p>
+          </div>
+          <div className="rdcd-document-sheet-footer">
+            <span>{t("Fim do rascunho")}</span>
+            <span>{reportId}</span>
+          </div>
         </article>
       </div>
     );
@@ -2937,6 +2840,37 @@ export default function RDCD() {
           </div>
         </StandPageHeader>
 
+        {sourceType === "legacy_weekly" && (
+          <div
+            role="alert"
+            className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm"
+          >
+            <p className="font-semibold">{t(LEGACY_RDCD_BANNER)}</p>
+            <p className="mt-1">
+              {mt(
+                "O conteúdo e as seleções do rascunho antigo foram preservados. Nenhuma semana foi convertida em origem mensal. Confirme explicitamente o novo período e os relatórios antes de emitir."
+              )}
+            </p>
+            <Button
+              variant="outline"
+              className="mt-3"
+              onClick={() => {
+                // Keep the legacy draft intact; monthly sources start a new draft.
+                setDraftId(null);
+                setMeasureSelections({});
+                setSourceType("monthly_inspection");
+                const period = defaultMonthlyRdcdPeriod();
+                setStartMonth(period.startMonth);
+                setEndMonth(period.endMonth);
+                setMonthlyReportIds([]);
+                setSourceSelectionExplicit(true);
+                setStep(2);
+              }}
+            >
+              {mt("Rever e usar fiscalização mensal")}
+            </Button>
+          </div>
+        )}
         {/* Wizard Steps */}
         <div className="stand-surface flex overflow-x-auto p-2">
           {STEPS.map((s, i) => (
@@ -3039,7 +2973,7 @@ export default function RDCD() {
                 {t(
                   isOperationsReport
                     ? "Indique o período operacional a incluir no relatório OPS. As medidas permanecem ligadas ao seu acompanhamento DCAPE, não a fichas semanais de obra."
-                    : "Indique o intervalo de semanas a incluir no RDCD (tipicamente ~26 semanas / 6 meses)."
+                    : "Escolha entre 1 e 6 meses para preparar o rascunho. A emissão semestral exige 6 meses completos com relatórios mensais finalizados."
                 )}
               </p>
               <div className="mb-4 rounded-xl border border-primary/20 bg-primary/[0.04] px-4 py-3">
@@ -3051,97 +2985,57 @@ export default function RDCD() {
                 </p>
               </div>
 
-              {/* Year selector */}
-              <div className="mb-4">
-                <label className="text-sm font-medium">{t("Ano")}</label>
-                <div className="flex gap-2 mt-1">
-                  {yearOptions.map(y => (
-                    <Button
-                      key={y}
-                      size="sm"
-                      variant={selectedYear === y ? "default" : "outline"}
-                      onClick={() => {
-                        setSelectedYear(y);
-                        setStartWeek("");
-                        setEndWeek("");
-                      }}
-                    >
-                      {y}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 mb-4">
                 <div>
-                  <label className="text-sm font-medium">
-                    {t("Semana de início")}
-                  </label>
-                  <select
-                    className="w-full h-9 border rounded-md px-3 text-sm mt-1 bg-background"
-                    value={startWeek}
-                    onChange={e => setStartWeek(e.target.value)}
-                  >
-                    <option value="">{t("Selecionar semana")}...</option>
-                    {Array.from({ length: 53 }, (_, i) => i + 1).map(w => {
-                      const { label } = getWeekDates(selectedYear, w);
-                      return (
-                        <option
-                          key={w}
-                          value={`${selectedYear}-W${w.toString().padStart(2, "0")}`}
-                        >
-                          {label}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  <Label htmlFor="rdcd-start-month">
+                    {mt("Mês de início")}
+                  </Label>
+                  <Input
+                    id="rdcd-start-month"
+                    type="month"
+                    value={startMonth}
+                    min="2020-01"
+                    max="2100-12"
+                    onChange={event => {
+                      setStartMonth(event.target.value);
+                      setSourceSelectionExplicit(false);
+                      setMonthlyReportIds([]);
+                    }}
+                  />
                 </div>
                 <div>
-                  <label className="text-sm font-medium">
-                    {t("Semana de fim")}
-                  </label>
-                  <select
-                    className="w-full h-9 border rounded-md px-3 text-sm mt-1 bg-background"
-                    value={endWeek}
-                    onChange={e => setEndWeek(e.target.value)}
-                  >
-                    <option value="">{t("Selecionar semana")}...</option>
-                    {Array.from({ length: 53 }, (_, i) => i + 1).map(w => {
-                      const { label } = getWeekDates(selectedYear, w);
-                      return (
-                        <option
-                          key={w}
-                          value={`${selectedYear}-W${w.toString().padStart(2, "0")}`}
-                        >
-                          {label}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  <Label htmlFor="rdcd-end-month">{mt("Mês de fim")}</Label>
+                  <Input
+                    id="rdcd-end-month"
+                    type="month"
+                    value={endMonth}
+                    min="2020-01"
+                    max="2100-12"
+                    onChange={event => {
+                      setEndMonth(event.target.value);
+                      setSourceSelectionExplicit(false);
+                      setMonthlyReportIds([]);
+                    }}
+                  />
                 </div>
               </div>
-              {startWeek && endWeek && (
-                <div className="bg-muted/50 rounded-lg p-3 mb-4">
-                  <p className="text-sm">
-                    <span className="font-medium">
-                      {t("Período selecionado:")}
-                    </span>{" "}
-                    {t("Semana")} {startWeek.split("-W")[1]} {t("a")}{" "}
-                    {t("Semana")} {endWeek.split("-W")[1]} {t("de")}{" "}
-                    {selectedYear}
-                    {(() => {
-                      const w1 = parseInt(startWeek.split("-W")[1]);
-                      const w2 = parseInt(endWeek.split("-W")[1]);
-                      const totalWeeks = w2 - w1 + 1;
-                      return (
-                        <span className="ml-2 text-muted-foreground">
-                          ({totalWeeks} {t("semanas")})
-                        </span>
-                      );
-                    })()}
-                  </p>
-                </div>
+              <p className="text-sm mb-4">
+                {startMonth} — {endMonth} ·{" "}
+                {monthRange(startMonth, endMonth).length} {mt("meses")}
+              </p>
+              {!monthRange(startMonth, endMonth).length && (
+                <p role="alert" className="text-sm text-destructive mb-4">
+                  {mt("Escolha um período válido entre 1 e 6 meses.")}
+                </p>
               )}
+              {monthRange(startMonth, endMonth).length > 0 &&
+                monthRange(startMonth, endMonth).length !== 6 && (
+                  <p role="alert" className="text-sm mb-4">
+                    {mt(
+                      "Pode guardar este período como rascunho, mas a emissão semestral exige exatamente 6 meses."
+                    )}
+                  </p>
+                )}
               {/* Plans section */}
               <div className="border rounded-lg p-4 mb-4 space-y-3">
                 <div className="flex items-center gap-2">
@@ -3251,8 +3145,10 @@ export default function RDCD() {
                 </Button>
                 <Button
                   onClick={() => {
-                    if (!startWeek || !endWeek) {
-                      toast.error(t("Defina o período"));
+                    if (!periodBounds) {
+                      toast.error(
+                        mt("Escolha um período válido entre 1 e 6 meses.")
+                      );
                       return;
                     }
                     setStep(3);
@@ -3265,891 +3161,268 @@ export default function RDCD() {
           </Card>
         )}
 
-        {/* Step 3: Measure Compilation */}
+        {/* Step 3: monthly inspection compilation */}
         {step === 3 && (
           <Card className="stand-surface">
-            <CardContent className="p-6">
-              <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="stand-kicker text-primary">
-                    {t("FONTE DO CAPÍTULO 5")}
-                  </p>
-                  <h2 className="mt-1 text-lg font-semibold">
-                    {t(
-                      isOperationsReport
-                        ? "Medidas OPS — Operação DCAPE SIN01"
-                        : "Fichas semanais aprovadas"
-                    )}
-                  </h2>
-                  <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-                    {t(
-                      isOperationsReport
-                        ? "Este capítulo usa exclusivamente as medidas OPS do SIN01, os responsáveis, status updates e evidências registadas no período. Não usa fichas semanais de obra."
-                        : "Este capítulo só usa respostas submetidas e aprovadas nas fichas semanais do período. Medidas sem resposta não são apresentadas nem entram no relatório."
-                    )}
-                  </p>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="border-primary/25 bg-primary/5 px-3 py-1.5 text-primary"
-                >
-                  <FileText className="mr-1.5 size-3.5" />
-                  {isOperationsReport
-                    ? `${compiledMeasures.length} ${t("medidas OPS no período")}`
-                    : `${filteredSubmissions.length} ${t("fichas aprovadas no período")}`}
-                </Badge>
+            <CardContent className="p-6 space-y-5">
+              <div>
+                <p className="stand-kicker text-primary">
+                  {t("FONTE DO CAPÍTULO 5")}
+                </p>
+                <h2 className="text-lg font-semibold">
+                  {mt("Relatórios mensais de fiscalização")}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {mt(
+                    "Só relatórios mensais finalizados podem ser compilados. Os comentários e decisões pertencem à fiscalização; GC fornece apenas evidências através desses relatórios."
+                  )}
+                </p>
               </div>
-              {isOperationsReport ? (
-                loadingOperationTransition ? (
-                  <div className="flex items-center justify-center gap-2 py-12">
-                    <Loader2 className="size-5 animate-spin" />
-                    <span className="text-sm text-muted-foreground">
-                      {t(
-                        "A carregar medidas OPS, responsáveis e atualizações..."
-                      )}
-                    </span>
-                  </div>
-                ) : compiledMeasures.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
-                    <ListTodo className="mx-auto size-9 text-muted-foreground" />
-                    <h3 className="mt-3 text-sm font-semibold text-foreground">
-                      {t("Não existem medidas OPS disponíveis")}
-                    </h3>
-                    <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-                      {t(
-                        "O relatório operacional só é iniciado quando o catálogo OPS do SIN01 estiver disponível no módulo Fases."
-                      )}
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="rounded-xl border border-primary/25 bg-primary/10 p-4">
-                        <p className="text-2xl font-semibold text-primary">
-                          {compiledMeasures.length}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-foreground">
-                          {t("Medidas OPS")}
-                        </p>
-                        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                          {t("Catálogo DCAPE de exploração do SIN01.")}
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-primary/25 bg-primary/10 p-4">
-                        <p className="text-2xl font-semibold text-primary">
-                          {opsCompletedCount}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-foreground">
-                          {t("Reportadas")}
-                        </p>
-                        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                          {t("Estado de acompanhamento concluído.")}
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-destructive/25 bg-destructive/[0.06] p-4">
-                        <p className="text-2xl font-semibold text-destructive">
-                          {opsPendingCount}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-foreground">
-                          {t("Em acompanhamento")}
-                        </p>
-                        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                          {t("Inclui medidas não concluídas e bloqueadas.")}
-                        </p>
-                      </div>
-                      <div className="rounded-xl border border-border bg-card p-4">
-                        <p className="text-2xl font-semibold text-foreground">
-                          {opsEvidenceCount}
-                        </p>
-                        <p className="mt-1 text-xs font-medium text-foreground">
-                          {t("Evidências OPS")}
-                        </p>
-                        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                          {t("Fotografias disponíveis para seleção editorial.")}
-                        </p>
-                      </div>
-                    </div>
-
-                    <section className="mt-5 rounded-2xl border border-primary/15 bg-primary/[0.025] p-4 sm:p-5">
-                      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <p className="stand-kicker text-primary">
-                            {t("CURADORIA OPS")}
-                          </p>
-                          <h3 className="mt-1 text-sm font-semibold text-foreground">
-                            {t(
-                              "Selecione medidas, evidências e notas para o relatório operacional"
-                            )}
-                          </h3>
-                          <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
-                            {t(
-                              "A origem é o acompanhamento DCAPE da exploração: estado, responsável, suporte e último status update. O período apenas delimita o RDCD; não transforma estas medidas em fichas semanais."
-                            )}
-                          </p>
-                        </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setMeasureSelections(current =>
-                              Object.fromEntries(
-                                compiledMeasures.map((measure: any) => [
-                                  measure.id,
-                                  {
-                                    ...(current[measure.id] || {
-                                      selectedImageUrls: [],
-                                      notes: "",
-                                    }),
-                                    selectedWeeks: [startWeek],
-                                  },
-                                ])
-                              )
-                            )
-                          }
-                        >
-                          {t("Incluir todas as medidas OPS")}
-                        </Button>
-                      </div>
-                      <div className="space-y-4">
-                        {measuresBySection.map(sec => (
-                          <div
-                            key={sec.id}
-                            className="overflow-hidden rounded-xl border border-border bg-card"
-                          >
-                            <div className="border-b border-border bg-muted/20 px-4 py-3">
-                              <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                                {t(sec.name)}
-                              </p>
-                              <p className="mt-1 text-[11px] text-muted-foreground">
-                                {sec.measures.length}{" "}
-                                {t("obrigações de exploração registadas")}
-                              </p>
-                            </div>
-                            <div className="divide-y divide-border">
-                              {sec.measures.map((m: any) => {
-                                const selection = measureSelections[m.id] || {
-                                  selectedWeeks: [],
-                                  selectedImageUrls: [],
-                                  notes: "",
-                                };
-                                const images = evidenceByMeasure[m.id] || [];
-                                const selected =
-                                  selection.selectedWeeks.length > 0;
-                                return (
-                                  <div key={m.id} className="p-4">
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                      <div className="min-w-0 flex-1">
-                                        <p className="text-sm font-semibold text-foreground">
-                                          {t("Medida")} {m.number}
-                                        </p>
-                                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                          {presentMeasureDescription(m)}
-                                        </p>
-                                      </div>
-                                      <Badge
-                                        variant="outline"
-                                        className={
-                                          statusColors[m.autoStatus] || ""
-                                        }
-                                      >
-                                        {t(
-                                          statusLabels[m.autoStatus] ||
-                                            m.autoStatus
-                                        )}
-                                      </Badge>
-                                    </div>
-                                    <div className="mt-3 grid gap-3 rounded-xl border border-border bg-muted/15 p-3 text-xs sm:grid-cols-3">
-                                      <div>
-                                        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                          {t("Responsável")}
-                                        </p>
-                                        <p className="mt-1 font-medium text-foreground">
-                                          {m.ownerName || t("Por definir")}
-                                        </p>
-                                      </div>
-                                      <div>
-                                        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                          {t("Suporte")}
-                                        </p>
-                                        <p className="mt-1 font-medium text-foreground">
-                                          {m.supportName || t("Por definir")}
-                                        </p>
-                                      </div>
-                                      <div>
-                                        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                                          {t("Último update")}
-                                        </p>
-                                        <p className="mt-1 line-clamp-2 text-muted-foreground">
-                                          {m.latestUpdate?.updateText ||
-                                            t("Ainda sem atualização")}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                                      <Button
-                                        type="button"
-                                        size="sm"
-                                        variant={
-                                          selected ? "default" : "outline"
-                                        }
-                                        className="h-8 text-xs"
-                                        onClick={() =>
-                                          setMeasureSelections(current => ({
-                                            ...current,
-                                            [m.id]: {
-                                              ...selection,
-                                              selectedWeeks: selected
-                                                ? []
-                                                : [startWeek],
-                                            },
-                                          }))
-                                        }
-                                      >
-                                        {selected
-                                          ? t("Incluída no RDCD OPS")
-                                          : t("Incluir no RDCD OPS")}
-                                      </Button>
-                                      {m.latestUpdate?.createdAt && (
-                                        <span className="text-[11px] text-muted-foreground">
-                                          {new Date(
-                                            m.latestUpdate.createdAt
-                                          ).toLocaleDateString(
-                                            language === "en"
-                                              ? "en-GB"
-                                              : "pt-PT"
-                                          )}
-                                        </span>
-                                      )}
-                                    </div>
-                                    {images.length > 0 && (
-                                      <div className="mt-4">
-                                        <p className="text-xs font-medium text-foreground">
-                                          {t(
-                                            "Evidências fotográficas disponíveis"
-                                          )}
-                                        </p>
-                                        <div className="mt-2 flex flex-wrap gap-2">
-                                          {images.map((image: any) => {
-                                            const isSelected =
-                                              selection.selectedImageUrls.includes(
-                                                image.url
-                                              );
-                                            return (
-                                              <button
-                                                type="button"
-                                                key={image.url}
-                                                onClick={() =>
-                                                  setMeasureSelections(
-                                                    current => {
-                                                      const item = current[
-                                                        m.id
-                                                      ] || {
-                                                        selectedWeeks: [],
-                                                        selectedImageUrls: [],
-                                                        notes: "",
-                                                      };
-                                                      const selectedImageUrls =
-                                                        item.selectedImageUrls.includes(
-                                                          image.url
-                                                        )
-                                                          ? item.selectedImageUrls.filter(
-                                                              url =>
-                                                                url !==
-                                                                image.url
-                                                            )
-                                                          : [
-                                                              ...item.selectedImageUrls,
-                                                              image.url,
-                                                            ];
-                                                      return {
-                                                        ...current,
-                                                        [m.id]: {
-                                                          ...item,
-                                                          selectedImageUrls,
-                                                        },
-                                                      };
-                                                    }
-                                                  )
-                                                }
-                                                className={`overflow-hidden rounded-lg border text-left transition-colors ${isSelected ? "border-primary ring-2 ring-primary/25" : "border-border hover:border-primary/60"}`}
-                                              >
-                                                <img
-                                                  src={image.url}
-                                                  alt={image.filename}
-                                                  className="h-20 w-28 object-cover"
-                                                />
-                                                <span className="block max-w-28 truncate px-1.5 py-1 text-[10px] text-muted-foreground">
-                                                  {image.filename}
-                                                </span>
-                                              </button>
-                                            );
-                                          })}
-                                        </div>
-                                      </div>
-                                    )}
-                                    <Textarea
-                                      value={selection.notes}
-                                      onChange={event =>
-                                        setMeasureSelections(current => ({
-                                          ...current,
-                                          [m.id]: {
-                                            ...selection,
-                                            notes: event.target.value,
-                                          },
-                                        }))
-                                      }
-                                      className="mt-4 min-h-20 bg-background text-xs"
-                                      placeholder={t(
-                                        "Nota editorial sobre o estado OPS desta medida"
-                                      )}
-                                    />
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                    {operationOverview && (
-                      <div className="mt-5 rounded-2xl border border-border bg-card p-4">
-                        <p className="text-sm font-semibold text-foreground">
-                          {t(
-                            "Indicadores de operação disponíveis para contextualização"
-                          )}
-                        </p>
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {operationOverview.hasDemoData
-                            ? t(
-                                "Existem dados demonstrativos neste período; devem ser identificados e validados antes da emissão."
-                              )
-                            : t(
-                                "Dados lidos do cockpit operacional no período selecionado."
-                              )}
-                        </p>
-                        <div className="mt-3 grid gap-3 sm:grid-cols-4">
-                          {["pue", "wue", "cue", "cop"].map(code => (
-                            <div
-                              key={code}
-                              className="rounded-lg border border-border bg-muted/20 p-3"
-                            >
-                              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                                {code.toUpperCase()}
-                              </p>
-                              <p className="mt-1 text-lg font-semibold text-foreground">
-                                {operationOverview.latest?.[code]?.value ?? "—"}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )
-              ) : loadingSubs || loadingResponses ? (
-                <div className="flex items-center gap-2 py-12 justify-center">
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  <span className="text-sm text-muted-foreground">
-                    {t("A carregar dados das fichas semanais...")}
-                  </span>
-                </div>
-              ) : filteredSubmissions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
-                  <FileText className="mx-auto size-9 text-muted-foreground" />
-                  <h3 className="mt-3 text-sm font-semibold text-foreground">
-                    {t("Não existem fichas aprovadas neste período")}
-                  </h3>
-                  <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-                    {t(
-                      "O RDCD não cria dados em falta. Altere o período ou volte quando as fichas semanais estiverem aprovadas."
-                    )}
-                  </p>
-                </div>
+              {loadingMonthlyReports ? (
+                <p>
+                  <Loader2 className="inline size-4 animate-spin" />{" "}
+                  {mt("A carregar relatórios mensais...")}
+                </p>
+              ) : monthlyReportsError ? (
+                <p role="alert">
+                  {mt("Não foi possível carregar os relatórios mensais.")}
+                </p>
               ) : (
                 <>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <div className="rounded-xl border border-primary/25 bg-primary/10 p-4">
-                      <p className="text-2xl font-semibold text-primary">
-                        {filteredSubmissions.length}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-foreground">
-                        {t("Fichas aprovadas")}
-                      </p>
-                      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                        {t("Incluídas automaticamente como fonte rastreável.")}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-primary/25 bg-primary/10 p-4">
-                      <p className="text-2xl font-semibold text-primary">
-                        {
-                          compiledMeasures.filter(
-                            (m: any) => m.autoStatus === "conform"
-                          ).length
-                        }
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-foreground">
-                        {t("Medidas cumpridas")}
-                      </p>
-                      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                        {t("Com estado Conforme ou Implementada.")}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-destructive/25 bg-destructive/[0.06] p-4">
-                      <p className="text-2xl font-semibold text-destructive">
-                        {
-                          compiledMeasures.filter(
-                            (m: any) => m.autoStatus === "nc"
-                          ).length
-                        }
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-foreground">
-                        {t("Não conformidades")}
-                      </p>
-                      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                        {t("A rever no seguimento técnico.")}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-border bg-card p-4">
-                      <p className="text-2xl font-semibold text-foreground">
-                        {compiledMeasures.length}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-foreground">
-                        {t("Medidas com registo")}
-                      </p>
-                      <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                        {t("Apenas as medidas efetivamente preenchidas.")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <section className="mt-5 rounded-2xl border border-border bg-card p-4 sm:p-5">
-                    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-semibold text-foreground">
-                          {t("Fichas de controlo que alimentam o relatório")}
-                        </h3>
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {t(
-                            "Abra cada ficha para verificar a origem das medidas, os estados e as observações antes de escolher o que entra no capítulo 5."
-                          )}
-                        </p>
-                      </div>
-                      <Badge
-                        variant="outline"
-                        className="border-border bg-muted/20 text-muted-foreground"
-                      >
-                        {weeklyFormsForRdcd.length} {t("fichas com respostas")}
-                      </Badge>
-                    </div>
-                    <Accordion
-                      type="single"
-                      collapsible
-                      className="divide-y divide-border rounded-xl border border-border px-3"
-                    >
-                      {weeklyFormsForRdcd.map(
-                        ({ submission, responses }: any) => (
-                          <AccordionItem
-                            key={submission.id}
-                            value={`submission-${submission.id}`}
-                            className="border-0"
-                          >
-                            <AccordionTrigger className="py-3 no-underline hover:no-underline">
-                              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 pr-2">
-                                <span className="font-semibold text-foreground">
-                                  S{submission.weekNumber}/{submission.weekYear}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  {t("Ficha")} #{submission.id}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  {responses.length} {t("medidas registadas")}
-                                </span>
-                              </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pb-4">
-                              <div className="overflow-x-auto rounded-lg border border-border">
-                                <table className="w-full min-w-[620px] text-left text-xs">
-                                  <thead className="bg-muted/40 text-muted-foreground">
-                                    <tr>
-                                      <th className="px-3 py-2 font-medium">
-                                        {t("Medida")}
-                                      </th>
-                                      <th className="px-3 py-2 font-medium">
-                                        {t("Descrição")}
-                                      </th>
-                                      <th className="px-3 py-2 font-medium">
-                                        {t("Estado")}
-                                      </th>
-                                      <th className="px-3 py-2 font-medium">
-                                        {t("Observação")}
-                                      </th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {responses.map((response: any) => (
-                                      <tr
-                                        key={response.id}
-                                        className="border-t border-border"
-                                      >
-                                        <td className="px-3 py-2 align-top font-medium text-foreground">
-                                          {response.measure.number ||
-                                            response.measure.id}
-                                        </td>
-                                        <td className="max-w-md px-3 py-2 align-top leading-5 text-foreground">
-                                          {presentMeasureDescription(response.measure)}
-                                        </td>
-                                        <td className="px-3 py-2 align-top">
-                                          <Badge
-                                            variant="outline"
-                                            className={
-                                              statusColors[
-                                                response.status === "NC"
-                                                  ? "nc"
-                                                  : response.status === "NA"
-                                                    ? "na"
-                                                    : "conform"
-                                              ]
-                                            }
-                                          >
-                                            {responseStatusLabels[
-                                              response.status
-                                            ] ||
-                                              response.status ||
-                                              "—"}
-                                          </Badge>
-                                        </td>
-                                        <td className="max-w-xs px-3 py-2 align-top leading-5 text-muted-foreground">
-                                          {response.observations || "—"}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </AccordionContent>
-                          </AccordionItem>
-                        )
-                      )}
-                    </Accordion>
-                  </section>
-
-                  <section className="rdcd-curation mt-5 grid gap-5 rounded-2xl border border-primary/15 bg-primary/[0.025] p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                    <div className="mb-4 flex flex-wrap items-start justify-between gap-3 lg:col-start-1">
-                      <div>
-                        <p className="stand-kicker text-primary">
-                          {t("CURADORIA DO CAPÍTULO 5")}
-                        </p>
-                        <h3 className="mt-1 text-sm font-semibold text-foreground">
-                          {t("Escolha semanas, fotografias e notas a incluir")}
-                        </h3>
-                        <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">
-                          {t(
-                            "Cada medida apresenta exclusivamente as semanas em que foi respondida numa ficha aprovada. Pode escolher semanas diferentes para cada medida e reduzir a seleção fotográfica ao essencial."
-                          )}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setMeasureSelections(current =>
-                            Object.fromEntries(
-                              compiledMeasures.map((measure: any) => [
-                                measure.id,
-                                {
-                                  ...(current[measure.id] || {
-                                    selectedImageUrls: [],
-                                    notes: "",
-                                  }),
-                                  selectedWeeks: summarizeWeeklyRdcdResponses(
-                                    measure.responses
-                                  ).map(summary => summary.key),
-                                },
-                              ])
-                            )
-                          )
-                        }
-                      >
-                        {t("Selecionar todas as semanas disponíveis")}
-                      </Button>
-                    </div>
-                    <div className="space-y-4 lg:col-start-1">
-                      {measuresBySection.map(sec => (
-                        <div
-                          key={sec.id}
-                          className="rounded-xl border border-border bg-card"
-                        >
-                          <div className="border-b border-border bg-muted/20 px-4 py-3">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-foreground">
-                              {isOperationsReport
-                                ? localizeRdcdSectionName(sec.name, language)
-                                : localizeWeeklyControlSectionName(sec.name, language)}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={sourceType !== "monthly_inspection"}
+                    onClick={() => {
+                      setSourceSelectionExplicit(true);
+                      setMonthlyReportIds(
+                        eligibleMonthlyReports.map(report => report.id)
+                      );
+                    }}
+                  >
+                    {mt("Selecionar todos os finalizados do período")}
+                  </Button>
+                  <div className="space-y-3">
+                    {monthRange(startMonth, endMonth).map(month => {
+                      const reports = monthlyReports.filter(
+                        report =>
+                          report.projectId === catalogueProjectId &&
+                          monthKey(report.year, report.month) === month
+                      );
+                      return (
+                        <section key={month} className="rounded-lg border p-3">
+                          <h3 className="text-sm font-semibold">{month}</h3>
+                          {!reports.length && (
+                            <p className="text-sm text-muted-foreground">
+                              {mt("Sem relatório mensal — mês em falta")}
                             </p>
-                            <p className="mt-1 text-[11px] text-muted-foreground">
-                              {sec.measures.length}{" "}
-                              {t("medidas com registo nas fichas aprovadas")}
-                            </p>
-                          </div>
-                          <div className="divide-y divide-border">
-                            {sec.measures.map((m: any) => {
-                              const selection = measureSelections[m.id] || {
-                                selectedWeeks: [],
-                                selectedImageUrls: [],
-                                notes: "",
-                              };
-                              const weeklySummaries = summarizeWeeklyRdcdResponses(
-                                m.responses
-                              );
-                              const selectedSubmissionIds = new Set(
-                                m.responses
-                                  .filter((response: any) =>
-                                    selection.selectedWeeks.includes(
-                                      `${response.year}-W${String(response.week).padStart(2, "0")}`
-                                    )
-                                  )
-                                  .map((response: any) => response.submissionId)
-                              );
-                              const images = (
-                                evidenceByMeasure[m.id] || []
-                              ).filter(image =>
-                                selectedSubmissionIds.has(image.submissionId)
-                              );
-                              return (
-                                <div
-                                  key={m.id}
-                                  className={`cursor-pointer p-4 transition-colors ${curationPreviewMeasure?.id === m.id ? "bg-primary/[0.045]" : "hover:bg-muted/20"}`}
-                                  onClick={() =>
-                                    setActiveMeasurePreviewId(m.id)
-                                  }
-                                >
-                                  <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div className="min-w-0 flex-1">
-                                      <p className="text-sm font-semibold text-foreground">
-                                        {t("Medida")} {m.number}
-                                      </p>
-                                      <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                                        {presentMeasureDescription(m)}
-                                      </p>
-                                    </div>
-                                    <Badge
-                                      variant="outline"
-                                      className={
-                                        statusColors[m.autoStatus] || ""
-                                      }
-                                    >
-                                      {t(
-                                        statusLabels[m.autoStatus] ||
-                                          m.autoStatus
-                                      )}
-                                    </Badge>
-                                  </div>
-                                  <div className="mt-3">
-                                    <p className="text-xs font-medium text-foreground">
-                                      {t("Semanas respondidas nesta medida")}
-                                    </p>
-                                    <div className="mt-2 flex flex-wrap gap-2">
-                                      {weeklySummaries.map(summary => {
-                                        const weekKey = summary.key;
-                                        const selected =
-                                          selection.selectedWeeks.includes(
-                                            weekKey
-                                          );
-                                        return (
-                                          <Button
-                                            type="button"
-                                            key={weekKey}
-                                            size="sm"
-                                            variant={
-                                              selected ? "default" : "outline"
-                                            }
-                                            className="h-8 text-xs"
-                                            onClick={() => {
-                                              const current = measureSelections[
-                                                m.id
-                                              ] || {
-                                                selectedWeeks: [],
-                                                selectedImageUrls: [],
-                                                notes: "",
-                                              };
-                                              const selectedWeeks =
-                                                current.selectedWeeks.includes(
-                                                  weekKey
-                                                )
-                                                  ? current.selectedWeeks.filter(
-                                                      (week: string) =>
-                                                        week !== weekKey
-                                                    )
-                                                  : [
-                                                      ...current.selectedWeeks,
-                                                      weekKey,
-                                                    ];
-                                              setMeasureSelections(
-                                                previous => ({
-                                                  ...previous,
-                                                  [m.id]: {
-                                                    ...current,
-                                                    selectedWeeks,
-                                                  },
-                                                })
-                                              );
-                                            }}
-                                          >
-                                            {describeWeeklySource(summary)} ·{" "}
-                                            {summary.statuses
-                                              .map(
-                                                status =>
-                                                  responseStatusLabels[status] ||
-                                                  status
-                                              )
-                                              .join(" · ")}
-                                          </Button>
-                                        );
-                                      })}
-                                    </div>
-                                  </div>
-                                  {images.length > 0 && (
-                                    <div className="mt-4">
-                                      <p className="text-xs font-medium text-foreground">
-                                        {t(
-                                          "Fotografias disponíveis nas semanas selecionadas"
-                                        )}
-                                      </p>
-                                      <div className="mt-2 flex flex-wrap gap-2">
-                                        {images.map(image => {
-                                          const selected =
-                                            selection.selectedImageUrls.includes(
-                                              image.url
-                                            );
-                                          return (
-                                            <button
-                                              type="button"
-                                              key={image.url}
-                                              onClick={() =>
-                                                setMeasureSelections(
-                                                  current => {
-                                                    const item = current[
-                                                      m.id
-                                                    ] || {
-                                                      selectedWeeks: [],
-                                                      selectedImageUrls: [],
-                                                      notes: "",
-                                                    };
-                                                    const selectedImageUrls =
-                                                      item.selectedImageUrls.includes(
-                                                        image.url
-                                                      )
-                                                        ? item.selectedImageUrls.filter(
-                                                            url =>
-                                                              url !== image.url
-                                                          )
-                                                        : [
-                                                            ...item.selectedImageUrls,
-                                                            image.url,
-                                                          ];
-                                                    return {
-                                                      ...current,
-                                                      [m.id]: {
-                                                        ...item,
-                                                        selectedImageUrls,
-                                                      },
-                                                    };
-                                                  }
-                                                )
-                                              }
-                                              className={`overflow-hidden rounded-lg border text-left transition-colors ${selected ? "border-primary ring-2 ring-primary/25" : "border-border hover:border-primary/60"}`}
-                                            >
-                                              <img
-                                                src={image.url}
-                                                alt={image.filename}
-                                                className="h-20 w-28 object-cover"
-                                              />
-                                              <span className="block max-w-28 truncate px-1.5 py-1 text-[10px] text-muted-foreground">
-                                                {image.filename}
-                                              </span>
-                                            </button>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  )}
-                                  <Textarea
-                                    value={selection.notes}
-                                    onChange={event =>
-                                      setMeasureSelections(current => ({
-                                        ...current,
-                                        [m.id]: {
-                                          ...selection,
-                                          notes: event.target.value,
-                                        },
-                                      }))
-                                    }
-                                    className="mt-4 min-h-20 bg-background text-xs"
-                                    placeholder={t(
-                                      "Nota editorial opcional para esta medida no RDCD"
+                          )}
+                          {reports.map(report => (
+                            <label
+                              key={report.id}
+                              className="flex gap-3 items-start py-2"
+                            >
+                              <Checkbox
+                                aria-label={`${month} · Relatório #${report.id}`}
+                                disabled={
+                                  report.status !== "finalized" ||
+                                  sourceType !== "monthly_inspection"
+                                }
+                                checked={
+                                  sourceType === "monthly_inspection" &&
+                                  selectedMonthlyReportIds.includes(report.id)
+                                }
+                                onCheckedChange={checked => {
+                                  setSourceSelectionExplicit(true);
+                                  setMonthlyReportIds(
+                                    checked
+                                      ? [...selectedMonthlyReportIds, report.id]
+                                      : selectedMonthlyReportIds.filter(
+                                          id => id !== report.id
+                                        )
+                                  );
+                                }}
+                              />
+                              <span className="text-sm">
+                                #{report.id} · {t("Revisão")} {report.revision}{" "}
+                                ·{" "}
+                                {report.status === "finalized"
+                                  ? mt("Finalizado")
+                                  : mt("Rascunho — não pode ser compilado")}
+                                <span className="block text-xs text-muted-foreground">
+                                  {monthlyReportSummary(report)}
+                                </span>
+                                {report.finalizedAt && (
+                                  <span className="block text-xs">
+                                    {mt("Finalizado em")}:{" "}
+                                    {new Date(
+                                      report.finalizedAt
+                                    ).toLocaleDateString(
+                                      language === "en" ? "en-GB" : "pt-PT"
                                     )}
-                                  />
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <aside className="rdcd-page-console lg:col-start-2 lg:row-span-2 lg:row-start-1">
-                      <div className="rdcd-page-console-topbar">
-                        <span className="stand-mono">
-                          {t("WORD · CAPÍTULO 5")}
-                        </span>
-                        <span>
-                          {reportNumber.trim() ||
-                            `RDCD-${selectedProject?.code || "PROJ"}-001`}
-                        </span>
-                      </div>
-                      <div className="p-3">
-                        {renderLiveDocumentPage("measure")}
-                      </div>
-                      <div className="grid grid-cols-2 gap-px border-t border-border bg-border">
-                        <div className="bg-card p-3">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                            {t("Medidas selecionadas")}
-                          </p>
-                          <p className="mt-1 text-lg font-semibold text-foreground">
-                            {selectedMeasureCount}
-                          </p>
-                        </div>
-                        <div className="bg-card p-3">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                            {t("Fotografias")}
-                          </p>
-                          <p className="mt-1 text-lg font-semibold text-foreground">
-                            {selectedPhotoCount}
-                          </p>
-                        </div>
-                      </div>
-                      <p className="border-t border-border px-4 py-3 text-[10px] leading-4 text-muted-foreground">
-                        {t(
-                          "A página acompanha a medida selecionada, as semanas, as evidências e a nota editorial sem alterar as fichas aprovadas de origem."
-                        )}
-                      </p>
-                    </aside>
-                  </section>
+                                  </span>
+                                )}
+                              </span>
+                            </label>
+                          ))}
+                        </section>
+                      );
+                    })}
+                  </div>
                 </>
               )}
-              <div className="flex justify-between mt-6">
+              {emissionBlockers.length > 0 && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 space-y-1"
+                >
+                  {emissionBlockers.map(message => (
+                    <p key={message} className="text-sm">
+                      {t(message)}
+                    </p>
+                  ))}
+                  <p className="text-xs">
+                    {mt(
+                      "Pode continuar a preparar e guardar o rascunho incompleto."
+                    )}
+                  </p>
+                </div>
+              )}
+              {loadingMonthlyCompilation && (
+                <p aria-live="polite">
+                  {mt("A compilar fiscalização mensal...")}
+                </p>
+              )}
+              {monthlyCompilationError && (
+                <p role="alert">
+                  {mt(
+                    "Não foi possível compilar os relatórios mensais selecionados."
+                  )}
+                </p>
+              )}
+              {monthlyDocument.measures.map(measure => {
+                const selection = measureSelections[measure.id] || {
+                  selectedWeeks: [],
+                  selectedImageUrls: [],
+                  notes: "",
+                };
+                return (
+                  <section
+                    key={measure.id}
+                    className="rounded-xl border p-4 space-y-3"
+                  >
+                    <h3 className="font-semibold">
+                      {t("Medida")} {measure.number} · {measure.sectionName}
+                    </h3>
+                    <p className="text-sm">{measure.description}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {measure.monthly
+                        .map(
+                          item =>
+                            `${monthKey(item.year, item.month)}: ${monthlyStatusLabel(item.status)} — ${item.comment || "—"}`
+                        )
+                        .join(" | ")}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {measure.availableEvidence.map(image => {
+                        const checked = selection.selectedImageUrls.includes(
+                          image.url
+                        );
+                        return (
+                          <button
+                            type="button"
+                            aria-pressed={checked}
+                            aria-label={image.caption || mt("Evidência mensal")}
+                            key={image.fileKey || image.url}
+                            className={`w-28 rounded-lg border overflow-hidden ${checked ? "ring-2 ring-primary" : ""}`}
+                            onClick={() => {
+                              if (
+                                !checked &&
+                                selectedPhotoCount >= MONTHLY_RDCD_PHOTO_LIMIT
+                              ) {
+                                toast.error(
+                                  mt(
+                                    "O anexo permite no máximo 120 fotografias selecionadas."
+                                  )
+                                );
+                                return;
+                              }
+                              setActiveMeasurePreviewId(measure.id);
+                              setMeasureSelections(current => ({
+                                ...current,
+                                [measure.id]: {
+                                  ...selection,
+                                  selectedImageUrls: checked
+                                    ? selection.selectedImageUrls.filter(
+                                        url => url !== image.url
+                                      )
+                                    : [
+                                        ...selection.selectedImageUrls,
+                                        image.url,
+                                      ],
+                                },
+                              }));
+                            }}
+                          >
+                            <img
+                              src={image.url}
+                              alt={image.caption || mt("Evidência mensal")}
+                              className="h-20 w-full object-cover"
+                            />
+                            <span className="block p-1 text-xs">
+                              {monthKey(image.year, image.month)} · #
+                              {image.sourceReportId}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <Label htmlFor={`monthly-note-${measure.id}`}>
+                      {mt("Nota editorial opcional")}
+                    </Label>
+                    <Textarea
+                      id={`monthly-note-${measure.id}`}
+                      value={selection.notes}
+                      maxLength={4000}
+                      onChange={event =>
+                        setMeasureSelections(current => ({
+                          ...current,
+                          [measure.id]: {
+                            ...selection,
+                            notes: event.target.value,
+                          },
+                        }))
+                      }
+                    />
+                  </section>
+                );
+              })}
+              <div className="rounded-xl border bg-background p-4">
+                <MonthlyRdcdAnnex document={monthlyDocument} t={t} />
+              </div>
+              <div className="flex flex-wrap justify-between gap-2">
                 <Button variant="outline" onClick={() => setStep(2)}>
-                  <ChevronLeft className="w-4 h-4 mr-1" /> {t("Anterior")}
+                  <ChevronLeft className="size-4" />
+                  {t("Anterior")}
                 </Button>
-                <Button onClick={() => setStep(4)}>
-                  {t("Completar capítulos")}
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => void saveDraft()}
+                    disabled={isSavingDraft}
+                  >
+                    <Save className="size-4 mr-1" />
+                    {t("Guardar rascunho")}
+                  </Button>
+                  <Button onClick={() => setStep(4)}>
+                    {t("Completar capítulos")}
+                    <ChevronRight className="size-4" />
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
         )}
-
         {/* Step 4: Editorial studio and report identity */}
         {step === 4 && (
           <div className="space-y-5">
@@ -4914,13 +4187,13 @@ export default function RDCD() {
                                   ...current,
                                   sourceReferences: [
                                     ...current.sourceReferences,
-                                    `${filteredSubmissions.length} ${t("fichas semanais aprovadas")} (${startWeek || "—"}–${endWeek || "—"})`,
+                                    `${monthlyDocument.months.length} ${mt("relatórios mensais finalizados")} (${startMonth || "—"}–${endMonth || "—"}); ${monthlyDocument.months.map(month => `${monthKey(month.year, month.month)} #${month.id} revisão ${month.revision}`).join(", ")}`,
                                   ],
                                 }))
                               }
                             >
                               <FileText className="mr-1.5 size-3.5" />
-                              {t("Usar fichas aprovadas")}
+                              {mt("Usar relatórios mensais")}
                             </Button>
                             <Button
                               type="button"
@@ -5079,7 +4352,7 @@ export default function RDCD() {
                                     {t("Prazo")}
                                   </th>
                                   <th className="px-3 py-2 font-medium">
-                                    {t("Estado")}
+                                    {mt("Estado")}
                                   </th>
                                   <th className="w-10 px-2 py-2">
                                     <span className="sr-only">
@@ -5295,7 +4568,9 @@ export default function RDCD() {
                         {t("Visualização contínua do Word")}
                       </p>
                       <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                        {t("A página em edição fica assinalada; a composição mostra capa, índice, capítulos e anexos sem simular conteúdo técnico ausente.")}
+                        {t(
+                          "A página em edição fica assinalada; a composição mostra capa, índice, capítulos e anexos sem simular conteúdo técnico ausente."
+                        )}
                       </p>
                     </div>
                     {renderFullDocumentPreview()}
@@ -5612,9 +4887,10 @@ export default function RDCD() {
                             }
                             onClick={() => loadDraft(draft)}
                           >
-                            {draft.reportNumber || `RDCD #${draft.id}`} · S
-                            {draft.startWeek}–S{draft.endWeek}/
-                            {draft.reportYear}
+                            {draft.reportNumber || `RDCD #${draft.id}`} ·{" "}
+                            {draft.sourceType === "monthly_inspection"
+                              ? `${draft.startMonth} — ${draft.endMonth}`
+                              : `Fluxo anterior · S${draft.startWeek}–S${draft.endWeek}/${draft.reportYear}`}
                           </Button>
                         ))}
                       </div>
@@ -5685,16 +4961,15 @@ export default function RDCD() {
                     {t("Período")}
                   </p>
                   <p className="mt-1 text-sm font-semibold">
-                    S{startWeek.split("-W")[1]}–S{endWeek.split("-W")[1]}/
-                    {selectedYear}
+                    {reportPeriodLabel}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-4">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                    {t("Fichas aprovadas")}
+                    {mt("Relatórios mensais finalizados")}
                   </p>
                   <p className="mt-1 text-sm font-semibold">
-                    {filteredSubmissions.length}
+                    {monthlyDocument.months.length}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border bg-card p-4">
@@ -5709,21 +4984,12 @@ export default function RDCD() {
               <div className="mt-5 grid gap-4 md:grid-cols-3">
                 <div className="rounded-xl border border-border bg-muted/20 p-4">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                    {t("Medidas / semanas selecionadas")}
+                    {mt("Medidas / meses compilados")}
                   </p>
                   <p className="mt-1 text-2xl font-semibold">
-                    {
-                      Object.values(measureSelections).filter(
-                        item => item.selectedWeeks.length > 0
-                      ).length
-                    }{" "}
+                    {selectedMeasureCount}{" "}
                     <span className="text-sm font-normal text-muted-foreground">
-                      /{" "}
-                      {Object.values(measureSelections).reduce(
-                        (count, item) => count + item.selectedWeeks.length,
-                        0
-                      )}{" "}
-                      {t("semanas")}
+                      / {monthlyDocument.months.length} {mt("meses compilados")}
                     </span>
                   </p>
                 </div>
@@ -5732,10 +4998,7 @@ export default function RDCD() {
                     {t("Fotografias selecionadas")}
                   </p>
                   <p className="mt-1 text-2xl font-semibold">
-                    {Object.values(measureSelections).reduce(
-                      (count, item) => count + item.selectedImageUrls.length,
-                      0
-                    )}
+                    {selectedPhotoCount}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border bg-muted/20 p-4">
@@ -5758,6 +5021,21 @@ export default function RDCD() {
                   )}
                 </p>
               </div>
+              {emissionBlockers.length > 0 && (
+                <div
+                  role="alert"
+                  className="mt-4 space-y-1 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3"
+                >
+                  {emissionBlockers.map(message => (
+                    <p key={message} className="text-sm">
+                      {t(message)}
+                    </p>
+                  ))}
+                </div>
+              )}
+              <div className="mt-5 rounded-lg border p-4">
+                <MonthlyRdcdAnnex document={monthlyDocument} t={t} />
+              </div>
               <div className="mt-6 flex flex-wrap justify-between gap-3">
                 <Button variant="outline" onClick={() => setStep(4)}>
                   <ChevronLeft className="mr-1 size-4" />
@@ -5774,7 +5052,7 @@ export default function RDCD() {
                   </Button>
                   <Button
                     onClick={generateWord}
-                    disabled={isGenerating}
+                    disabled={isGenerating || emissionBlockers.length > 0}
                     className="gap-2"
                   >
                     {isGenerating ? (

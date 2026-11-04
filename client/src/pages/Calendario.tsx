@@ -675,7 +675,8 @@ export default function Calendario() {
                         {isAdminOrDono &&
                           evt.rawId &&
                           evt.type !== "confirmed" &&
-                          evt.sourceType !== "monitoring_plan_assignment" && (
+                          evt.sourceType !== "monitoring_plan_assignment" &&
+                          evt.sourceType !== "kpi_forecast_event" && (
                             <div className="flex gap-1.5">
                               {(evt.type === "pending" ||
                                 evt.type === "overdue") && (

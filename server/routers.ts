@@ -27,6 +27,10 @@ import { analyseLeedMaterialPdf, buildLeedMaterialUpdate, currentLeedRequirement
 import { createStandardsRouter } from "./standards-router";
 import { createStandardsRegisterRouter } from "./standards-register-router";
 import { standardsTrainingRouter } from "./standards-training-router";
+import { rdcdMonthInput, rdcdSourceInput, validateRdcdMonthPeriod, validateRdcdMonthlySources, readRdcdMonthlySources } from "./rdcd-monthly-source";
+import { createMonthlyInspectionRouter } from "./monthly-inspection-router";
+import { createReportingControlRouter } from "./reporting-control-router";
+import { createKpiForecastRouter } from "./kpi-forecast-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -64,8 +68,8 @@ async function logFileUpload(userId: number, filename: string, mimeType: string,
 function isAdminOrDono(role: string) {
   return role === "admin" || role === "dono_obra";
 }
-function isModuleManagedCalendarEvent(sourceType?: string | null) {
-  return sourceType === "monitoring_plan" || sourceType === "monitoring_plan_apa" || sourceType === "apa_reporting_cycle";
+export function isModuleManagedCalendarEvent(sourceType?: string | null) {
+  return sourceType === "monitoring_plan" || sourceType === "monitoring_plan_apa" || sourceType === "apa_reporting_cycle" || sourceType === "kpi_forecast_event";
 }
 function parseJsonSafely<T>(value: string | null | undefined, fallback: T): T {
   if (!value) return fallback;
@@ -1345,6 +1349,9 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
 export const appRouter = router({
   standards: createStandardsRouter(),
   standardsTraining: standardsTrainingRouter,
+  monthlyInspection: createMonthlyInspectionRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
+  reportingControl: createReportingControlRouter({ assertProjectAccess }),
+  kpiForecast: createKpiForecastRouter({ assertProjectModuleAccess }),
   standardsRegister: createStandardsRegisterRouter({
     assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
     getAccessibleProjectIds,
@@ -5257,7 +5264,7 @@ export const appRouter = router({
         }
         const current = await db.getCalendarEventById(input.id);
         if (isModuleManagedCalendarEvent(current?.sourceType)) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Este prazo é gerido no módulo Planos. Actualize-o nessa página." });
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Este evento é gerido no módulo de origem. Actualize-o nessa página." });
         }
         const { id, ...data } = input;
         await db.updateCalendarEvent(id, data as any);
@@ -5272,7 +5279,7 @@ export const appRouter = router({
         }
         const current = await db.getCalendarEventById(input.id);
         if (isModuleManagedCalendarEvent(current?.sourceType)) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Este prazo é gerido no módulo Planos e não pode ser eliminado no calendário global." });
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Este evento é gerido no módulo de origem e não pode ser eliminado no calendário global." });
         }
         await db.deleteCalendarEvent(input.id);
         return { success: true };
@@ -5289,7 +5296,7 @@ export const appRouter = router({
         }
         const sourceEvent = await db.getCalendarEventById(input.id);
         if (isModuleManagedCalendarEvent(sourceEvent?.sourceType)) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "O estado deste prazo deve ser actualizado no módulo Planos." });
+          throw new TRPCError({ code: "BAD_REQUEST", message: "O estado deste evento deve ser actualizado no módulo de origem." });
         }
         const updateData: any = { status: input.status };
         // When marked as reported OR confirmed, auto-advance date to next period
@@ -5326,7 +5333,7 @@ export const appRouter = router({
         }
         const current = await db.getCalendarEventById(input.id);
         if (isModuleManagedCalendarEvent(current?.sourceType)) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "O responsável deste prazo deve ser definido no módulo Planos." });
+          throw new TRPCError({ code: "BAD_REQUEST", message: "O responsável deste evento deve ser definido no módulo de origem." });
         }
         await db.updateCalendarEvent(input.id, { ownerId: input.ownerId, ownerName: input.ownerName });
         return { success: true };
@@ -6481,9 +6488,11 @@ export const appRouter = router({
           content: parseJsonSafely(report.contentJson, {}),
           selections: parseJsonSafely(report.selectionJson, {}),
           planIds: parseJsonSafely(report.planIdsJson, []),
+          monthlyReportIds: parseJsonSafely(report.monthlyReportIdsJson, []),
           contentJson: undefined,
           selectionJson: undefined,
           planIdsJson: undefined,
+          monthlyReportIdsJson: undefined,
         }));
       }),
     save: protectedProcedure
@@ -6494,6 +6503,10 @@ export const appRouter = router({
         reportYear: z.number().int().min(2020).max(2100),
         startWeek: z.number().int().min(1).max(53),
         endWeek: z.number().int().min(1).max(53),
+        sourceType: rdcdSourceInput.default("legacy_weekly"),
+        startMonth: rdcdMonthInput.optional(),
+        endMonth: rdcdMonthInput.optional(),
+        monthlyReportIds: z.array(z.number().int().positive()).max(6).optional(),
         reportPhase: z.string().trim().min(2).max(160),
         revision: z.string().trim().min(1).max(40),
         brandProfile: z.enum(["startcampus_gleeds_quadrante", "startcampus_gleeds", "startcampus"]),
@@ -6509,19 +6522,30 @@ export const appRouter = router({
           notes: z.string().trim().max(4_000).optional(),
         })).refine(value => Object.keys(value).length <= 250, { message: "Foram selecionadas demasiadas medidas para um único RDCD." }),
       }).superRefine((value, issue) => {
-        if (value.endWeek < value.startWeek) issue.addIssue({ code: "custom", path: ["endWeek"], message: "A semana de fim não pode ser anterior à semana de início." });
+        if (value.sourceType === "legacy_weekly" && value.endWeek < value.startWeek) issue.addIssue({ code: "custom", path: ["endWeek"], message: "A semana de fim não pode ser anterior à semana de início." });
+        if (value.sourceType === "monthly_inspection") {
+          const error = validateRdcdMonthPeriod(value.startMonth, value.endMonth);
+          if (error) issue.addIssue({ code: "custom", path: ["endMonth"], message: error });
+        }
       }))
       .mutation(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN", message: "Apenas Admin ou Dono de Obra podem guardar rascunhos RDCD." });
         await assertProjectAccess(ctx.user, input.projectId);
         const database = await db.getDb();
         if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const monthlyIds = input.sourceType === "monthly_inspection"
+          ? validateRdcdMonthlySources(await readRdcdMonthlySources(database, Array.from(new Set(input.monthlyReportIds || []))), input)
+          : [];
         const payload = {
           projectId: input.projectId,
           reportNumber: input.reportNumber?.trim() || null,
           reportYear: input.reportYear,
           startWeek: input.startWeek,
           endWeek: input.endWeek,
+          sourceType: input.sourceType,
+          startMonth: input.sourceType === "monthly_inspection" ? input.startMonth! : null,
+          endMonth: input.sourceType === "monthly_inspection" ? input.endMonth! : null,
+          monthlyReportIdsJson: JSON.stringify(monthlyIds),
           reportPhase: input.reportPhase,
           revision: input.revision,
           brandProfile: input.brandProfile,
@@ -6539,6 +6563,10 @@ export const appRouter = router({
           reportYear: input.reportYear,
           startWeek: input.startWeek,
           endWeek: input.endWeek,
+          sourceType: input.sourceType,
+          startMonth: input.startMonth,
+          endMonth: input.endMonth,
+          monthlyReportIds: monthlyIds,
           reportNumber: input.reportNumber?.trim() || null,
           selectedPlans: input.planIds.length,
           selectedMeasures: Object.keys(input.selections).length,

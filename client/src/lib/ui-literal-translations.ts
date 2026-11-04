@@ -3017,5 +3017,8 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Mostrar ISO 9001 / 14001": "Show ISO 9001 / 14001",
   "Ver fontes de outras normas": "View sources from other standards",
   "Já tens documentos noutra ISO": "You have documents in another ISO",
-  "Ver e reutilizar": "View and reuse"
+  "Ver e reutilizar": "View and reuse",
+  "Previsões KPI": "KPI forecasts",
+  "Painel de Controlo": "Control room"
+
 };

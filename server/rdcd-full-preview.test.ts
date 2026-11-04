@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const source = readFileSync(
   resolve(process.cwd(), "client/src/pages/RDCD.tsx"),
-  "utf8",
+  "utf8"
 );
 
 describe("RDCD — pré-visualização documental integral", () => {
@@ -19,15 +19,18 @@ describe("RDCD — pré-visualização documental integral", () => {
 
   it("mantém o capítulo ativo destacado, a curadoria aprovada e as marcas no documento", () => {
     expect(source).toContain("rdcd-document-sheet--active");
-    expect(source).toContain("selectedDocumentMeasures.map");
-    expect(source).toContain("selection.selectedWeeks.length");
+    expect(source).toContain("<MonthlyRdcdAnnex");
+    expect(source).toContain("document={monthlyDocument}");
     expect(source).toContain("reportLogoMediaUrl(logo.url)");
-    expect(source).toContain("A pré-visualização organiza fontes e composição.");
+    expect(source).toContain(
+      "A pré-visualização organiza fontes e composição."
+    );
   });
 
-  it("apresenta uma síntese por medida e semana, nunca uma linha por GC", () => {
-    expect(source).toContain("summarizeWeeklyRdcdResponses");
-    expect(source).toContain("selectedWeeklySummaries.map");
-    expect(source).toContain("curationPreviewWeeklySummaries.map");
+  it("apresenta uma síntese por medida e mês da fiscalização, nunca uma linha por GC", () => {
+    expect(source).toContain("buildMonthlyRdcdDocument");
+    expect(source).toContain("monthlyRdcdOverviewRows(monthlyDocument)");
+    expect(source).toContain("monthlyRdcdMeasureRows(monthlyDocument)");
+    expect(source).not.toContain("summarizeWeeklyRdcdResponses");
   });
 });

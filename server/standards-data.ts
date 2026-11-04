@@ -1,5 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { and, eq, isNull } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import {
   standardsAssessments,
   standardsEvidence,
@@ -11,6 +13,10 @@ import {
   requirementIsVerified,
 } from "../shared/standards-progress";
 import { getStandard } from "../shared/standards-catalog";
+import {
+  MAX_JOINT_ASSESSMENTS,
+  type JointAssessmentInput,
+} from "../shared/standards-synergy";
 import type {
   AssessmentInput,
   StandardAssessment,
@@ -28,6 +34,7 @@ type Actor = {
   name?: string | null;
   email?: string | null;
   fullName?: string | null;
+  role?: string;
 };
 async function database() {
   const db = await getDb();
@@ -246,6 +253,190 @@ export async function persistStandardsAssessment(
       metadata(previous && isCorporate(previous) ? previous : null),
       metadata(saved)
     );
+  });
+}
+
+const jointMetadata = z.string().trim().max(2000).nullable();
+/** Standalone strict boundary, also reusable by the router. No client catalogue metadata. */
+export const standardsJointAssessmentInputSchema = z.strictObject({
+  projectId: z.null(),
+  assessments: z
+    .array(
+      z.strictObject({
+        projectId: z.null(),
+        standardId: z.string().min(1).max(80),
+        requirementId: z.string().min(1).max(120),
+        status: z.literal("verified"),
+        checkedEvidence: z.array(z.number().int().nonnegative()).max(100),
+        evidenceIds: z
+          .array(z.number().int().positive().max(2147483647))
+          .max(100),
+        notes: jointMetadata,
+        gap: jointMetadata,
+        responsible: z.string().trim().max(255).nullable(),
+        dueAt: z
+          .number()
+          .int()
+          .nonnegative()
+          .max(Date.UTC(2100, 0, 1))
+          .nullable(),
+        justification: jointMetadata,
+        humanConfirmed: z.literal(true),
+      })
+    )
+    .min(2)
+    .max(MAX_JOINT_ASSESSMENTS),
+  humanConfirmed: z.literal(true),
+});
+
+/** Atomic explicit human verification. A family match alone never writes an assessment. */
+export async function persistStandardsJointAssessments(
+  actor: Actor,
+  supplied: JointAssessmentInput
+): Promise<{ batchId: string; assessmentIds: number[] }> {
+  if (actor.role !== "admin" && actor.role !== "dono_obra")
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message:
+        "Sem acesso às avaliações ISO corporativas / Corporate ISO access forbidden.",
+    });
+  const parsed = standardsJointAssessmentInputSchema.safeParse(supplied);
+  if (!parsed.success)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message:
+        "Revisão conjunta inválida: confirme separadamente todos os requisitos / Invalid joint review: separately confirm every checkpoint.",
+    });
+  const input = parsed.data;
+  const seenStandards = new Set<string>();
+  const records = input.assessments.map(record => {
+    const standard = getStandard(record.standardId);
+    const requirement = standard?.requirements.find(
+      item => item.id === record.requirementId
+    );
+    if (!standard || !requirement || seenStandards.has(standard.id))
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message:
+          "Norma/checkpoint inválido ou repetido / Invalid or repeated standard/checkpoint.",
+      });
+    seenStandards.add(standard.id);
+    const { humanConfirmed: _, ...assessment } = record;
+    return { requirement, assessment };
+  });
+  if (
+    records.some(
+      record =>
+        record.requirement.familyKey !== records[0].requirement.familyKey
+    )
+  )
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message:
+        "Os requisitos conjuntos devem partilhar a família do requisito principal / Joint checkpoints must share the primary checkpoint family.",
+    });
+
+  const db = await database();
+  return db.transaction(async tx => {
+    const locked = await tx
+      .select({ scopeKey: standardsScopes.scopeKey })
+      .from(standardsScopes)
+      .where(eq(standardsScopes.scopeKey, CORPORATE_SCOPE))
+      .for("update");
+    if (!locked.some(row => row.scopeKey === CORPORATE_SCOPE))
+      throw new TRPCError({
+        code: "SERVICE_UNAVAILABLE",
+        message:
+          "Âmbito ISO corporativo indisponível / Corporate ISO scope unavailable.",
+      });
+    const evidence = (
+      await tx
+        .select()
+        .from(standardsEvidence)
+        .where(corporateWhere(standardsEvidence))
+    ).filter(isCorporate);
+    const now = Date.now();
+    // Validate ALL canonical checkpoints against the same locked/current sources before any write.
+    for (const { requirement, assessment } of records) {
+      const invalid = validateAssessment(
+        requirement,
+        assessment,
+        evidence,
+        now
+      );
+      if (invalid)
+        throw new TRPCError({ code: "BAD_REQUEST", message: invalid });
+    }
+    const batchId = randomUUID();
+    const assessmentIds: number[] = [];
+    const changes: { before: unknown; after: unknown }[] = [];
+    for (const { assessment } of records) {
+      const key = and(
+        corporateWhere(standardsAssessments),
+        eq(standardsAssessments.standardId, assessment.standardId),
+        eq(standardsAssessments.requirementId, assessment.requirementId)
+      );
+      const [previous] = await tx
+        .select()
+        .from(standardsAssessments)
+        .where(key)
+        .limit(1);
+      const { checkedEvidence, evidenceIds, ...fields } = assessment;
+      const next = {
+        ...fields,
+        projectId: null,
+        scopeKey: CORPORATE_SCOPE,
+        checkedEvidenceJson: JSON.stringify(checkedEvidence),
+        evidenceIdsJson: JSON.stringify(evidenceIds),
+        reviewedBy: actor.id,
+        reviewedAt: now,
+        updatedAt: new Date(now),
+      };
+      await tx
+        .insert(standardsAssessments)
+        .values(next)
+        .onDuplicateKeyUpdate({ set: next });
+      const [saved] = await tx
+        .select()
+        .from(standardsAssessments)
+        .where(key)
+        .limit(1);
+      if (!saved || !isCorporate(saved))
+        throw new Error("Joint assessment write could not be confirmed");
+      assessmentIds.push(saved.id);
+      const before = JSON.parse(
+        metadata(previous && isCorporate(previous) ? previous : null) || "null"
+      );
+      const after = JSON.parse(metadata(saved)!);
+      changes.push({ before, after });
+      // Keep the existing audit helper's failure propagation: a failed audit aborts the transaction.
+      await insertAuditLog(
+        actor.id,
+        actorName(actor),
+        "standards_assessment_saved",
+        "standards_assessments",
+        saved.id,
+        before ? JSON.stringify({ ...before, batchId }) : null,
+        JSON.stringify({ ...after, batchId, humanConfirmed: true })
+      );
+    }
+    await insertAuditLog(
+      actor.id,
+      actorName(actor),
+      "standards_joint_assessments_saved",
+      "standards_assessments",
+      assessmentIds[0],
+      null,
+      JSON.stringify({
+        batchId,
+        projectId: null,
+        scopeKey: CORPORATE_SCOPE,
+        familyKey: records[0].requirement.familyKey,
+        humanConfirmed: true,
+        changes,
+      })
+    );
+    return { batchId, assessmentIds };
   });
 }
 

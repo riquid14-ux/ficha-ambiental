@@ -1,6 +1,7 @@
 import type { User } from "../drizzle/schema";
 import { sql } from "drizzle-orm";
 import * as db from "./db";
+import { canReadStandardsTrainingObject } from "./standards-training-data";
 
 const PUBLIC_BRANDING_KEYS = new Set([
   "start_campus_logo_be5e1215.png",
@@ -129,6 +130,10 @@ async function findRows(query: ReturnType<typeof sql>) {
  */
 export async function authorizeStorageRead(user: User, key: string) {
   if (!isSafeStorageKey(key)) return false;
+
+  if (key.startsWith("standards-training/")) {
+    return canReadStandardsTrainingObject(user, key);
+  }
 
   // LEED files are never public assets. Resolve the exact persisted key;
   // a project number or a guessed filename in the URL is not authorization.

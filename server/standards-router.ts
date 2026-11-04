@@ -12,6 +12,7 @@ import {
   loadStandardsWorkspace,
   persistStandardsAssessment,
   persistStandardsEvidence,
+  persistStandardsJointAssessments,
 } from "./standards-data";
 import {
   loadStandardsPlans,
@@ -240,6 +241,21 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
         );
         await persistStandardsAssessment(ctx.user, requirement, input);
         return { success: true } as const;
+      }),
+    saveJointAssessments: writeProcedure
+      .input(
+        z.strictObject({
+          projectId: z.null(),
+          assessments: z
+            .array(assessmentInput.extend({ humanConfirmed: z.boolean() }))
+            .min(2)
+            .max(8),
+          humanConfirmed: z.boolean(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await persistStandardsJointAssessments(ctx.user, input);
+        return { success: true, count: input.assessments.length } as const;
       }),
     saveEvidence: writeProcedure
       .input(evidenceInput)

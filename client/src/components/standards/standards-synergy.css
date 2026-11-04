@@ -1,0 +1,116 @@
+.standards-synergy {
+  --synergy-ink: #166534;
+  --synergy-line: #86c69e;
+  --synergy-soft: #f0fdf4;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--synergy-line);
+  border-radius: 1rem;
+  background: var(--synergy-soft);
+  color: #163d25;
+}
+.synergy-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  color: var(--synergy-ink);
+}
+.synergy-candidate {
+  border: 1px solid #c3dfce;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+  color: #183c26;
+}
+.synergy-candidate.is-selected {
+  border-color: var(--synergy-ink);
+  box-shadow: 0 0 0 1px var(--synergy-ink);
+}
+.synergy-support {
+  color: var(--synergy-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.synergy-evidence {
+  padding: 0.75rem;
+  border: 1px solid #e1e8e3;
+  border-radius: 0.5rem;
+}
+.synergy-evidence.is-extra {
+  background: #e8f8ed;
+  border-color: #93c9a5;
+}
+.synergy-evidence-label {
+  color: var(--synergy-ink);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.synergy-guidance summary {
+  cursor: pointer;
+  color: var(--synergy-ink);
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.synergy-target {
+  border-top: 1px solid #d1e3d7;
+  padding-top: 1rem;
+}
+.synergy-batch {
+  padding: 1rem;
+  border: 1px solid var(--synergy-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #183c26;
+}
+.standards-synergy .review-hint {
+  color: #4c6555;
+}
+.standards-synergy .review-invalid {
+  color: #b42318;
+}
+.standards-synergy .standards-check-row {
+  background: transparent;
+}
+.standards-synergy textarea {
+  background: #fff;
+  color: #183c26;
+}
+.dark .standards-synergy {
+  --synergy-ink: #9ce7b7;
+  --synergy-line: #3c7650;
+  --synergy-soft: #112c1e;
+  color: #d5eddf;
+}
+.dark .synergy-candidate,
+.dark .synergy-batch {
+  background: #142a1d;
+  color: #d5eddf;
+  border-color: #3c7650;
+}
+.dark .synergy-evidence {
+  border-color: #355741;
+}
+.dark .synergy-evidence.is-extra {
+  background: #21432e;
+  border-color: #508664;
+}
+.dark .standards-synergy .review-hint {
+  color: #acc7b5;
+}
+.dark .standards-synergy .review-invalid {
+  color: #ffb5aa;
+}
+.dark .standards-synergy textarea {
+  background: #13271b;
+  color: #d5eddf;
+}
+@media (max-width: 640px) {
+  .standards-synergy {
+    padding: 0.875rem;
+  }
+  .synergy-candidate {
+    padding: 0.875rem;
+  }
+}

@@ -26,6 +26,7 @@ import { createLeedMaterialInputSchema, updateLeedMaterialInputSchema } from "@s
 import { analyseLeedMaterialPdf, buildLeedMaterialUpdate, currentLeedRequirements, extractLeedPdf, readLeedStoredPdf, withLeedAnalysisGuard } from "./leed-material-analysis";
 import { createStandardsRouter } from "./standards-router";
 import { createStandardsRegisterRouter } from "./standards-register-router";
+import { standardsTrainingRouter } from "./standards-training-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -1343,6 +1344,7 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
 
 export const appRouter = router({
   standards: createStandardsRouter(),
+  standardsTraining: standardsTrainingRouter,
   standardsRegister: createStandardsRegisterRouter({
     assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
     getAccessibleProjectIds,

@@ -1484,6 +1484,9 @@ export const standardsPlans = mysqlTable("standards_plans", {
   responsible: varchar("responsible", { length: 255 }),
   notes: text("notes"),
   startedAt: bigint("startedAt", { mode: "number" }),
+  selected: boolean("selected").default(false).notNull(),
+  mandatory: boolean("mandatory").default(false).notNull(),
+  plannedStartAt: bigint("plannedStartAt", { mode: "number" }),
   updatedBy: int("updatedBy").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -1526,3 +1529,53 @@ export const standardsRegister = mysqlTable("standards_register", {
 }));
 export type StandardsRegisterRow = typeof standardsRegister.$inferSelect;
 export type InsertStandardsRegister = typeof standardsRegister.$inferInsert;
+
+// ─── Standalone Standards training (private object references only) ───────────
+export const standardsTrainingCourses = mysqlTable("standards_training_courses", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  standardIdsJson: text("standardIdsJson").notNull(),
+  requirementRefsJson: text("requirementRefsJson").notNull(),
+  requiredTopicsJson: text("requiredTopicsJson").notNull(),
+  extractedTopicsJson: mediumtext("extractedTopicsJson").notNull(),
+  presentationFileKey: varchar("presentationFileKey", { length: 500 }).notNull(),
+  fileName: varchar("fileName", { length: 255 }).notNull(),
+  mimeType: varchar("mimeType", { length: 120 }).notNull(),
+  version: int("version").default(1).notNull(),
+  digest: varchar("digest", { length: 64 }).notNull(),
+  published: boolean("published").default(false).notNull(),
+  createdBy: int("createdBy").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  publishedIdx: index("standards_training_courses_published_idx").on(table.published),
+  fileKeyUnique: uniqueIndex("standards_training_courses_file_key_uq").on(table.presentationFileKey),
+}));
+export const standardsTrainingProgress = mysqlTable("standards_training_progress", {
+  courseId: int("courseId").notNull(),
+  userId: int("userId").notNull(),
+  version: int("version").notNull(),
+  topicsReadJson: text("topicsReadJson").notNull(),
+  acknowledgedAt: bigint("acknowledgedAt", { mode: "number" }),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  actorVersionUnique: uniqueIndex("standards_training_progress_actor_version_uq").on(table.userId, table.courseId, table.version),
+}));
+export const standardsTrainingCompletions = mysqlTable("standards_training_completions", {
+  id: int("id").autoincrement().primaryKey(),
+  courseId: int("courseId").notNull(),
+  userId: int("userId").notNull(),
+  courseVersion: int("courseVersion").notNull(),
+  titleSnapshot: varchar("titleSnapshot", { length: 255 }).notNull(),
+  nameSnapshot: text("nameSnapshot"),
+  emailSnapshot: varchar("emailSnapshot", { length: 320 }),
+  ackStatement: text("ackStatement").notNull(),
+  completedAt: bigint("completedAt", { mode: "number" }).notNull(),
+}, table => ({
+  actorVersionUnique: uniqueIndex("standards_training_completions_actor_version_uq").on(table.userId, table.courseId, table.courseVersion),
+  completedIdx: index("standards_training_completions_completed_idx").on(table.completedAt, table.id),
+}));
+export type StandardsTrainingCourseRow = typeof standardsTrainingCourses.$inferSelect;
+export type StandardsTrainingProgressRow = typeof standardsTrainingProgress.$inferSelect;
+export type StandardsTrainingCompletionRow = typeof standardsTrainingCompletions.$inferSelect;

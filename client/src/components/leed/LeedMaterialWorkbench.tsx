@@ -10,8 +10,12 @@ import { getMaterialGuides, LEED_MATERIAL_GUIDES, type MaterialGuide } from "@sh
 import { readLeedMaterialMetadata } from "@shared/leed-material-record";
 import { LeedMaterialRecordForm } from "./LeedMaterialRecordForm";
 import { LeedMaterialEvidence, downloadMaterialCsv } from "./LeedMaterialEvidence";
+import { LeedMaterialSubmission } from "./LeedMaterialSubmission";
+import { submissionText } from "./leed-material-submission-text";
+import { trpc } from "@/lib/trpc";
 import { filterMaterialInventory, materialCreditIds, safeHttps, templateLabel, workbenchAreas, workbenchText as text, type WorkbenchLanguage } from "./leed-material-workbench-text";
 import "./leed-material-workbench.css";
+import "./leed-material-submission.css";
 
 export type LeedMaterialWorkbenchProps = {
   certificationId: number; leedSystem: string; credits: any[]; materials: any[]; documentsByMaterial: Record<number, any[]>;
@@ -55,7 +59,8 @@ export function LeedMaterialWorkbench({ certificationId, leedSystem, credits, ma
   const [guideId, setGuideId] = useState("epd-carbon");
   const [guideTemplate, setGuideTemplate] = useState<LeedMaterialTemplate | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [form, setForm] = useState<{ material?: any; seed?: LeedMaterialTemplate | null } | null>(null);
+  const [form, setForm] = useState<{ material?: any; seed?: LeedMaterialTemplate | null; area?: string; submission?: boolean } | null>(null);
+  const utils = trpc.useUtils();
   const priorArea = useRef(activeArea);
   const priorCertification = useRef(certificationId);
   const consumedSeed = useRef<LeedMaterialTemplate | null>(null);
@@ -98,7 +103,9 @@ export function LeedMaterialWorkbench({ certificationId, leedSystem, credits, ma
       }),
     ]);
   }
-  return <section className="lmw" aria-labelledby="leed-workbench-title"><header className="lmw-header"><div><p className="lmw-eyebrow">{leedSystem}</p><h2 id="leed-workbench-title">{t("title")}</h2><p className="lmw-muted">{t("intro")}</p></div><Button type="button" onClick={() => { setSelectedId(null); setForm({}); }}><Plus aria-hidden="true" size={16} />{t("new")}</Button></header>
+  return <section className="lmw" aria-labelledby="leed-workbench-title"><header className="lmw-header"><div><p className="lmw-eyebrow">{leedSystem}</p><h2 id="leed-workbench-title">{t("title")}</h2><p className="lmw-muted">{t("intro")}</p></div><Button type="button" disabled={!!selectedId && !selected} onClick={() => { setSelectedId(null); setForm({}); }}><Plus aria-hidden="true" size={16} />{t("new")}</Button></header>
+    <LeedMaterialSubmission key={certificationId} materials={materials} activeArea={activeArea} language={lang} onAreaChange={onAreaChange} onOpen={id => { setSelectedId(id); setForm(null); setTab("inventory"); }} onCreate={area => { setSelectedId(null); setTab("inventory"); setForm({ area, submission: true }); }} />
+    {!!selectedId && !selected && <div role="status" className="lmw-warning"><p>{submissionText.loadingRecord[lang]}</p><p>{submissionText.waitingRecord[lang]}</p><Button type="button" variant="outline" size="sm" onClick={() => void utils.leed.workspace.invalidate()}>{t("retry")}</Button></div>}
     <p className="lmw-warning">{t("guardrail")}</p>
     <nav className="lmw-tabs" aria-label={t("title")}><Button type="button" variant={tab === "guide" ? "default" : "ghost"} aria-pressed={tab === "guide"} onClick={() => setTab("guide")}><BookOpen aria-hidden="true" size={16} />{t("guide")}</Button><Button type="button" variant={tab === "inventory" ? "default" : "ghost"} aria-pressed={tab === "inventory"} onClick={() => setTab("inventory")}><Boxes aria-hidden="true" size={16} />{t("inventory")} <span>{materials.length}</span></Button></nav>
     {tab === "guide" ? <div className="lmw-guide-layout"><aside className="lmw-guide-nav"><div className="lmw-guide-buttons">{LEED_MATERIAL_GUIDES.map(guide => <button type="button" key={guide.id} aria-pressed={!guideTemplate && guide.id === guideId} onClick={() => { setGuideId(guide.id); setGuideTemplate(null); }}>{guide.title[lang]}</button>)}</div><h3>{t("library")}</h3><p className="lmw-muted">{t("libraryHint")}</p><Input type="search" aria-label={t("guideSearch")} placeholder={t("guideSearch")} value={libraryQuery} onChange={event => setLibraryQuery(event.target.value)} />
@@ -110,9 +117,9 @@ export function LeedMaterialWorkbench({ certificationId, leedSystem, credits, ma
     }</div>}
     <Dialog open={!!selected && !form} onOpenChange={open => { if (!open) setSelectedId(null); }}><DialogContent className="lmw-detail-dialog max-h-[92vh] overflow-y-auto sm:max-w-6xl"><DialogHeader><DialogTitle>{selected?.elementName}</DialogTitle><DialogDescription>{selected?.productName || t("unset")} · {leedSystem}</DialogDescription></DialogHeader>{selected && <div className="lmw"><div className="lmw-actions"><div className="lmw-row-state"><Badge variant="outline">{statusLabel(selected.recordStatus, lang)}</Badge><Badge variant="secondary">{statusLabel(selected.technicalStatus, lang)}</Badge></div><Button variant="outline" onClick={() => setForm({ material: selected })}>{t("edit")}</Button></div><p className="lmw-warning">{t("guardrail")}</p>
       <div className="lmw-record-facts"><p><strong>{t("manufacturer")}: </strong>{selected.manufacturer || t("unset")}</p><p><strong>{t("supplier")}: </strong>{selected.supplier || t("unset")}</p><p><strong>{t("quantity")}: </strong>{selected.quantity ?? t("unset")} {selected.quantityUnit || ""}</p>{safeHttps(selected.sourceReferenceUrl) && <a className="lmw-link" href={safeHttps(selected.sourceReferenceUrl)} target="_blank" rel="noopener noreferrer">{t("sourceReferenceUrl")}</a>}</div>
-      <div className="lmw-dossier-layout"><aside className="lmw-detail-stack"><RequirementPanel material={selected} credits={credits} language={lang} />{selectedGuides.map(guide => <details key={guide.id}><summary>{guide.title[lang]}</summary><GuideCard guide={guide} language={lang} /></details>)}</aside><LeedMaterialEvidence key={selected.id} material={selected} documents={documentsByMaterial[selected.id] || []} guides={selectedGuides} language={lang} /></div>
+      <div className="lmw-dossier-layout"><aside className="lmw-detail-stack"><RequirementPanel material={selected} credits={credits} language={lang} />{selectedGuides.map(guide => <details key={guide.id}><summary>{guide.title[lang]}</summary><GuideCard guide={guide} language={lang} /></details>)}</aside><LeedMaterialEvidence key={selected.id} material={selected} documents={documentsByMaterial[selected.id] || []} guides={selectedGuides} language={lang} leedSystem={leedSystem} /></div>
     </div>}</DialogContent></Dialog>
-    {form && <LeedMaterialRecordForm key={form.material?.id ?? form.seed?.id ?? "new"} certificationId={certificationId} activeArea={activeArea} material={form.material} seed={form.seed} credits={credits} language={lang} onClose={() => setForm(null)} onSaved={id => { setForm(null); setSelectedId(id); setTab("inventory"); }} />}
+    {form && <LeedMaterialRecordForm key={form.material?.id ?? form.seed?.id ?? "new"} certificationId={certificationId} activeArea={form.area ?? activeArea} material={form.material} seed={form.seed} requireProductIdentity={form.submission} credits={credits} language={lang} onClose={() => setForm(null)} onSaved={id => { setForm(null); setSelectedId(id); setTab("inventory"); }} />}
   </section>;
 }
 export default LeedMaterialWorkbench;

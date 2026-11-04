@@ -68,6 +68,9 @@ vi.mock("@/lib/trpc", () => ({
           mutateAsync: ui.saveAssessment,
         }),
       },
+      saveJointAssessments: {
+        useMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+      },
       saveEvidence: {
         useMutation: () => ({ isPending: false, mutateAsync: ui.saveEvidence }),
       },

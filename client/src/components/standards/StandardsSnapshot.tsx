@@ -56,6 +56,9 @@ export function standardsSnapshotCsv(
       goalText.goal,
       goalText.goalOwner,
       goalText.goalNotes,
+      goalText.selected,
+      goalText.mandatory,
+      goalText.start,
     ],
   ];
   // ISO has no per-project snapshot. Denied corporate access exports no records.
@@ -68,6 +71,9 @@ export function standardsSnapshotCsv(
       item => item.projectId === null
     );
     for (const standard of workspace.catalog) {
+      const plan = workspace.plans?.find(
+        item => item.scopeKey === "corporate" && item.standardId === standard.id
+      );
       const ready = readinessForStandard(
         standard,
         assessments,
@@ -127,6 +133,13 @@ export function standardsSnapshotCsv(
             plan =>
               plan.scopeKey === "corporate" && plan.standardId === standard.id
           )?.notes || "",
+          plan?.selected === true ? text("yes") : text("no"),
+          plan?.selected === true && plan.mandatory === true
+            ? text("yes")
+            : text("no"),
+          plan?.plannedStartAt != null
+            ? new Date(plan.plannedStartAt).toISOString()
+            : "",
         ]);
       }
     }
@@ -216,6 +229,40 @@ export function StandardsPrintReport({
         </table>
         {workspace.catalog.map(standard => (
           <section key={standard.id} className="print-standard">
+            <p>
+              {goalText.selected}:{" "}
+              {workspace.plans?.some(
+                plan =>
+                  plan.scopeKey === "corporate" &&
+                  plan.standardId === standard.id &&
+                  plan.selected
+              )
+                ? text("yes")
+                : text("no")}{" "}
+              · {goalText.mandatory}:{" "}
+              {workspace.plans?.some(
+                plan =>
+                  plan.scopeKey === "corporate" &&
+                  plan.standardId === standard.id &&
+                  plan.selected &&
+                  plan.mandatory
+              )
+                ? text("yes")
+                : text("no")}
+            </p>
+            <p>
+              {goalText.start}:{" "}
+              {(() => {
+                const plan = workspace.plans?.find(
+                  item =>
+                    item.scopeKey === "corporate" &&
+                    item.standardId === standard.id
+                );
+                return plan?.plannedStartAt != null
+                  ? localDate(plan.plannedStartAt, language, true)
+                  : "—";
+              })()}
+            </p>
             <h3>
               {standard.code} · {standard.title[language]}
             </h3>

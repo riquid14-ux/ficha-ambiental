@@ -68,6 +68,9 @@ import { StandardsReview } from "@/components/standards/StandardsReview";
 import { StandardsDocuments } from "@/components/standards/StandardsDocuments";
 import { StandardsRegister } from "@/components/standards/StandardsRegister";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
+import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
+import { StandardsTraining } from "@/components/standards/StandardsTraining";
+import { BuildingMaterialReference } from "@/components/standards/BuildingMaterialReference";
 import { StandardsSteps } from "@/components/standards/StandardsSteps";
 import {
   standardPlanLabel,
@@ -379,6 +382,24 @@ function StandardsCatalog({
                     <Badge variant="outline" className="standards-kind-badge">
                       {standardKindText[standard.kind][language]}
                     </Badge>
+                    {workspace.plans?.find(
+                      plan => plan.standardId === standard.id
+                    )?.selected && (
+                      <Badge variant="secondary">
+                        {language === "en"
+                          ? "Selected programme"
+                          : "Programa selecionado"}
+                      </Badge>
+                    )}
+                    {workspace.plans?.find(
+                      plan => plan.standardId === standard.id
+                    )?.mandatory && (
+                      <Badge className="bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100">
+                        {language === "en"
+                          ? "Internally mandatory"
+                          : "Obrigatória internamente"}
+                      </Badge>
+                    )}
                   </div>
                   <span className="standards-catalog-goal">
                     {standardsWorkflowText(language)("goal")}:{" "}
@@ -582,6 +603,12 @@ function StandardDetail({
         plan={workspace.plans?.find(plan => plan.standardId === standard.id)}
         canPlan={workspace.canRead !== false && workspace.canPlan === true}
         onSaved={onSaved}
+      />
+      <StandardsRoadmap
+        workspace={workspace}
+        standardId={standard.id}
+        onOpen={onOpen}
+        onSelect={onSelect}
       />
       <section className="std-workflow-review">
         <article>
@@ -805,6 +832,12 @@ function CorporateStandardsWorkspace() {
     if (!canRead || !workspace) return total;
     // Corporate checkpoints count once, never once per building.
     for (const standard of workspace.catalog) {
+      if (
+        !workspace.plans?.some(
+          plan => plan.standardId === standard.id && plan.selected
+        )
+      )
+        continue;
       const ready = readinessForStandard(
         standard,
         workspace.assessments,
@@ -834,6 +867,11 @@ function CorporateStandardsWorkspace() {
         )
       : [];
   const openRows = rows
+    .filter(({ standard }) =>
+      workspace?.plans?.some(
+        plan => plan.standardId === standard.id && plan.selected
+      )
+    )
     .filter(
       ({ requirement, assessment }) =>
         !isExcluded(assessment) &&
@@ -995,11 +1033,24 @@ function CorporateStandardsWorkspace() {
                 <div>
                   <p>{text("verified")}</p>
                   <strong>
-                    {stats.verified}
-                    <span className="ml-2 text-sm font-normal text-muted-foreground">
-                      / {stats.applicable}
-                    </span>
+                    {stats.applicable > 0 ? (
+                      <>
+                        {stats.verified}
+                        <span className="ml-2 text-sm font-normal text-muted-foreground">
+                          / {stats.applicable}
+                        </span>
+                      </>
+                    ) : (
+                      "—"
+                    )}
                   </strong>
+                  {stats.applicable === 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {language === "en"
+                        ? "Choose standards in Audit preparation"
+                        : "Escolha as normas em Preparação de auditoria"}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="standards-stat">
@@ -1054,6 +1105,11 @@ function CorporateStandardsWorkspace() {
               className="standards-main-tabs"
             >
               <TabsList className="standards-top-tabs">
+                <TabsTrigger value="roadmap">
+                  {language === "en"
+                    ? "Audit preparation"
+                    : "Preparação de auditoria"}
+                </TabsTrigger>
                 <TabsTrigger value="standards">
                   <Layers3 className="mr-2 size-4" />
                   {text("standards")}
@@ -1073,7 +1129,31 @@ function CorporateStandardsWorkspace() {
                   {text("closure")}
                   <span className="standards-tab-count">{openRows.length}</span>
                 </TabsTrigger>
+                <TabsTrigger value="training">
+                  {language === "en" ? "Training" : "Formação"}
+                </TabsTrigger>
+                <TabsTrigger value="references">
+                  {language === "en"
+                    ? "External references"
+                    : "Referenciais externos"}
+                </TabsTrigger>
               </TabsList>
+              <TabsContent value="roadmap" className="mt-6">
+                <StandardsRoadmap
+                  workspace={workspace}
+                  onOpen={onOpen}
+                  onSelect={standard => {
+                    setSelectedId(standard.id);
+                    setTab("standards");
+                  }}
+                />
+              </TabsContent>
+              <TabsContent value="training" className="mt-6">
+                <StandardsTraining />
+              </TabsContent>
+              <TabsContent value="references" className="mt-6">
+                <BuildingMaterialReference />
+              </TabsContent>
               <TabsContent value="standards" className="mt-6">
                 {selected ? (
                   <StandardDetail
@@ -1110,7 +1190,9 @@ function CorporateStandardsWorkspace() {
                     {text("closure")}
                   </h2>
                   <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">
-                    {text("closureIntro")}
+                    {language === "en"
+                      ? "Open requirements for the selected ISO programmes. Set owners and deadlines before the audit; choosing a target never completes a requirement."
+                      : "Requisitos em aberto das ISO escolhidas para o programa. Defina responsáveis e prazos antes da auditoria; escolher uma meta nunca conclui um requisito."}
                   </p>
                 </div>
                 <RequirementList
@@ -1136,6 +1218,9 @@ function CorporateStandardsWorkspace() {
               reviewTarget.requirement.id
             )}
             evidence={workspace.evidence}
+            catalog={workspace.catalog}
+            assessments={workspace.assessments}
+            plans={workspace.plans}
             canWrite={canWrite}
             onClose={() => setReviewTarget(null)}
             onSaved={refresh}

@@ -71,6 +71,30 @@ describe("ISO preparation goals in corporate reports", () => {
     expect(lines).toHaveLength(workspace.catalog[0].requirements.length + 1);
     expect(lines.slice(1).every(line => line.includes('"Não"'))).toBe(true);
   });
+  it("exports selection and editable start without awarding verified readiness", () => {
+    const data = {
+      ...workspace,
+      plans: [
+        {
+          ...plan,
+          selected: true,
+          mandatory: true,
+          plannedStartAt: Date.UTC(2026, 10, 15),
+        },
+      ],
+    };
+    const csv = standardsSnapshotCsv(data, null, "pt", Date.UTC(2026, 10, 4));
+    expect(csv).toContain("Selecionada para o programa");
+    expect(csv).toContain("Obrigatória internamente");
+    expect(csv).toContain("2026-11-15T00:00:00.000Z");
+    expect(
+      csv
+        .trim()
+        .split("\r\n")
+        .slice(1)
+        .every(row => row.endsWith('"Sim","Sim","2026-11-15T00:00:00.000Z"'))
+    ).toBe(true);
+  });
   it("cannot leak goals into project or denied-role snapshots", () => {
     for (const [data, project] of [
       [workspace, 2],

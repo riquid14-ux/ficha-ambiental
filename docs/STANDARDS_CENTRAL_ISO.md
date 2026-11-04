@@ -68,3 +68,15 @@ Consultas, avaliações manuais, documentos comuns e plano de fecho continuam op
 ## Limites do catálogo
 
 DORA, NIS2, SOC 2, PCI DSS, Taxonomia UE, EED, EU Code of Conduct, EN 50600 e BREEAM não são tratados como ISO desta central. O radar contém referências de NIS2 e EED, não checklists exaustivas desses regimes. Integração automática com repositórios e radar contínuo requerem implementação e autorização próprias.
+
+## Extensão de 4 de novembro de 2026 — programa, sinergias e formação
+
+A migração aditiva `drizzle/0077_workable_venom.sql` acrescenta `selected`, `mandatory` e `plannedStartAt` às metas corporativas, e cria `standards_training_courses`, `standards_training_progress` e `standards_training_completions`. A seleção e a obrigação são decisões internas, alteráveis apenas pela Administração. Metas antigas são preservadas; não são selecionadas ou classificadas como obrigatórias silenciosamente. A timeline representa datas reais atribuídas e mantém os pontos sem data numa fila separada. O plano de fecho do programa considera as normas escolhidas, sem alterar as avaliações das restantes.
+
+A revisão conjunta usa `standards.saveJointAssessments`: entre dois e oito pontos, com confirmação individual e de conjunto. As sugestões por família de controlo mostram as exigências de cada ponto; semelhança não equivale a conformidade. Todos os pontos são validados antes da gravação transacional, incluindo âmbito corporativo, referências atuais, conclusão e evidências confirmadas. Alterações nos documentos partilhados reabrem os pontos dependentes.
+
+`standardsTraining` é um router autónomo. A interface está em Standards e em `/standards-training`; a entrada de formação publicada não concede acesso às avaliações ou referências ISO corporativas. Administradores criam/publicam cursos e consultam as conclusões gerais; os restantes utilizadores ativos consultam apenas cursos publicados e os seus registos. Nome, email, declaração, data e versão identificam cada conclusão. Abertura de ficheiro não é conclusão, e conclusão de uma versão não conclui uma versão nova. A formação não altera automaticamente a prontidão ISO.
+
+As apresentações PDF textuais/PPTX ficam em storage privado com prefixo `standards-training/`; a autorização resolve a chave exata e o estado de publicação. A base de dados mantém metadados e tópicos, nunca os bytes do original. Há validação de ficheiro, limites de extração e de frequência, rejeição de conteúdo ativo e proteção de sequência/versão na conclusão. O registo documenta a declaração do utilizador, não uma prova de compreensão ou competência.
+
+O referencial Amazon de betão e aço é apresentado separadamente em Standards, com fontes e âmbito. Não é chamado Orange nem aplicado como obrigação contratual automática. O guia de utilização está em `docs/GUIA_STANDARDS_ISO_FORMACAO_E_FICHAS_LEED.md`.

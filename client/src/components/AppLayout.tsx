@@ -67,6 +67,7 @@ const projectMenuItems = [
   { icon: BookOpen, label: "Documentação", path: "/documentacao" },
   { icon: Shield, label: "LEED", path: "/leed" },
   { icon: ClipboardList, label: "Standards", path: "/standards" },
+  { icon: BookOpen, label: "Formação", path: "/standards-training" },
 ];
 
 // Menu items for operation-only projects (no construction workflow)
@@ -80,6 +81,7 @@ const operationProjectMenuItems = [
   { icon: FileBarChart, label: "Certificações", path: "/certificacoes" },
   { icon: BookOpen, label: "Documentação", path: "/documentacao" },
   { icon: ClipboardList, label: "Standards", path: "/standards" },
+  { icon: BookOpen, label: "Formação", path: "/standards-training" },
 ];
 
 // Menu items for "Todos os Projetos" view
@@ -92,6 +94,7 @@ const allProjectsMenuItems = [
   { icon: FileBarChart, label: "RDCD", path: "/rdcd" },
   { icon: Heart, label: "GAMMA", path: "/gamma" },
   { icon: ClipboardList, label: "Standards", path: "/standards" },
+  { icon: BookOpen, label: "Formação", path: "/standards-training" },
 ];
 
 const adminMenuItems = [
@@ -225,12 +228,12 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
     ...eeAdditionalMenuItems.filter(item => visiblePaths.includes(item.path)),
     ...(canAdmin ? adminMenuItems : []),
   ];
-  const activeMenuItem = allItems.find((item) => location.startsWith(item.path));
+  const activeMenuItem = allItems.filter(item => location === item.path || location.startsWith(`${item.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
   const navigationGroups = [
     { label: t("Visão"), items: allItems.filter(item => ["Bem-vindo", "Dashboard", "Dashboard Parceiros"].includes(item.label)) },
     { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "RDCD", "Fases", "Certificações", "LEED", "Standards"].includes(item.label)) },
     { label: t("Desempenho e Monitorização Ambiental"), items: allItems.filter(item => ["Operação", "Gestão de Resíduos", "MIRR", "KPI's"].includes(item.label)) },
-    { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "GAMMA", "Pedidos EEP", "Administração"].includes(item.label)) },
+    { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Administração"].includes(item.label)) },
   ].filter(group => group.items.length > 0);
 
   // NAV-01 FIX: Route guard — when project mode changes, if current route is not
@@ -342,7 +345,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
               {navigationGroups.map((group, groupIndex) => <div key={group.label} className={groupIndex ? "mt-4" : ""}>
                 {!isCollapsed && <p className="stand-kicker mb-1.5 px-2 text-muted-foreground">{group.label}</p>}
                 {group.items.map((item) => {
-                  const isActive = location.startsWith(item.path);
+                  const isActive = location === item.path || location.startsWith(`${item.path}/`);
                   return <SidebarMenuItem key={item.path}>
                     <SidebarMenuButton isActive={isActive} onClick={() => setLocation(item.path)} tooltip={t(item.label)} className="h-10 transition-all font-medium">
                       <item.icon className={`h-4 w-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -18,10 +18,19 @@ import type {
   StandardAssessment,
   StandardDefinition,
   StandardEvidence,
+  StandardPlan,
   StandardRequirement,
 } from "@shared/standards-types";
 import { STANDARD_STATUSES } from "@shared/standards-types";
 import {
+  MAX_JOINT_ASSESSMENTS,
+  standardsSynergyCandidates,
+  synergyCandidateKey,
+  type JointAssessmentRecord,
+  type StandardsSynergyCandidate,
+} from "@shared/standards-synergy";
+import {
+  assessmentFor,
   isStandardsScope,
   safeIds,
   validateAssessment,
@@ -40,6 +49,7 @@ import {
   type StandardsReviewKey,
   type StandardsReviewTab,
 } from "@/lib/standards-review-text";
+import { synergyText } from "@/lib/standards-synergy-text";
 import { trpc } from "@/lib/trpc";
 import {
   Dialog,
@@ -65,6 +75,10 @@ import {
   localDate,
 } from "./StandardsPrimitives";
 import { StandardsAnalysis } from "./StandardsAnalysis";
+import {
+  StandardsSynergyPanel,
+  type StandardsJointDrafts,
+} from "./StandardsSynergyPanel";
 import "./standards-review-workflow.css";
 
 function makeDraft(
@@ -88,6 +102,19 @@ function makeDraft(
   };
 }
 
+function cleanDraft(
+  draft: AssessmentInput
+): AssessmentInput & { projectId: null } {
+  return {
+    ...draft,
+    projectId: null,
+    notes: draft.notes?.trim() || null,
+    gap: draft.gap?.trim() || null,
+    responsible: draft.responsible?.trim() || null,
+    justification: draft.justification?.trim() || null,
+  };
+}
+
 export function StandardsReview({
   projectId,
   standard,
@@ -97,6 +124,9 @@ export function StandardsReview({
   canWrite,
   onClose,
   onSaved,
+  catalog = [],
+  assessments = [],
+  plans = [],
   initialTab = "review",
 }: {
   projectId: number | null;
@@ -107,15 +137,29 @@ export function StandardsReview({
   canWrite: boolean;
   onClose: () => void;
   onSaved: () => Promise<unknown>;
+  catalog?: StandardDefinition[];
+  assessments?: StandardAssessment[];
+  plans?: StandardPlan[];
   initialTab?: "review" | "analysis";
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
   const copy = reviewText(language);
+  const synergy = synergyText(language);
   const [draft, setDraft] = useState(() =>
     makeDraft(projectId, standard, requirement, assessment)
   );
   const [humanConfirmed, setHumanConfirmed] = useState(false);
+  const [targets, setTargets] = useState<StandardsJointDrafts>({});
+  const [batchConfirmed, setBatchConfirmed] = useState(false);
+  const [jointAttempted, setJointAttempted] = useState(false);
+  const candidates = useMemo(
+    () =>
+      projectId === null
+        ? standardsSynergyCandidates(catalog, standard.id, requirement)
+        : [],
+    [catalog, standard.id, requirement, projectId]
+  );
   const [tab, setTab] = useState<StandardsReviewTab>(() =>
     reviewInitialTab(initialTab)
   );
@@ -123,12 +167,43 @@ export function StandardsReview({
   const [attempted, setAttempted] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const save = trpc.standards.saveAssessment.useMutation();
+  const saveJoint = trpc.standards.saveJointAssessments.useMutation();
+  const pending = save.isPending || saveJoint.isPending;
   const editable = canWrite && projectId === null;
-  const disabled = !editable || save.isPending;
+  const disabled = !editable || pending;
   const scopeEvidence = evidence.filter(e => isStandardsScope(e, projectId));
   const familyEvidence = scopeEvidence.filter(
     e => e.familyKey === requirement.familyKey
   );
+  const sourceFingerprint = JSON.stringify(
+    draft.evidenceIds.map(id => {
+      const source = scopeEvidence.find(item => item.id === id);
+      return source
+        ? [
+            id,
+            source.sourceUrl,
+            source.sourceSystem,
+            source.version,
+            source.owner,
+            source.validUntil,
+            source.updatedAt,
+          ]
+        : [id, null];
+    })
+  );
+  useEffect(() => {
+    // Refreshed/versioned documents need a new decision, even when IDs stay identical.
+    setHumanConfirmed(false);
+    setBatchConfirmed(false);
+    setTargets(previous =>
+      Object.fromEntries(
+        Object.entries(previous).map(([key, target]) => [
+          key,
+          { ...target, humanConfirmed: false },
+        ])
+      )
+    );
+  }, [sourceFingerprint]);
   const otherSelected = draft.evidenceIds.filter(
     id => !familyEvidence.some(e => e.id === id)
   );
@@ -157,6 +232,25 @@ export function StandardsReview({
   const validDraft =
     !validateAssessment(requirement, draft, scopeEvidence) &&
     (draft.status !== "verified" || canVerify);
+  const selectedTargets = Object.values(targets);
+  const targetsValid =
+    selectedTargets.length > 0 &&
+    selectedTargets.every(target => {
+      const candidate = candidates.find(
+        item =>
+          item.standard.id === target.standardId &&
+          item.requirement.id === target.requirementId
+      );
+      return (
+        !!candidate &&
+        target.status === "verified" &&
+        target.humanConfirmed &&
+        !validateAssessment(candidate.requirement, target, scopeEvidence)
+      );
+    });
+  const canConfirmBatch =
+    validDraft && draft.status === "verified" && targetsValid;
+  const validJoint = canConfirmBatch && batchConfirmed;
   const outline = guidelineOutline(requirement.guideline[language]);
   type Issue = { key: StandardsReviewKey; tab: "evidence" | "assessment" };
   const verificationIssues: Issue[] = [];
@@ -202,6 +296,89 @@ export function StandardsReview({
     setSaveError(false);
     setHumanConfirmed(false);
     setAttempted(false);
+    setBatchConfirmed(false);
+    setJointAttempted(false);
+    if (key === "evidenceIds") {
+      const ids = value as number[];
+      setTargets(previous =>
+        Object.fromEntries(
+          Object.entries(previous).map(([id, target]) => [
+            id,
+            { ...target, evidenceIds: [...ids], humanConfirmed: false },
+          ])
+        )
+      );
+    }
+  }
+  function selectTarget(
+    candidate: StandardsSynergyCandidate,
+    selected: boolean
+  ) {
+    if (disabled) return;
+    const key = synergyCandidateKey(
+      candidate.standard.id,
+      candidate.requirement.id
+    );
+    setTargets(previous => {
+      if (!selected) {
+        const next = { ...previous };
+        delete next[key];
+        return next;
+      }
+      if (
+        Object.keys(previous).length >= MAX_JOINT_ASSESSMENTS - 1 ||
+        Object.values(previous).some(
+          target => target.standardId === candidate.standard.id
+        )
+      )
+        return previous;
+      const existing = assessmentFor(
+        assessments,
+        null,
+        candidate.standard.id,
+        candidate.requirement.id
+      );
+      return {
+        ...previous,
+        [key]: {
+          ...makeDraft(
+            null,
+            candidate.standard,
+            candidate.requirement,
+            existing
+          ),
+          status: "verified",
+          checkedEvidence: [],
+          evidenceIds: [...draft.evidenceIds],
+          notes: "",
+          humanConfirmed: false,
+        },
+      };
+    });
+    setBatchConfirmed(false);
+    setJointAttempted(false);
+    setSaveError(false);
+  }
+  function updateTarget(key: string, patch: Partial<JointAssessmentRecord>) {
+    if (disabled) return;
+    setTargets(previous =>
+      previous[key]
+        ? {
+            ...previous,
+            [key]: {
+              ...previous[key],
+              ...patch,
+              humanConfirmed:
+                Object.keys(patch).length === 1 && "humanConfirmed" in patch
+                  ? patch.humanConfirmed === true
+                  : false,
+            },
+          }
+        : previous
+    );
+    setBatchConfirmed(false);
+    setJointAttempted(false);
+    setSaveError(false);
   }
   function toggle(
     key: "checkedEvidence" | "evidenceIds",
@@ -215,8 +392,13 @@ export function StandardsReview({
         : draft[key].filter(value => value !== id)
     );
   }
-  async function persist() {
-    if (projectId !== null || !canWrite || save.isPending) return;
+  async function persist(joint = selectedTargets.length > 0) {
+    if (projectId !== null || !canWrite || pending) return;
+    if (joint && !validJoint) {
+      setJointAttempted(true);
+      navigate("assessment");
+      return;
+    }
     if (!validDraft) {
       setAttempted(true);
       navigate(
@@ -226,14 +408,18 @@ export function StandardsReview({
     }
     setSaveError(false);
     try {
-      await save.mutateAsync({
-        ...draft,
-        projectId: null,
-        notes: draft.notes?.trim() || null,
-        gap: draft.gap?.trim() || null,
-        responsible: draft.responsible?.trim() || null,
-        justification: draft.justification?.trim() || null,
-      });
+      if (joint) {
+        await saveJoint.mutateAsync({
+          projectId: null,
+          humanConfirmed: true,
+          assessments: [draft, ...selectedTargets].map(record => ({
+            ...cleanDraft(record),
+            projectId: null,
+            status: "verified",
+            humanConfirmed: true,
+          })),
+        });
+      } else await save.mutateAsync(cleanDraft(draft));
       await onSaved();
       toast.success(text("saved"));
       onClose();
@@ -418,17 +604,17 @@ export function StandardsReview({
     <Dialog
       open
       onOpenChange={open => {
-        if (!open && !save.isPending) onClose();
+        if (!open && !pending) onClose();
       }}
     >
       <DialogContent
         showCloseButton={false}
         className="standards-review-workflow sm:max-w-[1120px]"
         onInteractOutside={e => {
-          if (save.isPending) e.preventDefault();
+          if (pending) e.preventDefault();
         }}
         onEscapeKeyDown={e => {
-          if (save.isPending) e.preventDefault();
+          if (pending) e.preventDefault();
         }}
       >
         <DialogHeader className="review-heading">
@@ -451,7 +637,7 @@ export function StandardsReview({
               <Button
                 size="icon"
                 variant="ghost"
-                disabled={save.isPending}
+                disabled={pending}
                 aria-label={text("close")}
               >
                 <X className="size-5" />
@@ -856,11 +1042,13 @@ export function StandardsReview({
                             !checklistComplete ||
                             !sourcesCurrent ||
                             !notesComplete ||
-                            save.isPending
+                            pending
                           }
                           onCheckedChange={checked => {
                             setHumanConfirmed(checked === true);
                             setAttempted(false);
+                            setBatchConfirmed(false);
+                            setJointAttempted(false);
                           }}
                           className="mt-1"
                         />
@@ -882,6 +1070,25 @@ export function StandardsReview({
                   <p className="review-hint">{text("boundary")}</p>
                 </div>
               </div>
+              <StandardsSynergyPanel
+                candidates={candidates}
+                targets={targets}
+                assessments={assessments}
+                plans={plans}
+                evidence={scopeEvidence}
+                sharedEvidenceIds={draft.evidenceIds}
+                disabled={disabled}
+                editable={editable}
+                batchConfirmed={batchConfirmed}
+                canConfirmBatch={canConfirmBatch}
+                attempted={jointAttempted}
+                onSelect={selectTarget}
+                onUpdate={updateTarget}
+                onBatchConfirm={confirmed => {
+                  setBatchConfirmed(confirmed);
+                  setJointAttempted(false);
+                }}
+              />
             </TabsContent>
             <TabsContent value="analysis" className="review-panel">
               <StandardsAnalysis
@@ -908,6 +1115,10 @@ export function StandardsReview({
             {saveError ? (
               <p role="alert" className="text-sm text-destructive">
                 {text("saveError")}
+              </p>
+            ) : jointAttempted && !validJoint ? (
+              <p role="alert" className="review-hint review-invalid">
+                {synergy("batchInvalid")}
               </p>
             ) : attempted && !validDraft ? (
               <div role="alert">
@@ -944,7 +1155,7 @@ export function StandardsReview({
               </p>
             )}
           </div>
-          <Button variant="outline" onClick={onClose} disabled={save.isPending}>
+          <Button variant="outline" onClick={onClose} disabled={pending}>
             {text("close")}
           </Button>
           {editable && (
@@ -953,23 +1164,36 @@ export function StandardsReview({
                 <Button
                   variant="outline"
                   onClick={requestVerification}
-                  disabled={save.isPending}
+                  disabled={pending}
                 >
                   <CheckCircle2 aria-hidden className="size-4" />
                   {copy("verify")}
                 </Button>
               )}
-              <Button onClick={() => void persist()} disabled={save.isPending}>
-                {save.isPending ? (
+              {selectedTargets.length > 0 && (
+                <Button
+                  variant="outline"
+                  onClick={() => void persist(false)}
+                  disabled={pending}
+                >
+                  {synergy("savePrimary")}
+                </Button>
+              )}
+              <Button onClick={() => void persist()} disabled={pending}>
+                {pending ? (
                   <Loader2 className="size-4 animate-spin" />
                 ) : (
                   <Save aria-hidden className="size-4" />
                 )}
-                {save.isPending
+                {pending
                   ? text("saving")
-                  : draft.status === "verified"
-                    ? copy("saveVerification")
-                    : text("save")}
+                  : selectedTargets.length > 0
+                    ? synergy("saveJoint", {
+                        count: selectedTargets.length + 1,
+                      })
+                    : draft.status === "verified"
+                      ? copy("saveVerification")
+                      : text("save")}
               </Button>
             </>
           )}

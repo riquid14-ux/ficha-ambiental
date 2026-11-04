@@ -5,6 +5,11 @@ import { standardsPlans, standardsScopes } from "../drizzle/schema";
 import { getDb, insertAuditLog } from "./db";
 import { STANDARD_CATALOG, getStandard } from "../shared/standards-catalog";
 import { STANDARD_PLAN_MODES } from "../shared/standards-types";
+import {
+  FIRST_STANDARD_START,
+  LAST_STANDARD_START,
+  validStandardStart,
+} from "../shared/standards-roadmap";
 import type {
   StandardPlan,
   StandardPlanInput,
@@ -14,6 +19,26 @@ const CORPORATE_SCOPE = "corporate" as const;
 const LAST_TARGET_DATE = Date.UTC(2100, 11, 31);
 const invalidInput =
   "Meta de preparação ISO inválida / Invalid ISO preparation goal.";
+const invalidSelection =
+  "Uma norma não escolhida não pode ser obrigatória internamente / An unselected standard cannot be internally mandatory.";
+const invalidStartOrder =
+  "O início não pode ser posterior à data-alvo ou a 31 de dezembro do ano da meta / Start cannot be later than the target date or 31 December of the target year.";
+
+function startAfterGoal(input: {
+  mode: string;
+  targetAt: number | null;
+  targetYear: number | null;
+  plannedStartAt?: number | null;
+}): boolean {
+  if (input.plannedStartAt == null) return false;
+  const end =
+    input.mode === "date"
+      ? input.targetAt
+      : input.mode === "year" && input.targetYear != null
+        ? Date.UTC(input.targetYear, 11, 31)
+        : null;
+  return end != null && input.plannedStartAt > end;
+}
 
 /** The clock is evaluated for each request, never captured at server startup. */
 export const standardPlanInputSchema = z
@@ -52,6 +77,20 @@ export const standardPlanInputSchema = z
         .trim()
         .max(2000, { error: invalidInput })
         .nullable(),
+      // Optional for old API clients. Omission means preserve, not reset.
+      selected: z.boolean({ error: invalidInput }).optional(),
+      mandatory: z.boolean({ error: invalidInput }).optional(),
+      plannedStartAt: z
+        .number({ error: invalidInput })
+        .int({ error: invalidInput })
+        .min(FIRST_STANDARD_START, { error: invalidInput })
+        .max(LAST_STANDARD_START, { error: invalidInput })
+        .refine(validStandardStart, {
+          error:
+            "Indique um início à meia-noite UTC entre 2000 e 2100 / Enter a UTC-midnight start between 2000 and 2100.",
+        })
+        .nullable()
+        .optional(),
     },
     { error: invalidInput }
   )
@@ -90,6 +129,14 @@ export const standardPlanInputSchema = z
         "Agora e sem agendamento não aceitam ano ou data / Now and unscheduled do not accept a target year or date.";
     }
     if (message) ctx.addIssue({ code: "custom", message });
+    if (input.selected === false && input.mandatory === true)
+      ctx.addIssue({ code: "custom", message: invalidSelection });
+    if (startAfterGoal(input))
+      ctx.addIssue({
+        code: "custom",
+        path: ["plannedStartAt"],
+        message: invalidStartOrder,
+      });
   });
 
 type Actor = {
@@ -130,6 +177,12 @@ function corporatePlan(row: typeof standardsPlans.$inferSelect): StandardPlan {
     startedAt: row.startedAt,
     updatedBy: row.updatedBy,
     updatedAt: row.updatedAt,
+    // Old fixtures/rows may omit the new optional fields; real DB rows include defaults.
+    ...(row.selected !== undefined ? { selected: row.selected } : {}),
+    ...(row.mandatory !== undefined ? { mandatory: row.mandatory } : {}),
+    ...(row.plannedStartAt !== undefined
+      ? { plannedStartAt: row.plannedStartAt }
+      : {}),
   };
 }
 function metadata(
@@ -198,6 +251,24 @@ export async function persistStandardsPlan(
       .from(standardsPlans)
       .where(key)
       .limit(1);
+    const existing =
+      previous?.scopeKey === CORPORATE_SCOPE &&
+      previous.standardId === fields.standardId
+        ? previous
+        : undefined;
+    const selected = fields.selected ?? existing?.selected ?? false;
+    const mandatory = fields.mandatory ?? existing?.mandatory ?? false;
+    const plannedStartAt =
+      fields.plannedStartAt === undefined
+        ? (existing?.plannedStartAt ?? null)
+        : fields.plannedStartAt;
+    // Revalidate merged state inside the lock: omitted fields must not create invalid state.
+    if (!selected && mandatory)
+      throw new TRPCError({ code: "BAD_REQUEST", message: invalidSelection });
+    if (plannedStartAt != null && !validStandardStart(plannedStartAt))
+      throw new TRPCError({ code: "BAD_REQUEST", message: invalidInput });
+    if (startAfterGoal({ ...fields, plannedStartAt }))
+      throw new TRPCError({ code: "BAD_REQUEST", message: invalidStartOrder });
     const now = Date.now();
     const next = {
       scopeKey: CORPORATE_SCOPE,
@@ -207,6 +278,9 @@ export async function persistStandardsPlan(
       targetAt: fields.targetAt,
       responsible: fields.responsible,
       notes: fields.notes,
+      selected,
+      mandatory,
+      plannedStartAt,
       startedAt:
         fields.mode === "now"
           ? previous?.scopeKey === CORPORATE_SCOPE &&

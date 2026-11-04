@@ -1,0 +1,16 @@
+# Integração do módulo Formação / Standards Training
+
+1. Em `server/routers.ts`: `import { standardsTrainingRouter } from "./standards-training-router";` e adicionar `standardsTraining: standardsTrainingRouter` ao `appRouter`. O router não depende do workspace ISO.
+2. Em `server/storage-authorization.ts`: importar `canReadStandardsTrainingObject` de `./standards-training-data`; no início de `authorizeStorageRead`, depois de validar `isSafeStorageKey`, usar `if (key.startsWith("standards-training/")) return canReadStandardsTrainingObject(user, key);`. Nunca usar um grant genérico baseado no prefixo. O hook resolve a chave exata da DB e permite apenas contas ativas (com políticas senha/2FA), administradores em qualquer formação ou utilizadores nas formações publicadas. Não expõe outros dados ISO.
+3. Componente: `import { StandardsTraining } from "@/components/standards/StandardsTraining";` e `<StandardsTraining />`, tanto no tab Training de Standards quanto em `/standards-training`. Props opcionais apenas `className?: string`. Providers existentes de Language + tRPC/QueryClient são necessários. O componente consulta `standardsTraining.access`, não recebe workspace, projetos nem IDs de utilizadores.
+4. Audience: todas as contas autenticadas aprovadas (`accountStatus === "active"`), incluindo EE/EEP. O módulo usa `partnerAllowedProcedure` para preservar CSRF, senha temporária e 2FA sem o bloqueio EE parceiro de `protectedProcedure`. Escritas e relatórios são estritamente `role === "admin"` (DO não administra).
+5. Prefixo storage: `standards-training/<UUID>/<sha256>.<pdf|pptx>`, chave efetiva devolvida pelo `storagePut` armazenada na DB. Não há arquivo permanente local nem BLOB. Nenhuma migração será gerada ou aplicada pelo subagente; o pai deverá efetuar revisão e implementação autorizada das três tabelas novas.
+6. Body: upload em base64 de até 12 MiB (~16 MiB JSON), compatível com limite 20 MB. No estado lido, `server/_core/index.ts` usa 50 MB. O pai deve confirmar/preservar pelo menos 20 MB ou impor 20 MB conforme pedido. A limitação do módulo é sempre 12 MiB decodificados.
+
+## Endpoints
+
+`access`, `list({afterId?})`, `adminList({afterId?})`, `read({courseId})`, `adminRead({courseId})`, `extract({fileName,mimeType,base64})`, `save(TrainingCourseInput)`, `publish({courseId,version,published})`, `next({courseId,version,topicId,stageToken})`, `complete({courseId,version,language,acknowledgement})`, `myCompletions({afterId?,courseId?})`, `report({afterId?,courseId?})`, `exportCsv({afterId?,courseId?})`.
+
+Contrato em `shared/standards-training.ts`; a conclusão não aceita `userId`, arrays de tópicos ou versões arbitrárias. Tokens HMAC de etapa são vinculados ao utilizador, curso, versão e próximo tópico, com 30 min de validade. NEXT e conclusão consultam progresso persistido e lock do curso em transação, usando o mesmo lock de edição/publicação. Histórico unique(user,course,version), idempotente e nunca apagado. Novo conteúdo incrementa versão e volta a rascunho. Publicação não altera a versão. Não é certificação, prova de compreensão ou modificação do progresso ISO.
+
+Paginação: list/adminList 50 cursos por página; históricos 200 linhas por página. `exportCsv` gera uma página bounded + `nextCursor`; cliente reúne páginas de forma limitada. Todos os campos exportados são protegidos contra fórmula CSV.

@@ -358,6 +358,9 @@ describe("Administrative preparation goals", () => {
         targetAt: null,
         responsible: "Ana",
         notes: "Preparar o âmbito",
+        selected: false,
+        mandatory: false,
+        plannedStartAt: null,
       })
     );
     expect(ui.refetch).toHaveBeenCalled();
@@ -393,6 +396,9 @@ describe("Administrative preparation goals", () => {
         targetAt: Date.UTC(2028, 1, 29),
         responsible: null,
         notes: null,
+        selected: false,
+        mandatory: false,
+        plannedStartAt: null,
       })
     );
     expect(onSaved).toHaveBeenCalledOnce();
@@ -427,6 +433,9 @@ describe("Administrative preparation goals", () => {
           targetAt: null,
           responsible: "Admin",
           notes: "Plano interno",
+          selected: false,
+          mandatory: false,
+          plannedStartAt: null,
         })
       );
     }

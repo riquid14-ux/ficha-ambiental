@@ -27,6 +27,7 @@ import Timeline from "./pages/Timeline";
 import Certifications from "./pages/Certifications";
 import Leed from "./pages/Leed";
 import Standards from "./pages/Standards";
+import StandardsTrainingPage from "./pages/StandardsTrainingPage";
 import Gamma from "./pages/Gamma";
 import CalendarioControl from "./pages/CalendarioControl";
 import RDCD from "./pages/RDCD";
@@ -63,6 +64,7 @@ function Router() {
         <Route path="/certificacoes" component={Certifications} />
         <Route path="/leed" component={Leed} />
         <Route path="/standards" component={Standards} />
+        <Route path="/standards-training" component={StandardsTrainingPage} />
         <Route path="/gamma" component={Gamma} />
         <Route path="/documentacao" component={DocumentLibrary} />
         <Route path="/ficha" component={WeeklyForm} />

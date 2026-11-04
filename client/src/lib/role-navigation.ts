@@ -60,7 +60,7 @@ function parsePmAccessModules(value?: string | null) {
   return DEFAULT_PM_ACCESS_MODULES;
 }
 
-export function getVisibleNavigationPaths(input: NavigationInput) {
+function getCoreVisibleNavigationPaths(input: NavigationInput) {
   const { role, isAllProjects, isOperationOnly, enabledModules, pmAccessModules, partnerAccess } = input;
   if (isAllProjects) return ["admin", "dono_obra"].includes(role) ? GLOBAL_ROUTES : [];
   if (role === "ee_partner") {
@@ -79,4 +79,11 @@ export function getVisibleNavigationPaths(input: NavigationInput) {
   return STANDARD_PROJECT_MENU_ROUTES
     .filter(path => permitted.includes(path) && isProjectRouteEnabled(enabledModules, path))
     .concat(permitted.filter(path => ["/dashboard-parceiros", "/pedidos-eep"].includes(path)));
+}
+
+/** Published induction is available without access to confidential corporate ISO reviews. */
+export function getVisibleNavigationPaths(input: NavigationInput) {
+  const paths = getCoreVisibleNavigationPaths(input);
+  const trainingRoles = ["admin", "dono_obra", "pm", "ee", "ee_partner", "raa", "rap", "observador", "user"];
+  return trainingRoles.includes(input.role) ? [...paths, "/standards-training"] : paths;
 }

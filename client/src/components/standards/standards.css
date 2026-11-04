@@ -88,7 +88,16 @@
   color: var(--foreground);
   font-weight: 600;
 }
+.standards-main-tabs {
+  min-width: 0;
+  max-width: 100%;
+}
 .standards-top-tabs {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
   height: auto;
   min-height: 48px;
   padding: 5px;

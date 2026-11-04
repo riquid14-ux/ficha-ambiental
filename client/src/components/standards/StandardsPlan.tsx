@@ -7,6 +7,11 @@ import type {
   StandardPlanMode,
 } from "@shared/standards-types";
 import { STANDARD_PLAN_MODES } from "@shared/standards-types";
+import {
+  roadmapDateInput,
+  roadmapDateTimestamp,
+  standardsRoadmapText,
+} from "@shared/standards-roadmap";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import { standardsText } from "@/lib/standards-ui-text";
@@ -18,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import "./standards-roadmap.css";
 
 /** Date-only preparation goals persist as UTC midnight, not the local due-date convention. */
 export function goalDateTimestamp(value: string): number | null {
@@ -53,10 +59,16 @@ function PlanEditor({
   const { language } = useLanguage();
   const text = standardsText(language);
   const flow = standardsWorkflowText(language);
+  const roadmap = standardsRoadmapText(language);
   const id = useId();
   const currentYear = Math.max(2026, new Date().getUTCFullYear());
   const today = new Date().toISOString().slice(0, 10);
   const [mode, setMode] = useState<StandardPlanMode | undefined>(plan?.mode);
+  const [selected, setSelected] = useState(plan?.selected === true);
+  const [mandatory, setMandatory] = useState(
+    plan?.selected === true && plan?.mandatory === true
+  );
+  const [start, setStart] = useState(roadmapDateInput(plan?.plannedStartAt));
   const [year, setYear] = useState(
     String(plan?.targetYear ?? Math.min(2100, currentYear + 1))
   );
@@ -100,6 +112,25 @@ function PlanEditor({
       setError(flow("futureDateRequired"));
       return;
     }
+    const plannedStartAt = start ? roadmapDateTimestamp(start) : null;
+    if (start && plannedStartAt == null) {
+      setError(roadmap("invalidStart"));
+      return;
+    }
+    const targetEnd =
+      mode === "date"
+        ? targetAt
+        : mode === "year" && targetYear != null
+          ? Date.UTC(targetYear, 11, 31)
+          : null;
+    if (
+      plannedStartAt != null &&
+      targetEnd != null &&
+      plannedStartAt > targetEnd
+    ) {
+      setError(roadmap("startAfterTarget"));
+      return;
+    }
     const input: StandardPlanInput = {
       projectId: null,
       standardId,
@@ -108,6 +139,9 @@ function PlanEditor({
       targetAt,
       responsible: owner.trim() || null,
       notes: notes.trim() || null,
+      selected,
+      mandatory: selected && mandatory,
+      plannedStartAt,
     };
     setBusy(true);
     setError("");
@@ -137,6 +171,62 @@ function PlanEditor({
         className="space-y-4"
       >
         <legend className="mb-3 font-medium">{flow("goalTiming")}</legend>
+        <div className="std-roadmap-selection-fields">
+          <label className="std-roadmap-check" htmlFor={`${id}-selected`}>
+            <input
+              id={`${id}-selected`}
+              type="checkbox"
+              checked={selected}
+              aria-describedby={`${id}-selected-hint`}
+              onChange={event => {
+                setSelected(event.target.checked);
+                if (!event.target.checked) setMandatory(false);
+                setError("");
+              }}
+            />
+            <span>{roadmap("selectLabel")}</span>
+          </label>
+          <p id={`${id}-selected-hint`} className="text-muted-foreground">
+            {roadmap("selectionHint")}
+          </p>
+          <label className="std-roadmap-check" htmlFor={`${id}-mandatory`}>
+            <input
+              id={`${id}-mandatory`}
+              type="checkbox"
+              disabled={!selected}
+              checked={selected && mandatory}
+              aria-describedby={`${id}-mandatory-hint`}
+              onChange={event => setMandatory(event.target.checked)}
+            />
+            <span>{roadmap("mandatoryLabel")}</span>
+          </label>
+          <p id={`${id}-mandatory-hint`} className="text-muted-foreground">
+            {roadmap("mandatoryHint")}
+          </p>
+        </div>
+        <div className="std-plan-field">
+          <label htmlFor={`${id}-start`}>{roadmap("startLabel")}</label>
+          <Input
+            id={`${id}-start`}
+            type="date"
+            min="2000-01-01"
+            max="2100-12-31"
+            value={start}
+            aria-describedby={`${id}-start-hint`}
+            onChange={event => setStart(event.target.value)}
+          />
+          <p id={`${id}-start-hint`} className="text-muted-foreground">
+            {roadmap("startHint")}
+          </p>
+          {plan?.mode === "now" && plan.startedAt != null && (
+            <p className="text-muted-foreground">
+              {roadmap("actualStart")}:{" "}
+              {new Date(plan.startedAt).toLocaleString(
+                language === "en" ? "en-GB" : "pt-PT"
+              )}
+            </p>
+          )}
+        </div>
         <div className="std-plan-options">
           {STANDARD_PLAN_MODES.map(option => (
             <label
@@ -256,6 +346,7 @@ export function StandardsPlan({
 }) {
   const { language } = useLanguage();
   const flow = standardsWorkflowText(language);
+  const roadmap = standardsRoadmapText(language);
   const [editing, setEditing] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
   const past =
@@ -290,6 +381,37 @@ export function StandardsPlan({
       </div>
       {plan && !editing && (
         <div className="std-plan-metadata">
+          <div className="flex flex-wrap gap-2">
+            <span className="std-roadmap-pill">
+              {roadmap(plan.selected === true ? "selected" : "unselected")}
+            </span>
+            {plan.selected === true && (
+              <span
+                className={`std-roadmap-pill ${plan.mandatory ? "is-mandatory" : ""}`}
+              >
+                {roadmap(plan.mandatory ? "mandatory" : "optional")}
+              </span>
+            )}
+          </div>
+          <p>
+            <span className="text-muted-foreground">
+              {roadmap("startLabel")}:{" "}
+            </span>
+            {plan.plannedStartAt == null
+              ? roadmap("noDate")
+              : new Date(plan.plannedStartAt).toLocaleDateString(
+                  language === "en" ? "en-GB" : "pt-PT",
+                  { timeZone: "UTC" }
+                )}
+          </p>
+          {plan.mode === "now" && plan.startedAt != null && (
+            <p className="text-muted-foreground">
+              {roadmap("actualStart")}:{" "}
+              {new Date(plan.startedAt).toLocaleString(
+                language === "en" ? "en-GB" : "pt-PT"
+              )}
+            </p>
+          )}
           {plan.responsible && (
             <p>
               <span className="text-muted-foreground">
@@ -308,6 +430,7 @@ export function StandardsPlan({
         </div>
       )}
       <p className="mt-3 text-muted-foreground">{flow("goalBoundary")}</p>
+      <p className="mt-2 text-muted-foreground">{roadmap("mandatoryHint")}</p>
       {past && <p className="mt-2 std-attention-text">{flow("goalPast")}</p>}
       {!canPlan && (
         <p className="mt-2 text-muted-foreground">{flow("adminOnly")}</p>

@@ -6,13 +6,13 @@ describe("navegação visível por identidade", () => {
 
   it("mostra à EE apenas os cartões equivalentes ao menu autorizado", () => {
     expect(getVisibleNavigationPaths({ role: "ee", ...project })).toEqual([
-      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/dashboard-parceiros", "/pedidos-eep",
+      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/dashboard-parceiros", "/pedidos-eep", "/standards-training",
     ]);
   });
 
   it("não mostra Planos à RAA num projeto individual", () => {
     expect(getVisibleNavigationPaths({ role: "raa", ...project })).toEqual([
-      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards",
+      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards", "/standards-training",
     ]);
   });
 
@@ -22,7 +22,7 @@ describe("navegação visível por identidade", () => {
 
   it("respeita os módulos configurados para o PM dentro de cada projeto", () => {
     const paths = getVisibleNavigationPaths({ role: "pm", ...project, pmAccessModules: JSON.stringify(["dashboard", "kpi"]) });
-    expect(paths).toEqual(["/welcome", "/dashboard", "/kpi"]);
+    expect(paths).toEqual(["/welcome", "/dashboard", "/kpi", "/standards-training"]);
     expect(paths).not.toContain("/planos");
     expect(paths).not.toContain("/timeline");
     expect(paths).not.toContain("/documentacao");
@@ -30,7 +30,7 @@ describe("navegação visível por identidade", () => {
 
   it("limita a EEP aos módulos KPI e resíduos autorizados", () => {
     expect(getVisibleNavigationPaths({ role: "ee_partner", ...project, partnerAccess: { allowKpi: true, allowWaste: false } }))
-      .toEqual(["/kpi"]);
+      .toEqual(["/kpi", "/standards-training"]);
   });
 
   it("disponibiliza Standards em obra, operação e portfólio aos papéis de gestão", () => {

@@ -104,6 +104,10 @@ export type StandardPlan = {
   startedAt: number | null;
   updatedBy: number;
   updatedAt: Date;
+  /** Voluntary corporate programme selection, never a legal obligation. */
+  selected?: boolean;
+  mandatory?: boolean;
+  plannedStartAt?: number | null;
 };
 export type StandardPlanInput = {
   projectId: null;
@@ -113,6 +117,9 @@ export type StandardPlanInput = {
   targetAt: number | null;
   responsible: string | null;
   notes: string | null;
+  selected?: boolean;
+  mandatory?: boolean;
+  plannedStartAt?: number | null;
 };
 export type StandardWorkspace = {
   scope?: "corporate";

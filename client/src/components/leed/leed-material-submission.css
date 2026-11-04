@@ -1,0 +1,13 @@
+.lmw-submission { margin-top: 1rem; border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: inset 3px 0 0 var(--primary); }
+.lmw-entry-actions, .lmw-operation, .lmw-download { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+.lmw-submission-picker { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.lmw-verdict { padding: .85rem; border: 1px solid var(--border); border-radius: .7rem; background: var(--muted); color: var(--foreground); }
+.lmw-verdict[data-verdict="compatible"] { border-left: 3px solid var(--primary); }
+.lmw-verdict[data-verdict="mismatch"] { border-left: 3px solid var(--destructive); }
+.lmw-private-path { display: block; overflow-wrap: anywhere; white-space: pre-wrap; font-size: .72rem; }
+.lmw-voc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: .75rem 0; }
+.lmw-voc-fields div { padding: .65rem; background: var(--muted); color: var(--foreground); border-radius: .5rem; }
+.lmw-voc-fields dt { font-weight: 600; font-size: .75rem; }
+.lmw-voc-fields dd { overflow-wrap: anywhere; }
+.lmw-matrix:has(th:nth-child(4)) td { width: 25%; }
+@media (max-width: 639px) { .lmw-entry-actions { width: 100%; } .lmw-entry-actions button { flex: 1; white-space: normal; height: auto; min-height: 2.5rem; } .lmw-voc-fields { grid-template-columns: minmax(0, 1fr); } }

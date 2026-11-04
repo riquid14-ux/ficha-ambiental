@@ -36,11 +36,34 @@ describe("reporting control integrated UI contract", () => {
     expect(page).toContain("task.sourcePath");
     expect(page).toMatch(/setEventEditor\(\{\s*id: task\.sourceId!/);
   });
-  it("defaults future task rows off while retaining full matrix", () => {
+  it("defaults future rows off and retains the weekly period columns", () => {
     expect(page).toContain("useState(false)");
     expect(page).toContain('includeFuture || task.status !== "upcoming"');
     expect(page).toContain("data.weeks.map");
     expect(page).toContain("controlTasksCsv(listTasks)");
+  });
+  it("prioritizes action rows with independent matrix and metric views", () => {
+    expect(page).toMatch(/useState<\s*"action"[\s\S]*?>\("action"\)/);
+    expect(page.replace(/\s+/g, "")).toContain(
+      '["missing","late","draft","pending_review"].includes(task.status)'
+    );
+    expect(page).toContain('view === "matrix"');
+    expect(page).toContain('view === "metrics"');
+    expect(page).toContain('view === "tasks"');
+    expect(page).toContain('setQuickFilter("none")');
+    expect(page).toContain("disabled={query.isFetching}");
+  });
+  it("opens cell details and reuses the real requirement editor without fabricated dates", () => {
+    expect(page).toContain("onClick={() => setSelectedTask(task)}");
+    expect(page).toContain("selectedTask.period");
+    expect(page).toContain("selectedTask.dueAt");
+    expect(page).toContain("selectedTask.ownerName");
+    expect(page).toContain("setRuleEditor(rule)");
+    expect(page).toContain(
+      'prefill && !initial ? "" : dateValue(form.startAt)'
+    );
+    expect(page).toContain('due: ""');
+    expect(page).not.toMatch(/\bfetch\(/);
   });
   it("provides PT/EN kind, status and editor labels independent of global dictionary", () => {
     for (const language of ["pt", "en"] as const) {
@@ -57,6 +80,13 @@ describe("reporting control integrated UI contract", () => {
         "saved",
         "planned",
         "includeFuture",
+        "needsAction",
+        "clearFilters",
+        "refresh",
+        "configureTask",
+        "matrixView",
+        "details",
+        "legend",
       ] as const)
         expect(controlText(language, key)).toBeTruthy();
     }

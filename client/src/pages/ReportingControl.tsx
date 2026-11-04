@@ -11,6 +11,7 @@ import {
   Settings2,
   ArrowUpRight,
   Recycle,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -85,12 +86,14 @@ function Field({
 function RequirementEditor({
   workspace,
   initial,
+  prefill,
   onClose,
   onSaved,
   projectId,
 }: {
   workspace: ControlWorkspace;
   initial: ControlRequirement | null;
+  prefill?: Partial<Omit<ControlRequirement, "id">>;
   projectId: number | null;
   onClose: () => void;
   onSaved: () => void;
@@ -114,9 +117,12 @@ function RequirementEditor({
         startAt: Date.now(),
         endAt: null,
         expectedCount: 1,
+        ...prefill,
       }
   );
-  const [start, setStart] = useState(dateValue(form.startAt)),
+  const [start, setStart] = useState(
+      prefill && !initial ? "" : dateValue(form.startAt)
+    ),
     [end, setEnd] = useState(dateValue(form.endAt));
   const mutation = trpc.reportingControl.saveRequirement.useMutation({
     onSuccess: () => {
@@ -385,7 +391,7 @@ function EventEditor({
     projectId: initial?.projectId ?? projectId ?? 0,
     name: "",
     description: "",
-    due: dateValue(Date.now()),
+    due: "",
     ownerId: null as number | null,
     active: true,
     status: "pending" as "pending" | "reported" | "confirmed",
@@ -591,6 +597,14 @@ export default function ReportingControl() {
   const [kind, setKind] = useState<ReportingKind | "all">("all"),
     [status, setStatus] = useState<ReportingStatus | "all">("all"),
     [company, setCompany] = useState("all");
+  const [quickFilter, setQuickFilter] = useState<
+    "action" | "delivered" | "review" | "none"
+  >("action");
+  const [view, setView] = useState<"tasks" | "matrix" | "metrics">("tasks");
+  const [selectedTask, setSelectedTask] = useState<ControlTask | null>(null);
+  const [rulePrefill, setRulePrefill] = useState<
+    Partial<Omit<ControlRequirement, "id">> | undefined
+  >();
   const [includeFuture, setIncludeFuture] = useState(false);
   const [cursor, setCursor] = useState<number | undefined>(),
     [taskPage, setTaskPage] = useState(0),
@@ -637,6 +651,7 @@ export default function ReportingControl() {
     cursor,
     projectId,
     includeFuture,
+    quickFilter,
   ]);
   const defaultsMutation = trpc.reportingControl.saveDefaults.useMutation({
     onSuccess: () => {
@@ -658,12 +673,38 @@ export default function ReportingControl() {
         task =>
           (kind === "all" || task.kind === kind) &&
           (status === "all" || task.status === status) &&
-          (company === "all" || task.companyId === Number(company))
+          (company === "all" || task.companyId === Number(company)) &&
+          (quickFilter === "none" ||
+            (quickFilter === "action" &&
+              ["missing", "late", "draft", "pending_review"].includes(
+                task.status
+              )) ||
+            (quickFilter === "delivered" &&
+              ["delivered", "pending_review"].includes(task.status)) ||
+            (quickFilter === "review" &&
+              ["draft", "pending_review"].includes(task.status)))
       ) ?? [],
-    [query.data, kind, status, company]
+    [query.data, kind, status, company, quickFilter]
   );
   const listTasks = useMemo(
-    () => tasks.filter(task => includeFuture || task.status !== "upcoming"),
+    () =>
+      tasks
+        .filter(task => includeFuture || task.status !== "upcoming")
+        .sort((a, b) => {
+          const priority: Record<ReportingStatus, number> = {
+            late: 0,
+            missing: 1,
+            draft: 2,
+            pending_review: 3,
+            delivered: 4,
+            not_expected: 5,
+            upcoming: 6,
+          };
+          return (
+            priority[a.status] - priority[b.status] ||
+            (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity)
+          );
+        }),
     [tasks, includeFuture]
   );
   const weeklyRows = useMemo(() => {
@@ -677,7 +718,7 @@ export default function ReportingControl() {
         cells: Map<string, ControlTask>;
       }
     >();
-    for (const task of tasks.filter(
+    for (const task of listTasks.filter(
       task => task.weekKey && ["weekly_gc", "weekly_kpi"].includes(task.kind)
     )) {
       const key = `${task.projectId}:${task.companyId}:${task.kind}`;
@@ -692,7 +733,7 @@ export default function ReportingControl() {
       rows.set(key, row);
     }
     return Array.from(rows.values());
-  }, [tasks]);
+  }, [listTasks]);
   const metrics =
     query.data?.metrics.filter(
       metric =>
@@ -710,6 +751,7 @@ export default function ReportingControl() {
       maximumFractionDigits: decimals,
     }).format(value);
   const openSource = (task: ControlTask) => {
+    setSelectedTask(null);
     setActiveProjectId(task.projectId);
     const params = new URLSearchParams({
       year: month.slice(0, 4),
@@ -724,6 +766,75 @@ export default function ReportingControl() {
     task.label === task.kind
       ? controlKindText(language, task.kind)
       : task.label;
+  function clearFilters() {
+    setKind("all");
+    setStatus("all");
+    setCompany("all");
+    setQuickFilter("none");
+    setIncludeFuture(false);
+  }
+  function summaryFilter(
+    filter: typeof quickFilter,
+    nextStatus: typeof status = "all",
+    nextKind: typeof kind = "all"
+  ) {
+    clearFilters();
+    setQuickFilter(filter);
+    setStatus(nextStatus);
+    setKind(nextKind);
+    setView("tasks");
+  }
+  function configureTask(task: ControlTask) {
+    const workspace = query.data;
+    if (!workspace) return;
+    setSelectedTask(null);
+    const requirementId = /^requirement:(\d+):/.exec(task.id)?.[1];
+    const week = workspace.weeks.find(value => value.key === task.weekKey);
+    const start =
+      week?.startAt ??
+      Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1);
+    const end =
+      week?.endAt ??
+      Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1) - 1;
+    const rule = workspace.requirements
+      .filter(value =>
+        requirementId
+          ? value.id === Number(requirementId)
+          : value.active &&
+            value.projectId === task.projectId &&
+            value.kind === task.kind &&
+            (value.companyId === null || value.companyId === task.companyId) &&
+            value.startAt <= end &&
+            (value.endAt === null || value.endAt >= start)
+      )
+      .sort(
+        (a, b) =>
+          Number(b.companyId !== null) - Number(a.companyId !== null) ||
+          b.id - a.id
+      )[0];
+    if (rule) {
+      setRulePrefill(undefined);
+      setRuleEditor(rule);
+      return;
+    }
+    setRulePrefill({
+      projectId: task.projectId,
+      kind: task.kind,
+      companyId: task.companyId,
+      ownerId: task.ownerId,
+      label: label(task),
+      cadence: task.weekKey ? "weekly" : "monthly",
+      dueDay:
+        task.kind === "weekly_gc"
+          ? workspace.defaults.weeklyGcDueDay
+          : task.kind === "weekly_kpi"
+            ? workspace.defaults.weeklyKpiDueDay
+            : workspace.defaults.monthlyDueDay,
+      graceDays: workspace.defaults.graceDays,
+      expectedCount: Math.max(1, task.expectedCount),
+    });
+    setRuleEditor("new");
+  }
   function exportCsv() {
     const blob = new Blob([controlTasksCsv(listTasks)], {
       type: "text/csv;charset=utf-8;",
@@ -819,7 +930,10 @@ export default function ReportingControl() {
           <Field label={t("status")}>
             <select
               value={status}
-              onChange={event => setStatus(event.target.value as typeof status)}
+              onChange={event => {
+                setStatus(event.target.value as typeof status);
+                setQuickFilter("none");
+              }}
             >
               <option value="all">{t("all")}</option>
               {REPORTING_STATUSES.map(value => (
@@ -851,6 +965,43 @@ export default function ReportingControl() {
             {t("export")}
           </Button>
         </section>
+        <div className="rc-quick-actions">
+          <Button
+            variant={quickFilter === "action" ? "default" : "outline"}
+            aria-pressed={quickFilter === "action"}
+            onClick={() => {
+              setQuickFilter(quickFilter === "action" ? "none" : "action");
+              setStatus("all");
+              setIncludeFuture(false);
+            }}
+          >
+            <AlertTriangle size={16} />
+            {t("needsAction")}
+          </Button>
+          <label className="rc-check">
+            <input
+              type="checkbox"
+              checked={includeFuture}
+              disabled={quickFilter === "action"}
+              onChange={event => setIncludeFuture(event.target.checked)}
+            />
+            {t("includeFuture")}
+          </label>
+          <Button variant="ghost" onClick={clearFilters}>
+            {t("clearFilters")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => query.refetch()}
+            disabled={query.isFetching}
+          >
+            <RefreshCw
+              size={16}
+              className={query.isFetching ? "animate-spin" : ""}
+            />
+            {t("refresh")}
+          </Button>
+        </div>
         {query.isLoading && (
           <div className="rc-loading" role="status">
             {t("loading")}
@@ -899,6 +1050,7 @@ export default function ReportingControl() {
                 detail={`${t("planned")}: ${number(data.summary.upcoming)}`}
                 icon={ClipboardList}
                 tone="brand"
+                onClick={() => summaryFilter("none")}
               />
               <StandMetricCard
                 label={t("delivered")}
@@ -906,6 +1058,7 @@ export default function ReportingControl() {
                 detail={`${t("approved")}: ${number(data.summary.approved)}`}
                 icon={CheckCheck}
                 tone="success"
+                onClick={() => summaryFilter("delivered")}
               />
               <StandMetricCard
                 label={t("late")}
@@ -913,7 +1066,7 @@ export default function ReportingControl() {
                 detail={`${t("missing")}: ${data.summary.missing}`}
                 icon={AlertTriangle}
                 tone={data.summary.late ? "danger" : "neutral"}
-                onClick={() => setStatus("late")}
+                onClick={() => summaryFilter("none", "late")}
               />
               <StandMetricCard
                 label={t("review")}
@@ -921,7 +1074,7 @@ export default function ReportingControl() {
                 detail={`${t("draft")}: ${number(data.summary.draft)}`}
                 icon={FileCheck2}
                 tone="warning"
-                onClick={() => setStatus("pending_review")}
+                onClick={() => summaryFilter("none", "pending_review")}
               />
               <StandMetricCard
                 label={t("waste")}
@@ -929,8 +1082,75 @@ export default function ReportingControl() {
                 detail={`${number(data.summary.wasteTonnes, 3)} ${t("tonnes")}${data.summary.invalidWasteQuantities ? ` · ${data.summary.invalidWasteQuantities} ${t("invalidQuantity")}` : ""}`}
                 icon={Recycle}
                 tone="info"
-                onClick={() => setKind("waste")}
+                onClick={() => summaryFilter("none", "all", "waste")}
               />
+            </div>
+            <div className="rc-shortcuts" aria-label={t("shortcuts")}>
+              {(
+                [
+                  ["weekly_gc", "shortcutGc", ClipboardList],
+                  ["weekly_kpi", "shortcutKpi", Activity],
+                  ["monthly_inspection", "shortcutInspection", FileCheck2],
+                  ["waste", "shortcutWaste", Recycle],
+                ] as const
+              ).map(([value, key, Icon]) => {
+                const scoped = data.tasks.filter(
+                  task =>
+                    task.kind === value &&
+                    (company === "all" || task.companyId === Number(company)) &&
+                    (includeFuture || task.status !== "upcoming")
+                );
+                return (
+                  <button
+                    type="button"
+                    key={value}
+                    className="rc-shortcut"
+                    aria-pressed={kind === value}
+                    onClick={() => {
+                      setKind(kind === value ? "all" : value);
+                      setStatus("all");
+                      setView("tasks");
+                    }}
+                  >
+                    <Icon size={20} />
+                    <span>
+                      <strong>{t(key)}</strong>
+                      <small>
+                        {number(
+                          scoped.filter(task =>
+                            [
+                              "missing",
+                              "late",
+                              "draft",
+                              "pending_review",
+                            ].includes(task.status)
+                          ).length
+                        )}{" "}
+                        {t("actionCount")}
+                      </small>
+                    </span>
+                    <span className="rc-count">{number(scoped.length)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="rc-view-switch" aria-label={t("tasks")}>
+              {(
+                [
+                  ["tasks", "listView"],
+                  ["matrix", "matrixView"],
+                  ["metrics", "metricsView"],
+                ] as const
+              ).map(([value, key]) => (
+                <Button
+                  key={value}
+                  variant={view === value ? "default" : "outline"}
+                  aria-pressed={view === value}
+                  onClick={() => setView(value)}
+                >
+                  {t(key)}
+                </Button>
+              ))}
             </div>
             {configOpen && (
               <section className="rc-panel rc-config">
@@ -1015,7 +1235,10 @@ export default function ReportingControl() {
                   <h2>{t("rules")}</h2>
                   <Button
                     size="sm"
-                    onClick={() => setRuleEditor("new")}
+                    onClick={() => {
+                      setRulePrefill(undefined);
+                      setRuleEditor("new");
+                    }}
                     disabled={!data.projects.length}
                   >
                     {t("newRule")}
@@ -1086,299 +1309,394 @@ export default function ReportingControl() {
                 )}
               </section>
             )}
-            <section className="rc-panel">
-              <div className="rc-section-heading">
-                <div>
-                  <h2>{t("weekly")}</h2>
-                  <p>{t("weeklyHint")}</p>
+            {view === "matrix" && (
+              <section className="rc-panel">
+                <div className="rc-section-heading">
+                  <div>
+                    <h2>{t("weekly")}</h2>
+                    <p>{t("weeklyHint")}</p>
+                  </div>
+                  <Activity className="rc-section-icon" />
                 </div>
-                <Activity className="rc-section-icon" />
-              </div>
-              {!weeklyRows.length ? (
-                <p className="rc-empty">{t("empty")}</p>
-              ) : (
-                <div className="rc-table-scroll">
-                  <table className="rc-table rc-weekly">
-                    <thead>
-                      <tr>
-                        <th>
-                          {t("project")} / {t("company")}
-                        </th>
-                        <th>{t("kind")}</th>
-                        {data.weeks.map(week => (
-                          <th key={week.key}>
-                            <span>{week.key}</span>
-                            <small>
-                              {controlDate(week.startAt, language)} —{" "}
-                              {controlDate(week.endAt, language)}
-                            </small>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {weeklyRows.map(row => (
-                        <tr
-                          key={`${row.projectId}:${row.companyId}:${row.kind}`}
-                        >
-                          <th scope="row">{row.label}</th>
-                          <td>{row.kind === "weekly_gc" ? "GC" : "KPI"}</td>
-                          {data.weeks.map(week => {
-                            const task = row.cells.get(week.key);
-                            return (
-                              <td key={week.key}>
-                                {task ? (
-                                  <button
-                                    className="rc-week-cell"
-                                    onClick={() => openSource(task)}
-                                  >
-                                    <Status task={task} language={language} />
-                                    <small>
-                                      {task.expectedCount
-                                        ? `${t("deadline")}: ${controlDate(task.dueAt, language)}`
-                                        : t(task.reason)}
-                                    </small>
-                                    {task.lateDelivery && (
-                                      <small className="rc-late-delivery">
-                                        {t("lateDelivered")}
-                                      </small>
-                                    )}
-                                  </button>
-                                ) : (
-                                  "—"
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="rc-legend" aria-label={t("legend")}>
+                  {REPORTING_STATUSES.map(value => (
+                    <span
+                      key={value}
+                      className={`rc-status rc-status-${value}`}
+                    >
+                      {controlStatusText(language, value)}
+                    </span>
+                  ))}
                 </div>
-              )}
-            </section>
-            <section className="rc-panel">
-              <div className="rc-section-heading">
-                <h2>
-                  {t("tasks")}{" "}
-                  <span className="rc-count">{listTasks.length}</span>
-                </h2>
-                <label className="rc-check">
-                  <input
-                    type="checkbox"
-                    checked={includeFuture}
-                    onChange={event => setIncludeFuture(event.target.checked)}
-                  />
-                  {t("includeFuture")}
-                </label>
-              </div>
-              {!listTasks.length ? (
-                <p className="rc-empty">{t("empty")}</p>
-              ) : (
-                <>
+                {!weeklyRows.length ? (
+                  <p className="rc-empty">{t("empty")}</p>
+                ) : (
                   <div className="rc-table-scroll">
-                    <table className="rc-table">
+                    <table className="rc-table rc-weekly">
                       <thead>
                         <tr>
                           <th>
                             {t("project")} / {t("company")}
                           </th>
-                          <th>
-                            {t("kind")} / {t("period")}
-                          </th>
-                          <th>{t("status")}</th>
-                          <th>{t("deadline")}</th>
-                          <th>{t("submitted")}</th>
-                          <th>{t("owner")}</th>
-                          <th>{t("source")}</th>
+                          <th>{t("kind")}</th>
+                          {data.weeks.map(week => (
+                            <th key={week.key}>
+                              <span>{week.key}</span>
+                              <small>
+                                {controlDate(week.startAt, language)} —{" "}
+                                {controlDate(week.endAt, language)}
+                              </small>
+                            </th>
+                          ))}
                         </tr>
                       </thead>
                       <tbody>
-                        {listTasks
-                          .slice(taskPage * 30, (taskPage + 1) * 30)
-                          .map(task => (
-                            <tr key={task.id}>
-                              <td>
-                                <strong>{task.projectCode}</strong>
-                                <small>
-                                  {task.companyName || t("noCompany")}
-                                </small>
-                              </td>
-                              <td>
-                                <strong>{label(task)}</strong>
-                                <small>
-                                  {controlKindText(language, task.kind)} ·{" "}
-                                  {task.period}
-                                </small>
-                              </td>
-                              <td>
-                                <Status task={task} language={language} />
-                                <small>
-                                  {t("detail")}: {task.deliveredCount} /{" "}
-                                  {task.expectedCount}
-                                </small>
-                                {task.lateDelivery && (
-                                  <small className="rc-late-delivery">
-                                    {t("lateDelivered")}
-                                  </small>
-                                )}
-                              </td>
-                              <td>
-                                {task.dueAt === null
-                                  ? t("missingDeadline")
-                                  : controlDate(task.dueAt, language)}
-                                <small>{t(task.reason)}</small>
-                              </td>
-                              <td>
-                                {controlDate(task.submittedAt, language)}
-                                {task.collectionAt !== null && (
+                        {weeklyRows.map(row => (
+                          <tr
+                            key={`${row.projectId}:${row.companyId}:${row.kind}`}
+                          >
+                            <th scope="row">{row.label}</th>
+                            <td>{row.kind === "weekly_gc" ? "GC" : "KPI"}</td>
+                            {data.weeks.map(week => {
+                              const task = row.cells.get(week.key);
+                              return (
+                                <td key={week.key}>
+                                  {task ? (
+                                    <button
+                                      type="button"
+                                      className={`rc-week-cell rc-cell-${task.status}`}
+                                      aria-label={`${t("details")}: ${row.label} · ${task.period} · ${controlStatusText(language, task.status)}`}
+                                      onClick={() => setSelectedTask(task)}
+                                    >
+                                      <Status task={task} language={language} />
+                                      <small>
+                                        {task.expectedCount
+                                          ? `${t("deadline")}: ${controlDate(task.dueAt, language)}`
+                                          : t(task.reason)}
+                                      </small>
+                                      {task.lateDelivery && (
+                                        <small className="rc-late-delivery">
+                                          {t("lateDelivered")}
+                                        </small>
+                                      )}
+                                    </button>
+                                  ) : (
+                                    "—"
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
+            {view === "tasks" && (
+              <section className="rc-panel">
+                <div className="rc-section-heading">
+                  <div>
+                    <h2>
+                      {t("tasks")}{" "}
+                      <span className="rc-count">{listTasks.length}</span>
+                    </h2>
+                    {quickFilter === "action" && <p>{t("actionHint")}</p>}
+                  </div>
+                </div>
+                {!listTasks.length ? (
+                  <p className="rc-empty">{t("empty")}</p>
+                ) : (
+                  <>
+                    <div className="rc-table-scroll">
+                      <table className="rc-table">
+                        <thead>
+                          <tr>
+                            <th>
+                              {t("project")} / {t("company")}
+                            </th>
+                            <th>
+                              {t("kind")} / {t("period")}
+                            </th>
+                            <th>{t("status")}</th>
+                            <th>{t("deadline")}</th>
+                            <th>{t("submitted")}</th>
+                            <th>{t("owner")}</th>
+                            <th>{t("source")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {listTasks
+                            .slice(taskPage * 30, (taskPage + 1) * 30)
+                            .map(task => (
+                              <tr key={task.id}>
+                                <td>
+                                  <strong>{task.projectCode}</strong>
                                   <small>
-                                    {t("collection")}:{" "}
-                                    {controlDate(task.collectionAt, language)}
+                                    {task.companyName || t("noCompany")}
                                   </small>
-                                )}
-                              </td>
-                              <td>{task.ownerName || t("noOwner")}</td>
-                              <td>
-                                <div className="rc-actions">
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() => openSource(task)}
-                                    aria-label={t("source")}
-                                  >
-                                    <ArrowUpRight size={16} />
-                                  </Button>
-                                  {task.kind === "custom" && task.sourceId && (
+                                </td>
+                                <td>
+                                  <strong>{label(task)}</strong>
+                                  <small>
+                                    {controlKindText(language, task.kind)} ·{" "}
+                                    {task.period}
+                                  </small>
+                                </td>
+                                <td>
+                                  <Status task={task} language={language} />
+                                  <small>
+                                    {t("detail")}: {task.deliveredCount} /{" "}
+                                    {task.expectedCount}
+                                  </small>
+                                  {task.lateDelivery && (
+                                    <small className="rc-late-delivery">
+                                      {t("lateDelivered")}
+                                    </small>
+                                  )}
+                                </td>
+                                <td>
+                                  {task.dueAt === null
+                                    ? t("missingDeadline")
+                                    : controlDate(task.dueAt, language)}
+                                  <small>{t(task.reason)}</small>
+                                </td>
+                                <td>
+                                  {controlDate(task.submittedAt, language)}
+                                  {task.collectionAt !== null && (
+                                    <small>
+                                      {t("collection")}:{" "}
+                                      {controlDate(task.collectionAt, language)}
+                                    </small>
+                                  )}
+                                </td>
+                                <td>{task.ownerName || t("noOwner")}</td>
+                                <td>
+                                  <div className="rc-actions">
                                     <Button
                                       size="sm"
                                       variant="outline"
-                                      onClick={() =>
-                                        setEventEditor({
-                                          id: task.sourceId!,
-                                          projectId: task.projectId,
-                                        })
-                                      }
+                                      onClick={() => setSelectedTask(task)}
                                     >
-                                      {t("edit")}
+                                      {t("details")}
                                     </Button>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
+                                    {task.kind === "custom" &&
+                                      task.sourceId && (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            setEventEditor({
+                                              id: task.sourceId!,
+                                              projectId: task.projectId,
+                                            })
+                                          }
+                                        >
+                                          {t("edit")}
+                                        </Button>
+                                      )}
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="rc-pagination">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t("previous")}
+                        disabled={taskPage === 0}
+                        onClick={() => setTaskPage(page => page - 1)}
+                      >
+                        ‹
+                      </Button>
+                      <span>
+                        {taskPage + 1} / {Math.ceil(listTasks.length / 30)}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t("next")}
+                        disabled={(taskPage + 1) * 30 >= listTasks.length}
+                        onClick={() => setTaskPage(page => page + 1)}
+                      >
+                        ›
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+            {view === "metrics" && (
+              <section className="rc-panel">
+                <div className="rc-section-heading">
+                  <div>
+                    <h2>{t("metrics")}</h2>
+                    <p>{t("metricsHint")}</p>
                   </div>
-                  <div className="rc-pagination">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={taskPage === 0}
-                      onClick={() => setTaskPage(page => page - 1)}
-                    >
-                      ‹
-                    </Button>
-                    <span>
-                      {taskPage + 1} / {Math.ceil(listTasks.length / 30)}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={(taskPage + 1) * 30 >= listTasks.length}
-                      onClick={() => setTaskPage(page => page + 1)}
-                    >
-                      ›
-                    </Button>
-                  </div>
-                </>
-              )}
-            </section>
-            <section className="rc-panel">
-              <div className="rc-section-heading">
-                <div>
-                  <h2>{t("metrics")}</h2>
-                  <p>{t("metricsHint")}</p>
                 </div>
-              </div>
-              {!metrics.length ? (
-                <p className="rc-empty">{t("noMetrics")}</p>
-              ) : (
-                <>
-                  <div className="rc-table-scroll">
-                    <table className="rc-table">
-                      <thead>
-                        <tr>
-                          <th>
-                            {t("project")} / {t("company")}
-                          </th>
-                          <th>{t("week")}</th>
-                          <th>{t("metric")}</th>
-                          <th>{t("value")}</th>
-                          <th>{t("submitted")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {metrics
-                          .slice(metricPage * 40, (metricPage + 1) * 40)
-                          .map(metric => (
-                            <tr
-                              key={`${metric.submissionId}:${metric.metricId}`}
-                            >
-                              <td>
-                                {metric.projectCode} · {metric.companyName}
-                              </td>
-                              <td>{metric.weekKey}</td>
-                              <td>
-                                {language === "en"
-                                  ? metric.nameEn || metric.name
-                                  : metric.name}
-                              </td>
-                              <td className="rc-metric-value">
-                                {metric.value || "—"}{" "}
-                                <small>{metric.unit}</small>
-                              </td>
-                              <td>
-                                {controlDate(metric.recordedAt, language)}
-                              </td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="rc-pagination">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={metricPage === 0}
-                      onClick={() => setMetricPage(page => page - 1)}
-                    >
-                      ‹
-                    </Button>
-                    <span>
-                      {metricPage + 1} / {Math.ceil(metrics.length / 40)}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={(metricPage + 1) * 40 >= metrics.length}
-                      onClick={() => setMetricPage(page => page + 1)}
-                    >
-                      ›
-                    </Button>
-                  </div>
-                </>
-              )}
-            </section>
-            <aside className="rc-method">
+                {!metrics.length ? (
+                  <p className="rc-empty">{t("noMetrics")}</p>
+                ) : (
+                  <>
+                    <div className="rc-table-scroll">
+                      <table className="rc-table">
+                        <thead>
+                          <tr>
+                            <th>
+                              {t("project")} / {t("company")}
+                            </th>
+                            <th>{t("week")}</th>
+                            <th>{t("metric")}</th>
+                            <th>{t("value")}</th>
+                            <th>{t("submitted")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {metrics
+                            .slice(metricPage * 40, (metricPage + 1) * 40)
+                            .map(metric => (
+                              <tr
+                                key={`${metric.submissionId}:${metric.metricId}`}
+                              >
+                                <td>
+                                  {metric.projectCode} · {metric.companyName}
+                                </td>
+                                <td>{metric.weekKey}</td>
+                                <td>
+                                  {language === "en"
+                                    ? metric.nameEn || metric.name
+                                    : metric.name}
+                                </td>
+                                <td className="rc-metric-value">
+                                  {metric.value || "—"}{" "}
+                                  <small>{metric.unit}</small>
+                                </td>
+                                <td>
+                                  {controlDate(metric.recordedAt, language)}
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="rc-pagination">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={metricPage === 0}
+                        onClick={() => setMetricPage(page => page - 1)}
+                      >
+                        ‹
+                      </Button>
+                      <span>
+                        {metricPage + 1} / {Math.ceil(metrics.length / 40)}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={(metricPage + 1) * 40 >= metrics.length}
+                        onClick={() => setMetricPage(page => page + 1)}
+                      >
+                        ›
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </section>
+            )}
+            <details className="rc-method">
+              <summary>{t("methodology")}</summary>
               <strong>{t("defaultsHint")}</strong>
               <p>{t("activation")}</p>
               <p>{t("historical")}</p>
-            </aside>
+            </details>
+            {selectedTask && (
+              <Dialog
+                open
+                onOpenChange={open => !open && setSelectedTask(null)}
+              >
+                <DialogContent className="rc-dialog">
+                  <DialogHeader>
+                    <DialogTitle>{label(selectedTask)}</DialogTitle>
+                    <DialogDescription>
+                      {selectedTask.projectCode} ·{" "}
+                      {selectedTask.companyName || t("noCompany")} ·{" "}
+                      {controlKindText(language, selectedTask.kind)}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="rc-task-details">
+                    <div>
+                      <span>{t("period")}</span>
+                      <strong>{selectedTask.period}</strong>
+                    </div>
+                    <div>
+                      <span>{t("status")}</span>
+                      <Status task={selectedTask} language={language} />
+                    </div>
+                    <div>
+                      <span>{t("deadline")}</span>
+                      <strong>
+                        {selectedTask.dueAt === null
+                          ? t("missingDeadline")
+                          : controlDate(selectedTask.dueAt, language)}
+                      </strong>
+                      <small>{t(selectedTask.reason)}</small>
+                    </div>
+                    <div>
+                      <span>{t("owner")}</span>
+                      <strong>{selectedTask.ownerName || t("noOwner")}</strong>
+                    </div>
+                    <div>
+                      <span>{t("detail")}</span>
+                      <strong>
+                        {selectedTask.deliveredCount} /{" "}
+                        {selectedTask.expectedCount}
+                      </strong>
+                    </div>
+                    <div>
+                      <span>{t("submitted")}</span>
+                      <strong>
+                        {controlDate(selectedTask.submittedAt, language)}
+                      </strong>
+                    </div>
+                  </div>
+                  <p className="rc-form-note">{t("taskConfigHint")}</p>
+                  <div className="rc-form-actions">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        if (
+                          selectedTask.kind === "custom" &&
+                          selectedTask.sourceId &&
+                          !selectedTask.id.startsWith("requirement:")
+                        ) {
+                          setEventEditor({
+                            id: selectedTask.sourceId,
+                            projectId: selectedTask.projectId,
+                          });
+                          setSelectedTask(null);
+                        } else configureTask(selectedTask);
+                      }}
+                    >
+                      {t("configureTask")}
+                    </Button>
+                    <Button onClick={() => openSource(selectedTask)}>
+                      <ArrowUpRight size={16} />
+                      {t("source")}
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
             {ruleEditor && (
               <RequirementEditor
                 workspace={data}
                 initial={ruleEditor === "new" ? null : ruleEditor}
+                prefill={ruleEditor === "new" ? rulePrefill : undefined}
                 projectId={projectId}
                 onClose={() => setRuleEditor(null)}
                 onSaved={() => query.refetch()}

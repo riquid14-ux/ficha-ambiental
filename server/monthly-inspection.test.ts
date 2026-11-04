@@ -417,12 +417,12 @@ describe("monthly API guards and upload", () => {
     expect(data.getMonthlyCandidates).not.toHaveBeenCalled();
     expect(data.getMonthlyItems).not.toHaveBeenCalled();
   });
-  it("auto-copies GC catalogue before creating first month", async () => {
+  it("delegates catalogue bootstrap and creation to a single atomic data operation", async () => {
     const { caller } = setup();
-    await caller.create({ projectId: 12, year: 2026, month: 10 });
-    expect(data.ensureMonthlyWeeklyCatalogue).toHaveBeenCalledWith(12, 8);
+    await caller.create({ projectId: 12, year: 2026, month: 11 });
+    expect(data.ensureMonthlyWeeklyCatalogue).not.toHaveBeenCalled();
     expect(data.createMonthlyReport).toHaveBeenCalledWith(
-      { projectId: 12, year: 2026, month: 10 },
+      { projectId: 12, year: 2026, month: 11 },
       8
     );
   });

@@ -237,7 +237,6 @@ export function createMonthlyInspectionRouter(access: MonthlyInspectionAccess) {
       }),
     create: editor.input(monthlyPeriod).mutation(async ({ ctx, input }) => {
       await projectAccess(ctx.user, input.projectId);
-      await data.ensureMonthlyWeeklyCatalogue(input.projectId, ctx.user.id);
       return data.createMonthlyReport(input, ctx.user.id);
     }),
     workspace: base.input(monthlyReportInput).query(async ({ ctx, input }) => {

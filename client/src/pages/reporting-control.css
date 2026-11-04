@@ -436,3 +436,153 @@
     width: calc(100vw - 24px);
   }
 }
+
+/* Action-first controls; all changes remain scoped to this page. */
+.rc-quick-actions,
+.rc-view-switch,
+.rc-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rc-quick-actions > button:last-child {
+  margin-left: auto;
+}
+.rc-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.rc-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+  cursor: pointer;
+  transition: transform 140ms ease-out;
+}
+.rc-shortcut > svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.rc-shortcut > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.rc-shortcut strong {
+  display: block;
+  font-size: 14px;
+}
+.rc-shortcut small {
+  display: block;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+}
+.rc-shortcut[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--card));
+}
+.rc-shortcut:hover {
+  border-color: var(--primary);
+}
+.rc-shortcut:active {
+  transform: scale(0.98);
+}
+.rc-shortcut:focus-visible,
+.rc-view-switch button:focus-visible,
+.rc-method summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.rc-view-switch {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.rc-legend {
+  padding: 0 22px 18px;
+}
+.rc-week-cell {
+  padding: 10px;
+  border-radius: 10px;
+  min-height: 76px;
+}
+.rc-cell-upcoming {
+  border: 1px dashed var(--border);
+  background: var(--muted);
+}
+.rc-status-upcoming {
+  border: 1px dashed var(--muted-foreground);
+}
+.rc-task-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding-top: 10px;
+}
+.rc-task-details > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.rc-task-details > div > span:first-child,
+.rc-task-details small {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.rc-task-details .rc-status {
+  justify-self: start;
+}
+.rc-method summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.rc-method[open] summary {
+  margin-bottom: 12px;
+}
+.rc-summary > button:last-child {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .rc-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .rc-summary > button:last-child {
+    grid-column: 1 / -1;
+  }
+  .rc-quick-actions {
+    align-items: flex-start;
+  }
+  .rc-quick-actions > button:last-child {
+    margin-left: 0;
+  }
+  .rc-shortcut {
+    padding: 12px;
+    gap: 8px;
+  }
+  .rc-shortcut > svg {
+    display: none;
+  }
+  .rc-legend {
+    padding: 0 15px 15px;
+  }
+  .rc-task-details {
+    grid-template-columns: 1fr;
+  }
+  .rc-dialog .rc-form-actions {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-shortcut {
+    transition: none;
+  }
+}

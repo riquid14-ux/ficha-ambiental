@@ -1,0 +1,335 @@
+/* Global reading scale. Imported AFTER index.css; no root-font-size change:
+   rem-based spacing, map coordinates and the 3D viewport keep their geometry.
+   All overrides are screen-only, so PDF/Word generation and print CSS stay owned
+   by their existing document templates. Defaults below assume a 16px browser
+   root and continue to honour the user's preferred browser font size. */
+@media screen {
+  :root {
+    --readability-body: 1rem;
+    --readability-caption: 0.875rem;
+    --readability-control: 1rem;
+    --readability-section: 1.5rem;
+    --readability-subheading: 1.25rem;
+    --readability-title: clamp(1.875rem, 3vw, 2.625rem);
+    --readability-metric: clamp(1.875rem, 2.5vw, 2.5rem);
+
+    /* Tailwind v4 utilities resolve these tokens at runtime, including md:text-sm
+       and portal-based menus/dialogs outside #root. Keep the hierarchy intact. */
+    --text-xs: var(--readability-caption);
+    --text-xs--line-height: 1.5;
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.5;
+    --text-base: var(--readability-body);
+    --text-base--line-height: 1.6;
+    --text-lg: 1.25rem;
+    --text-lg--line-height: 1.4;
+    --text-xl: 1.5rem;
+    --text-xl--line-height: 1.35;
+    --text-2xl: 1.875rem;
+    --text-2xl--line-height: 1.25;
+    --text-3xl: 2.25rem;
+    --text-3xl--line-height: 1.2;
+    --text-4xl: 2.75rem;
+    --text-4xl--line-height: 1.15;
+    --text-5xl: 3.25rem;
+    --text-5xl--line-height: 1.1;
+    --text-6xl: 4rem;
+    --text-6xl--line-height: 1.05;
+  }
+
+  body {
+    font-size: var(--readability-body);
+    line-height: 1.6;
+  }
+
+  /* Preserve page-like previews, rendered vectors and the coordinate surface.
+     The drone map has no semantic class; its direct image URL identifies the
+     existing 3:1 surface without affecting the larger map dialog or its header.
+     data-readability="preserve" is an opt-out for future fixed-size previews. */
+  :where(
+    .rdcd-document-page,
+    .rdcd-document-sheet,
+    .standards-print-report,
+    [data-readability="preserve"],
+    .leed-explorer-scene,
+    svg,
+    canvas,
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"])
+  ) {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: calc(1 / 0.75);
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: 1.5;
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: 1.2;
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: calc(2.5 / 2.25);
+    --text-5xl: 3rem;
+    --text-5xl--line-height: 1;
+    --text-6xl: 3.75rem;
+    --text-6xl--line-height: 1;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* Exact tiny utilities, not a text-* wildcard (which also matches colours).
+     Cover px and equivalent sub-12px rem values without capping large titles.
+     Repeated exclusions also cover descendants inside preserved surfaces. */
+  body :is(
+    [class~="text-[6px]"], [class~="text-[8px]"], [class~="text-[9px]"],
+    [class~="text-[10px]"], [class~="text-[11px]"], [class~="text-[12px]"],
+    [class~="text-[13px]"],
+    [class~="text-[.5rem]"], [class~="text-[0.5rem]"],
+    [class~="text-[.5625rem]"], [class~="text-[0.5625rem]"],
+    [class~="text-[.6rem]"], [class~="text-[0.6rem]"],
+    [class~="text-[.625rem]"], [class~="text-[0.625rem]"],
+    [class~="text-[.65rem]"], [class~="text-[0.65rem]"],
+    [class~="text-[.6875rem]"], [class~="text-[0.6875rem]"],
+    [class~="text-[.7rem]"], [class~="text-[0.7rem]"],
+    [class~="text-[.72rem]"], [class~="text-[0.72rem]"],
+    [class~="text-[.75rem]"], [class~="text-[0.75rem]"],
+    [class~="text-[.8rem]"], [class~="text-[0.8rem]"]
+  ):not(:where(
+    .rdcd-document-page, .rdcd-document-page *,
+    .rdcd-document-sheet, .rdcd-document-sheet *,
+    .standards-print-report, .standards-print-report *,
+    [data-readability="preserve"], [data-readability="preserve"] *,
+    .leed-explorer-scene, .leed-explorer-scene *, svg, svg *, canvas,
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"]),
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"]) *
+  )) {
+    font-size: var(--readability-caption);
+    line-height: 1.5;
+  }
+
+  /* Semantic captions and legacy fixed-size stylesheet labels. Enumerating
+     actual small-text roles avoids flattening metric values, hero headlines,
+     or every descendant of a card. No colour/position/width overrides. */
+  body :is(
+    small, figcaption, label, legend,
+    [data-slot="label"], [data-slot="form-description"],
+    [data-slot="form-message"], [data-slot="card-description"],
+    [data-slot="dialog-description"], [data-slot="alert-description"],
+    [data-slot="badge"], [data-slot="tooltip-content"],
+    .stand-kicker, .stand-command-grid .stand-kicker, .stand-data-state,
+    .stand-login-meta, .stand-login-security-note,
+    .stand-welcome-photo-card small, .stand-welcome-photo-note small,
+    .stand-os-hero-top, .stand-os-hero-bottom, .stand-os-module-head,
+    .stand-os-code, .stand-os-module-list > div, .stand-os-module-list strong,
+    .stand-os-command-content small, .stand-os-trust-panel > div,
+    .stand-rack-access-badge, .stand-rack-slot-index, .stand-rack-footnote,
+    .stand-flow-step > div:nth-child(2) p:last-child,
+    .stand-flow-step > span, .stand-flow-decision p,
+    .ops-twin-readout p, .ops-twin-readout strong span,
+    .ops-twin-rail-code, .ops-twin-node-index, .ops-twin-stage-label,
+    .ops-twin-node small, .ops-twin-stage-footer,
+    .ops-twin-metric span, .ops-twin-metric small, .ops-twin-metric em,
+    .ops-twin-footer, .ops-twin-footer p, .rdcd-page-console-topbar,
+    .mi-eyebrow, .mi-hint, .mi-field, .mi-header p, .mi-top-actions p,
+    .mi-report-bar p, .mi-progress, .mi-status, .mi-section,
+    .mi-filter button, .mi-assessment legend, .mi-assessment label,
+    .mi-photo-grid figcaption, .mi-candidate-grid figcaption,
+    .mi-upload, .mi-checkbox, .mi-catalogue-list small,
+    .rc-field, .rc-section-heading p, .rc-table small, .rc-status,
+    .rc-page-note, .rc-count, .rc-pagination, .rc-method,
+    .rc-rule p, .rc-rule small, .rc-form-note, .rc-check,
+    .kpf-page label, .kpf-stats span, .kpf-stats small,
+    .kpf-muted, .kpf-help p, .kpf-section-title > span,
+    .kpf-legend, .kpf-warning, .kpf-notice, .kpf-event-date,
+    .lmw-eyebrow, .lmw-muted, .lmw-warning, .lmw-field,
+    .lmw-stats span, .lmw-record-facts, .lmw-confirm,
+    .lmw-credit-options label, .lmw-prior-note, .lmw-history time,
+    .lmw-private-path, .lmw-voc-fields dt, .lmw-submission-steps li,
+    .lmw-identity-caption, .lmw-identity-facts dt, .lmw-identity-facts dd,
+    .lmw-identity-required, .lmw-document-identity,
+    .leed-delivery-phase-number, .leed-delivery-phase-count small,
+    .leed-delivery-phase-count span, .leed-delivery-phase p,
+    .leed-delivery-calendar-header p, .leed-delivery-year,
+    .leed-delivery-date-label, .leed-delivery-marker-phase,
+    .leed-delivery-marker-status, .leed-delivery-marker-owner,
+    .leed-delivery-calendar-empty, .leed-delivery-undated,
+    .leed-delivery-row-meta, .leed-delivery-row-alert,
+    .standards-kicker, .standards-stat p, .standards-stat-foot,
+    .standards-boundary, .standards-tab-count, .standards-standard-title,
+    .standards-kind-badge, .standards-edition, .standards-card-source,
+    .standards-status, .standards-priority, .standards-field-label,
+    .standards-error, .standards-catalog-goal,
+    .register-nav-count, .register-dates li, .register-manual-note,
+    .register-record-facts, .register-record-facts dt, .register-capacity div p,
+    .standards-review-workflow .review-current,
+    .standards-review-workflow .review-steps,
+    .standards-review-workflow .review-steps button,
+    .standards-review-workflow .review-copy,
+    .standards-review-workflow .review-hint,
+    .standards-review-workflow .review-meta dt,
+    .standards-review-workflow .review-meta dd,
+    .iso-review-simple .review-copy, .iso-review-simple .review-hint,
+    .iso-joint-route button span,
+    .std-roadmap-pill, .std-roadmap-legend, .std-roadmap-pending-meta,
+    .std-roadmap-selection-fields p,
+    .synergy-selected-link, .synergy-selected-state, .synergy-support,
+    .synergy-evidence-label, .std-training-heading p, .std-training-muted,
+    .std-training-boundary, .std-training-badge, .std-training-tags span,
+    .std-training-options label, .std-training-progress, .std-training-source,
+    .iso-connection-label, .iso-connections-summary, .iso-source-document,
+    .iso-inline-reuse, .iso-inline-reuse-source,
+    .iso-inline-reuse-documents > li > span, .iso-inline-reuse-details,
+    .iso-inline-reuse-actions, .iso-inline-reuse-others, .iso-inline-reuse-note,
+    .joint-action-count, .joint-action-label, .joint-action-hint,
+    .joint-action-boundary, .joint-action-route, .joint-action-summary,
+    .joint-action-check, .joint-action-item-hint, .joint-action-detail,
+    .joint-action-detail summary, .joint-action-invalid,
+    .joint-action-selected-link, .joint-action-selected-link span,
+    .std-simple-page-header p, .std-simple-catalog-count,
+    .std-simple-card-progress, .std-simple-card-goal,
+    .std-simple-detail-title p, .std-simple-detail-progress,
+    .std-simple-boundary, .std-simple-root .std-step-counts,
+    .iso-requirement-match, .iso-requirement-match-hint,
+    .iso-requirement-match-list-label
+  ):not(:where(
+    .rdcd-document-page, .rdcd-document-page *,
+    .rdcd-document-sheet, .rdcd-document-sheet *,
+    .standards-print-report, .standards-print-report *,
+    [data-readability="preserve"], [data-readability="preserve"] *,
+    .leed-explorer-scene, .leed-explorer-scene *, svg, svg *, canvas,
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"]),
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"]) *
+  )) {
+    font-size: var(--readability-caption);
+    line-height: 1.5;
+  }
+
+  /* Reading-sized navigation, native controls, table data and body-copy roles.
+     Inputs at >=16px also avoid automatic iOS focus magnification. */
+  body :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]),
+    textarea, select, summary,
+    [data-slot="select-trigger"], [data-slot="select-item"],
+    [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-label"],
+    [data-slot="tabs-trigger"], [data-slot="sidebar-menu-button"],
+    [data-slot="sidebar-menu-sub-button"], [data-slot="command-item"],
+    [data-slot="button"], .lmw-tabs button,
+    table, th, td,
+    .stand-welcome-photo-note p, .stand-rack-drawer,
+    .stand-rack-inspector p, .stand-rack-open-action,
+    .stand-os-primary-action, .stand-os-secondary-action,
+    .stand-flow-step > div:nth-child(2) p:first-child,
+    .ops-twin-metric strong,
+    .mi-measure strong, .mi-photo-grid figure p, .mi-catalogue-list button,
+    .mi-candidate-grid button, .mi-description,
+    .rc-table, .rc-table th, .rc-table tbody th, .rc-rule, .rc-empty,
+    .rc-field select, .kpf-page table, .kpf-events strong,
+    .kpf-events p, .kpf-mapping strong,
+    .lmw, .lmw-library button strong, .lmw-library button span,
+    .lmw-history pre, .lmw-identity-name, .lmw-matrix, .lmw-matrix th,
+    .leed-delivery-phase-top, .leed-delivery-task-marker strong,
+    .leed-delivery-row-title,
+    .standards-select, .standards-matrix th, .standards-matrix td,
+    .standards-top-tabs [data-slot="tabs-trigger"],
+    .register-section-nav button,
+    .standards-review-workflow .review-tab-list [data-slot="tabs-trigger"],
+    .standards-review-workflow .review-outline summary,
+    .iso-review-simple .review-footer button, .iso-joint-route button strong,
+    .std-workflow, .std-plan-panel, .std-steps-workspace, .std-roadmap,
+    .std-plan-field input, .std-plan-field textarea, .std-training,
+    .std-training-table, .synergy-destination-select, .synergy-guidance summary,
+    .joint-action-title, .joint-action-notes,
+    .std-simple-export > summary, .std-simple-disclosure > summary,
+    .std-simple-root .std-simple-top-tabs [data-slot="tabs-trigger"],
+    .std-simple-catalog-filter select,
+    .iso-requirement-match .iso-requirement-match-cta,
+    .iso-requirement-match-documents a, .iso-requirement-match summary
+  ):not(:where(
+    .text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, .text-6xl,
+    .rdcd-document-page, .rdcd-document-page *,
+    .rdcd-document-sheet, .rdcd-document-sheet *,
+    .standards-print-report, .standards-print-report *,
+    [data-readability="preserve"], [data-readability="preserve"] *,
+    .leed-explorer-scene, .leed-explorer-scene *, svg, svg *, canvas,
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"]),
+    .stand-surface > [style*="aspect-ratio"]:has(> img[src*="/api/operacao/media/nest-drone"]) *
+  )) {
+    font-size: var(--readability-control);
+    line-height: 1.5;
+  }
+
+  /* Longer reading passages use the body scale, not the compact control scale. */
+  body :is(
+    .stand-os-hero-copy > p:not(.stand-kicker, .stand-os-greeting),
+    .stand-os-trust-panel p, .mi-description, .lmw, .std-training
+  ) {
+    font-size: var(--readability-body);
+    line-height: 1.6;
+  }
+
+  /* Semantic heading fallbacks lose to explicit Tailwind heading utilities.
+     Exclusions keep even unstyled headings inside future previews untouched. */
+  @layer base {
+    h1:not(:where(.rdcd-document-page *, .rdcd-document-sheet *, .standards-print-report *, [data-readability="preserve"] *)) { font-size: var(--readability-title); line-height: 1.15; }
+    h2:not(:where(.rdcd-document-page *, .rdcd-document-sheet *, .standards-print-report *, [data-readability="preserve"] *)) { font-size: var(--readability-section); line-height: 1.3; }
+    h3:not(:where(.rdcd-document-page *, .rdcd-document-sheet *, .standards-print-report *, [data-readability="preserve"] *)) { font-size: var(--readability-subheading); line-height: 1.35; }
+    :is(h4, h5, h6):not(:where(.rdcd-document-page *, .rdcd-document-sheet *, .standards-print-report *, [data-readability="preserve"] *)) { font-size: 1.125rem; line-height: 1.4; }
+  }
+
+  body :is(
+    .stand-page-title, .mi-header h1
+  ) {
+    font-size: var(--readability-title);
+    line-height: 1.18;
+  }
+  body :is(
+    .stand-section-heading h2, .rc-section-heading h2,
+    .mi-editor h2, .mi-compilation h2, .mi-empty h2,
+    .kpf-page h2, .lmw h2, .std-roadmap-heading h2,
+    [data-slot="card-title"], [data-slot="dialog-title"]
+  ):not(:where(
+    .rdcd-document-page *, .rdcd-document-sheet *,
+    .standards-print-report *, [data-readability="preserve"] *
+  )) {
+    font-size: var(--readability-section);
+    line-height: 1.3;
+  }
+  body :is(
+    .kpf-page h3, .lmw h3, .mi-evidence h3,
+    .stand-rack-inspector h3, .stand-welcome-photo-card strong,
+    .stand-os-command-content strong, .standards-section-title,
+    .standards-review-workflow .review-title,
+    .leed-delivery-calendar-header h3, .joint-action-trigger h3,
+    .joint-action-summary h5, .std-simple-card-title,
+    .iso-requirement-match-heading h6
+  ) {
+    font-size: var(--readability-subheading);
+    line-height: 1.35;
+  }
+  body .stand-metric-value {
+    font-size: var(--readability-metric);
+    line-height: 1.15;
+  }
+
+  /* Recharts tooltips have existing inline/important typography; only this
+     non-geometric HTML text override needs priority. SVG axes remain intact. */
+  body .recharts-default-tooltip {
+    font-size: var(--readability-control) !important;
+    line-height: 1.5 !important;
+  }
+  body .recharts-legend-item-text {
+    font-size: var(--readability-caption);
+    line-height: 1.5;
+  }
+}
+
+/* Explicit desktop breakpoint; mobile never drops below a 16px body or input. */
+@media screen and (min-width: 1024px) {
+  :root {
+    --readability-body: 1.125rem;
+    --readability-caption: 0.9375rem;
+  }
+}

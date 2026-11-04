@@ -153,6 +153,38 @@ const text = {
   weeklyCadence: ["Semanal", "Weekly"],
   monthlyCadence: ["Mensal", "Monthly"],
   oneOffCadence: ["Pontual", "One-off"],
+  needsAction: ["Precisa de ação", "Needs action"],
+  actionHint: [
+    "Em falta, em atraso, rascunhos e entregas por rever. Períodos futuros ficam fora desta vista.",
+    "Missing, overdue, drafts and deliveries awaiting review. Future periods are excluded from this view.",
+  ],
+  clearFilters: ["Limpar filtros", "Clear filters"],
+  refresh: ["Atualizar", "Refresh"],
+  shortcuts: ["Filtrar por módulo", "Filter by module"],
+  shortcutGc: ["GC semanal", "Weekly GC"],
+  shortcutKpi: ["KPI semanal", "Weekly KPI"],
+  shortcutInspection: ["Fiscalização", "Inspection"],
+  shortcutWaste: ["e-GAR", "e-GAR"],
+  actionCount: ["por tratar", "need attention"],
+  details: ["Ver detalhes", "View details"],
+  configureTask: [
+    "Configurar responsável / prazo",
+    "Configure owner / deadline",
+  ],
+  taskConfigHint: [
+    "A configuração aplica-se à regra do período, não altera a entrega. Confirme a vigência antes de guardar um novo prazo.",
+    "Configuration applies to the period's rule and does not modify the delivery. Confirm the effective dates before saving a new deadline.",
+  ],
+  listView: ["Pendências e entregas", "Actions and deliveries"],
+  matrixView: ["Matriz semanal", "Weekly matrix"],
+  metricsView: ["Valores KPI", "KPI values"],
+  legend: ["Legenda de estados", "Status legend"],
+  previous: ["Página anterior", "Previous page"],
+  next: ["Página seguinte", "Next page"],
+  methodology: [
+    "Critérios e calendário interno",
+    "Methodology and internal calendar",
+  ],
 } as const;
 export type ControlTextKey = keyof typeof text;
 export function controlText(language: "pt" | "en", key: ControlTextKey) {

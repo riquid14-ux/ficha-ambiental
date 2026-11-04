@@ -77,6 +77,21 @@
   font-size: 1.2rem;
   font-weight: 600;
 }
+.mi-create-error {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--destructive);
+  border-radius: 0.65rem;
+  background: var(--card);
+  color: var(--foreground);
+  line-height: 1.6;
+}
+.mi-create-error strong {
+  color: var(--destructive);
+}
+.mi-create-error p {
+  margin-top: 0.5rem;
+}
 .mi-report-bar {
   display: flex;
   flex-wrap: wrap;

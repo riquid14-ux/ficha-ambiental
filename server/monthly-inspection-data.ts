@@ -1,11 +1,6 @@
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
-import {
-  getDb,
-  getProjectMeasures,
-  getAllMeasures,
-  getAllSections,
-} from "./db";
+import { getDb } from "./db";
 import {
   projects,
   companies,
@@ -133,7 +128,7 @@ export async function getMonthlyCandidates(
   connection?: Connection
 ): Promise<MonthlyCandidate[]> {
   const db = connection ?? (await database());
-  const allowedWeekly = await resolvedWeeklyCatalogue(report.projectId);
+  const allowedWeekly = await resolvedWeeklyCatalogue(report.projectId, db);
   if (!allowedWeekly.length) return [];
   const allowedIds = allowedWeekly.map(row => row.measure.id);
   const rows = await db
@@ -277,6 +272,12 @@ export async function createMonthlyReport(
       )
       .for("update");
     if (existing) return existing;
+    await importMonthlyWeeklyCatalogueInTransaction(
+      tx,
+      input.projectId,
+      actorId,
+      true
+    );
     const active = (await getMonthlyCatalogue(input.projectId, tx)).filter(
       row => row.active
     );
@@ -287,20 +288,23 @@ export async function createMonthlyReport(
           "Configure primeiro o catálogo PAAO independente deste projeto.",
       });
     const now = Date.now();
-    const result = await tx
-      .insert(reports)
-      .values({
-        ...input,
-        ownerId: actorId,
-        createdBy: actorId,
-        updatedBy: actorId,
-        createdAt: now,
-        updatedAt: now,
-      });
+    const result = await tx.insert(reports).values({
+      ...input,
+      ownerId: actorId,
+      createdBy: actorId,
+      updatedBy: actorId,
+      createdAt: now,
+      updatedAt: now,
+    });
     const [report] = await tx
       .select()
       .from(reports)
       .where(eq(reports.id, Number(result[0].insertId)));
+    if (!report)
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Não foi possível recuperar o relatório mensal criado.",
+      });
     await addMissingItems(tx, report, actorId);
     return report;
   });
@@ -545,12 +549,34 @@ export async function editMonthlyEvidence(
 }
 /** Canonical helper matches weekly measures.list. Empty project catalogues may
  * use shared legacy rows only (both measure and section projectId NULL). */
-async function resolvedWeeklyCatalogue(projectId: number) {
-  const projectMeasures = await getProjectMeasures(projectId, "weekly");
-  const allSections = await getAllSections();
+async function resolvedWeeklyCatalogue(
+  projectId: number,
+  connection?: Connection
+) {
+  const db = connection ?? (await database());
+  const projectMeasures = await db
+    .select()
+    .from(measures)
+    .where(
+      and(
+        eq(measures.projectId, projectId),
+        eq(measures.catalogueScope, "weekly")
+      )
+    )
+    .orderBy(asc(measures.sectionId), asc(measures.orderIndex));
+  const allSections = await db
+    .select()
+    .from(sections)
+    .orderBy(asc(sections.orderIndex));
   const source = projectMeasures.length
     ? projectMeasures
-    : (await getAllMeasures("weekly")).filter(row => row.projectId === null);
+    : await db
+        .select()
+        .from(measures)
+        .where(
+          and(eq(measures.catalogueScope, "weekly"), isNull(measures.projectId))
+        )
+        .orderBy(asc(measures.orderIndex));
   return source
     .map(measure => ({
       measure,
@@ -578,13 +604,13 @@ async function resolvedWeeklyCatalogue(projectId: number) {
     );
 }
 async function assertWeeklyMapping(
-  _tx: Transaction,
+  tx: Transaction,
   projectId: number,
   linkedId?: number | null
 ) {
   if (
     linkedId &&
-    !(await resolvedWeeklyCatalogue(projectId)).some(
+    !(await resolvedWeeklyCatalogue(projectId, tx)).some(
       row => row.measure.id === linkedId
     )
   )
@@ -625,50 +651,59 @@ export async function saveMonthlyCatalogue(
     return { id: Number(result[0].insertId) };
   });
 }
+/** Caller holds the project lock; bootstrap shares the caller's transaction. */
+async function importMonthlyWeeklyCatalogueInTransaction(
+  tx: Transaction,
+  projectId: number,
+  actorId: number,
+  onlyIfEmpty = false
+) {
+  const catalogue = await getMonthlyCatalogue(projectId, tx);
+  if (onlyIfEmpty && catalogue.length)
+    return { imported: 0, skipped: catalogue.length };
+  const weekly = await resolvedWeeklyCatalogue(projectId, tx);
+  if (!weekly.length)
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "Catálogo semanal GC indisponível neste projeto.",
+    });
+  const existing = new Set(catalogue.map(row => row.linkedWeeklyMeasureId));
+  const missing = weekly.filter(row => !existing.has(row.measure.id));
+  if (missing.length)
+    await tx.insert(catalog).values(
+      missing.map(({ measure, section }, order) => ({
+        projectId,
+        number: measure.number,
+        description: measure.description,
+        sectionName: section.name,
+        linkedWeeklyMeasureId: measure.id,
+        orderIndex: order + catalogue.length,
+        createdBy: actorId,
+        updatedBy: actorId,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      }))
+    );
+  return { imported: missing.length, skipped: weekly.length - missing.length };
+}
 export async function importMonthlyWeeklyCatalogue(
   projectId: number,
   actorId: number,
   onlyIfEmpty = false
 ) {
   const db = await database();
-  const weekly = await resolvedWeeklyCatalogue(projectId);
-  if (!weekly.length)
-    throw new TRPCError({
-      code: "PRECONDITION_FAILED",
-      message: "Catálogo semanal GC indisponível neste projeto.",
-    });
   return db.transaction(async tx => {
     await tx
       .select({ id: projects.id })
       .from(projects)
       .where(eq(projects.id, projectId))
       .for("update");
-    const catalogue = await getMonthlyCatalogue(projectId, tx);
-    if (onlyIfEmpty && catalogue.length)
-      return { imported: 0, skipped: weekly.length };
-    const existing = new Set(catalogue.map(row => row.linkedWeeklyMeasureId));
-    const missing = weekly.filter(row => !existing.has(row.measure.id));
-    if (missing.length)
-      await tx
-        .insert(catalog)
-        .values(
-          missing.map(({ measure, section }, order) => ({
-            projectId,
-            number: measure.number,
-            description: measure.description,
-            sectionName: section.name,
-            linkedWeeklyMeasureId: measure.id,
-            orderIndex: order + catalogue.length,
-            createdBy: actorId,
-            updatedBy: actorId,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          }))
-        );
-    return {
-      imported: missing.length,
-      skipped: weekly.length - missing.length,
-    };
+    return importMonthlyWeeklyCatalogueInTransaction(
+      tx,
+      projectId,
+      actorId,
+      onlyIfEmpty
+    );
   });
 }
 export async function ensureMonthlyWeeklyCatalogue(

@@ -176,6 +176,21 @@ const dictionary = {
   expand: ["Ampliar fotografia", "Enlarge photo"],
   measure: ["Medida", "Measure"],
   updated: ["Última atualização", "Last update"],
+  created: [
+    "Ficha mensal aberta com as medidas do projeto.",
+    "Monthly report opened with the project measures.",
+  ],
+  creating: ["A preparar as medidas…", "Preparing the measures…"],
+  retryLoad: ["Atualizar relatório", "Refresh report"],
+  retryCreate: ["Tentar criar novamente", "Try creating again"],
+  createFailed: [
+    "Não foi possível abrir a ficha mensal.",
+    "The monthly report could not be opened.",
+  ],
+  createRecovery: [
+    "Confirme o projeto e o mês e tente novamente. Se já existir uma ficha para este período, será aberta sem criar um duplicado.",
+    "Check the project and month and try again. An existing report for this period will be opened without creating a duplicate.",
+  ],
 } as const;
 export type MonthlyTextKey = keyof typeof dictionary;
 export function monthlyText(language: MonthlyLanguage, key: MonthlyTextKey) {

@@ -41,6 +41,7 @@ import type {
 } from "@shared/monthly-inspection";
 import type { MonthlyInspectionCatalog } from "../../../drizzle/schema";
 import { monthlyText, monthlySourceText } from "@/lib/monthly-inspection-text";
+import { initialInspectionMonth } from "@/lib/monthly-inspection-navigation";
 import "./monthly-inspection.css";
 
 // Shares the existing tRPC provider/client; isolated type bridge while parent
@@ -74,7 +75,7 @@ export default function MonthlyInspection() {
   const tx = (key: Parameters<typeof monthlyText>[1]) =>
     monthlyText(language, key);
   const [selectedMonth, setSelectedMonth] = useState(() =>
-    monthKey(new Date().getFullYear(), new Date().getMonth() + 1)
+    initialInspectionMonth(window.location.search)
   );
   const [year, month] = selectedMonth.split("-").map(Number);
   const projectId = activeProject?.id ?? 0;
@@ -156,6 +157,7 @@ export default function MonthlyInspection() {
   const create = api.create.useMutation({
     onSuccess: async () => {
       await refresh();
+      toast.success(tx("created"));
     },
     onError: showError,
   });
@@ -227,6 +229,7 @@ export default function MonthlyInspection() {
     setHistoryRevision(null);
     setCompilation(null);
     setDrafts({});
+    create.reset();
   }, [projectId, selectedMonth]);
   useEffect(() => {
     if (!workspace.data || dirty) return;
@@ -465,9 +468,12 @@ export default function MonthlyInspection() {
             {reports.isLoading || workspace.isLoading ? (
               <p aria-live="polite">{tx("loading")}</p>
             ) : reports.error || workspace.error ? (
-              <p role="alert">
-                {reports.error?.message ?? workspace.error?.message}
-              </p>
+              <section className="mi-empty" role="alert">
+                <p>{reports.error?.message ?? workspace.error?.message}</p>
+                <Button variant="outline" onClick={() => void refresh()}>
+                  <RotateCcw size={16} /> {tx("retryLoad")}
+                </Button>
+              </section>
             ) : !report ? (
               <section className="mi-empty">
                 <Camera size={36} />
@@ -478,11 +484,25 @@ export default function MonthlyInspection() {
                 {editableRole && (
                   <Button
                     disabled={busy}
+                    aria-busy={create.isPending}
                     onClick={() => create.mutate({ projectId, year, month })}
                   >
                     <Plus size={16} />
-                    {tx("create")}
+                    {tx(
+                      create.isPending
+                        ? "creating"
+                        : create.isError
+                          ? "retryCreate"
+                          : "create"
+                    )}
                   </Button>
+                )}
+                {create.isError && (
+                  <div role="alert" className="mi-create-error">
+                    <strong>{tx("createFailed")}</strong>
+                    <p>{create.error.message || tx("error")}</p>
+                    <p>{tx("createRecovery")}</p>
+                  </div>
                 )}
               </section>
             ) : (

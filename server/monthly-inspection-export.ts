@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import sharp from "sharp";
 import {
   Document,
   Packer,
@@ -120,6 +121,20 @@ export function photoDimensions(buffer: Buffer, mimeType: string) {
     }
   }
   throw new Error("Invalid JPEG/PNG");
+}
+export async function prepareMonthlyPhoto(buffer: Buffer, mimeType: string) {
+  if (mimeType === "image/png" || mimeType === "image/jpeg") {
+    return { buffer, mimeType, dimension: photoDimensions(buffer, mimeType) };
+  }
+  if (mimeType !== "image/webp" && mimeType !== "image/gif") throw new Error("Unsupported raster photo");
+  // Convert only while exporting. One bounded raster at a time; no copy is
+  // stored and the GC original/reference is never changed.
+  const image = sharp(buffer, { limitInputPixels: 20_000_000, animated: false });
+  const metadata = await image.metadata();
+  if (metadata.format !== (mimeType === "image/webp" ? "webp" : "gif")) throw new Error("Photo MIME mismatch");
+  const converted = await image.rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).png().toBuffer();
+  if (converted.length > MONTHLY_PHOTO_MAX_BYTES) throw new Error("Converted photo too large");
+  return { buffer: converted, mimeType: "image/png", dimension: photoDimensions(converted, "image/png") };
 }
 export async function exportMonthlyCompilation(
   compilation: MonthlyCompilation,
@@ -267,7 +282,8 @@ export async function exportMonthlyCompilation(
             "Photos exceed 60 MB in this Word export. Reduce the selected months or photos and export again."
           ),
         });
-      const dimension = photoDimensions(buffer, entry.photo.mimeType);
+      const prepared = await prepareMonthlyPhoto(buffer, entry.photo.mimeType);
+      const dimension = prepared.dimension;
       const ratio = Math.min(230 / dimension.width, 160 / dimension.height);
       if (!Number.isFinite(ratio) || ratio <= 0)
         throw new Error("Invalid dimensions");
@@ -275,8 +291,8 @@ export async function exportMonthlyCompilation(
         new Paragraph({
           children: [
             new ImageRun({
-              data: buffer,
-              type: entry.photo.mimeType === "image/png" ? "png" : "jpg",
+              data: prepared.buffer,
+              type: prepared.mimeType === "image/png" ? "png" : "jpg",
               transformation: {
                 width: Math.round(dimension.width * ratio),
                 height: Math.round(dimension.height * ratio),

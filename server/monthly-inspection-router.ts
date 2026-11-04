@@ -378,6 +378,7 @@ export function createMonthlyInspectionRouter(access: MonthlyInspectionAccess) {
         monthlyWriteInput.extend({
           itemId: monthlyId,
           sourceEvidenceId: monthlyId,
+          sourceKind: z.enum(["image", "file"]).default("image"),
           caption: z.string().max(2000).default(""),
         })
       )
@@ -390,7 +391,8 @@ export function createMonthlyInspectionRouter(access: MonthlyInspectionAccess) {
           ctx.user.id,
           undefined,
           input.sourceEvidenceId,
-          input.caption
+          input.caption,
+          input.sourceKind
         );
       }),
     updatePhoto: editor

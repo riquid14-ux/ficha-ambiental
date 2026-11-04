@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createTRPCReact } from "@trpc/react-query";
 import type { MonthlyInspectionRootRouter } from "../../../server/monthly-inspection-router";
 import AppLayout from "@/components/AppLayout";
+import MonthlyPhotoSources from "@/components/MonthlyPhotoSources";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useProject } from "@/contexts/ProjectContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -104,7 +105,6 @@ export default function MonthlyInspection() {
     url: string;
     caption: string;
   } | null>(null);
-  const [linkedOnly, setLinkedOnly] = useState(true);
   const [candidateCaption, setCandidateCaption] = useState("");
   const [catalogueOpen, setCatalogueOpen] = useState(false);
   const [catalogueDraft, setCatalogueDraft] = useState<
@@ -297,10 +297,6 @@ export default function MonthlyInspection() {
   const mapped = data?.catalogue.find(
     row => row.id === selectedItem?.catalogId
   )?.linkedWeeklyMeasureId;
-  const candidatePhotos =
-    data?.candidates.filter(
-      photo => !linkedOnly || !mapped || photo.measureId === mapped
-    ) ?? [];
   const writeInput = { reportId, expectedRevision: data?.report.revision ?? 1 };
   function safeChange(action: () => void) {
     if (dirty && !window.confirm(tx("discard"))) return;
@@ -725,9 +721,30 @@ export default function MonthlyInspection() {
                             <small>{tx("commentHelp")}</small>
                           </label>
                           <section className="mi-evidence">
+                            {canEdit && (
+                              <MonthlyPhotoSources
+                                language={language}
+                                month={selectedMonth}
+                                mappedMeasureId={mapped}
+                                candidates={data.candidates}
+                                selected={itemEvidence}
+                                busy={busy}
+                                onPreview={photo => setPreview({
+                                  url: photo.url,
+                                  caption: `${photo.companyName} · S${photo.weekNumber}/${photo.weekYear} · ${photo.measureNumber}`,
+                                })}
+                                onSelect={photo => selectGc.mutate({
+                                  ...writeInput,
+                                  itemId: selectedItem.id,
+                                  sourceEvidenceId: photo.id,
+                                  sourceKind: photo.sourceKind ?? "image",
+                                  caption: candidateCaption,
+                                })}
+                              />
+                            )}
                             <h3>
                               <Camera size={20} />
-                              {tx("photos")}
+                              {tx(canEdit ? "selectedPhotos" : "photos")}
                             </h3>
                             <div className="mi-photo-grid">
                               {itemEvidence.map(photo => (
@@ -752,7 +769,7 @@ export default function MonthlyInspection() {
                                     <ZoomIn size={18} />
                                   </button>
                                   <figcaption>
-                                    {photo.sourceEvidenceId
+                                    {photo.sourceEvidenceId || photo.sourceFileId
                                       ? `${tx("sourceState")}: ${monthlySourceText(language, photo.sourceStatus ?? "")} · S${photo.sourceWeekNumber}/${photo.sourceWeekYear}`
                                       : tx("ownPhoto")}
                                   </figcaption>
@@ -816,7 +833,7 @@ export default function MonthlyInspection() {
                               ))}
                             </div>
                             {!itemEvidence.length && (
-                              <p className="mi-hint">{tx("noPhotos")}</p>
+                              <p className="mi-hint">{tx(canEdit ? "noSelectedPhotos" : "noPhotos")}</p>
                             )}
                             {canEdit && (
                               <>
@@ -844,82 +861,6 @@ export default function MonthlyInspection() {
                                   />
                                   <small>{tx("photoLimit")}</small>
                                 </label>
-                                <h3>{tx("candidates")}</h3>
-                                <p className="mi-hint">{tx("convention")}</p>
-                                {mapped && (
-                                  <label className="mi-checkbox">
-                                    <input
-                                      type="checkbox"
-                                      checked={linkedOnly}
-                                      onChange={event =>
-                                        setLinkedOnly(event.target.checked)
-                                      }
-                                    />
-                                    {tx("mappedOnly")}
-                                  </label>
-                                )}
-                                <div className="mi-candidate-grid">
-                                  {candidatePhotos.map(photo => {
-                                    const already = itemEvidence.some(
-                                      e => e.sourceEvidenceId === photo.id
-                                    );
-                                    return (
-                                      <figure key={photo.id}>
-                                        <button
-                                          className="mi-photo-button"
-                                          aria-label={tx("expand")}
-                                          type="button"
-                                          onClick={() =>
-                                            setPreview({
-                                              url: photo.url,
-                                              caption: `${photo.companyName} · S${photo.weekNumber} · ${photo.measureNumber}`,
-                                            })
-                                          }
-                                        >
-                                          <img
-                                            src={photo.url}
-                                            loading="lazy"
-                                            alt={
-                                              photo.filename ??
-                                              `${photo.measureNumber} · GC`
-                                            }
-                                          />
-                                        </button>
-                                        <figcaption>
-                                          {photo.companyName} · S
-                                          {photo.weekNumber}/{photo.weekYear} ·{" "}
-                                          {photo.measureNumber}
-                                          <small>
-                                            {monthlySourceText(
-                                              language,
-                                              photo.sourceStatus
-                                            )}
-                                          </small>
-                                        </figcaption>
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          disabled={busy || already}
-                                          onClick={() =>
-                                            selectGc.mutate({
-                                              ...writeInput,
-                                              itemId: selectedItem.id,
-                                              sourceEvidenceId: photo.id,
-                                              caption: candidateCaption,
-                                            })
-                                          }
-                                        >
-                                          {tx(
-                                            already ? "selected" : "selectPhoto"
-                                          )}
-                                        </Button>
-                                      </figure>
-                                    );
-                                  })}
-                                </div>
-                                {!candidatePhotos.length && (
-                                  <p className="mi-hint">{tx("noPhotos")}</p>
-                                )}
                               </>
                             )}
                           </section>

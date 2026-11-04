@@ -5,6 +5,7 @@ import {
   projects,
   companies,
   evidenceImages,
+  evidenceFiles,
   measureResponses,
   measures,
   sections,
@@ -25,6 +26,7 @@ import {
   finalizationProblems,
   compileMonthlySnapshots,
   monthKey,
+  monthlyPhotoMime,
 } from "../shared/monthly-inspection";
 import type {
   MonthlySnapshot,
@@ -125,32 +127,35 @@ export async function listMonthlyReports(
 export async function getMonthlyCandidates(
   report: Pick<MonthlyInspectionReport, "projectId" | "year" | "month">,
   sourceEvidenceId?: number,
-  connection?: Connection
+  connection?: Connection,
+  sourceKind: "image" | "file" = "image"
 ): Promise<MonthlyCandidate[]> {
   const db = connection ?? (await database());
   const allowedWeekly = await resolvedWeeklyCatalogue(report.projectId, db);
   if (!allowedWeekly.length) return [];
   const allowedIds = allowedWeekly.map(row => row.measure.id);
+  async function fromSource(table: typeof evidenceImages | typeof evidenceFiles, kind: "image" | "file") {
+    if (sourceEvidenceId && kind !== sourceKind) return [];
   const rows = await db
     .select({
-      id: evidenceImages.id,
+      id: table.id,
       responseId: measureResponses.id,
       measureId: measures.id,
       submissionId: weeklySubmissions.id,
-      fileKey: evidenceImages.fileKey,
-      url: evidenceImages.url,
-      filename: evidenceImages.filename,
-      mimeType: evidenceImages.mimeType,
+      fileKey: table.fileKey,
+      url: table.url,
+      filename: table.filename,
+      mimeType: table.mimeType,
       weekYear: weeklySubmissions.weekYear,
       weekNumber: weeklySubmissions.weekNumber,
       sourceStatus: weeklySubmissions.status,
       measureNumber: measures.number,
       companyName: companies.name,
     })
-    .from(evidenceImages)
+    .from(table)
     .innerJoin(
       measureResponses,
-      eq(measureResponses.id, evidenceImages.responseId)
+      eq(measureResponses.id, table.responseId)
     )
     .innerJoin(
       weeklySubmissions,
@@ -172,21 +177,29 @@ export async function getMonthlyCandidates(
           report.year,
           report.year + 1,
         ]),
-        sourceEvidenceId ? eq(evidenceImages.id, sourceEvidenceId) : undefined
+        sourceEvidenceId ? eq(table.id, sourceEvidenceId) : undefined
       )
     )
-    .orderBy(asc(weeklySubmissions.weekNumber), asc(evidenceImages.id));
-  return rows.filter(
-    row =>
-      sourceWeekInMonth(
+    .orderBy(asc(weeklySubmissions.weekNumber), asc(table.id));
+    return rows.flatMap(row => {
+      const mimeType = monthlyPhotoMime(row.mimeType, row.filename, row.fileKey);
+      return sourceWeekInMonth(
         row.weekYear,
         row.weekNumber,
         report.year,
         report.month
       ) &&
-      (row.mimeType === "image/jpeg" || row.mimeType === "image/png") &&
-      isMonthlyStorageKey(row.fileKey)
-  );
+      mimeType && isMonthlyStorageKey(row.fileKey)
+        ? [{ ...row, mimeType, sourceKind: kind }]
+        : [];
+    });
+  }
+  const photos = [...await fromSource(evidenceImages, "image"), ...await fromSource(evidenceFiles, "file")];
+  // Keep current uploads and legacy imports without displaying the same
+  // original twice when an import recorded it in both tables.
+  const unique = new Map<string, MonthlyCandidate>();
+  for (const photo of photos) unique.set(`${photo.responseId}:${photo.fileKey}`, photo);
+  return Array.from(unique.values()).sort((a, b) => a.weekNumber - b.weekNumber || a.id - b.id);
 }
 export function isMonthlyStorageKey(key: string) {
   return (
@@ -460,7 +473,8 @@ export async function insertMonthlyEvidence(
     caption: string;
   },
   sourceEvidenceId?: number,
-  caption = ""
+  caption = "",
+  sourceKind: "image" | "file" = "image"
 ) {
   const db = await database();
   return db.transaction(async tx => {
@@ -479,10 +493,11 @@ export async function insertMonthlyEvidence(
       });
     let values: typeof evidence.$inferInsert;
     if (sourceEvidenceId) {
-      const [source] = await getMonthlyCandidates(report, sourceEvidenceId, tx);
+      const [source] = await getMonthlyCandidates(report, sourceEvidenceId, tx, sourceKind);
       if (!source) throw notFound();
       if (
-        all.some(e => e.itemId === itemId && e.sourceEvidenceId === source.id)
+        all.some(e => e.itemId === itemId &&
+          (e.fileKey === source.fileKey || (sourceKind === "file" ? e.sourceFileId === source.id : e.sourceEvidenceId === source.id)))
       )
         throw conflict("Fotografia já selecionada nesta medida.");
       values = {
@@ -492,7 +507,8 @@ export async function insertMonthlyEvidence(
         filename: source.filename ?? `GC-${source.id}`,
         mimeType: source.mimeType!,
         caption,
-        sourceEvidenceId: source.id,
+        sourceEvidenceId: sourceKind === "image" ? source.id : null,
+        sourceFileId: sourceKind === "file" ? source.id : null,
         sourceSubmissionId: source.submissionId,
         sourceResponseId: source.responseId,
         sourceMeasureId: source.measureId,

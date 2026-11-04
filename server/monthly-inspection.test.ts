@@ -142,6 +142,7 @@ function evidence(
     fileSize: 70,
     caption: "Own photo",
     sourceEvidenceId: null,
+    sourceFileId: null,
     sourceSubmissionId: null,
     sourceResponseId: null,
     sourceMeasureId: null,
@@ -484,7 +485,8 @@ describe("monthly API guards and upload", () => {
       8,
       undefined,
       40,
-      "Actual field observation"
+      "Actual field observation",
+      "image"
     );
   });
   it("rejects wrong MIME content, invalid Base64 and oversize images", () => {

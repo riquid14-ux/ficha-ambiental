@@ -1677,6 +1677,7 @@ export const monthlyInspectionEvidence = mysqlTable("monthly_inspection_evidence
   fileSize: int("fileSize"),
   caption: text("caption"),
   sourceEvidenceId: int("sourceEvidenceId"),
+  sourceFileId: int("sourceFileId"),
   sourceSubmissionId: int("sourceSubmissionId"),
   sourceResponseId: int("sourceResponseId"),
   sourceMeasureId: int("sourceMeasureId"),
@@ -1687,6 +1688,7 @@ export const monthlyInspectionEvidence = mysqlTable("monthly_inspection_evidence
   createdAt: bigint("createdAt", { mode: "number" }).notNull(),
 }, table => ({
   itemSourceUnique: uniqueIndex("monthly_evidence_item_source_uq").on(table.itemId, table.sourceEvidenceId),
+  itemFileSourceUnique: uniqueIndex("monthly_evidence_item_file_source_uq").on(table.itemId, table.sourceFileId),
   fileKeyIdx: index("monthly_evidence_file_key_idx").on(table.fileKey),
 }));
 export const monthlyInspectionRevisions = mysqlTable("monthly_inspection_revisions", {

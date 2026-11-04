@@ -1,0 +1,2 @@
+ALTER TABLE `monthly_inspection_evidence` ADD `sourceFileId` int;--> statement-breakpoint
+ALTER TABLE `monthly_inspection_evidence` ADD CONSTRAINT `monthly_evidence_item_file_source_uq` UNIQUE(`itemId`,`sourceFileId`);

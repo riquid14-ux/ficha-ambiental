@@ -168,6 +168,7 @@ export function finalizationProblems(
 }
 export interface MonthlyCandidate {
   id: number;
+  sourceKind?: "image" | "file";
   responseId: number;
   measureId: number;
   submissionId: number;
@@ -180,6 +181,27 @@ export interface MonthlyCandidate {
   sourceStatus: string;
   measureNumber: string;
   companyName: string;
+}
+/** Uploaded raster photos only; never treat SVG/PDF or an explicit foreign MIME
+ * as a photo just because its filename resembles one. Legacy missing MIME may
+ * be recovered from the server-owned filename/key, not from client URLs. */
+export function monthlyPhotoMime(mimeType: string | null, filename: string | null, fileKey: string) {
+  const mime = mimeType?.trim().toLowerCase();
+  if (mime === "image/jpg") return "image/jpeg";
+  if (["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mime ?? "")) return mime!;
+  if (mime && mime !== "application/octet-stream") return null;
+  const extension = (filename || fileKey).split(".").pop()?.toLowerCase();
+  return extension === "jpg" || extension === "jpeg" ? "image/jpeg"
+    : extension === "png" ? "image/png"
+    : extension === "webp" ? "image/webp"
+    : extension === "gif" ? "image/gif" : null;
+}
+export function candidateSourceKey(photo: Pick<MonthlyCandidate, "id" | "sourceKind">) {
+  return `${photo.sourceKind ?? "image"}:${photo.id}`;
+}
+export function isCandidateSelected(photo: MonthlyCandidate, selected: MonthlyInspectionEvidence[]) {
+  return selected.some(row => row.fileKey === photo.fileKey ||
+    (photo.sourceKind === "file" ? row.sourceFileId === photo.id : row.sourceEvidenceId === photo.id));
 }
 export interface MonthlyWorkspace {
   report: MonthlyInspectionReport;

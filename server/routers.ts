@@ -26,6 +26,7 @@ import { createLeedMaterialInputSchema, updateLeedMaterialInputSchema } from "@s
 import { analyseLeedMaterialPdf, buildLeedMaterialUpdate, currentLeedRequirements, extractLeedPdf, readLeedStoredPdf, withLeedAnalysisGuard } from "./leed-material-analysis";
 import { createStandardsRouter } from "./standards-router";
 import { createStandardsRegisterRouter } from "./standards-register-router";
+import { createProjectStandardsRouter } from "./project-standards-router";
 import { standardsTrainingRouter } from "./standards-training-router";
 import { rdcdMonthInput, rdcdSourceInput, validateRdcdMonthPeriod, validateRdcdMonthlySources, readRdcdMonthlySources } from "./rdcd-monthly-source";
 import { createMonthlyInspectionRouter } from "./monthly-inspection-router";
@@ -1353,6 +1354,10 @@ export const appRouter = router({
   reportingControl: createReportingControlRouter({ assertProjectAccess }),
   kpiForecast: createKpiForecastRouter({ assertProjectModuleAccess }),
   standardsRegister: createStandardsRegisterRouter({
+    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
+    getAccessibleProjectIds,
+  }),
+  projectStandards: createProjectStandardsRouter({
     assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
     getAccessibleProjectIds,
   }),

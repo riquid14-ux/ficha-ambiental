@@ -1706,3 +1706,13 @@ export type MonthlyInspectionReport = typeof monthlyInspectionReports.$inferSele
 export type MonthlyInspectionItem = typeof monthlyInspectionItems.$inferSelect;
 export type MonthlyInspectionEvidence = typeof monthlyInspectionEvidence.$inferSelect;
 export type MonthlyInspectionRevision = typeof monthlyInspectionRevisions.$inferSelect;
+
+/** Technical applicability matrix, never the corporate ISO assessment system. */
+export const projectStandardsMatrices = mysqlTable("project_standards_matrices", {
+  projectId: int("projectId").primaryKey(),
+  configJson: mediumtext("configJson").notNull(),
+  cellsJson: mediumtext("cellsJson").notNull(),
+  revision: int("revision").notNull().default(1),
+  updatedBy: int("updatedBy").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+});

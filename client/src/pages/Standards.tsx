@@ -66,6 +66,7 @@ import {
 import { StandardsReview } from "@/components/standards/StandardsReview";
 import { StandardsDocuments } from "@/components/standards/StandardsDocuments";
 import { StandardsRegister } from "@/components/standards/StandardsRegister";
+import ProjectStandardsMatrix from "@/components/standards/ProjectStandardsMatrix";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
 import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
 import { StandardsTraining } from "@/components/standards/StandardsTraining";
@@ -656,42 +657,17 @@ const emptyRegisterWorkspace: StandardWorkspace = {
 /** Project licences remain independent: this component makes no ISO requests. */
 function ProjectStandardsWorkspace({
   projectId,
+  projectCode,
   context,
 }: {
   projectId?: number;
+  projectCode: string;
   context: string;
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
-  const image = useBrandImage("certificacoes");
-  return (
-    <div className="standards-root stand-page-enter">
-      <div className="standards-screen space-y-6">
-        <StandPageHeader
-          eyebrow={text("eyebrow")}
-          title={text("title")}
-          description={text("projectDescription")}
-          context={context}
-          tone="governance"
-          image={image.url}
-          imagePosition={image.position}
-          imageMode={image.mode}
-        />
-        {projectId === undefined ? (
-          <EmptyState title={text("selectProject")} />
-        ) : (
-          <StandardsRegister
-            projectId={projectId}
-            isAllProjects={false}
-            workspace={emptyRegisterWorkspace}
-            isoStats={{ verified: 0, applicable: 0 }}
-          >
-            {null}
-          </StandardsRegister>
-        )}
-      </div>
-    </div>
-  );
+  if (projectId === undefined) return <EmptyState title={text("selectProject")} />;
+  return <ProjectStandardsMatrix projectId={projectId} projectCode={projectCode} context={context} />;
 }
 
 function CorporateStandardsWorkspace() {
@@ -1125,6 +1101,7 @@ export default function Standards() {
         <ProjectStandardsWorkspace
           key={activeProject?.id || "no-project"}
           projectId={activeProject?.id}
+          projectCode={activeProject?.code || ""}
           context={
             activeProject ? `${activeProject.code} · ${activeProject.name}` : ""
           }

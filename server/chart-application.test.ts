@@ -37,7 +37,7 @@ describe("dashboards KPI — aplicação da paleta", () => {
   });
 
   it("expõe um Word de estado global sem inferir dados de origem", () => {
-    const dashboard = readPage("Dashboard.tsx");
+    const dashboard = readPage("DashboardLegacy.tsx");
     expect(dashboard).toContain("handlePortfolioStatusReport");
     expect(dashboard).toContain("Estado_Portefolio_Ambiental_");
     expect(dashboard).toContain("O relatório é uma fotografia de acompanhamento");

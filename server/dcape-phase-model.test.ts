@@ -121,7 +121,7 @@ describe("modelo canónico de fases DCAPE", () => {
   it("mantém timeline, dashboard e servidor ligados à fonte única", () => {
     const timeline = read("client/src/pages/Timeline.tsx");
     const phases = read("client/src/pages/PhaseMeasures.tsx");
-    const dashboard = read("client/src/pages/Dashboard.tsx");
+    const dashboard = read("client/src/pages/DashboardLegacy.tsx");
     const router = read("server/routers.ts");
 
     expect(timeline).toContain('from "@shared/phases"');
@@ -131,7 +131,7 @@ describe("modelo canónico de fases DCAPE", () => {
     expect(phases).not.toContain('"Execução da Obra"');
     expect(timeline).toContain("DCAPE_MONITORING_PROGRAMMES");
     expect(timeline).toContain("DCAPE_OTHER_PLANS");
-    expect(dashboard).toContain("dashboardPhaseProgress");
+    expect(dashboard).toContain("trpc.phaseMeasures.getAllProjectsProgress.useQuery");
     expect(dashboard).not.toContain("const isDone = i < 3");
   });
 

@@ -33,6 +33,7 @@ import { rdcdMonthInput, rdcdSourceInput, validateRdcdMonthPeriod, validateRdcdM
 import { createMonthlyInspectionRouter } from "./monthly-inspection-router";
 import { createReportingControlRouter } from "./reporting-control-router";
 import { createKpiForecastRouter } from "./kpi-forecast-router";
+import { createDashboardIntelligenceRouter } from "./dashboard-intelligence-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -1354,6 +1355,7 @@ export const appRouter = router({
   monthlyInspection: createMonthlyInspectionRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   leedSiteReports: createLeedSiteReportsRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   reportingControl: createReportingControlRouter({ assertProjectAccess }),
+  dashboardIntelligence: createDashboardIntelligenceRouter({ assertProjectAccess, assertProjectModuleAccess, assertProjectFeatureAccess, getAccessibleProjectIds }),
   kpiForecast: createKpiForecastRouter({ assertProjectModuleAccess }),
   standardsRegister: createStandardsRegisterRouter({
     assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),

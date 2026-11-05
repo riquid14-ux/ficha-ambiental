@@ -170,7 +170,15 @@ describe("dashboard decision data", () => {
     expect(dashboard).not.toContain("localStorage");
     expect(dashboard).not.toContain("weeksUntilNextRDCD");
     expect(dashboard).not.toContain("handleMonthlyReport");
-    expect(dashboard).toContain("setActiveProjectId(project.id)");
-    expect(dashboard).toContain("enabled: !!user && canSeeAll && canWeekly");
+    expect(dashboard).toContain("setActiveProjectId(id)");
+    expect(dashboard).toContain(
+      "trpc.dashboardIntelligence.workspace.useQuery"
+    );
+    expect(dashboard).toContain('const allowed = paths.includes("/dashboard")');
+    const legacy = readFileSync(
+      new URL("../client/src/pages/DashboardLegacy.tsx", import.meta.url),
+      "utf8"
+    );
+    expect(legacy).toContain("enabled: !!user && canSeeAll && canWeekly");
   });
 });

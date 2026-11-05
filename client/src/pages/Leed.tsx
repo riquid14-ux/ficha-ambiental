@@ -1,5 +1,7 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { LeedSiteReports } from "@/components/leed/LeedSiteReports";
 import { LeedStrategyPanel } from "@/components/leed/LeedStrategyPanel";
 import { LeedMaterialWorkbench } from "@/components/leed/LeedMaterialWorkbench";
 import { LeedDeliveryChecklist } from "@/components/leed/LeedDeliveryChecklist";
@@ -76,12 +78,15 @@ export default function Leed() {
   const { t, language } = useLanguage();
   const tx = (pt: string, en: string) => language === "en" ? en : pt;
   const { activeProject } = useProject();
+  const { user } = useAuth();
+  const canUseCertificationWorkspace = ["admin", "dono_obra", "pm"].includes(user?.role || "");
   const image = useBrandImage("certificacoes");
   const utils = trpc.useUtils();
   const activeProjectId = activeProject?.id || 0;
   const supportedProject = !!activeProject && ALLOWED_PROJECTS.has(activeProject.code);
   const [selectedCertificationId, setSelectedCertificationId] = useState<number | undefined>();
   const [tab, setTab] = useState("overview");
+  const [reportsDirty, setReportsDirty] = useState(false);
   const [area, setArea] = useState("estrutura");
   const [buildingCredit, setBuildingCredit] = useState<any | null>(null);
   const [newCertificationOpen, setNewCertificationOpen] = useState(false);
@@ -96,7 +101,7 @@ export default function Leed() {
 
   const pathways = pathwaysForScope(scopeState);
   const selectedPathway = pathways.find(pathway => pathway.id === pathwayId) || pathways[0];
-  const workspaceQuery = trpc.leed.workspace.useQuery({ projectId: activeProjectId, certificationId: selectedCertificationId }, { enabled: supportedProject && activeProjectId > 0 });
+  const workspaceQuery = trpc.leed.workspace.useQuery({ projectId: activeProjectId, certificationId: selectedCertificationId }, { enabled: supportedProject && activeProjectId > 0 && canUseCertificationWorkspace });
   const workspace = workspaceQuery.data;
   const certification = workspace?.certification;
   const credits = workspace?.credits || [];
@@ -104,7 +109,7 @@ export default function Leed() {
   const tasks = workspace?.tasks || [];
   const documentsByMaterial: Record<number, any[]> = workspace?.documentsByMaterial || {};
 
-  useEffect(() => { setSelectedCertificationId(undefined); setArea("estrutura"); setTab("overview"); setSeedTemplate(null); setFocusMaterialId(null); }, [activeProjectId]);
+  useEffect(() => { setSelectedCertificationId(undefined); setArea("estrutura"); if (!reportsDirty) setTab(canUseCertificationWorkspace ? "overview" : "reports"); setSeedTemplate(null); setFocusMaterialId(null); }, [activeProjectId, canUseCertificationWorkspace]);
   useEffect(() => { if (!pathways.some(pathway => pathway.id === pathwayId)) setPathwayId(pathways[0]?.id || ""); }, [pathwayId, pathways]);
 
   const createCertification = trpc.leed.create.useMutation({ onSuccess: ({ id }) => { setNewCertificationOpen(false); setSelectedCertificationId(id); toast.success(t("Certificação LEED criada")); utils.leed.workspace.invalidate(); }, onError: (error) => toast.error(error.message) });
@@ -126,11 +131,13 @@ export default function Leed() {
 
   if (!supportedProject) return <AppLayout><div className="mx-auto max-w-3xl py-12"><Card><CardContent className="p-8 text-center"><ShieldCheck className="mx-auto mb-4 h-10 w-10 text-primary" /><h1 className="text-xl font-semibold text-foreground">{t("LEED BD+C — disponível nos projetos SIN02–SIN07")}</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("Selecione um projeto de construção para gerir a certificação, os créditos, os materiais e as evidências técnicas. SIN01 mantém o processo de certificações de operação.")}</p></CardContent></Card></div></AppLayout>;
 
+  if (!canUseCertificationWorkspace) return <AppLayout><div className="space-y-6 pb-8 stand-page-enter"><StandPageHeader eyebrow={`STAND · LEED · ${activeProject?.code || ""}`} title={tx("Reports LEED · ESQ / ESC e IAQ", "LEED reports · ESQ / ESC and IAQ")} description={tx("Relatórios por empresa, com fotografias das fichas semanais e avaliação do período.", "Company reports with weekly-sheet photographs and period assessment.")} context={activeProject?.name || ""} tone="governance" image={image.url} imagePosition={image.position} imageMode={image.mode} /><LeedSiteReports projectId={activeProjectId} onDirtyChange={setReportsDirty} /></div></AppLayout>;
+
   return <AppLayout><div className="space-y-6 pb-8 stand-page-enter"><StandPageHeader eyebrow={`STAND · LEED BD+C · ${activeProject?.code || ""}`} title={t("Central LEED: estratégia, materiais e evidência")} description={t("Uma única vista para escolher o percurso, importar o scorecard, identificar lacunas, organizar materiais reais e conduzir o ciclo até à submissão.")} context={activeProject?.name || ""} tone="governance" image={image.url} imagePosition={image.position} imageMode={image.mode} />
     <input ref={importInputRef} type="file" accept=".csv,text/csv" className="sr-only" onChange={handleImport} />
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm"><div className="min-w-0"><p className="stand-kicker text-primary">{t("Processo por projeto")}</p><p className="mt-1 text-sm text-muted-foreground">{t("A STAND centraliza decisões, tarefas e referências. ACC, SharePoint, BIM e documentos técnicos continuam a ser as fontes corporativas de origem.")}</p></div><div className="flex flex-wrap items-center gap-2">{workspace?.certifications?.length ? <Select value={String(certification?.id || "")} onValueChange={(value) => setSelectedCertificationId(Number(value))}><SelectTrigger className="w-[250px]"><SelectValue placeholder={t("Selecionar certificação")} /></SelectTrigger><SelectContent>{workspace.certifications.map((item: any) => <SelectItem key={item.id} value={String(item.id)}>{item.name}</SelectItem>)}</SelectContent></Select> : null}<Button variant="outline" onClick={() => importInputRef.current?.click()} disabled={importScorecard.isPending}><Upload className="mr-2 h-4 w-4" />{t("Importar scorecard CSV")}</Button><CertificationDialog open={newCertificationOpen} onOpenChange={setNewCertificationOpen} name={certificationDraft.name} targetLevel={certificationDraft.targetLevel} scopeState={scopeState} pathwayId={pathwayId} pathways={pathways} certifications={workspace?.certifications || []} templateId={certificationDraft.templateCertificationId} isPending={createCertification.isPending} onNameChange={(name: string) => setCertificationDraft(draft => ({ ...draft, name }))} onTargetChange={(targetLevel: LeedLevel) => setCertificationDraft(draft => ({ ...draft, targetLevel }))} onScopeChange={setScopeState} onPathwayChange={setPathwayId} onTemplateChange={(templateCertificationId: string) => setCertificationDraft(draft => ({ ...draft, templateCertificationId }))} onCreate={() => selectedPathway && createCertification.mutate({ projectId: activeProjectId, name: certificationDraft.name.trim(), leedSystem: selectedPathway.system, targetLevel: certificationDraft.targetLevel, templateCertificationId: certificationDraft.templateCertificationId ? Number(certificationDraft.templateCertificationId) : undefined })} /></div></section>
-    {workspaceQuery.isLoading ? <div className="grid gap-4 md:grid-cols-4"><div className="h-28 animate-pulse rounded-2xl bg-muted" /><div className="h-28 animate-pulse rounded-2xl bg-muted" /><div className="h-28 animate-pulse rounded-2xl bg-muted" /><div className="h-28 animate-pulse rounded-2xl bg-muted" /></div> : !certification ? <EmptyCertification onImport={() => importInputRef.current?.click()} /> : <>
-      <Tabs value={tab} onValueChange={setTab} className="space-y-4"><TabsList className="h-auto flex-wrap rounded-xl border border-border bg-muted/40 p-1.5"><TabsTrigger value="overview">{tx("Estratégia e pontos", "Strategy and points")}</TabsTrigger><TabsTrigger value="scorecard">{t("Scorecard LEED")}</TabsTrigger><TabsTrigger value="building">{t("Edifício e materiais")}</TabsTrigger><TabsTrigger value="lifecycle">{t("Plano de entrega")}</TabsTrigger><TabsTrigger value="evidence">{t("Documentos e decisões")}</TabsTrigger></TabsList>
+    {workspaceQuery.isLoading ? <div className="grid gap-4 md:grid-cols-4"><div className="h-28 animate-pulse rounded-2xl bg-muted" /><div className="h-28 animate-pulse rounded-2xl bg-muted" /><div className="h-28 animate-pulse rounded-2xl bg-muted" /><div className="h-28 animate-pulse rounded-2xl bg-muted" /></div> : !certification ? <><LeedSiteReports projectId={activeProjectId} onDirtyChange={setReportsDirty} /><EmptyCertification onImport={() => importInputRef.current?.click()} /></> : <>
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4"><TabsList className="h-auto flex-wrap rounded-xl border border-border bg-muted/40 p-1.5"><TabsTrigger value="overview">{tx("Estratégia e pontos", "Strategy and points")}</TabsTrigger><TabsTrigger value="scorecard">{t("Scorecard LEED")}</TabsTrigger><TabsTrigger value="building">{t("Edifício e materiais")}</TabsTrigger><TabsTrigger value="lifecycle">{t("Plano de entrega")}</TabsTrigger><TabsTrigger value="evidence">{t("Documentos e decisões")}</TabsTrigger><TabsTrigger value="reports">{tx("Reports ESQ / IAQ", "ESQ / IAQ reports")}</TabsTrigger></TabsList>
         <TabsContent value="overview" className="space-y-4"><LeedStrategyPanel certification={certification} credits={credits} materials={materials} onOpenScorecard={() => setTab("scorecard")} onOpenMaterials={() => setTab("building")} /><LifecycleSummary tasks={tasks} onGoToCycle={() => setTab("lifecycle")} /></TabsContent>
         <TabsContent value="scorecard" className="space-y-4"><ScorecardPanel certification={certification} creditsByCategory={creditsByCategory} updateCredit={updateCredit} /></TabsContent>
         <TabsContent value="building" className="space-y-4">
@@ -140,6 +147,7 @@ export default function Leed() {
         </TabsContent>
         <TabsContent value="lifecycle" className="space-y-4"><LeedDeliveryChecklist certificationId={certification.id} credits={credits} tasks={tasks} /><details className="rounded-xl border border-border bg-card p-4 text-card-foreground"><summary className="cursor-pointer text-sm font-medium">{t("Tarefas do ciclo LEED")}</summary><div className="mt-4"><LifecyclePanel certification={certification} tasks={tasks} credits={credits} newTaskOpen={newTaskOpen} onNewTaskOpenChange={setNewTaskOpen} taskDraft={taskDraft} onTaskDraftChange={setTaskDraft} createTask={createTask} seedTaskPlan={seedTaskPlan} updateTask={updateTask} /></div></details></TabsContent>
         <TabsContent value="evidence" className="space-y-4"><EvidencePanel materials={materials} documentsByMaterial={documentsByMaterial} onOpenMaterial={(material: any) => { setArea(material.buildingArea); setFocusMaterialId(material.id); setTab("building"); }} /></TabsContent>
+        <TabsContent value="reports"><LeedSiteReports projectId={activeProjectId} onDirtyChange={setReportsDirty} /></TabsContent>
       </Tabs>
       <CreditDetailDialog credit={buildingCredit} targetLevel={certification?.targetLevel} onOpenChange={(open) => !open && setBuildingCredit(null)} />
     </>}

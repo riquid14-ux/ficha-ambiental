@@ -6,14 +6,19 @@ describe("navegação visível por identidade", () => {
 
   it("mostra à EE apenas os cartões equivalentes ao menu autorizado", () => {
     expect(getVisibleNavigationPaths({ role: "ee", ...project })).toEqual([
-      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/dashboard-parceiros", "/pedidos-eep", "/standards-training",
+      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/dashboard-parceiros", "/pedidos-eep", "/standards-training",
     ]);
   });
 
   it("não mostra Planos à RAA num projeto individual", () => {
     expect(getVisibleNavigationPaths({ role: "raa", ...project })).toEqual([
-      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards", "/relatorio-mensal", "/standards-training",
+      "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards", "/relatorio-mensal", "/standards-training",
     ]);
+  });
+
+  it("não concede LEED aos parceiros nem na vista operacional da EE", () => {
+    expect(getVisibleNavigationPaths({ role: "ee_partner", ...project, partnerAccess: { allowKpi: true, allowWaste: true } })).not.toContain("/leed");
+    expect(getVisibleNavigationPaths({ role: "ee", ...project, isOperationOnly: true })).not.toContain("/leed");
   });
 
   it("não mostra Planos à PM num projeto individual", () => {

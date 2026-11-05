@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, mediumtext, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, longtext, mediumtext, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -1716,3 +1716,70 @@ export const projectStandardsMatrices = mysqlTable("project_standards_matrices",
   updatedBy: int("updatedBy").notNull(),
   updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
 });
+
+/** EE-authored ESC/ESQ and IAQ site reports; independent of the LEED scorecard. */
+export const leedSiteReports = mysqlTable("leed_site_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  companyId: int("companyId").notNull(),
+  type: mysqlEnum("type", ["esq", "iaq"]).notNull(),
+  cadence: mysqlEnum("cadence", ["fortnightly", "monthly"]).notNull(),
+  periodStart: bigint("periodStart", { mode: "number" }).notNull(),
+  periodEnd: bigint("periodEnd", { mode: "number" }).notNull(),
+  reportNumber: int("reportNumber").notNull(),
+  status: mysqlEnum("status", ["draft", "finalized"]).default("draft").notNull(),
+  revision: int("revision").default(1).notNull(),
+  contentJson: longtext("contentJson").notNull(),
+  copiedFromId: int("copiedFromId"),
+  createdBy: int("createdBy").notNull(),
+  updatedBy: int("updatedBy").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+  finalizedAt: bigint("finalizedAt", { mode: "number" }),
+}, table => ({
+  projectCompanyPeriodIdx: index("leed_site_reports_scope_period_idx").on(table.projectId, table.companyId, table.periodStart),
+  scopeNumberUnique: uniqueIndex("leed_site_reports_scope_number_uq").on(table.projectId, table.companyId, table.type, table.reportNumber),
+}));
+export const leedSiteReportPhotos = mysqlTable("leed_site_report_photos", {
+  id: int("id").autoincrement().primaryKey(),
+  reportId: int("reportId").notNull(),
+  itemNumber: int("itemNumber").notNull(),
+  sourceKind: mysqlEnum("sourceKind", ["image", "file", "own"]).notNull(),
+  sourceId: int("sourceId"),
+  fileKey: varchar("fileKey", { length: 500 }).notNull(),
+  url: text("url").notNull(),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  mimeType: varchar("mimeType", { length: 100 }).notNull(),
+  caption: text("caption"),
+  location: varchar("location", { length: 1000 }),
+  takenAt: bigint("takenAt", { mode: "number" }),
+  weekYear: int("weekYear"),
+  weekNumber: int("weekNumber"),
+  measureNumber: varchar("measureNumber", { length: 50 }),
+  submissionId: int("submissionId"),
+  createdBy: int("createdBy").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+}, table => ({
+  reportItemIdx: index("leed_site_photos_report_item_idx").on(table.reportId, table.itemNumber),
+  reportItemSourceUnique: uniqueIndex("leed_site_photos_item_source_uq").on(table.reportId, table.itemNumber, table.sourceKind, table.sourceId),
+  fileKeyIdx: index("leed_site_photos_key_idx").on(table.fileKey),
+}));
+export const leedSiteReportSettings = mysqlTable("leed_site_report_settings", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  companyId: int("companyId").notNull(),
+  type: mysqlEnum("type", ["esq", "iaq"]).notNull(),
+  cadence: mysqlEnum("cadence", ["fortnightly", "monthly"]).notNull(),
+  startAt: bigint("startAt", { mode: "number" }),
+  dueAt: bigint("dueAt", { mode: "number" }),
+  responsibleId: int("responsibleId"),
+  mappingJson: text("mappingJson"),
+  updatedBy: int("updatedBy").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+}, table => ({
+  scopeUnique: uniqueIndex("leed_site_settings_scope_uq").on(table.projectId, table.companyId, table.type),
+  responsibleDueIdx: index("leed_site_settings_responsible_due_idx").on(table.responsibleId, table.dueAt),
+}));
+export type LeedSiteReport = typeof leedSiteReports.$inferSelect;
+export type LeedSiteReportPhoto = typeof leedSiteReportPhotos.$inferSelect;
+export type LeedSiteReportSetting = typeof leedSiteReportSettings.$inferSelect;

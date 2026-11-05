@@ -159,6 +159,28 @@ async function canReadMonthlyEvidence(user: User, key: string) {
   return hasGrant(historyRows);
 }
 
+async function canReadSiteReportEvidence(user: User, key: string) {
+  if (!["admin", "ee", "raa", "pm", "dono_obra"].includes(user.role)) return false;
+  const rows = await findRows(sql`
+    SELECT DISTINCT report.projectId, report.companyId
+      FROM leed_site_report_photos photo
+      INNER JOIN leed_site_reports report ON report.id = photo.reportId
+      INNER JOIN companies company ON company.id = report.companyId AND company.companyType = 'ee' AND company.active = 1
+      INNER JOIN project_companies assignment ON assignment.projectId = report.projectId AND assignment.companyId = report.companyId
+      WHERE photo.fileKey = ${key}
+  `);
+  for (const row of rows) {
+    if (user.role === "ee" && user.companyId !== Number(row.companyId)) continue;
+    const project = await db.getProjectById(Number(row.projectId));
+    if (!project || project.active === 0 || project.code.toUpperCase() === "SIN01") continue;
+    if (project.enabledModules) {
+      try { if (!JSON.parse(project.enabledModules).includes("ficha")) continue; } catch { continue; }
+    }
+    if (await canAccessProject(user, Number(row.projectId), "ficha")) return true;
+  }
+  return false;
+}
+
 /**
  * Resolves a stored object by exact key and checks the same resource scope used
  * by the application. Unknown, malformed and ambiguous keys are denied.
@@ -172,6 +194,10 @@ export async function authorizeStorageRead(user: User, key: string) {
 
   if (key.startsWith("monthly-inspection/")) {
     return canReadMonthlyEvidence(user, key);
+  }
+
+  if (key.startsWith("leed-reports/")) {
+    return canReadSiteReportEvidence(user, key);
   }
 
   // LEED files are never public assets. Resolve the exact persisted key;
@@ -203,8 +229,10 @@ export async function authorizeStorageRead(user: User, key: string) {
     SELECT hp.projectId, hp.companyId FROM historical_pdfs hp WHERE hp.fileKey = ${key}
   `);
   if (submissionRows.length > 0) {
-    if (submissionRows.length !== 1) return false;
-    return canReadSubmission(user, submissionRows[0]);
+    if (submissionRows.length === 1 && await canReadSubmission(user, submissionRows[0])) return true;
+    // A selected weekly photo can be stored in both legacy source tables. Only
+    // an exact report reference grants report readers access in that case.
+    return canReadSiteReportEvidence(user, key);
   }
 
   const phaseRows = await findRows(
@@ -272,5 +300,5 @@ export async function authorizeStorageRead(user: User, key: string) {
   // ciclos de vida próprios; uma chave avulsa nunca pode autorizar a descarga.
   // GC photos retain their original key; only an exact monthly snapshot can
   // preserve access if the original weekly reference no longer exists.
-  return canReadMonthlyEvidence(user, key);
+  return await canReadSiteReportEvidence(user, key) || canReadMonthlyEvidence(user, key);
 }

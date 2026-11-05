@@ -25,8 +25,8 @@ const PROJECT_ROLE_ROUTES: Record<string, string[]> = {
   admin: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
   dono_obra: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
   pm: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
-  ee: ["/welcome", "/ficha", "/residuos", "/kpi", "/dashboard-parceiros", "/pedidos-eep", "/documentacao"],
-  raa: ["/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards"],
+  ee: ["/welcome", "/ficha", "/residuos", "/kpi", "/dashboard-parceiros", "/pedidos-eep", "/documentacao", "/leed"],
+  raa: ["/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards", "/leed"],
   rap: ["/welcome", "/ficha", "/kpi"],
   observador: ["/welcome", "/dashboard", "/ficha"],
   user: ["/welcome", "/ficha"],
@@ -45,6 +45,7 @@ const PM_MODULE_ROUTES: Record<string, string> = {
   "/fases": "timeline",
   "/documentacao": "documentacao",
   "/standards": "documentacao",
+  "/leed": "documentacao",
 };
 
 const DEFAULT_PM_ACCESS_MODULES = Object.values(PM_MODULE_ROUTES);

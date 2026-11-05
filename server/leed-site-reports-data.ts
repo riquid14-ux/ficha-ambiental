@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "./db";
 import {
@@ -11,6 +11,7 @@ import type { User, LeedSiteReport, LeedSiteReportPhoto } from "../drizzle/schem
 import type { SiteReportContent } from "../shared/leed-site-reports";
 import { siteReportContentSchema, normalizeFcNumber, sourceWeekOverlapsPeriod } from "../shared/leed-site-reports";
 import { blankSiteReportContent, getSiteReportTemplate } from "../shared/leed-site-reports-templates";
+import { summarizeSiteReportActions, type SiteReportInsight } from "../shared/leed-site-report-dashboard";
 
 export type ReportType = "esq" | "iaq";
 export type ReportCadence = "fortnightly" | "monthly";
@@ -104,14 +105,88 @@ export async function getSiteReportResponsibles(companyIds: number[], includeAdm
     .from(users).where(and(eq(users.accountStatus, "active"), or(includeAdmin ? eq(users.role, "admin") : undefined, and(eq(users.role, "ee"), inArray(users.companyId, companyIds)))))
     .orderBy(asc(users.fullName), asc(users.id));
 }
-export async function listSiteReports(projectId: number, companyId?: number) {
+export async function listSiteReports(projectId: number, companyId?: number, allowedCompanyIds?: number[]) {
+  // The router resolves active authorized companies FIRST. Avoid transferring
+  // unrelated companies' persisted content to the application at all.
+  if (allowedCompanyIds && !allowedCompanyIds.length) return { reports: [], settings: [] };
   const db = await database();
   const [reportRows, settingRows] = await Promise.all([
-    db.select().from(reports).where(and(eq(reports.projectId, projectId), companyId ? eq(reports.companyId, companyId) : undefined)).orderBy(desc(reports.periodStart), desc(reports.id)),
-    db.select().from(settings).where(and(eq(settings.projectId, projectId), companyId ? eq(settings.companyId, companyId) : undefined)),
+    db.select().from(reports).where(and(eq(reports.projectId, projectId), companyId ? eq(reports.companyId, companyId) : undefined, allowedCompanyIds ? inArray(reports.companyId, allowedCompanyIds) : undefined)).orderBy(desc(reports.periodStart), desc(reports.id)),
+    db.select().from(settings).where(and(eq(settings.projectId, projectId), companyId ? eq(settings.companyId, companyId) : undefined, allowedCompanyIds ? inArray(settings.companyId, allowedCompanyIds) : undefined)),
   ]);
   return { reports: reportRows, settings: settingRows };
 }
+
+export interface SiteReportPhotoSummary {
+  reportId: number;
+  photos: number;
+  uniquePhotos: number;
+  completePhotos: number;
+  invalidForFinalizePhotos: number;
+}
+
+/** One bounded grouped query for the already-authorized IDs. File keys are
+ * used ONLY by COUNT(DISTINCT), never returned; no URLs, bytes, storage, source
+ * evidence, or per-report queries. A photo linked to several items counts as
+ * several selections (photos), but one physical key (uniquePhotos). */
+export async function getSiteReportPhotoSummaries(reportIds: number[]): Promise<SiteReportPhotoSummary[]> {
+  const ids = Array.from(new Set(reportIds));
+  if (!ids.length) return [];
+  const db = await database();
+  const validDate = sql`${photos.takenAt} is not null and ${photos.takenAt} >= ${MIN_REPORT_DATE} and ${photos.takenAt} <= ${MAX_REPORT_DATE}`;
+  const hasLocation = sql`coalesce(${photos.location}, '') regexp '[^[:space:]]'`;
+  const hasCaption = sql`coalesce(${photos.caption}, '') regexp '[^[:space:]]'`;
+  const rows = await db.select({
+    reportId: photos.reportId,
+    photos: sql<number>`count(*)`,
+    uniquePhotos: sql<number>`count(distinct ${photos.fileKey})`,
+    completePhotos: sql<number>`sum(case when ${validDate} and ${hasLocation} and ${hasCaption} then 1 else 0 end)`,
+    // Caption is deliberately NOT a finalize condition in the current server.
+    invalidForFinalizePhotos: sql<number>`sum(case when ${validDate} and ${hasLocation} then 0 else 1 end)`,
+  }).from(photos).where(inArray(photos.reportId, ids)).groupBy(photos.reportId).limit(ids.length);
+  // MySQL COUNT/SUM can be returned as decimal strings by the driver.
+  return rows.map(row => ({ reportId: row.reportId, photos: Number(row.photos), uniquePhotos: Number(row.uniquePhotos), completePhotos: Number(row.completePhotos), invalidForFinalizePhotos: Number(row.invalidForFinalizePhotos) }));
+}
+
+/** Persisted content is never repaired/defaulted into a compliance result. The
+ * get endpoint retains its full content; list only returns bounded insights. */
+export function summarizeSiteReport(report: Pick<LeedSiteReport, "contentJson" | "type" | "status">, selected?: SiteReportPhotoSummary, now = Date.now()) {
+  const totalItems = siteReportItems(report.type).length;
+  const insight: SiteReportInsight = {
+    totalItems, assessed: 0, pending: totalItems, incorrect: 0, missingCorrectiveComments: 0,
+    photos: selected?.photos ?? 0, uniquePhotos: selected?.uniquePhotos ?? 0,
+    completePhotos: selected?.completePhotos ?? 0,
+    missingPhotoMetadata: (selected?.photos ?? 0) - (selected?.completePhotos ?? 0),
+    declaredAttachments: 0, totalAttachments: 0,
+    activeNC: 0, closedNC: 0, overdueNC: 0, undatedNC: 0,
+    readyToFinalize: false, invalidContent: false,
+  };
+  try {
+    const content = reportContent(report);
+    insight.assessed = content.items.filter(item => item.status !== "pending").length;
+    insight.pending = totalItems - insight.assessed;
+    insight.incorrect = content.items.filter(item => item.status === "I").length;
+    insight.missingCorrectiveComments = content.items.filter(item => item.status === "I" && !item.comment.trim()).length;
+    insight.declaredAttachments = content.attachments.filter(item => item.checked).length;
+    insight.totalAttachments = content.attachments.length;
+    const { activeActions, ...actions } = summarizeSiteReportActions(content, now);
+    Object.assign(insight, actions);
+    insight.readyToFinalize = report.status === "draft" && siteReportFinalizationProblems(report.type, content, []).length === 0 && (selected?.invalidForFinalizePhotos ?? 0) === 0;
+    return { insight, activeActions };
+  } catch {
+    insight.invalidContent = true;
+    return { insight, activeActions: [] };
+  }
+}
+
+export async function enrichSiteReportList(reportRows: LeedSiteReport[], now = Date.now()) {
+  const summaries = new Map((await getSiteReportPhotoSummaries(reportRows.map(report => report.id))).map(row => [row.reportId, row]));
+  return reportRows.map(report => {
+    const { contentJson: _contentJson, ...metadata } = report;
+    return { ...metadata, ...summarizeSiteReport(report, summaries.get(report.id), now) };
+  });
+}
+
 export async function getSiteReportLeedSystem(projectId: number) {
   const db = await database();
   const [certification] = await db.select({ leedSystem: leedCertifications.leedSystem }).from(leedCertifications)

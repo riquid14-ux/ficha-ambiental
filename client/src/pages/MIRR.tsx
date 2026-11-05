@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import React from "react";
 import { useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -26,7 +26,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { StandMetricCard } from "@/components/stand/StandMetricCard";
+import { WasteDecisionDashboard } from "@/components/waste-decision/WasteDecisionDashboard";
+import { WasteRecordDetail, WasteRecordQuantity } from "@/components/waste-decision/WasteRecordDetail";
+import { aggregateWasteMap, WasteMapPreview, wasteMapRows } from "@/components/waste-decision/WasteMapPreview";
+import { EMPTY_WASTE_FILTERS, filterWasteRecords, safeEgarUrl, summarizeWaste, wasteDate, wasteQuantity, type WasteFilters } from "@/components/waste-decision/waste-model";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { StandStatusBadge } from "@/components/stand/StandStatusBadge";
 import { toast } from "sonner";
@@ -145,9 +148,15 @@ export default function MIRR() {
   const [newSubProject, setNewSubProject] = useState("");
   const projectId = activeProject?.id;
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [decisionFilters, setDecisionFilters] = useState<WasteFilters>({ ...EMPTY_WASTE_FILTERS });
   const [selectedWasteMapCompanies, setSelectedWasteMapCompanies] = useState<
     number[]
   >([]);
+  useEffect(() => {
+    setDecisionFilters({ ...EMPTY_WASTE_FILTERS });
+    setSelectedWasteMapCompanies([]);
+  }, [projectId, selectedYear, subProject]);
+  useEffect(() => { setSubProject("all"); }, [projectId]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [egarPendingDelete, setEgarPendingDelete] = useState<{
@@ -188,7 +197,7 @@ export default function MIRR() {
       { projectId: projectId || 0 },
       { enabled: !!projectId }
     );
-  const { data: egars, refetch } = trpc.wasteEgars.list.useQuery(
+  const egarQuery = trpc.wasteEgars.list.useQuery(
     {
       projectId: projectId || 0,
       year: selectedYear,
@@ -196,6 +205,8 @@ export default function MIRR() {
     },
     { enabled: !!projectId }
   );
+  const { data: egars, refetch } = egarQuery;
+  const decisionEgars = useMemo(() => filterWasteRecords(egars || [], decisionFilters, DEFAULT_LER_CODES), [egars, decisionFilters]);
   const wasteMapQuery = trpc.wasteEgars.wasteMap.useQuery(
     {
       projectId: projectId || 0,
@@ -258,7 +269,7 @@ export default function MIRR() {
   const canManageSubprojects = isAdminOrDono || user?.role === "ee";
   const wasteMapCompanies = useMemo(() => {
     const entries = new Map<number, string>();
-    for (const row of wasteMapQuery.data || [])
+    for (const row of egars || [])
       if (row.companyId)
         entries.set(
           row.companyId,
@@ -267,40 +278,20 @@ export default function MIRR() {
     return Array.from(entries.entries()).sort((a, b) =>
       a[1].localeCompare(b[1], "pt")
     );
-  }, [wasteMapQuery.data]);
-  const hasUnassignedWasteMapRows = useMemo(
-    () => (wasteMapQuery.data || []).some((row: any) => !row.companyId),
-    [wasteMapQuery.data]
-  );
-
-  const monthlySummary = useMemo(() => {
-    if (!egars) return [];
-    const byMonth: Record<
-      number,
-      { recycled: number; incinerated: number; landfill: number; total: number }
-    > = {};
-    for (let m = 1; m <= 12; m++)
-      byMonth[m] = { recycled: 0, incinerated: 0, landfill: 0, total: 0 };
-    egars.forEach((e: any) => {
-      const qty = parseFloat(e.correctedQuantity || e.quantity) || 0;
-      byMonth[e.month].total += qty;
-      if (e.destination === "recycled") byMonth[e.month].recycled += qty;
-      else if (e.destination === "incinerated")
-        byMonth[e.month].incinerated += qty;
-      else byMonth[e.month].landfill += qty;
-    });
-    return Object.entries(byMonth).map(([m, v]) => ({
-      month: parseInt(m),
-      ...v,
-    }));
   }, [egars]);
+  const hasUnassignedWasteMapRows = useMemo(
+    () => (egars || []).some(row => !row.companyId),
+    [egars]
+  );
+  const selectedWasteMapRecords = useMemo(() => wasteMapRows(egars || [], selectedWasteMapCompanies), [egars, selectedWasteMapCompanies]);
 
-  const totalWaste = monthlySummary.reduce((s, m) => s + m.total, 0);
-  const totalRecycled = monthlySummary.reduce((s, m) => s + m.recycled, 0);
-  const diversionRate =
-    totalWaste > 0 ? ((totalRecycled / totalWaste) * 100).toFixed(1) : "0.0";
+  const exportSummary = useMemo(() => summarizeWaste(egars || [], DEFAULT_LER_CODES), [egars]);
+  const monthlySummary = exportSummary.monthly;
+  const totalWaste = exportSummary.total;
+  const totalRecycled = exportSummary.destinations.find(item => item.key === "recycled")?.total || 0;
 
   async function handleExportExcel() {
+    if (egarQuery.error || egarQuery.isFetching) { toast.error("Atualize os registos antes de exportar."); return; }
     if (!egars || egars.length === 0) return;
     const wb = new ExcelJS.Workbook();
     const ws1 = wb.addWorksheet("Página Principal");
@@ -308,42 +299,11 @@ export default function MIRR() {
     ws1.addRow(["Projeto:", activeProject?.name || ""]);
     ws1.addRow(["Ano:", selectedYear]);
     ws1.addRow([]);
-    ws1.addRow([
-      "Código LER",
-      "Designação",
-      "Perigoso",
-      "Quantidade (t)",
-      "Qtd Corrigida (t)",
-      "Destino",
-      "Operação",
-      "Op. Transporte",
-      "Cód. APA Transp.",
-      "Op. Receção",
-      "Cód. APA Rec.",
-    ]);
-    const lerUsed = Array.from(new Set(egars.map((e: any) => e.lerCode)));
-    lerUsed.forEach((code: string) => {
-      const items = egars.filter((e: any) => e.lerCode === code);
-      const ler = lerCodes.find(l => l.code === code);
-      const totalQ = items.reduce(
-        (s: number, e: any) =>
-          s + (parseFloat(e.correctedQuantity || e.quantity) || 0),
-        0
-      );
-      const dest = destinations.find(d => d.key === items[0]?.destination);
-      ws1.addRow([
-        code,
-        ler?.name || items[0]?.designation || "",
-        ler?.hazardous ? "Sim" : "Não",
-        totalQ.toFixed(3),
-        "",
-        dest?.label || "",
-        dest?.operation || "",
-        items[0]?.operator || "",
-        "",
-        "",
-        "",
-      ]);
+    ws1.addRow(["Código LER", "Designação", "Perigosidade de referência", "Quantidade registada (t)", "e-GARs", "Destino"]);
+    exportSummary.ler.forEach(row => {
+      const sourceRows = (egars || []).filter(item => item.lerCode.replace(/[\s*]/g, "").padStart(6, "0") === row.code);
+      const destinationLabels = Array.from(new Set(sourceRows.map(item => destinations.find(dest => dest.key === item.destination)?.label || "Não indicado")));
+      ws1.addRow([row.code, row.label, row.hazard === "hazardous" ? "Perigoso (catálogo)" : row.hazard === "nonhazardous" ? "Não perigoso (catálogo)" : "Sem classificação", row.quantified ? row.total.toFixed(3) : "Não interpretável", row.records, destinationLabels.join("; ")]);
     });
     const ws2 = wb.addWorksheet("e-GARs");
     ws2.addRow([
@@ -356,16 +316,16 @@ export default function MIRR() {
       "Quantidade (t)",
       "Qtd Corrigida (t)",
       "Destino",
-      "Op. Transporte",
-      "Cód. APA Transp.",
-      "Op. Receção",
-      "Cód. APA Rec.",
+      "Operadores (campo registado)",
+      "Cód. APA Transporte (não disponível)",
+      "Operador Receção (não separado)",
+      "Cód. APA Receção (não disponível)",
       "Mês",
     ]);
     egars.forEach((e: any) => {
       const dest = destinations.find(d => d.key === e.destination);
       ws2.addRow([
-        e.date ? new Date(Number(e.date)).toLocaleDateString("pt-PT") : "",
+        wasteDate(e.date)?.toLocaleDateString("pt-PT") || "",
         e.subProjectName || "",
         e.companyName || "",
         e.egarId || "",
@@ -378,7 +338,7 @@ export default function MIRR() {
         "",
         "",
         "",
-        MONTHS_PT[(e.month || 1) - 1],
+        MONTHS_PT[e.month - 1] || "Mês inválido",
       ]);
     });
     const ws3 = wb.addWorksheet("Resumo Mensal");
@@ -388,18 +348,16 @@ export default function MIRR() {
       "Reciclado (t)",
       "Incinerado (t)",
       "Aterro (t)",
-      "Taxa Desvio (%)",
+      "Destino não indicado (t)",
     ]);
     monthlySummary.forEach(m => {
-      const rate =
-        m.total > 0 ? ((m.recycled / m.total) * 100).toFixed(1) : "0.0";
       ws3.addRow([
         MONTHS_PT[m.month - 1],
         m.total.toFixed(3),
         m.recycled.toFixed(3),
         m.incinerated.toFixed(3),
         m.landfill.toFixed(3),
-        rate,
+        m.unknown.toFixed(3),
       ]);
     });
     const ws4 = wb.addWorksheet("Projeto");
@@ -407,7 +365,11 @@ export default function MIRR() {
     ws4.addRow(["Ano", selectedYear]);
     ws4.addRow(["Total Resíduos (t)", totalWaste.toFixed(3)]);
     ws4.addRow(["Total Reciclado (t)", totalRecycled.toFixed(3)]);
-    ws4.addRow(["Taxa Desvio Aterro", `${diversionRate}%`]);
+    ws4.addRow(["Quantidades não interpretáveis (excluídas dos totais)", exportSummary.invalid]);
+    ws4.addRow(["Registos com mês inválido (excluídos da evolução)", exportSummary.invalidPeriod]);
+    ws4.addRow(["Ligação documental em falta ou inválida", exportSummary.documentsMissing]);
+    ws4.addRow(["Base dos totais", "Toneladas declaradas; quantidade corrigida prevalece. Não comprova pesagem, tratamento ou taxa de valorização."]);
+    ws4.addRow(["Filtros de exportação", "Projeto, ano e subprojecto selecionados. Os filtros de exploração do dashboard não alteram este export anual."]);
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -422,31 +384,10 @@ export default function MIRR() {
   }
 
   async function handleExportWasteMap() {
-    const rows = wasteMapQuery.data || [];
-    if (!rows.length) {
-      toast.error("Não existem dados de resíduos para o âmbito selecionado.");
-      return;
-    }
-    const byLer = new Map<
-      string,
-      { designation: string; months: Record<number, number>; total: number }
-    >();
-    for (const row of rows as any[]) {
-      const entry: {
-        designation: string;
-        months: Record<number, number>;
-        total: number;
-      } = byLer.get(row.lerCode) || {
-        designation: row.designation || "—",
-        months: {},
-        total: 0,
-      };
-      const month = Number(row.month);
-      entry.months[month] =
-        (entry.months[month] || 0) + Number(row.quantity || 0);
-      entry.total += Number(row.quantity || 0);
-      byLer.set(row.lerCode, entry);
-    }
+    const rows = selectedWasteMapRecords;
+    if (egarQuery.error || egarQuery.isFetching) { toast.error("Atualize os registos antes de exportar."); return; }
+    if (!rows.length) { toast.error("Não existem dados de resíduos para o âmbito selecionado."); return; }
+    const byLer = aggregateWasteMap(rows);
     const wb = new ExcelJS.Workbook();
     wb.creator = "Plataforma de Gestão Ambiental — Start Campus";
     const ws = wb.addWorksheet("Waste Map LER x Mês");
@@ -465,8 +406,8 @@ export default function MIRR() {
     };
     ws.mergeCells("A2:O2");
     ws.getCell("A2").value = selectedWasteMapCompanies.length
-      ? `Entidades selecionadas: ${selectedWasteMapCompanies.length}`
-      : "Âmbito: todas as entidades autorizadas";
+      ? `Entidades selecionadas: ${selectedWasteMapCompanies.length} · ${subProjects?.find(item => String(item.id) === subProject)?.name || "Todos os subprojectos"}`
+      : `Âmbito: todas as entidades autorizadas · ${subProjects?.find(item => String(item.id) === subProject)?.name || "Todos os subprojectos"}`;
     const headers = [
       "Código LER",
       "Designação",
@@ -479,17 +420,11 @@ export default function MIRR() {
       headerRow: true,
       style: { theme: "TableStyleMedium4", showRowStripes: true },
       columns: headers.map(name => ({ name })),
-      rows: Array.from(byLer.entries())
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([code, row]) => [
-          code,
-          row.designation,
-          ...Array.from(
-            { length: 12 },
-            (_, index) => Number((row.months[index + 1] || 0).toFixed(3)) || ""
-          ),
-          Number(row.total.toFixed(3)),
-        ]),
+      rows: byLer.map(row => [
+        row.code, row.designation,
+        ...Array.from({ length: 12 }, (_, index) => row.months[index + 1] !== undefined ? Number(row.months[index + 1].toFixed(3)) : ""),
+        Number(row.total.toFixed(3)),
+      ]),
     });
     ws.columns = [
       { width: 16 },
@@ -514,8 +449,8 @@ export default function MIRR() {
         row.companyName || "—",
         row.lerCode,
         row.designation || "—",
-        MONTHS_PT[Number(row.month) - 1],
-        Number(Number(row.quantity || 0).toFixed(3)),
+        MONTHS_PT[Number(row.month) - 1] || "Mês inválido",
+        wasteQuantity(row).value !== null ? Number(wasteQuantity(row).value!.toFixed(3)) : "Não interpretável — excluída da matriz",
       ]),
     });
     detail.columns = [
@@ -525,6 +460,12 @@ export default function MIRR() {
       { width: 16 },
       { width: 18 },
     ];
+    const notes = wb.addWorksheet("Base e qualidade");
+    notes.addRow(["Fonte", "e-GARs guardadas do projeto, ano, subprojecto e entidades selecionados"]);
+    notes.addRow(["Quantidades", "Toneladas declaradas; corrigida prevalece, incluindo zero; não equivale a pesagem confirmada"]);
+    notes.addRow(["Excluídos da matriz", rows.filter(row => wasteQuantity(row).value === null || row.month < 1 || row.month > 12 || !Number.isInteger(row.month)).length]);
+    notes.addRow(["Célula vazia", "Sem quantidade registada, não zero medido"]);
+    notes.columns = [{ width: 26 }, { width: 110 }];
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -568,11 +509,6 @@ export default function MIRR() {
     });
   }
 
-  const maxMonthlyTotal = Math.max(
-    ...monthlySummary.map(item => item.total),
-    1
-  );
-
   return (
     <AppLayout>
       <main
@@ -590,7 +526,7 @@ export default function MIRR() {
           imageMode={mirrImage.mode}
           actions={
             <div className="flex max-w-4xl flex-wrap items-center justify-start gap-2 lg:justify-end">
-              {!isMIRRPage && (subProjects?.length ?? 0) > 0 && (
+              {(subProjects?.length ?? 0) > 0 && (
                 <Select value={subProject} onValueChange={setSubProject}>
                   <SelectTrigger
                     className="h-9 w-[180px] border-white/20 bg-card/10 text-xs text-white hover:bg-card/15"
@@ -673,7 +609,7 @@ export default function MIRR() {
                 size="sm"
                 className="h-9 border-white/20 bg-transparent text-white hover:bg-card/15 hover:text-white"
                 onClick={handleExportExcel}
-                disabled={!egars || egars.length === 0}
+                disabled={egarQuery.isFetching || !!egarQuery.error || !egars || egars.length === 0}
               >
                 <FileSpreadsheet className="mr-1.5 h-4 w-4" />{" "}
                 {t("Exportar Excel MIRR")}
@@ -719,6 +655,23 @@ export default function MIRR() {
           </aside>
         )}
 
+        <WasteDecisionDashboard
+          key={`${projectId || "none"}-${selectedYear}-${subProject}`}
+          records={egars || []}
+          catalog={DEFAULT_LER_CODES}
+          filters={decisionFilters}
+          onFilters={setDecisionFilters}
+          year={selectedYear}
+          projectName={activeProject?.name}
+          subProjectName={subProjects?.find(item => String(item.id) === subProject)?.name}
+          scopeLabel={isPartner ? "Parceiro · apenas a sua entidade" : user?.role === "ee" ? "EE · sua entidade e rede de parceiros autorizados" : "Âmbito do projeto autorizado"}
+          loading={!!projectId && egarQuery.isLoading}
+          refreshing={egarQuery.isFetching}
+          error={egarQuery.error?.message}
+          updatedAt={egarQuery.dataUpdatedAt}
+          onRetry={() => { if (projectId) { void refetch(); void wasteMapQuery.refetch(); } }}
+        />
+
         <section
           className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-start"
           aria-labelledby="waste-map-title"
@@ -732,15 +685,12 @@ export default function MIRR() {
                   </div>
                   <p
                     id="waste-map-title"
-                    className="text-sm font-semibold text-foreground"
+                    className="text-lg font-semibold text-foreground"
                   >
                     Waste Map por código LER e mês
                   </p>
                 </div>
-                <p className="mt-2 max-w-3xl text-xs leading-5 text-muted-foreground">
-                  Escolha uma, várias ou todas as entidades autorizadas. A
-                  exportação apresenta as toneladas por código LER em cada mês.
-                </p>
+                <p className="mt-2 max-w-3xl text-xs leading-5 text-muted-foreground"> {t("Escolha uma, várias ou todas as entidades autorizadas. A matriz e exportação apresentam as toneladas declaradas por código LER em cada mês.")} </p>
               </div>
               {selectedWasteMapCompanies.length > 0 && (
                 <Button
@@ -795,15 +745,16 @@ export default function MIRR() {
                 Sem entidades com e-GAR no período selecionado.
               </p>
             )}
+            <WasteMapPreview records={selectedWasteMapRecords} year={selectedYear} loading={!!projectId && egarQuery.isLoading} error={egarQuery.error?.message} subProjectName={subProjects?.find(item => String(item.id) === subProject)?.name} />
           </div>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-10 justify-start px-4 text-xs xl:mt-5"
+            className="h-10 justify-start px-4 text-sm xl:mt-5"
             onClick={handleExportWasteMap}
             disabled={
-              wasteMapQuery.isLoading || !(wasteMapQuery.data || []).length
+              egarQuery.isFetching || !!egarQuery.error || !selectedWasteMapRecords.length
             }
           >
             <Download className="mr-2 h-4 w-4" /> Exportar Waste Map
@@ -1051,142 +1002,6 @@ export default function MIRR() {
             </div>
           </section>
         )}
-
-        <section
-          aria-label="Indicadores MIRR"
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-        >
-          <StandMetricCard
-            label={t("Total Resíduos (t)")}
-            value={totalWaste.toFixed(3)}
-            detail={`Âmbito selecionado · ${selectedYear}`}
-            icon={Recycle}
-            tone="brand"
-          />
-          <StandMetricCard
-            label={t("Reciclado (t)")}
-            value={totalRecycled.toFixed(3)}
-            detail="Encaminhado para reciclagem"
-            icon={Recycle}
-            tone="success"
-          />
-          <StandMetricCard
-            label={t("Taxa Desvio Aterro")}
-            value={`${diversionRate}%`}
-            detail="Percentagem reciclada do total"
-            icon={BarChart3}
-            tone="info"
-          />
-          <StandMetricCard
-            label={t("e-GARs Registadas")}
-            value={egars?.length || 0}
-            detail={`Registos para ${selectedYear}`}
-            icon={FileCheck2}
-            tone="warning"
-          />
-        </section>
-
-        <section
-          className="rounded-xl border border-border bg-card shadow-sm"
-          aria-labelledby="monthly-chart-title"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
-            <div>
-              <p className="stand-kicker text-primary">Tendência operacional</p>
-              <h2
-                id="monthly-chart-title"
-                className="mt-1 text-base font-semibold"
-              >
-                Resíduos por Mês ({selectedYear})
-              </h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Distribuição mensal por destino final, em toneladas.
-              </p>
-            </div>
-            <div
-              className="flex flex-wrap gap-3 pt-1 text-xs text-muted-foreground"
-              aria-label="Legenda do gráfico"
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-primary" />{" "}
-                {t(t("Reciclado"))}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#EDEBEB]" />{" "}
-                {t(t("Incinerado"))}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />{" "}
-                {t(t("Aterro"))}
-              </span>
-            </div>
-          </div>
-          <div className="p-5">
-            <p className="sr-only">
-              Gráfico com os resíduos mensais, divididos entre reciclagem,
-              incineração e aterro.
-            </p>
-            <div
-              className="grid grid-cols-6 gap-x-2 gap-y-5 sm:grid-cols-12"
-              role="list"
-              aria-label="Resumo mensal de resíduos"
-            >
-              {monthlySummary.map(m => (
-                <div
-                  key={m.month}
-                  className="min-w-0 text-center"
-                  role="listitem"
-                  aria-label={`${MONTHS_PT[m.month - 1]}: ${m.total.toFixed(3)} toneladas; reciclado ${m.recycled.toFixed(3)}, incinerado ${m.incinerated.toFixed(3)}, aterro ${m.landfill.toFixed(3)}`}
-                >
-                  <div className="flex h-36 items-end justify-center rounded-md border border-border/70 bg-muted/20 px-2 pb-2 pt-2">
-                    {m.total > 0 ? (
-                      <div className="flex h-full w-full max-w-7 flex-col justify-end overflow-hidden rounded-sm">
-                        {m.landfill > 0 && (
-                          <div
-                            className="bg-rose-500"
-                            style={{
-                              height: `${(m.landfill / maxMonthlyTotal) * 100}%`,
-                              minHeight: "3px",
-                            }}
-                          />
-                        )}
-                        {m.incinerated > 0 && (
-                          <div
-                            className="bg-[#EDEBEB]"
-                            style={{
-                              height: `${(m.incinerated / maxMonthlyTotal) * 100}%`,
-                              minHeight: "3px",
-                            }}
-                          />
-                        )}
-                        {m.recycled > 0 && (
-                          <div
-                            className="bg-primary"
-                            style={{
-                              height: `${(m.recycled / maxMonthlyTotal) * 100}%`,
-                              minHeight: "3px",
-                            }}
-                          />
-                        )}
-                      </div>
-                    ) : (
-                      <span
-                        className="mb-0.5 h-px w-full bg-border"
-                        aria-hidden
-                      />
-                    )}
-                  </div>
-                  <p className="mt-2 text-xs font-semibold text-foreground">
-                    {MONTHS_PT[m.month - 1]}
-                  </p>
-                  <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
-                    {m.total.toFixed(3)} t
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {showAddForm && (
           <section
@@ -1449,7 +1264,7 @@ export default function MIRR() {
         )}
 
         <section
-          className="rounded-xl border border-border bg-card shadow-sm"
+          className="wd-registry rounded-xl border border-border bg-card shadow-sm"
           aria-labelledby="egar-table-title"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
@@ -1463,20 +1278,20 @@ export default function MIRR() {
               </h2>
             </div>
             <StandStatusBadge
-              label={`${egars?.length || 0} registos`}
-              tone={egars?.length ? "success" : "neutral"}
+              label={`${decisionEgars.length} de ${egars?.length || 0} registos`}
+              tone="neutral"
             />
           </div>
-          {!egars || egars.length === 0 ? (
+          {egarQuery.isLoading || egarQuery.error || decisionEgars.length === 0 ? (
             <div className="px-5 py-14 text-center">
               <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
                 <FileCheck2 className="h-5 w-5" />
               </div>
               <p className="mt-3 text-sm font-medium">
-                Nenhuma e-GAR registada para {selectedYear}.
+                {egarQuery.isLoading ? "A consultar registos…" : egarQuery.error ? "Não foi possível consultar as e-GARs." : `Sem e-GARs para os filtros selecionados em ${selectedYear}.`}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Clique "Nova e-GAR" para começar.
+                {egarQuery.error ? "Utilize Atualizar dados para tentar novamente." : "Alargue o período, limpe os filtros ou registe uma e-GAR, se tiver permissão."}
               </p>
             </div>
           ) : (
@@ -1548,7 +1363,7 @@ export default function MIRR() {
                   </tr>
                 </thead>
                 <tbody>
-                  {egars.map((e: any) => {
+                  {decisionEgars.map((e: any) => {
                     const dest = destinations.find(
                       d => d.key === e.destination
                     );
@@ -1564,11 +1379,7 @@ export default function MIRR() {
                         className="border-b border-border/80 last:border-0 hover:bg-muted/25"
                       >
                         <td className="whitespace-nowrap px-4 py-3 tabular-nums text-foreground">
-                          {e.date
-                            ? new Date(Number(e.date)).toLocaleDateString(
-                                "pt-PT"
-                              )
-                            : "—"}
+                          {wasteDate(e.date)?.toLocaleDateString("pt-PT") || "—"}
                         </td>
                         {!isMIRRPage && (
                           <td className="px-4 py-3">
@@ -1582,9 +1393,9 @@ export default function MIRR() {
                           {e.companyName || "—"}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 font-medium">
-                          {e.egarLink ? (
+                          {safeEgarUrl(e.egarLink) ? (
                             <a
-                              href={e.egarLink}
+                              href={safeEgarUrl(e.egarLink) || undefined}
                               target="_blank"
                               rel="noreferrer"
                               className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
@@ -1600,27 +1411,17 @@ export default function MIRR() {
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">
                           {e.designation || "—"}
+                          <WasteRecordDetail record={e} catalog={DEFAULT_LER_CODES} projectName={activeProject?.name} />
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums">
-                          {e.correctedQuantity ? (
-                            <>
-                              <span className="text-primary dark:text-primary">
-                                {e.correctedQuantity}
-                              </span>{" "}
-                              <span className="ml-1 text-xs font-normal text-muted-foreground line-through">
-                                {e.quantity}
-                              </span>
-                            </>
-                          ) : (
-                            e.quantity
-                          )}
+                          <WasteRecordQuantity record={e} />
                         </td>
                         <td className="px-4 py-3 leading-5 text-muted-foreground">
                           {e.operator || "—"}
                         </td>
                         <td className="px-4 py-3">
                           <StandStatusBadge
-                            label={dest?.label || e.destination}
+                            label={dest ? `${dest.label} · declarado` : "Destino não indicado"}
                             tone={destinationTone}
                           />
                         </td>

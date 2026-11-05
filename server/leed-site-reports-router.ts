@@ -92,8 +92,11 @@ export function createLeedSiteReportsRouter(access: LeedSiteReportsAccess) {
       const companies = await data.getSiteReportCompanies(input.projectId, companyId);
       if (companyId && !companies.length) throw new TRPCError({ code: "FORBIDDEN" });
       const allowed = new Set(companies.map(company => company.id));
-      const rows = await data.listSiteReports(input.projectId, companyId);
-      return { reports: rows.reports.filter(report => allowed.has(report.companyId)), companies,
+      const rows = await data.listSiteReports(input.projectId, companyId, Array.from(allowed));
+      // Defense in depth: aggregate photos and parse content only AFTER filtering
+      // by the active companies already authorized for this request.
+      const authorizedReports = rows.reports.filter(report => allowed.has(report.companyId));
+      return { reports: await data.enrichSiteReportList(authorizedReports), companies,
         settings: rows.settings.filter(setting => allowed.has(setting.companyId)).map(setting => ({ ...setting, nextDueAt: setting.dueAt })),
         // Every listed EE company is already active and assigned to this
         // project; its active EE users inherit that project access. Admins

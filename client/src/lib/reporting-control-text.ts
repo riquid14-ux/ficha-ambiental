@@ -1,4 +1,4 @@
-import type { ReportingKind, ReportingStatus } from "@shared/reporting-control";
+import type { ControlMetric, ControlTask, ControlWeek, ReportingKind, ReportingStatus } from "@shared/reporting-control";
 const text = {
   title: ["Painel de controlo", "Reporting control room"],
   eyebrow: ["STAND · Administração", "STAND · Administration"],
@@ -185,6 +185,55 @@ const text = {
     "Critérios e calendário interno",
     "Methodology and internal calendar",
   ],
+  decisionTitle: ["O que exige uma decisão hoje", "What needs a decision today"],
+  decisionHint: ["Indicadores do mês, área e empresa selecionados. O filtro de estado afeta a fila, não esconde o contexto.", "Indicators for the selected month, area and company. Status filters affect the queue, not its context."],
+  operationalCoverage: ["Cobertura de entregas", "Delivery coverage"],
+  onTime: ["Entregas a tempo", "On-time deliveries"],
+  onTimeHint: ["Só entregas unitárias com data real e prazo, incluindo tolerância. Sem amostra = sem percentagem.", "Only single deliveries with actual dates and deadlines, including grace. No sample = no percentage."],
+  closed: ["Concluídas no módulo", "Completed in source module"],
+  unresolved: ["Por concluir", "Still to complete"],
+  remaining: ["entregas por completar", "deliveries to complete"],
+  ownerCoverage: ["Com responsável identificado", "With an identified owner"],
+  noSample: ["Sem amostra avaliável", "No evaluable sample"],
+  coverageHint: ["Entregues / esperadas nos períodos iniciados. Não é um indicador de cumprimento legal ou certificação.", "Delivered / expected in started periods. This is not legal compliance or certification."],
+  companyCoverage: ["Onde concentrar o acompanhamento", "Where to focus follow-up"],
+  companyCoverageHint: ["Cobertura por empresa e projeto. Concluídas: GC aprovadas, fiscalização finalizada, KPI entregue e eventos com entrega registada. Recebidas em revisão não estão concluídas; não se infere revisão técnica dos KPI.", "Coverage by company and project. Completed: approved GC, finalized inspection, delivered KPI and events with a recorded delivery. Received under review is not completed; KPI technical review is not inferred."],
+  trend: ["Ritmo semanal de entrega", "Weekly delivery pace"],
+  trendHint: ["GC e KPI por semana ISO do mês. Barras na mesma escala; semanas futuras são planeamento, não falhas.", "GC and KPI by ISO week in the month. Bars share one scale; future weeks are planning, not failures."],
+  quality: ["Qualidade e rastreabilidade", "Quality and traceability"],
+  qualityHint: ["Lacunas dos registos disponíveis; não mede conformidade técnica.", "Gaps in available records; this does not measure technical conformity."],
+  kpiValuesValid: ["Valores KPI numéricos", "Numeric KPI values"],
+  kpiHistorical: ["Valores KPI com snapshot auditado", "KPI values with audited snapshot"],
+  notAssigned: ["Entregáveis sem responsável", "Deliverables without owner"],
+  noObligation: ["Áreas sem expectativa configurada", "Areas without configured expectations"],
+  nextStep: ["Próximo passo", "Next step"],
+  nextReview: ["Rever a ficha entregue e registar a decisão na origem.", "Review the delivered form and record the decision at source."],
+  nextDraft: ["Completar o rascunho e submeter na origem.", "Complete the draft and submit at source."],
+  nextLate: ["Contactar o responsável e regularizar a entrega em falta.", "Contact the owner and resolve the overdue delivery."],
+  nextMissing: ["Preparar a entrega antes do prazo indicado.", "Prepare the delivery before the stated deadline."],
+  nextClosed: ["Consultar o registo e a evidência na origem.", "View the record and evidence at source."],
+  nextConfigure: ["Definir âmbito, responsável e prazo se necessário; não inferir atraso.", "Set scope, owner and deadline if needed; do not infer delay."],
+  priorityQueue: ["Fila prioritária", "Priority queue"],
+  priorityHint: ["Atrasos primeiro, depois rascunhos e revisões; cada ação mantém ligação ao módulo de origem.", "Overdue first, then drafts and reviews; every action links to its source module."],
+  viewAll: ["Ver lista completa", "View full list"],
+  periodCut: ["Recorte de período", "Period slice"],
+  allPeriods: ["Todos os períodos do mês", "All periods in month"],
+  futureSeparate: ["Planeamento futuro separado", "Future planning kept separate"],
+  deliveryLegend: ["Recebidas", "Received"],
+  pendingLegend: ["Por receber", "Not yet received"],
+  leedReports: ["Relatórios de obra · ESQ / IAQ", "Site reports · ESQ / IAQ"],
+  leedHint: ["Períodos sobrepostos ao mês selecionado, apenas no projeto ativo. Finalização não significa certificação LEED.", "Periods overlapping the selected month, in the active project only. Finalization does not mean LEED certification."],
+  leedSelectProject: ["Selecione um projeto de construção para consultar ESQ / IAQ. Não se agregam empresas fora do âmbito autorizado.", "Select a construction project to view ESQ / IAQ. Companies outside the authorized scope are not aggregated."],
+  leedScheduleHint: ["Os prazos abaixo são configurações manuais, sem vínculo a uma entrega específica. Não são classificados como atraso de relatório.", "Deadlines below are manual settings, not linked to a specific delivery. They are not classified as overdue reports."],
+  leedSnapshotHint: ["Completude e ações são a situação atual guardada. Para datas históricas, esses indicadores não são reconstruídos nem apresentados.", "Completeness and actions reflect the current saved state. For historical dates, those indicators are not reconstructed or displayed."],
+  finalized: ["Finalizados", "Finalized"],
+  assessedItems: ["Itens avaliados", "Assessed items"],
+  activeActions: ["Ações abertas nos relatórios", "Open actions in reports"],
+  photosIncomplete: ["Seleções fotográficas com metadados em falta", "Photo selections with missing metadata"],
+  openReports: ["Abrir relatórios ESQ / IAQ", "Open ESQ / IAQ reports"],
+  snapshotUnavailable: ["Completude histórica indisponível", "Historical completeness unavailable"],
+  actualFinalized: ["Finalização real", "Actual finalization"],
+  noLeedReports: ["Sem relatórios no período e empresa selecionados. Não se inferem entregas obrigatórias.", "No reports for the selected period and company. Required deliveries are not inferred."],
 } as const;
 export type ControlTextKey = keyof typeof text;
 export function controlText(language: "pt" | "en", key: ControlTextKey) {
@@ -208,4 +257,52 @@ export function controlDate(value: number | null, language: "pt" | "en") {
         month: "2-digit",
         year: "numeric",
       }).format(new Date(value));
+}
+
+/** Operational delivery coverage, never conformity. Future and unconfigured slots
+ * cannot inflate the denominator. Multi-delivery tasks are excluded from timing
+ * because their latest date cannot establish the punctuality of every delivery. */
+export function controlDecisionData(tasks: ControlTask[], weeks: ControlWeek[], metrics: ControlMetric[]) {
+  const expectedTasks = tasks.filter(task => task.expectedCount > 0 && task.status !== "upcoming" && task.status !== "not_expected" && task.reason !== "recorded");
+  const totals = (rows: ControlTask[]) => ({
+    expected: rows.reduce((sum, task) => sum + task.expectedCount, 0),
+    delivered: rows.reduce((sum, task) => sum + Math.min(task.deliveredCount, task.expectedCount), 0),
+    closed: rows.filter(task => task.status === "delivered").reduce((sum, task) => sum + Math.min(task.deliveredCount, task.expectedCount), 0),
+    actions: rows.filter(task => ["late", "missing", "draft", "pending_review"].includes(task.status)).length,
+  });
+  const timed = expectedTasks.filter(task => task.expectedCount === 1 && task.deliveredCount >= 1 && task.submittedAt !== null && task.graceUntil !== null);
+  const groups = new Map<string, { key: string; projectId: number; projectCode: string; companyId: number | null; companyName: string | null; tasks: ControlTask[] }>();
+  for (const task of expectedTasks) {
+    const key = `${task.projectId}:${task.companyId ?? "project"}`;
+    const group = groups.get(key) ?? { key, projectId: task.projectId, projectCode: task.projectCode, companyId: task.companyId, companyName: task.companyName, tasks: [] };
+    group.tasks.push(task);
+    groups.set(key, group);
+  }
+  const companies = Array.from(groups.values()).map(({ tasks: rows, ...group }) => ({ ...group, ...totals(rows) })).sort((a, b) => b.actions - a.actions || a.projectCode.localeCompare(b.projectCode));
+  return {
+    ...totals(expectedTasks),
+    expectedTasks: expectedTasks.length,
+    ownerAssigned: expectedTasks.filter(task => task.ownerId !== null && !!task.ownerName).length,
+    onTime: timed.filter(task => task.submittedAt! <= task.graceUntil!).length,
+    timed: timed.length,
+    future: tasks.filter(task => task.status === "upcoming").reduce((sum, task) => sum + task.expectedCount, 0),
+    unconfigured: tasks.filter(task => task.reason === "unconfigured").length,
+    numericMetrics: metrics.filter(metric => metric.value !== null && /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(metric.value.trim()) && Number.isFinite(Number(metric.value.trim().replace(",", ".")))).length,
+    auditedMetrics: metrics.filter(metric => metric.historicalSnapshot).length,
+    metricCount: metrics.length,
+    companies,
+    weeks: weeks.map(week => {
+      const rows = expectedTasks.filter(task => task.weekKey === week.key && ["weekly_gc", "weekly_kpi"].includes(task.kind));
+      return { ...week, ...totals(rows), future: tasks.filter(task => task.weekKey === week.key && task.status === "upcoming").reduce((sum, task) => sum + task.expectedCount, 0) };
+    }),
+  };
+}
+
+export function controlNextStep(task: ControlTask): ControlTextKey {
+  if (task.reason === "unconfigured" || task.status === "not_expected") return "nextConfigure";
+  if (task.status === "pending_review") return "nextReview";
+  if (task.status === "draft") return "nextDraft";
+  if (task.status === "late") return "nextLate";
+  if (task.status === "missing" || task.status === "upcoming") return "nextMissing";
+  return "nextClosed";
 }

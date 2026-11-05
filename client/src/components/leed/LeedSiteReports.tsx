@@ -52,6 +52,7 @@ import {
   SITE_REPORT_MODEL_FIELDS,
   siteReportSignoffKey,
 } from "@shared/leed-site-reports-templates";
+import { LeedSiteReportDashboard } from "./LeedSiteReportDashboard";
 import "./leed-site-reports.css";
 
 import type { inferRouterOutputs } from "@trpc/server";
@@ -324,6 +325,9 @@ export function LeedSiteReports({
   const [selected, setSelected] = useState<number | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [showControlRoom, setShowControlRoom] = useState(true);
+  const [editorSection, setEditorSection] = useState(0);
+  const [scheduleTarget, setScheduleTarget] = useState<{ companyId?: number; type: SiteReportType }>({ type: "esq" });
   const queryInput = useMemo(
     () => ({
       projectId: workspaceProjectId,
@@ -378,6 +382,9 @@ export function LeedSiteReports({
     setCompanyId("all");
     setCreateOpen(false);
     setScheduleOpen(false);
+    setShowControlRoom(true);
+    setEditorSection(0);
+    setScheduleTarget({ type: "esq" });
     setWorkspaceProjectId(projectId);
   }, [
     projectId,
@@ -475,13 +482,20 @@ export function LeedSiteReports({
             onClick={() =>
               navigate(() => {
                 setSelected(null);
-                setScheduleOpen(true);
+                setShowControlRoom(true);
               })
             }
             disabled={!list || (list.canCreate && !companies.length)}
+            aria-pressed={showControlRoom && !selected}
           >
             <CalendarClock size={15} />
             {tx("Sala de controlo", "Control room")}
+          </Button>
+          <Button variant="outline" size="sm" aria-pressed={!showControlRoom && !selected} onClick={() => navigate(() => { setSelected(null); setShowControlRoom(false); })}>
+            <FileText size={15} />{tx("Lista de relatórios", "Report list")}
+          </Button>
+          <Button variant="outline" size="sm" disabled={!list || !companies.length} onClick={() => navigate(() => { setSelected(null); setScheduleTarget({ companyId: companyId === "all" ? undefined : Number(companyId), type: "esq" }); setScheduleOpen(true); })}>
+            <CalendarClock size={15} />{tx("Prazos e responsáveis", "Deadlines & owners")}
           </Button>
           {list?.canCreate && (
             <Button
@@ -531,6 +545,17 @@ export function LeedSiteReports({
         </div>
       ) : (
         <>
+          {showControlRoom && !selected && list && <LeedSiteReportDashboard
+            list={list}
+            tx={tx}
+            language={language}
+            onOpenReport={(id, section = 0) => navigate(() => { setEditorSection(section); setSelected(id); })}
+            onConfigure={(targetCompany, type = "esq") => navigate(() => { setScheduleTarget({ companyId: targetCompany, type }); setScheduleOpen(true); })}
+            onCreate={() => navigate(() => setCreateOpen(true))}
+            onRefresh={() => { void listQuery.refetch(); }}
+            refreshing={listQuery.isFetching}
+          />}
+          <div style={{ display: showControlRoom || selected ? "none" : undefined }}>
           <div className="lsr-summary">
             <span>
               <strong>{list?.reports.length || 0}</strong>
@@ -613,7 +638,7 @@ export function LeedSiteReports({
                   aria-pressed={selected === report.id}
                   onClick={() => {
                     if (selected !== report.id)
-                      navigate(() => setSelected(report.id));
+                      navigate(() => { setEditorSection(0); setSelected(report.id); });
                   }}
                 >
                   <span className={`lsr-type ${report.type}`}>
@@ -671,10 +696,12 @@ export function LeedSiteReports({
               </div>
             )}
           </div>
+          </div>
           {selected && (
             <SiteReportEditor
-              key={`${workspaceProjectId}:${selected}`}
+              key={`${workspaceProjectId}:${selected}:${editorSection}`}
               reportId={selected}
+              initialSection={editorSection}
               onDirtyChange={changeDirty}
               onBusyChange={value => {
                 busy.current = value;
@@ -708,7 +735,8 @@ export function LeedSiteReports({
         <ScheduleDialog
           projectId={workspaceProjectId}
           list={list}
-          initialCompany={companyId}
+          initialCompany={scheduleTarget.companyId ? String(scheduleTarget.companyId) : companyId}
+          initialType={scheduleTarget.type}
           tx={tx}
           onDirtyChange={changeDirty}
           onBusyChange={value => {
@@ -939,6 +967,7 @@ function ScheduleDialog({
   projectId,
   list,
   initialCompany,
+  initialType,
   tx,
   onClose,
   onSaved,
@@ -948,6 +977,7 @@ function ScheduleDialog({
   projectId: number;
   list: ReportList;
   initialCompany: string;
+  initialType: SiteReportType;
   tx: Tx;
   onClose: () => void;
   onSaved: () => void;
@@ -959,7 +989,7 @@ function ScheduleDialog({
       ? initialCompany
       : String(list.companies[0]?.id || "")
   );
-  const [type, setType] = useState<SiteReportType>("esq");
+  const [type, setType] = useState<SiteReportType>(initialType);
   const settings = list.settings?.find(
     s => s.companyId === Number(company) && s.type === type
   );
@@ -1040,7 +1070,7 @@ function ScheduleDialog({
     >
       <DialogContent className="lsr-dialog">
         <DialogHeader>
-          <DialogTitle>{tx("Sala de controlo", "Control room")}</DialogTitle>
+          <DialogTitle>{tx("Prazos e responsáveis", "Deadlines & owners")}</DialogTitle>
           <DialogDescription>
             {tx(
               "Prazo e responsável definidos manualmente por empresa e tipo. Sem criação automática de relatórios, lembretes ou envios.",
@@ -1160,12 +1190,14 @@ function ScheduleDialog({
 
 function SiteReportEditor({
   reportId,
+  initialSection,
   onDirtyChange,
   onBusyChange,
   onClose,
   onListRefresh,
 }: {
   reportId: number;
+  initialSection: number;
   onDirtyChange: (value: boolean) => void;
   onBusyChange: (value: boolean) => void;
   onClose: () => void;
@@ -1206,6 +1238,7 @@ function SiteReportEditor({
       detail={query.data}
       tx={tx}
       language={language}
+      initialSection={initialSection}
       onDirtyChange={onDirtyChange}
       onBusyChange={onBusyChange}
       onClose={onClose}
@@ -1226,6 +1259,7 @@ function ReportForm({
   detail,
   tx,
   language,
+  initialSection,
   onDirtyChange,
   onBusyChange,
   onClose,
@@ -1234,6 +1268,7 @@ function ReportForm({
   detail: ReportDetail;
   tx: Tx;
   language: "pt" | "en";
+  initialSection: number;
   onDirtyChange: (value: boolean) => void;
   onBusyChange: (value: boolean) => void;
   onClose: () => void;
@@ -1252,7 +1287,7 @@ function ReportForm({
     JSON.stringify(detail.content)
   );
   const [photoEdits, setPhotoEdits] = useState<Record<number, PhotoDraft>>({});
-  const [section, setSection] = useState(0);
+  const [section, setSection] = useState(() => Number.isInteger(initialSection) && initialSection >= 0 && initialSection < 9 ? initialSection : 0);
   const [group, setGroup] = useState(template.groups[0]?.id || "a");
   const [previewOpen, setPreviewOpen] = useState(true);
   const [operation, setOperation] = useState<string | null>(null);

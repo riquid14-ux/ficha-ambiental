@@ -513,9 +513,11 @@ export async function loadControlWorkspace(input: {
       collectionAt: null,
       status: delivered
         ? "delivered"
-        : (event.nextDate ?? event.firstDate) < input.asOf
-          ? "late"
-          : "missing",
+        : monthStart > input.asOf
+          ? "upcoming"
+          : (event.nextDate ?? event.firstDate) < input.asOf
+            ? "late"
+            : "missing",
       deliveredCount: delivered ? 1 : 0,
       expectedCount: 1,
       approvedCount: 0,

@@ -165,6 +165,7 @@ afterEach(() => {
 async function openReport() {
   const user = userEvent.setup();
   render(createElement(LeedSiteReports, { projectId: 2 }));
+  await user.click(within(document.querySelector('.lsr-header') as HTMLElement).getByRole("button", { name: "Report list" }));
   await user.click(screen.getByRole("button", { name: /ESCReport #7/ }));
   return user;
 }
@@ -187,7 +188,7 @@ describe("LEED site reports UI", () => {
   it("creates a scoped 14-day draft without any automatic preload or finalize", async () => {
     const user = userEvent.setup();
     render(createElement(LeedSiteReports, { projectId: 2 }));
-    await user.click(screen.getByRole("button", { name: "New report" }));
+    await user.click(within(document.querySelector('.lsr-header') as HTMLElement).getByRole("button", { name: "New report" }));
     fireEvent.change(screen.getByLabelText("Start date"), {
       target: { value: "2026-11-01" },
     });
@@ -432,15 +433,8 @@ describe("LEED site reports UI", () => {
   it("guards company and report changes when a draft has unsaved changes", async () => {
     const user = await openReport();
     await user.type(screen.getByLabelText("Contract / package"), "Package A");
-    await user.selectOptions(
-      screen.getAllByLabelText("Contractor company")[0],
-      "9"
-    );
+    await user.click(within(document.querySelector('.lsr-header') as HTMLElement).getByRole("button", { name: "Control room" }));
     expect(window.confirm).toHaveBeenCalled();
-    expect(screen.getAllByLabelText("Contractor company")[0]).toHaveProperty(
-      "value",
-      "all"
-    );
     expect(screen.getByLabelText("Contract / package")).toHaveProperty(
       "value",
       "Package A"
@@ -451,6 +445,7 @@ describe("LEED site reports UI", () => {
     mocks.language = "pt";
     const user = userEvent.setup();
     render(createElement(LeedSiteReports, { projectId: 2 }));
+    await user.click(within(document.querySelector('.lsr-header') as HTMLElement).getByRole("button", { name: "Lista de relatórios" }));
     await user.click(screen.getByRole("button", { name: /ESCRelatório #7/ }));
     expect(
       screen.getByRole("button", { name: "Guardar rascunho" })

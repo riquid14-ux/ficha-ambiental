@@ -32,7 +32,9 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import {
   controlDate,
+  controlDecisionData,
   controlKindText,
+  controlNextStep,
   controlStatusText,
   controlText,
   type ControlTextKey,
@@ -69,6 +71,60 @@ function Status({
     </span>
   );
 }
+function DecisionOverview({ decision, language, onCompany }: {
+  decision: ReturnType<typeof controlDecisionData>;
+  language: "pt" | "en";
+  onCompany: (companyId: number | null, projectId: number) => void;
+}) {
+  const t = (key: ControlTextKey) => controlText(language, key);
+  const ratio = decision.expected ? decision.delivered / decision.expected * 100 : 0;
+  const scale = Math.max(1, ...decision.weeks.map(week => Math.max(week.expected, week.future)));
+  return <div className="rc-decision-layout">
+    <section className="rc-panel rc-delivery-overview">
+      <div className="rc-section-heading"><div><p className="rc-kicker">{t("decisionTitle")}</p><h2>{t("operationalCoverage")}</h2><p>{t("decisionHint")}</p></div></div>
+      <div className="rc-coverage-body"><div className="rc-donut" style={{ background: `conic-gradient(var(--primary) ${ratio}%, var(--muted) 0)` }} role="img" aria-label={`${t("delivered")}: ${decision.delivered}; ${t("expected")}: ${decision.expected}`}><div><strong>{decision.expected ? `${Math.round(ratio)}%` : "—"}</strong><span>{t("deliveryLegend")}</span></div></div>
+        <dl className="rc-coverage-legend"><div><dt><i className="rc-swatch rc-swatch-received" />{t("deliveryLegend")}</dt><dd>{decision.delivered}</dd></div><div><dt><i className="rc-swatch rc-swatch-pending" />{t("pendingLegend")}</dt><dd>{decision.expected - decision.delivered}</dd></div><div><dt>{t("closed")}</dt><dd>{decision.closed}</dd></div><div><dt>{t("futureSeparate")}</dt><dd>{decision.future}</dd></div></dl>
+      </div><p className="rc-chart-footnote">{t("coverageHint")} {t("onTimeHint")}</p>
+    </section>
+    <section className="rc-panel">
+      <div className="rc-section-heading"><div><h2>{t("trend")}</h2><p>{t("trendHint")}</p></div><Activity className="rc-section-icon" /></div>
+      <div className="rc-week-chart" role="img" aria-label={t("trendHint")}>{decision.weeks.map(week => <div className="rc-week-chart-row" key={week.key}><strong>{week.key}</strong><div className="rc-week-track"><div className="rc-week-expected" style={{ width: `${(week.expected || week.future) / scale * 100}%` }} /><div className={`rc-week-received ${week.future && !week.expected ? "rc-week-future" : ""}`} style={{ width: `${(week.expected ? week.delivered : week.future) / scale * 100}%` }} /></div><span>{week.future && !week.expected ? `${week.future} · ${t("upcoming")}` : `${week.delivered} / ${week.expected}`}</span></div>)}</div>
+      <div className="rc-chart-legend"><span><i className="rc-swatch rc-swatch-received" />{t("deliveryLegend")}</span><span><i className="rc-swatch rc-swatch-pending" />{t("expected")}</span><span><i className="rc-swatch rc-swatch-future" />{t("upcoming")}</span><span>0 — {scale}</span></div>
+      <details className="rc-chart-data"><summary>{t("legend")} · {t("value")}</summary><div className="rc-table-scroll"><table className="rc-table"><thead><tr><th>{t("week")}</th><th>{t("expected")}</th><th>{t("deliveryLegend")}</th><th>{t("upcoming")}</th></tr></thead><tbody>{decision.weeks.map(week => <tr key={week.key}><th scope="row">{week.key}</th><td>{week.expected}</td><td>{week.delivered}</td><td>{week.future}</td></tr>)}</tbody></table></div></details>
+    </section>
+    <section className="rc-panel rc-company-panel"><div className="rc-section-heading"><div><h2>{t("companyCoverage")}</h2><p>{t("companyCoverageHint")}</p></div></div>
+      {!decision.companies.length ? <p className="rc-empty">{t("noSample")}</p> : <div className="rc-table-scroll"><table className="rc-table rc-company-table"><thead><tr><th>{t("project")} / {t("company")}</th><th>{t("operationalCoverage")}</th><th>{t("closed")}</th><th>{t("needsAction")}</th><th>{t("nextStep")}</th></tr></thead><tbody>{decision.companies.map(row => <tr key={row.key}><th scope="row">{row.companyName || t("noCompany")}<small>{row.projectCode}</small></th><td><div className="rc-company-track" aria-hidden="true"><span style={{ width: `${row.expected ? row.delivered / row.expected * 100 : 0}%` }} /></div><strong>{row.delivered} / {row.expected}</strong></td><td>{row.closed}</td><td>{row.actions}</td><td><Button size="sm" variant="outline" onClick={() => onCompany(row.companyId, row.projectId)}>{t("needsAction")}<ArrowUpRight size={16} /></Button></td></tr>)}</tbody></table></div>}
+    </section>
+    <section className="rc-panel rc-quality-panel"><div className="rc-section-heading"><div><h2>{t("quality")}</h2><p>{t("qualityHint")}</p></div></div><dl className="rc-quality-list"><div><dt>{t("kpiValuesValid")}</dt><dd>{decision.numericMetrics} / {decision.metricCount}</dd></div><div><dt>{t("kpiHistorical")}</dt><dd>{decision.auditedMetrics} / {decision.metricCount}</dd></div><div><dt>{t("notAssigned")}</dt><dd>{decision.expectedTasks - decision.ownerAssigned}</dd></div><div><dt>{t("noObligation")}</dt><dd>{decision.unconfigured}</dd></div></dl></section>
+  </div>;
+}
+
+function LeedReportingReadout({ projectId, company, month, asOf, language, onOpen }: {
+  projectId: number; company: string; month: string; asOf: number; language: "pt" | "en"; onOpen: () => void;
+}) {
+  const t = (key: ControlTextKey) => controlText(language, key);
+  const input = useMemo(() => ({ projectId }), [projectId]);
+  // Parent renders this only for the existing Admin profile and active Ficha
+  // project. The existing endpoint independently enforces project/company access.
+  const query = trpc.leedSiteReports.list.useQuery(input, { staleTime: 30_000, refetchOnWindowFocus: false });
+  const start = Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1);
+  const end = Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1) - 1;
+  const current = new Date(asOf).toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10);
+  const reports = (query.data?.reports ?? []).filter(report => report.periodStart <= Math.min(end, asOf) && report.periodEnd >= start && report.createdAt <= asOf && (company === "all" || report.companyId === Number(company)));
+  const finalized = reports.filter(report => report.finalizedAt !== null && report.finalizedAt <= asOf).length;
+  const totals = reports.reduce((sum, report) => ({ assessed: sum.assessed + report.insight.assessed, items: sum.items + report.insight.totalItems, actions: sum.actions + report.insight.activeNC, photoGaps: sum.photoGaps + report.insight.missingPhotoMetadata }), { assessed: 0, items: 0, actions: 0, photoGaps: 0 });
+  const settings = (query.data?.settings ?? []).filter(setting => company === "all" || setting.companyId === Number(company));
+  const companyName = (id: number) => query.data?.companies.find(value => value.id === id)?.shortName || query.data?.companies.find(value => value.id === id)?.name || `#${id}`;
+  return <section className="rc-panel rc-leed-readout"><div className="rc-section-heading"><div><p className="rc-kicker">{t("recorded")}</p><h2>{t("leedReports")}</h2><p>{t("leedHint")}</p></div><Button variant="outline" onClick={onOpen}>{t("openReports")}<ArrowUpRight size={16} /></Button></div>
+    {query.isLoading ? <p className="rc-empty" role="status">{t("loading")}</p> : query.isError ? <div className="rc-error" role="alert"><p>{query.error.message}</p><Button variant="outline" onClick={() => query.refetch()}>{t("retry")}</Button></div> : <>
+      <div className="rc-leed-metrics"><div><span>{t("finalized")}</span><strong>{finalized} / {reports.length}</strong></div><div><span>{t("assessedItems")}</span><strong>{current ? `${totals.assessed} / ${totals.items}` : "—"}</strong></div><div><span>{t("activeActions")}</span><strong>{current ? totals.actions : "—"}</strong></div><div><span>{t("photosIncomplete")}</span><strong>{current ? totals.photoGaps : "—"}</strong></div></div>
+      <p className="rc-chart-footnote">{t("leedSnapshotHint")}</p>
+      {!reports.length ? <p className="rc-empty">{t("noLeedReports")}</p> : <div className="rc-leed-list">{reports.slice(0, 6).map(report => <article key={report.id}><div><span className="rc-kicker">{report.type.toUpperCase()} · #{report.reportNumber}</span><h3>{companyName(report.companyId)}</h3><p>{controlDate(report.periodStart, language)} — {controlDate(report.periodEnd, language)}</p></div><div><span className={`rc-status rc-status-${report.finalizedAt !== null && report.finalizedAt <= asOf ? "delivered" : "draft"}`}>{report.finalizedAt !== null && report.finalizedAt <= asOf ? t("finalized") : t("draft")}</span><p>{t("actualFinalized")}: {controlDate(report.finalizedAt !== null && report.finalizedAt <= asOf ? report.finalizedAt : null, language)}</p><p>{current ? `${t("assessedItems")}: ${report.insight.assessed} / ${report.insight.totalItems}` : t("snapshotUnavailable")}</p></div></article>)}</div>}
+      <details className="rc-chart-data"><summary>{t("rules")} · {settings.length}</summary><p className="rc-chart-footnote">{t("leedScheduleHint")}</p><div className="rc-table-scroll"><table className="rc-table"><thead><tr><th>{t("company")}</th><th>{t("kind")}</th><th>{t("owner")}</th><th>{t("deadline")}</th></tr></thead><tbody>{settings.map(setting => <tr key={setting.id}><th scope="row">{companyName(setting.companyId)}</th><td>{setting.type.toUpperCase()}</td><td>{query.data?.responsibles.find(owner => owner.id === setting.responsibleId)?.fullName || query.data?.responsibles.find(owner => owner.id === setting.responsibleId)?.name || t("noOwner")}</td><td>{setting.dueAt === null ? t("missingDeadline") : controlDate(setting.dueAt, language)}</td></tr>)}</tbody></table></div></details>
+    </>}
+  </section>;
+}
+
 function Field({
   label,
   children,
@@ -590,6 +646,7 @@ export default function ReportingControl() {
   const { activeProject, isAllProjects, setActiveProjectId } = useProject();
   const [, setLocation] = useLocation();
   const now = useMemo(() => new Date(), []);
+  const utils = trpc.useUtils();
   const [month, setMonth] = useState(() => now.toISOString().slice(0, 7));
   const [asOfDate, setAsOfDate] = useState(() =>
     now.toISOString().slice(0, 10)
@@ -597,6 +654,9 @@ export default function ReportingControl() {
   const [kind, setKind] = useState<ReportingKind | "all">("all"),
     [status, setStatus] = useState<ReportingStatus | "all">("all"),
     [company, setCompany] = useState("all");
+  const [period, setPeriod] = useState("all");
+  const [projectCut, setProjectCut] = useState("all");
+  const [onlyOnTime, setOnlyOnTime] = useState(false);
   const [quickFilter, setQuickFilter] = useState<
     "action" | "delivered" | "review" | "none"
   >("action");
@@ -638,12 +698,18 @@ export default function ReportingControl() {
   useEffect(() => {
     setCursor(undefined);
     setCompany("all");
+    setProjectCut("all");
   }, [projectId]);
+  useEffect(() => { setPeriod("all"); }, [month]);
+  useEffect(() => { setProjectCut("all"); setCompany("all"); }, [cursor]);
   useEffect(() => {
     setTaskPage(0);
     setMetricPage(0);
   }, [
     kind,
+    period,
+    projectCut,
+    onlyOnTime,
     status,
     company,
     month,
@@ -673,7 +739,10 @@ export default function ReportingControl() {
         task =>
           (kind === "all" || task.kind === kind) &&
           (status === "all" || task.status === status) &&
-          (company === "all" || task.companyId === Number(company)) &&
+          (projectCut === "all" || task.projectId === Number(projectCut)) &&
+          (company === "all" || (company === "project" ? task.companyId === null : task.companyId === Number(company))) &&
+          (period === "all" || task.period === period) &&
+          (!onlyOnTime || (task.expectedCount === 1 && task.deliveredCount >= 1 && task.submittedAt !== null && task.graceUntil !== null && task.submittedAt <= task.graceUntil)) &&
           (quickFilter === "none" ||
             (quickFilter === "action" &&
               ["missing", "late", "draft", "pending_review"].includes(
@@ -684,7 +753,7 @@ export default function ReportingControl() {
             (quickFilter === "review" &&
               ["draft", "pending_review"].includes(task.status)))
       ) ?? [],
-    [query.data, kind, status, company, quickFilter]
+    [query.data, kind, status, company, period, projectCut, onlyOnTime, quickFilter]
   );
   const listTasks = useMemo(
     () =>
@@ -693,9 +762,9 @@ export default function ReportingControl() {
         .sort((a, b) => {
           const priority: Record<ReportingStatus, number> = {
             late: 0,
-            missing: 1,
-            draft: 2,
-            pending_review: 3,
+            missing: 3,
+            draft: 1,
+            pending_review: 2,
             delivered: 4,
             not_expected: 5,
             upcoming: 6,
@@ -738,9 +807,32 @@ export default function ReportingControl() {
     query.data?.metrics.filter(
       metric =>
         (company === "all" || metric.companyId === Number(company)) &&
+        (projectCut === "all" || metric.projectId === Number(projectCut)) &&
+        (period === "all" || metric.weekKey === period) &&
         (kind === "all" || kind === "weekly_kpi") &&
         (status === "all" || status === "delivered")
     ) ?? [];
+  const decision = useMemo(() => controlDecisionData(
+    (query.data?.tasks ?? []).filter(task =>
+      (kind === "all" || task.kind === kind) &&
+      (projectCut === "all" || task.projectId === Number(projectCut)) &&
+      (company === "all" || (company === "project" ? task.companyId === null : task.companyId === Number(company))) &&
+      (period === "all" || task.period === period)
+    ),
+    (query.data?.weeks ?? []).filter(week => period === "all" || week.key === period),
+    (query.data?.metrics ?? []).filter(metric =>
+      (company === "all" || metric.companyId === Number(company)) &&
+      (projectCut === "all" || metric.projectId === Number(projectCut)) &&
+      (kind === "all" || kind === "weekly_kpi") &&
+      (period === "all" || metric.weekKey === period)
+    )
+  ), [query.data, kind, company, period, projectCut]);
+  const recordedWasteCount = (query.data?.tasks ?? []).filter(task => task.kind === "waste" && task.reason === "recorded" && (company === "all" || (company === "project" ? task.companyId === null : task.companyId === Number(company))) && (projectCut === "all" || task.projectId === Number(projectCut)) && (period === "all" || task.period === period)).length;
+  const periods = Array.from(new Set((query.data?.tasks ?? []).map(task => task.period))).sort();
+  const percentage = (part: number, total: number) => total ? `${Math.round(part / total * 100)}%` : "—";
+  const canReadLeed = user?.role === "admin" && projectId !== null && activeProject?.active !== 0 && ["SIN02", "SIN03", "SIN04", "SIN05", "SIN06", "SIN07"].includes(activeProject?.code.trim().toUpperCase() ?? "") && (() => {
+    try { return JSON.parse(activeProject?.enabledModules ?? "[]").includes("ficha"); } catch { return false; }
+  })();
   const companies = Array.from(
     new Map(
       (query.data?.companies ?? []).map(company => [company.id, company])
@@ -770,6 +862,9 @@ export default function ReportingControl() {
     setKind("all");
     setStatus("all");
     setCompany("all");
+    setPeriod("all");
+    setProjectCut("all");
+    setOnlyOnTime(false);
     setQuickFilter("none");
     setIncludeFuture(false);
   }
@@ -778,10 +873,11 @@ export default function ReportingControl() {
     nextStatus: typeof status = "all",
     nextKind: typeof kind = "all"
   ) {
-    clearFilters();
+    setIncludeFuture(false);
+    setOnlyOnTime(false);
     setQuickFilter(filter);
     setStatus(nextStatus);
-    setKind(nextKind);
+    if (nextKind !== "all") setKind(nextKind);
     setView("tasks");
   }
   function configureTask(task: ControlTask) {
@@ -932,6 +1028,7 @@ export default function ReportingControl() {
               value={status}
               onChange={event => {
                 setStatus(event.target.value as typeof status);
+                setOnlyOnTime(false);
                 setQuickFilter("none");
               }}
             >
@@ -949,6 +1046,7 @@ export default function ReportingControl() {
               onChange={event => setCompany(event.target.value)}
             >
               <option value="all">{t("all")}</option>
+              <option value="project">{t("noCompany")}</option>
               {companies.map(company => (
                 <option key={company.id} value={company.id}>
                   {company.name}
@@ -956,6 +1054,13 @@ export default function ReportingControl() {
               ))}
             </select>
           </Field>
+          <Field label={t("periodCut")}>
+            <select value={period} onChange={event => setPeriod(event.target.value)}>
+              <option value="all">{t("allPeriods")}</option>
+              {periods.map(value => <option key={value} value={value}>{value}</option>)}
+            </select>
+          </Field>
+          {projectId === null && <Field label={t("project")}><select value={projectCut} onChange={event => setProjectCut(event.target.value)}><option value="all">{t("allProjects")}</option>{query.data?.projects.map(project => <option key={project.id} value={project.id}>{project.code}</option>)}</select></Field>}
           <Button
             variant="outline"
             onClick={exportCsv}
@@ -971,6 +1076,7 @@ export default function ReportingControl() {
             aria-pressed={quickFilter === "action"}
             onClick={() => {
               setQuickFilter(quickFilter === "action" ? "none" : "action");
+              setOnlyOnTime(false);
               setStatus("all");
               setIncludeFuture(false);
             }}
@@ -978,6 +1084,7 @@ export default function ReportingControl() {
             <AlertTriangle size={16} />
             {t("needsAction")}
           </Button>
+          {onlyOnTime && <Button variant="default" aria-pressed onClick={() => setOnlyOnTime(false)}><CheckCheck size={16} />{t("onTime")} ×</Button>}
           <label className="rc-check">
             <input
               type="checkbox"
@@ -992,7 +1099,7 @@ export default function ReportingControl() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => query.refetch()}
+            onClick={() => { query.refetch(); if (canReadLeed) utils.leedSiteReports.list.invalidate({ projectId: projectId! }); }}
             disabled={query.isFetching}
           >
             <RefreshCw
@@ -1045,46 +1152,66 @@ export default function ReportingControl() {
             </div>
             <div className="rc-summary">
               <StandMetricCard
-                label={t("expected")}
-                value={number(data.summary.expected)}
-                detail={`${t("planned")}: ${number(data.summary.upcoming)}`}
+                label={t("operationalCoverage")}
+                value={percentage(decision.delivered, decision.expected)}
+                detail={`${number(decision.delivered)} / ${number(decision.expected)} ${t("coverage")}`}
                 icon={ClipboardList}
                 tone="brand"
                 onClick={() => summaryFilter("none")}
               />
               <StandMetricCard
-                label={t("delivered")}
-                value={`${number(data.summary.delivered)} / ${number(data.summary.expected)}`}
-                detail={`${t("approved")}: ${number(data.summary.approved)}`}
+                label={t("onTime")}
+                value={percentage(decision.onTime, decision.timed)}
+                detail={decision.timed ? `${number(decision.onTime)} / ${number(decision.timed)} ${t("delivered").toLowerCase()}` : t("noSample")}
                 icon={CheckCheck}
                 tone="success"
-                onClick={() => summaryFilter("delivered")}
+                onClick={() => { summaryFilter("delivered"); setOnlyOnTime(true); }}
               />
               <StandMetricCard
-                label={t("late")}
-                value={number(data.summary.late)}
-                detail={`${t("missing")}: ${data.summary.missing}`}
+                label={t("needsAction")}
+                value={number(decision.actions)}
+                detail={`${number(decision.expected - decision.delivered)} ${t("remaining")}`}
                 icon={AlertTriangle}
-                tone={data.summary.late ? "danger" : "neutral"}
-                onClick={() => summaryFilter("none", "late")}
+                tone={decision.actions ? "danger" : "neutral"}
+                onClick={() => summaryFilter("action")}
               />
               <StandMetricCard
-                label={t("review")}
-                value={number(data.summary.pendingReview)}
-                detail={`${t("draft")}: ${number(data.summary.draft)}`}
+                label={t("closed")}
+                value={number(decision.closed)}
+                detail={`${t("ownerCoverage")}: ${percentage(decision.ownerAssigned, decision.expectedTasks)}`}
                 icon={FileCheck2}
-                tone="warning"
-                onClick={() => summaryFilter("none", "pending_review")}
+                tone="info"
+                onClick={() => summaryFilter("none", "delivered")}
               />
               <StandMetricCard
                 label={t("waste")}
-                value={number(data.summary.wasteCount)}
-                detail={`${number(data.summary.wasteTonnes, 3)} ${t("tonnes")}${data.summary.invalidWasteQuantities ? ` · ${data.summary.invalidWasteQuantities} ${t("invalidQuantity")}` : ""}`}
+                value={number(recordedWasteCount)}
+                detail={company === "all" && projectCut === "all" && period === "all" ? `${number(data.summary.wasteTonnes, 3)} ${t("tonnes")}${data.summary.invalidWasteQuantities ? ` · ${data.summary.invalidWasteQuantities} ${t("invalidQuantity")}` : ""}` : t("source")}
                 icon={Recycle}
                 tone="info"
                 onClick={() => summaryFilter("none", "all", "waste")}
               />
             </div>
+            <DecisionOverview decision={decision} language={language} onCompany={(companyId, scopedProjectId) => {
+              setProjectCut(String(scopedProjectId));
+              setCompany(companyId === null ? "project" : String(companyId));
+              setOnlyOnTime(false);
+              setQuickFilter("action"); setStatus("all"); setView("tasks");
+            }} />
+            <section className="rc-panel rc-priority" aria-label={t("priorityQueue")}>
+              <div className="rc-section-heading"><div><h2>{t("priorityQueue")}</h2><p>{t("priorityHint")}</p></div><Button variant="outline" onClick={() => { setView("tasks"); document.getElementById("rc-deliverables")?.scrollIntoView({ behavior: "auto", block: "start" }); }}>{t("viewAll")}</Button></div>
+              <div className="rc-priority-grid">
+                {listTasks.filter(task => ["late", "missing", "draft", "pending_review"].includes(task.status)).slice(0, 6).map(task => <article className={`rc-priority-card rc-priority-${task.status}`} key={task.id}>
+                  <div className="rc-priority-top"><Status task={task} language={language} /><span>{task.period}</span></div>
+                  <h3>{label(task)}</h3><p>{task.projectCode} · {task.companyName || t("noCompany")}</p>
+                  <dl><div><dt>{t("owner")}</dt><dd>{task.ownerName || t("noOwner")}</dd></div><div><dt>{t("deadline")}</dt><dd>{task.dueAt === null ? t("missingDeadline") : controlDate(task.dueAt, language)}</dd></div></dl>
+                  <p className="rc-next-step"><strong>{t("nextStep")}</strong>{t(controlNextStep(task))}</p>
+                  <div className="rc-actions"><Button variant="outline" onClick={() => setSelectedTask(task)}>{t("details")}</Button><Button onClick={() => openSource(task)}><ArrowUpRight size={16} />{t("source")}</Button></div>
+                </article>)}
+              </div>
+              {!listTasks.some(task => ["late", "missing", "draft", "pending_review"].includes(task.status)) && <p className="rc-empty">{t("empty")}</p>}
+            </section>
+            {kind === "all" && period === "all" && (canReadLeed ? <LeedReportingReadout projectId={projectId!} company={company} month={month} asOf={data.asOf} language={language} onOpen={() => { setActiveProjectId(projectId!); setLocation("/leed?tab=reports"); }} /> : <section className="rc-panel"><div className="rc-section-heading"><div><h2>{t("leedReports")}</h2><p>{t("leedSelectProject")}</p></div></div></section>)}
             <div className="rc-shortcuts" aria-label={t("shortcuts")}>
               {(
                 [
@@ -1097,7 +1224,9 @@ export default function ReportingControl() {
                 const scoped = data.tasks.filter(
                   task =>
                     task.kind === value &&
-                    (company === "all" || task.companyId === Number(company)) &&
+                    (company === "all" || (company === "project" ? task.companyId === null : task.companyId === Number(company))) &&
+                    (projectCut === "all" || task.projectId === Number(projectCut)) &&
+                    (period === "all" || task.period === period) &&
                     (includeFuture || task.status !== "upcoming")
                 );
                 return (
@@ -1108,6 +1237,7 @@ export default function ReportingControl() {
                     aria-pressed={kind === value}
                     onClick={() => {
                       setKind(kind === value ? "all" : value);
+                      setOnlyOnTime(false);
                       setStatus("all");
                       setView("tasks");
                     }}
@@ -1395,7 +1525,7 @@ export default function ReportingControl() {
               </section>
             )}
             {view === "tasks" && (
-              <section className="rc-panel">
+              <section className="rc-panel" id="rc-deliverables">
                 <div className="rc-section-heading">
                   <div>
                     <h2>
@@ -1471,7 +1601,7 @@ export default function ReportingControl() {
                                     </small>
                                   )}
                                 </td>
-                                <td>{task.ownerName || t("noOwner")}</td>
+                                <td>{task.ownerName || t("noOwner")}<small>{t(controlNextStep(task))}</small></td>
                                 <td>
                                   <div className="rc-actions">
                                     <Button

@@ -1,0 +1,81 @@
+.operation-page { font-size: 16px; line-height: 1.55; }
+.operation-page :is(.text-xs, .text-\[10px\], .text-\[11px\], .text-\[12px\]):not(.od-frozen-map *) { font-size: 14px; line-height: 1.5; }
+.operation-page .text-sm { font-size: 16px; line-height: 1.55; }
+.operation-page .stand-filter-bar { position: relative; top: auto; }
+.operation-page .stand-command-grid .data-figure { font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.25; overflow-wrap: anywhere; }
+.operation-page .recharts-legend-wrapper { font-size: 14px; line-height: 1.5; }
+.operation-page .recharts-cartesian-axis-tick-value { font-size: 14px; fill: var(--muted-foreground); }
+.operation-page .od-chart { height: 350px; width: 100%; min-width: 0; }
+.operation-page .od-premium-chart { height: 340px; }
+.operation-decision { color: var(--foreground); }
+.od-section-heading, .od-panel-footer, .od-scenario-strip, .od-card-top, .od-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.od-section-heading h2 { font-size: clamp(24px, 2.3vw, 30px); letter-spacing: -.04em; font-weight: 650; margin: 4px 0 8px; line-height: 1.2; }
+.od-section-heading p:not(.od-eyebrow), .od-panel-heading p:not(.od-eyebrow) { color: var(--muted-foreground); max-width: 68ch; }
+.od-eyebrow { color: var(--chart-2); font-size: 14px; font-weight: 700; letter-spacing: .09em; }
+.od-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 99px; padding: 8px 13px; font-size: 14px; background: var(--card); }
+.od-resource-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.od-resource-card { min-width: 0; border: 1px solid var(--border); border-radius: 18px; padding: 20px; background: var(--card); color: var(--card-foreground); box-shadow: 0 12px 28px -24px color-mix(in srgb, var(--foreground) 35%, transparent); }
+.od-resource-card:first-child { border-top: 4px solid var(--primary); padding-top: 17px; }
+.od-card-top { font-size: 14px; font-weight: 600; color: var(--muted-foreground); gap: 8px; }
+.od-card-top svg { color: var(--chart-2); flex-shrink: 0; }
+.od-number { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 18px 0 9px; font-size: clamp(26px, 2.4vw, 36px); font-weight: 650; letter-spacing: -.05em; font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+.od-number span { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted-foreground); }
+.od-resource-card > p { font-size: 14px; color: var(--muted-foreground); }
+.od-source { display: inline-block; margin-top: 15px; border-radius: 7px; padding: 4px 8px; font-size: 14px; color: var(--chart-2); background: color-mix(in srgb, var(--primary) 10%, var(--card)); }
+.od-source.is-missing { color: var(--muted-foreground); background: var(--muted); }
+.od-main-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
+.od-panel { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--card); color: var(--card-foreground); }
+.od-panel-heading { padding: 22px 24px 16px; }
+.od-panel h3, .od-action-card h3, .od-scenario-strip h3 { font-size: 21px; line-height: 1.3; letter-spacing: -.025em; font-weight: 650; margin: 6px 0 8px; }
+.od-panel-heading p:not(.od-eyebrow) { font-size: 14px; }
+.od-wue-panel { background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 5%, var(--card)), var(--card) 65%); }
+.od-legend { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0 20px 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; color: var(--muted-foreground); background: var(--card); }
+.od-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.od-legend i { height: 9px; width: 9px; border-radius: 50%; background: var(--primary); }
+.od-panel-footer { padding: 14px 20px; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted-foreground); }
+.od-panel-footer button { gap: 6px; }
+.od-evidence-body { padding: 0 24px 24px; }
+.od-coverage { display: flex; align-items: center; gap: 18px; padding: 14px 0 18px; }
+.od-coverage > strong { font-size: 42px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; line-height: 1; }
+.od-coverage small { font-size: 18px; margin-left: 3px; }
+.od-coverage b { font-size: 16px; }
+.od-coverage p { font-size: 14px; color: var(--muted-foreground); margin-top: 5px; }
+.od-progress { height: 8px; background: var(--muted); border-radius: 8px; overflow: hidden; }
+.od-progress span { display: block; height: 100%; background: var(--primary); }
+.od-source-list { margin: 18px 0; }
+.od-source-list > div { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border-bottom: 1px solid var(--border); padding: 11px 0; font-size: 14px; }
+.od-source-list dt { color: var(--muted-foreground); }
+.od-source-list dd { text-align: right; font-weight: 550; overflow-wrap: anywhere; }
+.od-caveat { padding: 12px 14px; margin-bottom: 16px; border-left: 3px solid var(--chart-3); border-radius: 0 9px 9px 0; background: var(--muted); font-size: 14px; color: var(--muted-foreground); }
+.od-action-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.od-action-card { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 22px; border-radius: 18px; border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); }
+.od-action-card > svg { color: var(--chart-2); margin-bottom: 9px; }
+.od-action-card p { font-size: 14px; color: var(--muted-foreground); margin-bottom: 18px; }
+.od-action-card button { margin-top: auto; gap: 8px; max-width: 100%; white-space: normal; height: auto; min-height: 40px; }
+.od-scenario-strip { border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border)); border-radius: 18px; padding: 22px 24px; background: color-mix(in srgb, var(--primary) 5%, var(--card)); }
+.od-scenario-strip > div:first-child { flex: 1 1 450px; }
+.od-scenario-strip p:not(.od-eyebrow) { color: var(--muted-foreground); font-size: 14px; max-width: 80ch; }
+.od-scenario-strip button { gap: 8px; }
+.od-empty { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: var(--muted-foreground); }
+.od-empty h4 { font-size: 20px; font-weight: 600; color: var(--foreground); }
+.od-empty p { max-width: 48ch; font-size: 14px; }
+.od-tooltip { padding: 12px 16px; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px #0002; }
+.od-alert { padding: 16px 20px; border: 1px solid var(--destructive); background: var(--card); color: var(--foreground); border-radius: 12px; }
+.od-alert p { font-size: 14px; color: var(--muted-foreground); }
+.operation-page .od-scenario-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.operation-page .od-scenario-results strong { font-size: 24px; letter-spacing: -.035em; }
+.operation-page .od-scenario-results small { font-size: 14px; color: var(--muted-foreground); }
+.od-assumptions { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+.od-assumptions > div { padding: 10px; border-radius: 8px; background: var(--muted); font-size: 14px; }
+.od-assumptions dt { color: var(--muted-foreground); }
+.od-assumptions dd { margin-top: 3px; font-weight: 550; }
+.od-infrastructure-index { padding: 20px; border-top: 1px solid var(--border); background: var(--card); color: var(--card-foreground); }
+.od-infrastructure-index > p { color: var(--muted-foreground); font-size: 14px; margin: 4px 0 14px; }
+.od-infrastructure-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.od-infrastructure-cards button { text-align: left; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground); cursor: pointer; }
+.od-infrastructure-cards button:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, var(--card)); }
+.od-infrastructure-cards button:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.od-infrastructure-cards strong { display: block; font-size: 16px; }
+.od-infrastructure-cards span { display: block; font-size: 14px; color: var(--muted-foreground); margin-top: 6px; }
+@media (max-width: 1050px) { .od-resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .od-main-grid { grid-template-columns: minmax(0, 1fr); } .od-infrastructure-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .od-resource-grid, .od-action-grid, .od-infrastructure-cards { grid-template-columns: minmax(0, 1fr); } .od-resource-card { padding: 18px; } .od-resource-card:first-child { padding-top: 15px; } .od-number { font-size: 34px; } .od-panel-heading, .od-evidence-body { padding-left: 16px; padding-right: 16px; } .od-scenario-strip { padding: 18px; } .operation-page .od-chart { height: 320px; } .operation-page .od-premium-chart { height: 320px; } .od-panel-footer { align-items: flex-start; } .od-scenario-strip button { white-space: normal; height: auto; min-height: 40px; } }

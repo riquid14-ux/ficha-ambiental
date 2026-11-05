@@ -41,6 +41,7 @@ import {
 import { kpiForecastText } from "@/lib/kpi-forecast-text";
 import { toast } from "sonner";
 import "./KpiForecast.css";
+import { ForecastEvidence } from "@/components/kpi-decision/ForecastEvidence";
 const api = trpc;
 type Labels = typeof kpiForecastText.pt | typeof kpiForecastText.en;
 const utcDate = (n: number) => new Date(n).toISOString().slice(0, 10);
@@ -301,6 +302,12 @@ function ForecastPanel({ projectId }: { projectId: number }) {
         </section>
       ) : (
         <>
+          <ForecastEvidence
+            result={result}
+            workspace={workspace}
+            language={language}
+            view="summary"
+          />
           <section className="kpf-stats" aria-label={text.method}>
             <article className="kpf-card">
               <span>{text.samples}</span>
@@ -346,7 +353,8 @@ function ForecastPanel({ projectId }: { projectId: number }) {
             <div className="kpf-legend">
               <span className="kpf-actual">{text.history}</span>
               <span className="kpf-predicted">{text.forecast}</span>
-              <span>{text.band}</span>
+              <span className="kpf-band">{text.band}</span>
+              <span className="kpf-partial">{text.partial}</span>
             </div>
             {chart.length ? (
               <div
@@ -354,7 +362,7 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                 role="img"
                 aria-label={`${text.title}: ${result.metric.name}. ${text.chartHelp}`}
               >
-                <ResponsiveContainer width="100%" height={360}>
+                <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart
                     data={chart}
                     margin={{ top: 28, right: 18, bottom: 12, left: 8 }}
@@ -366,11 +374,11 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                     <XAxis
                       dataKey="date"
                       minTickGap={38}
-                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                      tick={{ fontSize: 14, fill: "var(--muted-foreground)" }}
                     />
                     <YAxis
-                      width={65}
-                      tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                      width={85}
+                      tick={{ fontSize: 14, fill: "var(--muted-foreground)" }}
                       tickFormatter={n => format(Number(n))}
                     />
                     <Tooltip
@@ -381,8 +389,8 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                       }}
                       formatter={(value: any, name: any) => [
                         Array.isArray(value)
-                          ? value.map(format).join(" – ")
-                          : format(Number(value)),
+                          ? `${value.map(format).join(" – ")} ${result.metric.unit}`
+                          : `${format(Number(value))} ${result.metric.unit}`,
                         name,
                       ]}
                     />
@@ -390,15 +398,15 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                       dataKey="band"
                       name={text.band}
                       stroke="none"
-                      fill="var(--primary)"
-                      fillOpacity={0.13}
+                      fill="var(--kpf-forecast)"
+                      fillOpacity={0.15}
                       connectNulls={false}
                       isAnimationActive={false}
                     />
                     <Line
                       dataKey="actual"
                       name={text.history}
-                      stroke="var(--primary)"
+                      stroke="var(--kpf-actual)"
                       strokeWidth={2.5}
                       dot={{ r: 2 }}
                       connectNulls={false}
@@ -415,7 +423,7 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                     <Line
                       dataKey="estimate"
                       name={text.forecast}
-                      stroke="var(--primary)"
+                      stroke="var(--kpf-forecast)"
                       strokeWidth={2.5}
                       strokeDasharray="7 5"
                       dot={false}
@@ -440,7 +448,7 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                           label={{
                             value: e.name.slice(0, 22),
                             position: "insideTopRight",
-                            fontSize: 10,
+                            fontSize: 14,
                             fill: "var(--muted-foreground)",
                           }}
                         />
@@ -459,6 +467,12 @@ function ForecastPanel({ projectId }: { projectId: number }) {
               <p className="kpf-notice">{text.manual}</p>
             )}
           </section>
+          <ForecastEvidence
+            result={result}
+            workspace={workspace}
+            language={language}
+            view="detail"
+          />
           <div className="kpf-warning-list">
             {allWarnings.slice(0, 4).map(code => (
               <Warning key={code} code={code} text={text} />
@@ -481,6 +495,7 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                 <Warning key={code} code={code} text={text} />
               ))}
               <h3>{text.association}</h3>
+              {!result.associations.length && <p>{text.insufficient}</p>}
               <div className="kpf-table-scroll">
                 <table>
                   <thead>
@@ -569,17 +584,57 @@ function ForecastPanel({ projectId }: { projectId: number }) {
             </label>
           ))}
         </div>
+        {!workspace.comparatorOptions.length && (
+          <p className="kpf-muted">
+            {language === "pt"
+              ? "Não existem outros projetos autorizados disponíveis para comparação neste âmbito."
+              : "No other authorised projects are available for comparison in this scope."}
+          </p>
+        )}
+        {comparisonIds.length > 0 && !workspace.comparators.length && (
+          <p className="kpf-notice">
+            {language === "pt"
+              ? "Não há séries comparáveis disponíveis. Consulte os avisos e a compatibilidade de unidade/fase; a seleção não cria dados."
+              : "No comparable series are available. Check warnings and unit/phase compatibility; selection does not create data."}
+          </p>
+        )}
         {workspace.comparators.length > 0 && (
           <>
-            <ResponsiveContainer width="100%" height={230}>
+            <div
+              className="kpf-legend"
+              aria-label={
+                language === "pt"
+                  ? "Legenda dos projetos comparados"
+                  : "Compared project legend"
+              }
+            >
+              <span>
+                <i style={{ background: "var(--kpf-actual)" }} />
+                {workspace.project.name}
+              </span>
+              {workspace.comparators.map((comparator, index) => (
+                <span key={comparator.projectId}>
+                  <i
+                    style={{
+                      background:
+                        DATA_SERIES_PALETTE[
+                          (index + 1) % DATA_SERIES_PALETTE.length
+                        ],
+                    }}
+                  />
+                  {comparator.projectName}
+                </span>
+              ))}
+            </div>
+            <ResponsiveContainer width="100%" height={340}>
               <LineChart data={relativeChart}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis
                   dataKey="week"
                   name={text.relativeWeek}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 14 }}
                 />
-                <YAxis tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 14 }} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--card)",
@@ -595,7 +650,7 @@ function ForecastPanel({ projectId }: { projectId: number }) {
                 <Line
                   dataKey="own"
                   name={workspace.project.name}
-                  stroke="var(--primary)"
+                  stroke="var(--kpf-actual)"
                   dot={false}
                   connectNulls={false}
                   isAnimationActive={false}
@@ -668,8 +723,16 @@ function ForecastPanel({ projectId }: { projectId: number }) {
               <div>
                 <strong>{event.name}</strong>
                 <small>
-                  {text.kinds[event.kind]} · {event.confirmed ? "✓" : "—"}
-                  {event.ownerName && ` · ${event.ownerName}`}
+                  {text.kinds[event.kind]} ·{" "}
+                  {event.confirmed
+                    ? language === "pt"
+                      ? "Confirmado"
+                      : "Confirmed"
+                    : language === "pt"
+                      ? "Não confirmado"
+                      : "Unconfirmed"}
+                  {` · ${event.ownerName || (event.ownerId ? `ID ${event.ownerId}` : language === "pt" ? "Sem responsável atribuído" : "No owner assigned")}`}
+                  {` · ${event.metricIds?.length ? (language === "pt" ? "Métricas específicas" : "Specific metrics") : language === "pt" ? "Todas as métricas" : "All metrics"}`}
                 </small>
                 <p>{event.notes}</p>
               </div>

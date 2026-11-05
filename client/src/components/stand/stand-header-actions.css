@@ -1,0 +1,18 @@
+.stand-page-header[data-photographic="true"]
+  .stand-page-header-actions
+  button:not(.bg-primary):not(.bg-destructive),
+.stand-page-header[data-photographic="true"] .stand-page-header-actions input {
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  border-color: var(--border);
+  color: var(--card-foreground);
+}
+.stand-page-header[data-photographic="true"]
+  .stand-page-header-actions
+  button:not(.bg-primary):not(.bg-destructive):hover {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.stand-page-header-actions > *,
+.stand-page-header-actions input {
+  max-width: 100%;
+}

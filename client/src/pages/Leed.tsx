@@ -8,6 +8,7 @@ import { LeedDeliveryChecklist } from "@/components/leed/LeedDeliveryChecklist";
 import { LeedCreditReview } from "@/components/leed/LeedCreditReview";
 import { leedEvidenceLink } from "@shared/leed-strategy";
 import type { LeedMaterialTemplate } from "@shared/leed-material-library";
+import { initialLeedTab } from "@/lib/leed-navigation";
 import { useProject } from "@/contexts/ProjectContext";
 import AppLayout from "@/components/AppLayout";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
@@ -85,7 +86,7 @@ export default function Leed() {
   const activeProjectId = activeProject?.id || 0;
   const supportedProject = !!activeProject && ALLOWED_PROJECTS.has(activeProject.code);
   const [selectedCertificationId, setSelectedCertificationId] = useState<number | undefined>();
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState<string>(() => initialLeedTab(window.location.search));
   const [reportsDirty, setReportsDirty] = useState(false);
   const [area, setArea] = useState("estrutura");
   const [buildingCredit, setBuildingCredit] = useState<any | null>(null);
@@ -109,7 +110,7 @@ export default function Leed() {
   const tasks = workspace?.tasks || [];
   const documentsByMaterial: Record<number, any[]> = workspace?.documentsByMaterial || {};
 
-  useEffect(() => { setSelectedCertificationId(undefined); setArea("estrutura"); if (!reportsDirty) setTab(canUseCertificationWorkspace ? "overview" : "reports"); setSeedTemplate(null); setFocusMaterialId(null); }, [activeProjectId, canUseCertificationWorkspace]);
+  useEffect(() => { setSelectedCertificationId(undefined); setArea("estrutura"); if (!reportsDirty) setTab(canUseCertificationWorkspace ? initialLeedTab(window.location.search) : "reports"); setSeedTemplate(null); setFocusMaterialId(null); }, [activeProjectId, canUseCertificationWorkspace]);
   useEffect(() => { if (!pathways.some(pathway => pathway.id === pathwayId)) setPathwayId(pathways[0]?.id || ""); }, [pathwayId, pathways]);
 
   const createCertification = trpc.leed.create.useMutation({ onSuccess: ({ id }) => { setNewCertificationOpen(false); setSelectedCertificationId(id); toast.success(t("Certificação LEED criada")); utils.leed.workspace.invalidate(); }, onError: (error) => toast.error(error.message) });

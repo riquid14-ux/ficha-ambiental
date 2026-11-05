@@ -1031,4 +1031,53 @@ describe("dashboard database adapters", () => {
     expect(result.reports).toHaveLength(208);
     expect(fake.operations[0].cap).toBe(DASHBOARD_SOURCE_LIMIT + 1);
   });
+  it("adds bounded operational series from the same authorized query and preserves dates and units", async () => {
+    const fake = fakeDatabase(
+      new Map([
+        [
+          schema.operationReadings,
+          [
+            {
+              metricCode: "pue",
+              unit: "ratio",
+              granularity: "diario",
+              value: "1.2",
+              measuredAt: asOf,
+              isDemo: false,
+            },
+            {
+              metricCode: "wue_reportado",
+              unit: "L/kWh",
+              granularity: "diario",
+              value: "0.2",
+              measuredAt: asOf,
+              isDemo: true,
+            },
+          ],
+        ],
+      ])
+    );
+    mocks.getDb.mockResolvedValue(fake.connection);
+    const result = await dashboardIntelligenceLoaders.operation({
+      project: { ...project(), code: "SIN01" },
+      user: admin,
+      year: 2026,
+      month: 11,
+      asOf,
+    });
+    expect(fake.operations).toHaveLength(1);
+    expect(result.series).toHaveLength(2);
+    expect(result.series?.[0]).toMatchObject({
+      code: "pue",
+      unit: "ratio",
+      granularity: "diario",
+      totalPoints: 1,
+      truncated: false,
+      points: [{ date: asOf, value: 1.2, isDemo: false }],
+    });
+    expect(result.series?.[1].points[0].isDemo).toBe(true);
+    expect(result.pueSeries).toEqual([
+      { date: asOf, value: 1.2, isDemo: false },
+    ]);
+  });
 });

@@ -27,6 +27,7 @@ import type {
   DashboardWasteData,
   DashboardWeeklyData,
 } from "../shared/dashboard-intelligence";
+import { buildDashboardOperationSeries } from "./dashboard-operation-series";
 import { DCAPE_PHASES } from "../shared/phases";
 import {
   logicalDcapeItems,
@@ -922,6 +923,7 @@ export const dashboardIntelligenceLoaders = {
         .select({
           metricCode: schema.operationReadings.metricCode,
           unit: schema.operationReadings.unit,
+          granularity: schema.operationReadings.granularity,
           value: schema.operationReadings.value,
           measuredAt: schema.operationReadings.measuredAt,
           isDemo: schema.operationReadings.isDemo,
@@ -964,6 +966,7 @@ export const dashboardIntelligenceLoaders = {
           value: numericValue(row.value)!,
           isDemo: row.isDemo,
         })),
+      series: buildDashboardOperationSeries(rows),
       hasDemo: rows.some(row => row.isDemo),
       coverage: null,
     };

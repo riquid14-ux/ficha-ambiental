@@ -129,6 +129,14 @@ export interface DashboardOperationData {
     isDemo: boolean;
   }[];
   pueSeries: { date: number; value: number; isDemo: boolean }[];
+  series?: {
+    code: string;
+    unit: string;
+    granularity: string;
+    points: { date: number; value: number | null; isDemo: boolean }[];
+    totalPoints: number;
+    truncated: boolean;
+  }[];
   hasDemo: boolean;
   coverage: number | null;
 }

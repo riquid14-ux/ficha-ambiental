@@ -1,0 +1,227 @@
+.di-phases-visual {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.di-phases-visual .di-panel {
+  padding: 20px;
+}
+.di-phases-visual .di-panel-heading {
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.di-phases-visual .di-panel-heading h3 {
+  font-size: 18px;
+}
+.di-phases-visual .di-inline-link {
+  min-height: 44px;
+  margin: 0;
+}
+.di-phases-visual .di-pv-selector {
+  display: grid;
+  gap: 2px;
+}
+.di-phases-visual .di-pv-selector .di-data-details {
+  margin-top: 0;
+}
+.di-phases-visual .di-pv-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: var(--di-hover);
+  border-radius: 10px;
+}
+.di-phases-visual .di-pv-current > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.di-phases-visual .di-pv-current strong {
+  font-size: 22px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.di-phases-visual .di-pv-label,
+.di-phases-visual .di-pv-target {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.di-phases-visual .di-pv-target b {
+  color: var(--card-foreground);
+}
+.di-phases-visual .di-pv-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.di-phases-visual .di-pv-card {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.di-phases-visual .di-pv-card[data-current="true"] {
+  border-color: var(--di-green);
+  background: color-mix(in srgb, var(--di-green) 4%, var(--card));
+}
+.di-phases-visual .di-pv-card-heading {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.di-phases-visual .di-pv-card h4 {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.di-phases-visual .di-pv-value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.di-phases-visual .di-pv-value strong {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+}
+.di-phases-visual .di-pv-value span,
+.di-phases-visual .di-pv-card > small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.di-phases-visual .di-pv-value strong small {
+  font-size: 19px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.di-phases-visual .di-pv-progress {
+  height: 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted-foreground) 15%, transparent);
+  margin-bottom: 10px;
+}
+.di-phases-visual .di-pv-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--di-green);
+  border-radius: inherit;
+}
+.di-phases-visual .di-pv-footnote {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.di-phases-visual .di-pv-leed-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.di-phases-visual .di-pv-leed-cards .di-pv-card {
+  border-top: 3px solid var(--di-green);
+}
+.di-phases-visual .di-pv-leed-cards [data-tone="cyan"] {
+  border-top-color: var(--di-cyan);
+}
+.di-phases-visual .di-pv-leed-cards [data-tone="amber"] {
+  border-top-color: var(--di-amber);
+}
+.di-phases-visual .di-pv-area-chart {
+  margin-top: 20px;
+}
+.di-phases-visual .di-pv-area-chart > h4 {
+  font-size: 14px;
+  font-weight: 650;
+}
+.di-phases-visual .di-pv-area-chart .di-chart {
+  height: 280px;
+}
+.di-phases-visual .di-pv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  margin-top: 8px;
+}
+.di-phases-visual .di-pv-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--di-green);
+}
+.di-phases-visual .di-pv-legend [data-tone="cyan"]::before {
+  background: var(--di-cyan);
+}
+.di-phases-visual .di-data-details {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.di-phases-visual .di-data-details summary {
+  font-size: 13px;
+  padding: 10px 0;
+}
+.di-phases-visual .di-pv-assessment {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.di-phases-visual .di-pv-assessment > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.di-phases-visual .di-pv-assessment dt {
+  color: var(--muted-foreground);
+}
+.di-phases-visual .di-pv-assessment dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.di-phases-visual .di-pv-pending {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .di-phases-visual .di-panel {
+    padding: 14px;
+  }
+  .di-phases-visual .di-pv-card {
+    padding: 12px;
+  }
+  .di-phases-visual .di-pv-leed-cards {
+    gap: 8px;
+  }
+  .di-phases-visual .di-pv-leed-cards .di-pv-value strong {
+    font-size: 25px;
+  }
+  .di-phases-visual .di-pv-leed-cards h4 {
+    font-size: 12px;
+  }
+  .di-phases-visual .di-pv-selector select {
+    width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  .di-phases-visual .di-pv-leed-cards {
+    grid-template-columns: 1fr;
+  }
+}

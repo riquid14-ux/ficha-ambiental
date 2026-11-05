@@ -196,11 +196,19 @@ describe("dashboard intelligence UI", () => {
     props.data!.projects.push(project(3));
     show();
     await user.click(screen.getByRole("tab", { name: "Desempenho" }));
+    await user.click(
+      screen.getByText("Explorador avançado · métrica e semana")
+    );
     await user.selectOptions(
       screen.getByLabelText("Semana de comparação"),
       "45"
     );
-    expect(screen.getAllByText("Sem valor nesta semana")).toHaveLength(2);
+    const explorer = screen
+      .getByRole("heading", { name: "KPI · comparação entre projetos" })
+      .closest("section")!;
+    expect(
+      within(explorer).getAllByText("Sem valor nesta semana")
+    ).toHaveLength(2);
     const selected = (
       screen.getByLabelText("Métrica e unidade") as HTMLSelectElement
     ).value;
@@ -209,6 +217,9 @@ describe("dashboard intelligence UI", () => {
     cleanup();
     const view = show();
     await user.click(screen.getByRole("tab", { name: "Desempenho" }));
+    await user.click(
+      screen.getByText("Explorador avançado · métrica e semana")
+    );
     await user.selectOptions(
       screen.getByLabelText("Semana de comparação"),
       "45"
@@ -269,7 +280,7 @@ describe("dashboard intelligence UI", () => {
     props.data = workspace();
     view.rerender(createElement(DashboardIntelligence, props));
     expect(
-      screen.queryByRole("heading", { name: "ISO · fonte corporativa única" })
+      screen.queryByRole("heading", { name: "ISO · corporativo" })
     ).toBeNull();
   });
   it("shows operation metrics and PUE demo flags with construction explicitly not applicable", async () => {

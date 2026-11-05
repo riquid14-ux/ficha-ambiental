@@ -1,4 +1,43 @@
 const texts = {
+  consolidatedNeeds: ["Necessidades consolidadas", "Consolidated needs"],
+  finalGoal: ["Objetivo final", "End goal"],
+  deliverables: ["O que entregar", "What to deliver"],
+  requirementsCount: ["requisitos", "requirements"],
+  documentsCount: ["documentos distintos", "distinct documents"],
+  reviewsPending: ["revisões pendentes", "reviews pending"],
+  referencesPending: ["referenciais por confirmar", "references to confirm"],
+  viewCompilation: ["Ver compilado completo", "View full compilation"],
+  summaryScope: [
+    "Só os referenciais selecionados deste elemento. Documentos iguais reunidos uma vez; opções e ressalvas preservadas. É uma lista de preparação, não aprovação.",
+    "Only this element's selected references. Identical documents grouped once; options and caveats preserved. This is a preparation list, not approval.",
+  ],
+  summaryGoals: ["O que cumprir / demonstrar", "What to meet / demonstrate"],
+  summaryGaps: ["Pendências registadas", "Recorded gaps"],
+  summaryEvidence: [
+    "Referências de evidência registadas",
+    "Recorded evidence references",
+  ],
+  excludedNeeds: [
+    "Exclusões com justificação",
+    "Exclusions with justification",
+  ],
+  closingGoal: ["Para fechar este elemento", "To close this element"],
+  closingGoalHelp: [
+    "Confirmar âmbito, edição e requisitos; reunir os documentos e dados do material; resolver as pendências e obter revisão humana das evidências. A coluna não atribui certificação, pontos LEED ou aprovação do cliente.",
+    "Confirm scope, edition and requirements; collect the material's documents and data; resolve gaps and obtain human evidence review. This column does not award certification, LEED points or customer approval.",
+  ],
+  needsUndefined: [
+    "Definir os requisitos e os documentos aplicáveis.",
+    "Define applicable requirements and documents.",
+  ],
+  defineReference: ["Definir requisito", "Define requirement"],
+  scopeToConfirm: ["Âmbito / fonte por confirmar", "Scope / source to confirm"],
+  moreRequirements: ["requisitos", "requirements"],
+  materialContext: [
+    "Dados deste material / capítulo",
+    "This material's / chapter's data",
+  ],
+  showNeeds: ["Ver necessidades consolidadas", "View consolidated needs"],
   useConcreteDraft: [
     "Usar estes requisitos no rascunho",
     "Use these requirements in the draft",
@@ -87,8 +126,8 @@ const texts = {
   match: ["Correspondência · abrir requisitos", "Match · open requirements"],
   undefinedMatch: ["Correspondência por definir", "Match not yet defined"],
   crossLegend: [
-    "× Correspondência de requisitos · — por definir ou não aplicável. A cruz não significa cumprimento.",
-    "× Requirement match · — undefined or not applicable. A cross does not mean compliance.",
+    "Cada × abre o requisito identificado para este material ou capítulo. — Definir requisito quando não há referência concreta. Nenhum X significa aprovação.",
+    "Each × opens the named requirement for this material or chapter. — Define a requirement when no specific reference exists. No X means approval.",
   ],
   leedWasteHelp: [
     "Plano e relatório de resíduos de construção, guias e pesagens, destinos e metodologia de cálculo conforme o crédito e a versão LEED do projeto.",

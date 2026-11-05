@@ -12,6 +12,8 @@ import type {
   MatrixRow,
 } from "@shared/project-standards-matrix";
 import { projectStandardsText } from "@/lib/project-standards-text";
+import { LEED_MATERIAL_LIBRARY } from "@shared/leed-material-library";
+import { matrixRowLabel } from "@shared/project-standards-matrix";
 
 const safeSource = (url: string) => {
   try {
@@ -30,6 +32,7 @@ export default function MatrixRequirementDetail({
   language,
   canWrite,
   onUseGuidance,
+  focusCheckId,
 }: {
   projectId: number;
   projectCode: string;
@@ -39,6 +42,7 @@ export default function MatrixRequirementDetail({
   leedSystem: string | null;
   language: "pt" | "en";
   canWrite: boolean;
+  focusCheckId?: string;
   onUseGuidance: (input: {
     requirement: string;
     reference: string;
@@ -51,6 +55,14 @@ export default function MatrixRequirementDetail({
   const guidance = useMemo(
     () => matrixGuidance(row, column, value, projectCode, leedSystem, language),
     [row, column, value, projectCode, leedSystem, language]
+  );
+  const focused = guidance.checks.find(check => check.id === focusCheckId);
+  const checks = focused
+    ? [focused, ...guidance.checks.filter(check => check.id !== focusCheckId)]
+    : guidance.checks;
+  const requiredDocuments = focused?.documents || guidance.documents;
+  const template = LEED_MATERIAL_LIBRARY.find(
+    item => item.id === (row.templateId || row.id)
   );
   const documents = trpc.projectStandards.elementDocuments.useQuery(
     { projectId, rowId: row.id },
@@ -77,6 +89,30 @@ export default function MatrixRequirementDetail({
   const actual = documents.data;
   return (
     <div className="psm-requirement-detail">
+      <section className="psm-material-context">
+        <h3>
+          {tx("materialContext")} · {matrixRowLabel(row, language)}
+        </h3>
+        {template && (
+          <>
+            <p>
+              {language === "en"
+                ? template.descriptionEn || template.description
+                : template.description}
+            </p>
+            <p>
+              {language === "en"
+                ? template.evidenceEn || template.evidence
+                : template.evidence}
+            </p>
+          </>
+        )}
+        {focused && (
+          <strong>
+            {focused.title} · {focused.reference}
+          </strong>
+        )}
+      </section>
       {value.requirement && (
         <details className="psm-recorded-requirement">
           <summary>
@@ -99,10 +135,11 @@ export default function MatrixRequirementDetail({
         </h3>
         <p className="psm-note">{guidance.scope}</p>
         {guidance.checks.length ? (
-          guidance.checks.map((check, index) => (
+          checks.map((check, index) => (
             <details
               key={check.id}
-              open={index === 0}
+              open={focused ? check.id === focused.id : index === 0}
+              data-requirement-id={check.id}
               className="psm-requirement-check"
             >
               <summary>
@@ -139,11 +176,11 @@ export default function MatrixRequirementDetail({
           {tx("documentsToCollect")}
         </h3>
         <ul>
-          {guidance.documents.map(document => (
+          {requiredDocuments.map(document => (
             <li key={document}>{document}</li>
           ))}
         </ul>
-        {!guidance.documents.length && <p>{tx("noConcreteSource")}</p>}
+        {!requiredDocuments.length && <p>{tx("noConcreteSource")}</p>}
       </section>
       <section className="psm-existing-documents">
         <h3>

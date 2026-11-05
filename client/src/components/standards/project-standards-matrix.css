@@ -542,3 +542,44 @@
   .psm-requirement-detail section { padding: 14px; }
   .psm-requirement-check summary { gap: 8px; }
 }
+
+/* Named requirement links: each X opens one precise check, not a generic standard. */
+.psm-table thead th:not(:first-child):not(.psm-needs-column), .psm-table td:not(.psm-needs-column) { min-width: 220px; width: 240px; }
+.psm-requirement-links { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+.psm-requirement-link { display: flex; align-items: flex-start; gap: 9px; width: 100%; padding: 9px; border-radius: 8px; border: 1px solid var(--border); text-align: left; color: var(--foreground); background: var(--card); }
+.psm-requirement-link:hover { background: var(--accent); border-color: var(--ring); }
+.psm-requirement-link:focus-visible, .psm-define-link:focus-visible, .psm-needs-content summary:focus-visible, .psm-needs-references button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.psm-requirement-link .psm-cross { flex-shrink: 0; font-size: 22px; line-height: 1.2; }
+.dark .psm-requirement-link .psm-cross { color: #6ee7b7; }
+.psm-requirement-link > span:last-child { min-width: 0; }
+.psm-requirement-link strong { display: block; font-size: 14px; font-weight: 650; line-height: 1.45; }
+.psm-requirement-link small { display: block; font-size: 12px; line-height: 1.4; margin-top: 5px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.psm-requirement-links > details > summary { cursor: pointer; padding: 6px 9px; font-size: 14px; font-weight: 650; color: var(--foreground); }
+.psm-requirement-links details[open] { max-height: 300px; overflow: auto; }
+.psm-requirement-links details .psm-requirement-link { margin-top: 6px; }
+.psm-define-link { display: flex; gap: 8px; align-items: center; text-align: left; color: var(--muted-foreground); padding: 10px; border: 1px dashed var(--border); border-radius: 8px; font-size: 14px; }
+.psm-record-state { line-height: 1.5; color: var(--muted-foreground); padding: 4px; }
+.psm-table th.psm-needs-column, .psm-table td.psm-needs-column { min-width: 320px; width: 350px; background: color-mix(in srgb, #176f69 5%, var(--card)); border-left: 2px solid color-mix(in srgb, #176f69 30%, var(--border)); }
+.psm-table td.psm-needs-column { padding: 14px; }
+.psm-needs-content { min-width: 0; font-size: 14px; line-height: 1.5; }
+.psm-needs-content > strong { display: block; font-size: 15px; margin-bottom: 7px; }
+.psm-needs-content ul { list-style: disc; padding-left: 18px; }
+.psm-needs-preview li { margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.psm-needs-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.psm-needs-counts span { border: 1px solid var(--border); border-radius: 5px; padding: 3px 7px; font-size: 12px; background: var(--card); }
+.psm-needs-pending { font-size: 13px; color: var(--muted-foreground); margin: 8px 0; }
+.psm-needs-details > summary { cursor: pointer; padding: 7px 0; font-weight: 650; color: var(--foreground); }
+.psm-needs-expanded { max-height: 420px; overflow: auto; border-top: 1px solid var(--border); padding: 10px 2px; }
+.psm-needs-expanded h4 { font-size: 15px; font-weight: 700; margin: 14px 0 7px; }
+.psm-needs-expanded li { margin: 10px 0; }
+.psm-needs-expanded li small { display: block; margin: 5px 0; font-size: 12px; color: var(--muted-foreground); }
+.psm-needs-references { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.psm-needs-references button { text-align: left; border: 1px solid var(--border); padding: 8px; border-radius: 7px; background: var(--card); font-size: 14px; }
+.psm-material-context { border-left: 4px solid #176f69 !important; }
+@media (max-width: 640px) {
+  .psm-table th.psm-needs-column, .psm-table td.psm-needs-column { min-width: 270px; width: 280px; }
+  .psm-table thead th:not(:first-child):not(.psm-needs-column), .psm-table td:not(.psm-needs-column) { min-width: 200px; width: 210px; }
+  .psm-table thead th:first-child, .psm-table tbody tr:not(.psm-group) > th { min-width: 130px; width: 130px; }
+  .psm-actions { width: 100%; }
+  .psm-actions > button { max-width: 100%; white-space: normal; height: auto; min-height: 40px; }
+}

@@ -113,6 +113,11 @@ function elementAction(
       ? template.descriptionEn || template.description
       : template.description
     : row.label;
+  const materialData = template
+    ? en
+      ? template.evidenceEn || template.evidence
+      : template.evidence
+    : "";
   const action =
     family === "monitoring"
       ? en
@@ -133,7 +138,7 @@ function elementAction(
             : en
               ? "Identify the actual supplied element, its operating controls, traceable records and handover evidence."
               : "Identificar o elemento efetivamente fornecido, os seus controlos operacionais, registos rastreáveis e evidências de entrega.";
-  return `${description}\n${action}`;
+  return `${description}\n${action}${materialData ? `\n${en ? "Data/evidence to collect for this material" : "Dados/evidências a recolher deste material"}: ${materialData}` : ""}`;
 }
 function elementDocuments(row: MatrixRow, lang: "pt" | "en") {
   const template = LEED_MATERIAL_LIBRARY.find(
@@ -337,11 +342,14 @@ export function matrixGuidance(
         .map(check => ({
           id: check.id,
           title: text(check.title, lang),
-          detail: text(check.detail, lang),
+          detail: `${template ? `${en ? template.descriptionEn || template.description : template.description}\n\n` : ""}${text(check.detail, lang)}`,
           reference: `${leedSystem} · ${text(guide.title, lang)}`,
-          documents: check.documents.map(document =>
-            guideDocumentLabel(document, lang)
-          ),
+          documents: unique([
+            ...elementDocuments(row, lang),
+            ...check.documents.map(document =>
+              guideDocumentLabel(document, lang)
+            ),
+          ]),
         }))
     );
     result.sources = guides

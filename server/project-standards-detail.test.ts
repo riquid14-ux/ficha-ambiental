@@ -188,4 +188,13 @@ describe("clicked matrix requirement detail", () => {
       })
     ).toBeTruthy();
   });
+  it("opens the selected requirement and its material data instead of the first generic check", () => {
+    const view = show({ focusCheckId: "operational-controls-seus" });
+    const selected = view.container.querySelector('[data-requirement-id="operational-controls-seus"]');
+    const first = view.container.querySelector('[data-requirement-id="energy-design-criteria"]');
+    expect(selected?.hasAttribute("open")).toBe(true);
+    expect(first?.hasAttribute("open")).toBe(false);
+    expect(view.container.querySelector('.psm-material-context')?.textContent).toContain("fotometria");
+    expect(view.container.querySelector('.psm-required-documents')?.textContent).toContain("Parametrização dos controlos");
+  });
 });

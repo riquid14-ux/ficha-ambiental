@@ -1,4 +1,89 @@
 const texts = {
+  useConcreteDraft: [
+    "Usar estes requisitos no rascunho",
+    "Use these requirements in the draft",
+  ],
+  recordedRequirement: [
+    "Requisito guardado neste projeto",
+    "Requirement saved for this project",
+  ],
+  openRecordedSource: ["Abrir documento / fonte", "Open document / source"],
+  concreteRequirements: [
+    "O que este elemento tem de demonstrar",
+    "What this element needs to demonstrate",
+  ],
+  documentsForRequirement: [
+    "Evidências para este requisito",
+    "Evidence for this requirement",
+  ],
+  noConcreteSource: [
+    "Falta uma referência concreta validada para este cruzamento. Não é inferido um requisito nem um limite.",
+    "A validated specific reference is missing for this intersection. No requirement or threshold is inferred.",
+  ],
+  documentsToCollect: [
+    "Lista de documentos a recolher",
+    "Documents to collect",
+  ],
+  projectDocuments: [
+    "Documentos já carregados para este elemento",
+    "Documents already uploaded for this element",
+  ],
+  documentsBoundary: [
+    "São documentos do mesmo projeto e da certificação LEED em utilização. A presença de um ficheiro não significa conformidade.",
+    "These documents belong to the same project and the current LEED certification. A file's presence does not mean compliance.",
+  ],
+  loadingDocuments: [
+    "A procurar documentos deste elemento…",
+    "Finding this element's documents…",
+  ],
+  documentsError: [
+    "Não foi possível consultar os documentos. Isto não significa que não existam.",
+    "Documents could not be retrieved. This does not mean none exist.",
+  ],
+  privateDocumentsRole: [
+    "O teu perfil pode consultar os requisitos. Os documentos privados LEED mantêm os acessos de Admin, DO e PM.",
+    "Your role can read the requirements. Private LEED documents retain Admin, Owner and PM access.",
+  ],
+  materialStatus: ["Registo do material", "Material record"],
+  installed: ["Instalado", "Installed"],
+  proposed: ["Proposto", "Proposed"],
+  toVerify: ["Por verificar", "To verify"],
+  materialRequirements: [
+    "Requisitos associados a este material",
+    "Requirements linked to this material",
+  ],
+  materialNoFiles: [
+    "Material registado, ainda sem ficheiros carregados.",
+    "Material recorded, no files uploaded yet.",
+  ],
+  noProjectDocuments: [
+    "Ainda não foram encontrados materiais/documentos correspondentes a este elemento na certificação em utilização. A lista acima indica o que é necessário recolher.",
+    "No matching materials/documents were found for this element in the current certification. The list above shows what needs collecting.",
+  ],
+  linkedProjectCredits: [
+    "Créditos ligados aos materiais deste projeto",
+    "Credits linked to this project's materials",
+  ],
+  creditRequirementsMissing: [
+    "O crédito está ligado, mas os seus requisitos ainda não foram preenchidos.",
+    "The credit is linked, but its requirements have not been recorded yet.",
+  ],
+  documentsTruncated: [
+    "Consulta limitada para manter a página leve. Existem mais registos; consulte o dossier LEED.",
+    "The query is bounded to keep this page lightweight. More records exist; consult the LEED dossier.",
+  ],
+  projectReferences: [
+    "Referências já registadas no projeto",
+    "References already recorded in the project",
+  ],
+  referenceSources: [
+    "Fontes e documentos de referência",
+    "Reference sources and documents",
+  ],
+  projectAssessment: [
+    "Avaliação deste cruzamento no projeto",
+    "Assessment of this project intersection",
+  ],
   match: ["Correspondência · abrir requisitos", "Match · open requirements"],
   undefinedMatch: ["Correspondência por definir", "Match not yet defined"],
   crossLegend: [
@@ -14,7 +99,10 @@ const texts = {
     "Collect manuals, commissioning records, training and operational handover evidence according to the project’s credits and version.",
   ],
   title: ["Matriz de Standards por área", "Standards matrix by area"],
-  entryTitle: ["Matrizes de Standards por projeto", "Project standards matrices"],
+  entryTitle: [
+    "Matrizes de Standards por projeto",
+    "Project standards matrices",
+  ],
   entryHelp: [
     "LED, BMS, betão e outros elementos × ISO, LEED, standards e requisitos de cliente. Escolha o projeto para abrir a sua matriz. As ISO corporativas mantêm-se abaixo.",
     "LED, BMS, concrete and other elements × ISO, LEED, standards and customer requirements. Choose a project to open its matrix. Corporate ISO standards remain below.",

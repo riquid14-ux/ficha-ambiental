@@ -21,15 +21,13 @@ import {
   matrixHasMatch,
   matrixLeedColumnKey,
   matrixRowLabel,
-  orangeReference,
   type MatrixCellInput,
   type MatrixColumn,
   type MatrixConfig,
   type MatrixRow,
 } from "@shared/project-standards-matrix";
 import { LEED_MATERIAL_LIBRARY } from "@shared/leed-material-library";
-import { getMaterialGuides } from "@shared/leed-material-guides";
-import { getStandard } from "@shared/standards-catalog";
+import MatrixRequirementDetail from "./MatrixRequirementDetail";
 import {
   projectStandardsText,
   type ProjectStandardsTextKey,
@@ -278,52 +276,6 @@ export default function ProjectStandardsMatrix({
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  const template = LEED_MATERIAL_LIBRARY.find(
-    item => item.id === draft?.row.templateId
-  );
-  const guides = draft
-    ? getMaterialGuides({
-        buildingArea: draft.row.area,
-        elementName: template?.elementName || draft.row.label,
-        materialFamily: template?.materialFamily,
-      }).filter(guide => guide.id !== "epd-carbon")
-    : [];
-  const iso =
-    draft?.column.kind === "iso"
-      ? getStandard(draft.column.standardId || "")
-      : undefined;
-  const isoRequirements =
-    iso?.requirements
-      .filter(r =>
-        [
-          "operational-control",
-          "procurement",
-          "monitoring",
-          "technical-design",
-          "inventory",
-        ].includes(r.familyKey)
-      )
-      .slice(0, 4) || [];
-  const orange =
-    draft?.column.id === "orange"
-      ? orangeReference(draft.row, projectCode, lang)
-      : null;
-  const hint =
-    draft?.column.kind === "leed"
-      ? guides[0]?.checks[0]?.detail[lang] ||
-        (draft?.row.id === "waste"
-          ? tx("leedWasteHelp")
-          : draft?.row.id === "environment-handover"
-            ? tx("leedHandoverHelp")
-            : template
-              ? lang === "en"
-                ? template.evidenceEn || template.evidence
-                : template.evidence
-              : tx("noAutomatic"))
-      : iso
-        ? tx("isoHelp")
-        : orange?.text ||
-          (draft?.column.id === "orange" ? tx("orangeNone") : tx("otherHelp"));
   return (
     <section className="psm-root">
       <header className="psm-header">
@@ -768,172 +720,123 @@ export default function ProjectStandardsMatrix({
           {draft && (
             <>
               <div className="psm-cell-layout">
-                <aside className="psm-guidance">
-                  <h3>{tx("help")}</h3>
-                  {draft.column.id === "orange" && (
-                    <p className="psm-source-pending">
-                      {tx("sourcePending")}
-                      {orange ? ` · ${orange.ids}` : ""}
-                    </p>
-                  )}
-                  <p>{hint}</p>
-                  {orange && <p className="psm-note">{orange.scope}</p>}
-                  {iso && (
-                    <ul>
-                      {isoRequirements.map(requirement => (
-                        <li key={requirement.id}>
-                          <strong>
-                            {requirement.clause} · {requirement.title[lang]}
-                          </strong>
-                          <p>{requirement.overview[lang]}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {draft.column.kind === "leed" && (
-                    <>
-                      <p className="psm-note">
-                        {workspace?.leed?.leedSystem || tx("leedMissingHelp")}
-                      </p>
-                      <h4>{tx("documents")}</h4>
-                      <p>
-                        {template
-                          ? lang === "en"
-                            ? template.evidenceEn || template.evidence
-                            : template.evidence
-                          : tx("noAutomatic")}
-                      </p>
-                      {guides.slice(0, 2).map(guide => (
-                        <details key={guide.id}>
-                          <summary>{guide.title[lang]}</summary>
-                          {guide.checks.slice(0, 4).map(check => (
-                            <div key={check.id}>
-                              <strong>{check.title[lang]}</strong>
-                              <p>{check.detail[lang]}</p>
-                            </div>
-                          ))}
-                        </details>
-                      ))}
-                    </>
-                  )}
-                  {workspace?.canWrite && draft.value.requirement === "" && (
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        patchCell(
-                          "requirement",
-                          [
-                            hint,
-                            ...isoRequirements.map(
-                              r =>
-                                `${r.clause} · ${r.title[lang]}\n${r.overview[lang]}`
-                            ),
-                          ]
-                            .join("\n\n")
-                            .slice(0, 5000)
-                        );
-                        if (iso) {
-                          patchCell(
-                            "reference",
-                            `${iso.code}:${iso.edition} · ${isoRequirements.map(r => r.clause).join(", ")}`
-                          );
-                          patchCell("sourceUrl", iso.sources[0]?.url || "");
-                        }
-                        if (orange)
-                          patchCell(
-                            "reference",
-                            `Orange ${orange.ids} · BRIEF interno`
-                          );
-                      }}
-                    >
-                      {tx("useHint")}
-                    </Button>
-                  )}
-                  <p className="psm-note">{tx("noAutomatic")}</p>
-                </aside>
-                <fieldset
-                  className="psm-cell-form"
-                  disabled={!workspace?.canWrite || busy}
-                >
-                  <label>
-                    {tx("status")}
-                    <select
-                      value={draft.value.status}
-                      onChange={e => patchCell("status", e.target.value)}
-                    >
-                      {MATRIX_STATUSES.map(status => (
-                        <option key={status} value={status}>
-                          {tx(status)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {tx("requirement")}
-                    <Textarea
-                      rows={4}
-                      value={draft.value.requirement}
-                      maxLength={5000}
-                      onChange={e => patchCell("requirement", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {tx("reference")}
-                    <Input
-                      value={draft.value.reference}
-                      maxLength={1000}
-                      onChange={e => patchCell("reference", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {tx("source")}
-                    <Input
-                      type="url"
-                      value={draft.value.sourceUrl}
-                      maxLength={2048}
-                      onChange={e => patchCell("sourceUrl", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {tx("evidence")}
-                    <Textarea
-                      rows={3}
-                      value={draft.value.evidence}
-                      maxLength={3000}
-                      onChange={e => patchCell("evidence", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {tx("gap")}
-                    <Textarea
-                      rows={3}
-                      value={draft.value.gap}
-                      maxLength={3000}
-                      onChange={e => patchCell("gap", e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {tx("owner")}
-                    <Input
-                      value={draft.value.responsible}
-                      maxLength={255}
-                      onChange={e => patchCell("responsible", e.target.value)}
-                    />
-                  </label>
-                  {draft.value.status === "verified" && (
-                    <label className="psm-check">
-                      <input
-                        type="checkbox"
-                        checked={draft.value.humanReviewed}
-                        onChange={e =>
-                          patchCell("humanReviewed", e.target.checked)
-                        }
-                      />
-                      {tx("review")}
+                <MatrixRequirementDetail
+                  projectId={projectId}
+                  projectCode={projectCode}
+                  row={draft.row}
+                  column={draft.column}
+                  value={draft.value}
+                  leedSystem={draft.certificationSystem}
+                  language={lang}
+                  canWrite={!!workspace?.canWrite}
+                  onUseGuidance={input => {
+                    setDraft(previous =>
+                      previous
+                        ? {
+                            ...previous,
+                            value: {
+                              ...previous.value,
+                              requirement: input.requirement,
+                              reference:
+                                input.reference || previous.value.reference,
+                              sourceUrl:
+                                input.sourceUrl || previous.value.sourceUrl,
+                              humanReviewed: false,
+                            },
+                          }
+                        : previous
+                    );
+                    setChanged(true);
+                  }}
+                />
+                <details className="psm-assessment-panel">
+                  <summary>
+                    {tx("projectAssessment")} · {tx(draft.value.status)}
+                  </summary>
+                  <fieldset
+                    className="psm-cell-form"
+                    disabled={!workspace?.canWrite || busy}
+                  >
+                    <label>
+                      {tx("status")}
+                      <select
+                        value={draft.value.status}
+                        onChange={e => patchCell("status", e.target.value)}
+                      >
+                        {MATRIX_STATUSES.map(status => (
+                          <option key={status} value={status}>
+                            {tx(status)}
+                          </option>
+                        ))}
+                      </select>
                     </label>
-                  )}
-                  <small>{tx("reviewNote")}</small>
-                </fieldset>
+                    <label>
+                      {tx("requirement")}
+                      <Textarea
+                        rows={4}
+                        value={draft.value.requirement}
+                        maxLength={5000}
+                        onChange={e => patchCell("requirement", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {tx("reference")}
+                      <Input
+                        value={draft.value.reference}
+                        maxLength={1000}
+                        onChange={e => patchCell("reference", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {tx("source")}
+                      <Input
+                        type="url"
+                        value={draft.value.sourceUrl}
+                        maxLength={2048}
+                        onChange={e => patchCell("sourceUrl", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {tx("evidence")}
+                      <Textarea
+                        rows={3}
+                        value={draft.value.evidence}
+                        maxLength={3000}
+                        onChange={e => patchCell("evidence", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {tx("gap")}
+                      <Textarea
+                        rows={3}
+                        value={draft.value.gap}
+                        maxLength={3000}
+                        onChange={e => patchCell("gap", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {tx("owner")}
+                      <Input
+                        value={draft.value.responsible}
+                        maxLength={255}
+                        onChange={e => patchCell("responsible", e.target.value)}
+                      />
+                    </label>
+                    {draft.value.status === "verified" && (
+                      <label className="psm-check">
+                        <input
+                          type="checkbox"
+                          checked={draft.value.humanReviewed}
+                          onChange={e =>
+                            patchCell("humanReviewed", e.target.checked)
+                          }
+                        />
+                        {tx("review")}
+                      </label>
+                    )}
+                    <small>{tx("reviewNote")}</small>
+                  </fieldset>
+                </details>
               </div>
               {error && (
                 <p role="alert" className="psm-error">

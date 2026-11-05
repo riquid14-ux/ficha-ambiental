@@ -278,7 +278,7 @@ export function matrixHasMatch(
         ["eletrico", "arrefecimento", "geradores"].includes(row.area) ||
         row.id === "environment-handover"
       );
-    if (standard === "iso-14001") return row.id !== "induction";
+    if (standard === "iso-14001") return !!template || ["waste", "environment-handover", "climate", "induction"].includes(row.id);
     if (standard === "iso-9001")
       return (
         !!template || ["environment-handover", "induction"].includes(row.id)

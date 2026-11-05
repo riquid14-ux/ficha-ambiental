@@ -1,11 +1,16 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
   auditLog,
   leedCertifications,
+  leedCredits,
+  leedMaterialDocuments,
+  leedMaterials,
   projects,
   projectStandardsMatrices,
+  type LeedMaterial,
+  type LeedMaterialDocument,
 } from "../drizzle/schema";
 import { STANDARD_CATALOG, getStandard } from "../shared/standards-catalog";
 import { LEED_MATERIAL_LIBRARY } from "../shared/leed-material-library";
@@ -24,6 +29,8 @@ import { protectedProcedure, router } from "./_core/trpc";
 import { getDb } from "./db";
 import type { StandardsAccess } from "./standards-router";
 import { validateStandardsSourceUrl } from "./standards-router";
+import { storageGet } from "./storage";
+import { isSafeStorageKey } from "./storage-authorization";
 
 const id = z.number().int().positive().max(2147483647);
 const readRoles = new Set(["admin", "dono_obra", "pm", "raa"]);
@@ -170,6 +177,66 @@ async function certification(
   );
 }
 
+type ElementDocumentsResult = {
+  canReadDocuments: boolean;
+  certification: Awaited<ReturnType<typeof certification>>;
+  // A bounded candidate scan can miss later records; never imply a full inventory.
+  truncated: boolean;
+  materials: (Pick<
+    LeedMaterial,
+    | "id"
+    | "elementName"
+    | "productName"
+    | "manufacturer"
+    | "recordStatus"
+    | "technicalStatus"
+    | "requirementsSnapshot"
+  > & { creditIds: number[] })[];
+  documents: {
+    id: number;
+    materialId: number;
+    filename: string;
+    documentType: LeedMaterialDocument["documentType"];
+    url: string;
+  }[];
+  credits: {
+    id: number;
+    name: string;
+    category: string;
+    requirements: string | null;
+    selectedForTarget: boolean;
+  }[];
+};
+
+function elementNameKey(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+function linkedCreditIds(value: string): number[] {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed.filter(
+          (item): item is number =>
+            typeof item === "number" &&
+            Number.isInteger(item) &&
+            item > 0 &&
+            item <= 2147483647
+        )
+      )
+    ).slice(0, 50);
+  } catch {
+    return [];
+  }
+}
+
 export function createProjectStandardsRouter(access: StandardsAccess) {
   async function authorisedProject(
     user: Parameters<StandardsAccess["assertProjectAccess"]>[0],
@@ -277,6 +344,154 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
           })),
           updatedAt: row?.updatedAt ?? null,
         };
+      }),
+    elementDocuments: read
+      .input(
+        z.strictObject({
+          projectId: id,
+          rowId: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/),
+        })
+      )
+      .query(async ({ ctx, input }): Promise<ElementDocumentsResult> => {
+        // The injected grant also checks the documentacao module, as in workspace.
+        const { db } = await authorisedProject(ctx.user, input.projectId);
+        const [saved] = await db
+          .select()
+          .from(projectStandardsMatrices)
+          .where(eq(projectStandardsMatrices.projectId, input.projectId));
+        const current = storedMatrix(saved);
+        const row = current.config.rows.find(item => item.id === input.rowId);
+        if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+        const result: ElementDocumentsResult = {
+          // Exactly the existing LEED roles; reading guides does not grant dossiers.
+          canReadDocuments: writeRoles.has(ctx.user.role),
+          certification: null,
+          truncated: false,
+          materials: [],
+          documents: [],
+          credits: [],
+        };
+        if (!result.canReadDocuments || !current.config.includeLeed)
+          return result;
+        result.certification = await certification(db, input.projectId);
+        if (!result.certification) return result;
+
+        const template = LEED_MATERIAL_LIBRARY.find(
+          item => item.id === row.templateId
+        );
+        const names = new Set(
+          [row.label, template?.elementName, template?.elementNameEn]
+            .filter((name): name is string => Boolean(name))
+            .map(elementNameKey)
+        );
+        // No area/family/product heuristics: LED is not BMS, and concrete is not steel.
+        // The schema stores no template id on materials, so compare exact pt/en names.
+        const candidates = await db
+          .select({
+            id: leedMaterials.id,
+            elementName: leedMaterials.elementName,
+            productName: leedMaterials.productName,
+            manufacturer: leedMaterials.manufacturer,
+            recordStatus: leedMaterials.recordStatus,
+            technicalStatus: leedMaterials.technicalStatus,
+            requirementsSnapshot: leedMaterials.requirementsSnapshot,
+            creditIdsJson: leedMaterials.creditIdsJson,
+          })
+          .from(leedMaterials)
+          .where(
+            and(
+              eq(leedMaterials.certificationId, result.certification.id),
+              eq(leedMaterials.buildingArea, row.area)
+            )
+          )
+          .orderBy(leedMaterials.id)
+          .limit(100);
+        result.truncated = candidates.length === 100;
+        const materials = candidates.filter(material =>
+          names.has(elementNameKey(material.elementName))
+        );
+        if (!materials.length) return result;
+
+        const materialIds = materials.map(material => material.id);
+        // Batch metadata only, matching getLeedMaterialDocuments' newest-first order.
+        // Never fetch bytes, analyses, corporate ISO evidence, or arbitrary file URLs.
+        const documents = await db
+          .select({
+            id: leedMaterialDocuments.id,
+            materialId: leedMaterialDocuments.materialId,
+            filename: leedMaterialDocuments.filename,
+            documentType: leedMaterialDocuments.documentType,
+            fileKey: leedMaterialDocuments.fileKey,
+          })
+          .from(leedMaterialDocuments)
+          .where(inArray(leedMaterialDocuments.materialId, materialIds))
+          .orderBy(
+            desc(leedMaterialDocuments.uploadedAt),
+            desc(leedMaterialDocuments.id)
+          )
+          .limit(200);
+        result.truncated ||= documents.length === 200;
+        result.documents = await Promise.all(
+          documents
+            .filter(
+              document =>
+                document.fileKey.startsWith("leed/") &&
+                isSafeStorageKey(document.fileKey)
+            )
+            .map(async ({ fileKey, ...document }) => ({
+              ...document,
+              // Same-origin private endpoint retains exact-key download authorization.
+              url: (await storageGet(fileKey)).url,
+            }))
+        );
+
+        const links = new Map(
+          materials.map(material => [
+            material.id,
+            linkedCreditIds(material.creditIdsJson),
+          ])
+        );
+        const creditIds = Array.from(
+          new Set(Array.from(links.values()).flat())
+        );
+        if (creditIds.length) {
+          const credits = await db
+            .select({
+              id: leedCredits.id,
+              name: leedCredits.title,
+              category: leedCredits.category,
+              requirements: leedCredits.requirements,
+              selectedForTarget: leedCredits.selectedForTarget,
+            })
+            .from(leedCredits)
+            .where(
+              and(
+                eq(leedCredits.certificationId, result.certification.id),
+                inArray(leedCredits.id, creditIds)
+              )
+            )
+            .orderBy(leedCredits.id)
+            .limit(50);
+          result.credits = credits.map(credit => ({
+            ...credit,
+            requirements: credit.requirements?.slice(0, 5000) ?? null,
+          }));
+          result.truncated ||= credits.length === 50;
+        }
+        const scopedCreditIds = new Set(
+          result.credits.map(credit => credit.id)
+        );
+        result.materials = materials.map(
+          ({ creditIdsJson: _rawLinks, ...material }) => ({
+            ...material,
+            requirementsSnapshot:
+              material.requirementsSnapshot?.slice(0, 5000) ?? null,
+            creditIds: (links.get(material.id) || []).filter(creditId =>
+              scopedCreditIds.has(creditId)
+            ),
+          })
+        );
+        return result;
       }),
     configure: configure
       .input(input.extend({ config: matrixConfigSchema }))

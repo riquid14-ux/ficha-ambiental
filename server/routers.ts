@@ -34,6 +34,7 @@ import { createMonthlyInspectionRouter } from "./monthly-inspection-router";
 import { createReportingControlRouter } from "./reporting-control-router";
 import { createKpiForecastRouter } from "./kpi-forecast-router";
 import { createDashboardIntelligenceRouter } from "./dashboard-intelligence-router";
+import { createGammaRouter } from "./gamma-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -1352,6 +1353,7 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
 export const appRouter = router({
   standards: createStandardsRouter(),
   standardsTraining: standardsTrainingRouter,
+  gamma: createGammaRouter(),
   monthlyInspection: createMonthlyInspectionRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   leedSiteReports: createLeedSiteReportsRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   reportingControl: createReportingControlRouter({ assertProjectAccess }),

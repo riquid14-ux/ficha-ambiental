@@ -1786,3 +1786,18 @@ export const leedSiteReportSettings = mysqlTable("leed_site_report_settings", {
 export type LeedSiteReport = typeof leedSiteReports.$inferSelect;
 export type LeedSiteReportPhoto = typeof leedSiteReportPhotos.$inferSelect;
 export type LeedSiteReportSetting = typeof leedSiteReportSettings.$inferSelect;
+
+
+/** Corporate GAMMA snapshots. UTC times are Unix milliseconds, not client-local dates. */
+export const gammaEditions = mysqlTable("gamma_workbook_editions", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 160 }).notNull(),
+  documentJson: mediumtext("documentJson").notNull(),
+  revision: int("revision").notNull().default(0),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+  updatedBy: int("updatedBy").notNull(),
+  // Original WIP parameters are not an approved/applied programme decision.
+  appliedAt: bigint("appliedAt", { mode: "number" }),
+});
+export type GammaEdition = typeof gammaEditions.$inferSelect;
+export type InsertGammaEdition = typeof gammaEditions.$inferInsert;

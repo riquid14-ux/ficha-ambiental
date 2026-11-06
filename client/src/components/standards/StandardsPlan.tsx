@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { CalendarDays, Flag, Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import type {
+  StandardDefinition,
   StandardPlan,
   StandardPlanInput,
   StandardPlanMode,
@@ -23,6 +24,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  milestoneFields,
+  milestoneLabel,
+  preparationText,
+  type PreparationMilestoneField,
+} from "./StandardsPreparationTimeline";
 import "./standards-roadmap.css";
 
 /** Date-only preparation goals persist as UTC midnight, not the local due-date convention. */
@@ -48,11 +55,13 @@ export function goalDateInput(value: number | null | undefined): string {
 function PlanEditor({
   standardId,
   plan,
+  standardKind = "certifiable",
   onCancel,
   onSaved,
 }: {
   standardId: string;
   plan?: StandardPlan;
+  standardKind?: StandardDefinition["kind"];
   onCancel: () => void;
   onSaved: () => Promise<unknown>;
 }) {
@@ -60,6 +69,7 @@ function PlanEditor({
   const text = standardsText(language);
   const flow = standardsWorkflowText(language);
   const roadmap = standardsRoadmapText(language);
+  const preparation = preparationText(language);
   const id = useId();
   const currentYear = Math.max(2026, new Date().getUTCFullYear());
   const today = new Date().toISOString().slice(0, 10);
@@ -69,8 +79,16 @@ function PlanEditor({
     plan?.selected === true && plan?.mandatory === true
   );
   const [start, setStart] = useState(roadmapDateInput(plan?.plannedStartAt));
+  const [milestones, setMilestones] = useState(() => ({
+    preparationAt: roadmapDateInput(plan?.preparationAt),
+    internalAuditAt: roadmapDateInput(plan?.internalAuditAt),
+    externalAuditAt: roadmapDateInput(plan?.externalAuditAt),
+  }));
+  const [changedMilestones, setChangedMilestones] = useState<
+    PreparationMilestoneField[]
+  >([]);
   const [year, setYear] = useState(
-    String(plan?.targetYear ?? Math.min(2100, currentYear + 1))
+    plan?.targetYear == null ? "" : String(plan.targetYear)
   );
   const [date, setDate] = useState(goalDateInput(plan?.targetAt));
   const [owner, setOwner] = useState(plan?.responsible || "");
@@ -131,6 +149,36 @@ function PlanEditor({
       setError(roadmap("startAfterTarget"));
       return;
     }
+    const milestoneValues = {
+      preparationAt: milestones.preparationAt
+        ? roadmapDateTimestamp(milestones.preparationAt)
+        : null,
+      internalAuditAt: milestones.internalAuditAt
+        ? roadmapDateTimestamp(milestones.internalAuditAt)
+        : null,
+      externalAuditAt: milestones.externalAuditAt
+        ? roadmapDateTimestamp(milestones.externalAuditAt)
+        : null,
+    };
+    if (
+      milestoneFields.some(
+        field => milestones[field] && milestoneValues[field] == null
+      )
+    ) {
+      setError(preparation("invalidMilestone"));
+      return;
+    }
+    const stageDates = [
+      plannedStartAt,
+      ...milestoneFields.map(field => milestoneValues[field]),
+      targetEnd,
+    ].filter((at): at is number => at != null);
+    if (
+      stageDates.some((at, index) => index > 0 && at < stageDates[index - 1])
+    ) {
+      setError(preparation("invalidOrder"));
+      return;
+    }
     const input: StandardPlanInput = {
       projectId: null,
       standardId,
@@ -143,6 +191,9 @@ function PlanEditor({
       mandatory: selected && mandatory,
       plannedStartAt,
     };
+    // Untouched optional dates are omitted: compatible clients preserve server state.
+    for (const field of changedMilestones)
+      input[field] = milestoneValues[field];
     setBusy(true);
     setError("");
     try {
@@ -227,6 +278,36 @@ function PlanEditor({
             </p>
           )}
         </div>
+        <div className="std-plan-milestones">
+          {milestoneFields.map(field => (
+            <div key={field} className="std-plan-field">
+              <label htmlFor={`${id}-${field}`}>
+                {preparation(milestoneLabel(field, standardKind))}
+              </label>
+              <Input
+                id={`${id}-${field}`}
+                type="date"
+                min="2000-01-01"
+                max="2100-12-31"
+                value={milestones[field]}
+                aria-describedby={`${id}-milestones-hint`}
+                onChange={event => {
+                  setMilestones(current => ({
+                    ...current,
+                    [field]: event.target.value,
+                  }));
+                  setChangedMilestones(current =>
+                    current.includes(field) ? current : [...current, field]
+                  );
+                  setError("");
+                }}
+              />
+            </div>
+          ))}
+        </div>
+        <p id={`${id}-milestones-hint`} className="text-muted-foreground">
+          {preparation("milestonesHint")}
+        </p>
         <div className="std-plan-options">
           {STANDARD_PLAN_MODES.map(option => (
             <label
@@ -336,18 +417,23 @@ function PlanEditor({
 export function StandardsPlan({
   standardId,
   plan,
+  standardKind = "certifiable",
+  initialEdit = false,
   canPlan,
   onSaved,
 }: {
   standardId: string;
   plan?: StandardPlan;
+  standardKind?: StandardDefinition["kind"];
+  initialEdit?: boolean;
   canPlan: boolean;
   onSaved: () => Promise<unknown>;
 }) {
   const { language } = useLanguage();
   const flow = standardsWorkflowText(language);
   const roadmap = standardsRoadmapText(language);
-  const [editing, setEditing] = useState(false);
+  const preparation = preparationText(language);
+  const [editing, setEditing] = useState(initialEdit && canPlan);
   const today = new Date().toISOString().slice(0, 10);
   const past =
     !!plan &&
@@ -404,6 +490,19 @@ export function StandardsPlan({
                   { timeZone: "UTC" }
                 )}
           </p>
+          {milestoneFields.map(field => (
+            <p key={field}>
+              <span className="text-muted-foreground">
+                {preparation(milestoneLabel(field, standardKind))}:{" "}
+              </span>
+              {plan[field] == null
+                ? preparation("noDate")
+                : new Date(plan[field]).toLocaleDateString(
+                    language === "en" ? "en-GB" : "pt-PT",
+                    { timeZone: "UTC" }
+                  )}
+            </p>
+          ))}
           {plan.mode === "now" && plan.startedAt != null && (
             <p className="text-muted-foreground">
               {roadmap("actualStart")}:{" "}
@@ -439,6 +538,7 @@ export function StandardsPlan({
         <PlanEditor
           standardId={standardId}
           plan={plan}
+          standardKind={standardKind}
           onCancel={() => setEditing(false)}
           onSaved={onSaved}
         />

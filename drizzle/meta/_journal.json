@@ -575,6 +575,13 @@
       "when": 1793883110064,
       "tag": "0081_nasty_maginty",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "5",
+      "when": 1793958481284,
+      "tag": "0082_handy_tinkerer",
+      "breakpoints": true
     }
   ]
 }

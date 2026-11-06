@@ -1,0 +1,276 @@
+.std-preparation-catalog {
+  display: grid;
+  gap: 1.5rem;
+}
+.std-preparation-admin {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--card);
+}
+.std-preparation-admin label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.std-preparation-admin select {
+  flex: 1;
+  max-width: 28rem;
+}
+.std-preparation-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.std-preparation-section-heading h2 {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.std-preparation-section-heading p,
+.std-preparation-boundary {
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+.std-preparation-selected {
+  display: grid;
+  gap: 1rem;
+}
+.std-preparation-card {
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 0.8rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.std-preparation-card-header,
+.std-preparation-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.std-preparation-card-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.std-preparation-card-header p {
+  font-size: 0.83rem;
+  color: var(--muted-foreground);
+}
+.std-preparation-kind {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.std-preparation-card-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.std-preparation-status {
+  font-size: 0.72rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 2rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.std-preparation-stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0;
+}
+.std-preparation-stages li {
+  position: relative;
+  min-width: 0;
+}
+.std-preparation-stages li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 1.7rem;
+  right: 0;
+  top: 0.85rem;
+  height: 1px;
+  background: var(--border);
+}
+.std-preparation-stages button {
+  position: relative;
+  z-index: 1;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  width: 100%;
+  padding: 0 0.5rem 0.5rem 0;
+  border-radius: 0.3rem;
+}
+.std-preparation-stages button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.std-preparation-stages button:hover strong {
+  color: var(--primary);
+}
+.std-preparation-stage-dot {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--primary);
+  margin-bottom: 0.35rem;
+}
+.std-preparation-stages strong {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.std-preparation-stage-date {
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.std-preparation-stage-status,
+.std-preparation-stage-goal {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+.std-preparation-stages .is-past .std-preparation-stage-status {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+.std-preparation-readiness {
+  max-width: 24rem;
+  width: 100%;
+}
+.std-preparation-readiness > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.73rem;
+}
+.std-preparation-readiness progress {
+  width: 100%;
+  height: 0.4rem;
+  display: block;
+  margin-top: 0.45rem;
+  border: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  accent-color: var(--primary);
+  background: var(--muted);
+}
+.std-preparation-readiness progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+.std-preparation-readiness progress::-webkit-progress-value {
+  background: var(--primary);
+}
+.std-preparation-readiness progress::-moz-progress-bar {
+  background: var(--primary);
+}
+.std-preparation-readiness p {
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.std-preparation-options {
+  border-top: 1px solid var(--border);
+  padding-top: 1.3rem;
+}
+.std-preparation-options-list {
+  display: grid;
+}
+.std-preparation-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.std-preparation-option h3 {
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.std-preparation-option p {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.std-preparation-option-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.std-preparation-empty {
+  padding: 1.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.8rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+.std-plan-milestones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+@media (max-width: 680px) {
+  .std-preparation-card-header,
+  .std-preparation-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .std-preparation-card-state {
+    justify-content: flex-start;
+  }
+  .std-preparation-stages {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .std-preparation-stages li:not(:last-child)::after {
+    left: 0.8rem;
+    top: 1.7rem;
+    bottom: -0.7rem;
+    height: auto;
+    width: 1px;
+    right: auto;
+  }
+  .std-preparation-stages button {
+    display: grid;
+    grid-template-columns: 1.7rem 1fr;
+    column-gap: 0.7rem;
+  }
+  .std-preparation-stage-dot {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    margin-bottom: 0;
+  }
+  .std-preparation-stages strong,
+  .std-preparation-stage-date,
+  .std-preparation-stage-status,
+  .std-preparation-stage-goal {
+    grid-column: 2;
+  }
+  .std-plan-milestones {
+    grid-template-columns: 1fr;
+  }
+  .std-preparation-option {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+}

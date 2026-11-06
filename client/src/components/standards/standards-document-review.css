@@ -1,0 +1,167 @@
+.document-review-targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.document-review-target {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.document-review-target legend {
+  padding: 0 0.35rem;
+}
+.document-review-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+.document-review-select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.document-review-select:disabled {
+  opacity: 0.55;
+}
+.document-review-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+.document-review-score {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.document-review-gauge {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+.document-review-gauge svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.document-review-gauge circle {
+  fill: none;
+  stroke-width: 8;
+}
+.document-review-gauge-track {
+  stroke: var(--muted);
+}
+.document-review-gauge-fill {
+  stroke: var(--primary);
+  stroke-linecap: round;
+}
+.document-review-gauge strong {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+.document-review-gauge small {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.document-review-rubric {
+  padding: 1rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.document-review-rubric p + p {
+  margin-top: 0.5rem;
+}
+.document-review-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.document-review-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+.document-review-table th,
+.document-review-table td {
+  padding: 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.document-review-table thead {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.document-review-table tbody th {
+  font-weight: 500;
+  min-width: 200px;
+}
+.document-review-finding {
+  padding: 1rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.document-review-quote {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--primary);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.document-review-outcome-supported {
+  color: #177341;
+  font-weight: 600;
+}
+.document-review-outcome-unclear {
+  color: #956000;
+  font-weight: 600;
+}
+.document-review-outcome-missing {
+  color: #b12c38;
+  font-weight: 600;
+}
+.dark .document-review-outcome-supported {
+  color: #86efac;
+}
+.dark .document-review-outcome-unclear {
+  color: #fde68a;
+}
+.dark .document-review-outcome-missing {
+  color: #fda4af;
+}
+@media (max-width: 700px) {
+  .document-review-targets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .document-review-score {
+    padding: 0.75rem;
+  }
+}

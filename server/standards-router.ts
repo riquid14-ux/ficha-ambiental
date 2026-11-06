@@ -21,6 +21,7 @@ import {
 } from "./standards-plan-data";
 import {
   analyseStandardsDocument,
+  analyseJointStandardsDocument,
   extractStandardsPdf,
   MAX_PDF_BYTES,
 } from "./standards-analysis";
@@ -286,6 +287,43 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
         return analyseStandardsDocument(
           standard,
           requirement,
+          input.text,
+          input.language
+        );
+      }),
+    analyseJoint: writeProcedure
+      .input(
+        z.strictObject({
+          projectId: z.null(),
+          targets: z
+            .array(
+              z.strictObject({
+                standardId: z.string().min(1).max(80),
+                requirementId: z.string().min(1).max(120),
+              })
+            )
+            .min(1)
+            .max(2)
+            .refine(
+              targets =>
+                new Set(targets.map(target => target.standardId)).size ===
+                targets.length,
+              {
+                message:
+                  "Selecione ISO distintas / Select distinct ISO standards.",
+              }
+            ),
+          text: z.string().min(1).max(45000),
+          language: z.enum(["pt", "en"]),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const targets = input.targets.map(target =>
+          checkpoint(target.standardId, target.requirementId)
+        );
+        consume(ctx.user.id, "analyse");
+        return analyseJointStandardsDocument(
+          targets,
           input.text,
           input.language
         );

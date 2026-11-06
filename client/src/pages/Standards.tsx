@@ -66,10 +66,16 @@ import {
 import { StandardsReview } from "@/components/standards/StandardsReview";
 import { StandardsDocuments } from "@/components/standards/StandardsDocuments";
 import { StandardsRegister } from "@/components/standards/StandardsRegister";
+import { StandardsDocumentReview } from "@/components/standards/StandardsDocumentReview";
 import ProjectStandardsMatrix from "@/components/standards/ProjectStandardsMatrix";
 import StandardsMatrixEntry from "@/components/standards/StandardsMatrixEntry";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
 import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
+import {
+  StandardsPreparationTimeline,
+  orderPreparationStandards,
+  preparationText,
+} from "@/components/standards/StandardsPreparationTimeline";
 import { StandardsTraining } from "@/components/standards/StandardsTraining";
 import { StandardsSteps } from "@/components/standards/StandardsSteps";
 import {
@@ -324,36 +330,82 @@ function StandardsCatalog({
   workspace,
   projectId,
   onSelect,
+  onPrepare,
+  canPlan,
 }: {
   workspace: StandardWorkspace;
   projectId: number | null;
   onSelect: (standard: StandardDefinition) => void;
+  onPrepare: (standard: StandardDefinition) => void;
+  canPlan: boolean;
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
+  const preparation = preparationText(language);
   const [search, setSearch] = useState("");
   // Browsing never selects a programme or writes a plan.
-  const [filter, setFilter] = useState(() =>
-    workspace.catalog.some(standard =>
-      workspace.plans?.some(
-        plan => plan.standardId === standard.id && plan.selected
-      )
-    )
-      ? "selected"
-      : "all"
+  const [filter, setFilter] = useState("all");
+  const [draftStandardId, setDraftStandardId] = useState("");
+  const isChosen = (standard: StandardDefinition) =>
+    workspace.plans?.some(
+      plan =>
+        plan.scopeKey === "corporate" &&
+        plan.standardId === standard.id &&
+        plan.selected === true
+    );
+  const matches = (standard: StandardDefinition) =>
+    `${standard.code} ${standard.title[language]} ${standard.domain[language]}`
+      .toLocaleLowerCase(language)
+      .includes(search.trim().toLocaleLowerCase(language));
+  const chosen = orderPreparationStandards(
+    workspace.catalog.filter(
+      standard => isChosen(standard) && matches(standard)
+    ),
+    workspace.plans
   );
-  const catalog = workspace.catalog.filter(
-    standard =>
-      (filter === "all" ||
-        workspace.plans?.some(
-          plan => plan.standardId === standard.id && plan.selected
-        )) &&
-      `${standard.code} ${standard.title[language]} ${standard.domain[language]}`
-        .toLocaleLowerCase(language)
-        .includes(search.trim().toLocaleLowerCase(language))
+  const options = workspace.catalog.filter(
+    standard => !isChosen(standard) && matches(standard)
   );
+  const chosenCount = workspace.catalog.filter(isChosen).length;
+  const catalog = filter === "selected" ? chosen : [...chosen, ...options];
+  const chooseStandardLabel =
+    language === "en"
+      ? "Choose an ISO standard to prepare"
+      : "Escolher ISO a preparar";
+  function prepareDraft() {
+    const standard = workspace.catalog.find(
+      standard => standard.id === draftStandardId
+    );
+    if (canPlan && standard) onPrepare(standard);
+  }
   return (
-    <section className="std-simple-catalog" aria-label={text("catalogHeading")}>
+    <section
+      className="std-simple-catalog std-preparation-catalog"
+      aria-label={text("catalogHeading")}
+    >
+      {canPlan && (
+        <div className="std-preparation-admin">
+          <label htmlFor="standards-prepare-selector">
+            {chooseStandardLabel}
+          </label>
+          <select
+            id="standards-prepare-selector"
+            className="standards-select"
+            value={draftStandardId}
+            onChange={event => setDraftStandardId(event.target.value)}
+          >
+            <option value="">{preparation("choosePlaceholder")}</option>
+            {workspace.catalog.map(standard => (
+              <option key={standard.id} value={standard.id}>
+                {standard.code} · {standard.domain[language]}
+              </option>
+            ))}
+          </select>
+          <Button disabled={!draftStandardId} onClick={prepareDraft}>
+            {preparation("prepare")}
+          </Button>
+        </div>
+      )}
       <div className="std-simple-catalog-toolbar">
         <label className="std-simple-search">
           <span className="sr-only">{text("searchStandards")}</span>
@@ -386,74 +438,125 @@ function StandardsCatalog({
           {catalog.length} / {workspace.catalog.length}
         </span>
       </div>
-      {!catalog.length ? (
-        <div className="space-y-3">
-          <EmptyState
-            title={text(workspace.catalog.length ? "noStandards" : "noCatalog")}
-          />
-          {workspace.catalog.length > 0 && (search || filter !== "all") && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch("");
-                setFilter("all");
-              }}
-            >
-              {text("clearFilters")}
-            </Button>
-          )}
+      <section aria-label={preparation("chosen")}>
+        <div className="std-preparation-section-heading">
+          <h2>
+            {preparation("chosen")}{" "}
+            <span className="text-muted-foreground">({chosenCount})</span>
+          </h2>
+          <p>{preparation("chosenHint")}</p>
         </div>
-      ) : (
-        <div className="std-simple-catalog-grid">
-          {catalog.map(standard => {
-            const ready = readinessForStandard(
-              standard,
-              workspace.assessments,
-              workspace.evidence,
-              projectId
-            );
-            const plan = workspace.plans?.find(
-              plan => plan.standardId === standard.id
-            );
-            return (
-              <article key={standard.id} className="std-simple-card">
-                <h2>{standard.code}</h2>
-                <p
-                  className="std-simple-card-title"
-                  title={standard.title[language]}
-                >
-                  {shortStandardTitles[standard.id]?.[language] ||
-                    standard.domain[language]}
-                </p>
-                <div className="std-simple-card-progress">
-                  <span>
-                    {ready.verified} / {ready.applicable}{" "}
-                    {language === "en" ? "verified" : "verificados"}
-                  </span>
-                  <span>
-                    {ready.open} {text("open")}
-                  </span>
-                </div>
-                <p
-                  className="std-simple-card-goal"
-                  title={standardPlanLabel(plan, language)}
-                >
-                  {standardsWorkflowText(language)("goal")}:{" "}
-                  {standardPlanLabel(plan, language)}
-                </p>
+        <div className="std-preparation-selected">
+          {chosen.map(standard => (
+            <StandardsPreparationTimeline
+              key={standard.id}
+              standard={standard}
+              workspace={workspace}
+              canPlan={canPlan}
+              onRequirements={() => onSelect(standard)}
+              onConfigure={() => onPrepare(standard)}
+            />
+          ))}
+          {!chosenCount && (
+            <div className="std-preparation-empty">
+              <p>{preparation("empty")}</p>
+              <ol
+                className="std-preparation-stages"
+                aria-label={preparation("timeline")}
+              >
+                {(
+                  ["start", "preparation", "internal", "external"] as const
+                ).map(stage => (
+                  <li key={stage}>
+                    <strong>{preparation(stage)}</strong>
+                    <p>— · {preparation("noDate")}</p>
+                  </li>
+                ))}
+              </ol>
+              {canPlan && (
                 <Button
                   variant="outline"
-                  className="std-simple-continue"
-                  aria-label={`${text("continue")}: ${standard.code}`}
-                  onClick={() => onSelect(standard)}
+                  onClick={() =>
+                    document
+                      .getElementById("standards-prepare-selector")
+                      ?.focus()
+                  }
                 >
-                  {text("continue")}
-                  <ChevronRight aria-hidden className="size-4" />
+                  {preparation("choose")}
                 </Button>
-              </article>
-            );
-          })}
+              )}
+            </div>
+          )}
+          {chosenCount > 0 && !chosen.length && (
+            <EmptyState title={text("noStandards")} />
+          )}
         </div>
+      </section>
+      <p className="std-preparation-boundary">{preparation("boundary")}</p>
+      {filter === "all" && (
+        <section
+          className="std-preparation-options"
+          aria-label={preparation("options")}
+        >
+          <div className="std-preparation-section-heading">
+            <h2>{preparation("options")}</h2>
+            <p>{preparation("optionsHint")}</p>
+          </div>
+          <div className="std-preparation-options-list">
+            {options.map(standard => (
+              <article key={standard.id} className="std-preparation-option">
+                <div>
+                  <h3>{standard.code}</h3>
+                  <p title={standard.title[language]}>
+                    {shortStandardTitles[standard.id]?.[language] ||
+                      standard.domain[language]}
+                  </p>
+                  <span className="std-preparation-kind">
+                    {preparation(standard.kind)}
+                  </span>
+                </div>
+                <div className="std-preparation-option-actions">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`${text("continue")}: ${standard.code}`}
+                    onClick={() => onSelect(standard)}
+                  >
+                    {preparation("requirements")}
+                  </Button>
+                  {canPlan && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-label={`${preparation("prepare")}: ${standard.code}`}
+                      onClick={() => onPrepare(standard)}
+                    >
+                      {preparation("prepare")}
+                    </Button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+          {!options.length && (
+            <EmptyState
+              title={text(
+                workspace.catalog.length ? "noStandards" : "noCatalog"
+              )}
+            />
+          )}
+        </section>
+      )}
+      {(search || filter !== "all") && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setSearch("");
+            setFilter("all");
+          }}
+        >
+          {text("clearFilters")}
+        </Button>
       )}
     </section>
   );
@@ -468,6 +571,7 @@ function StandardDetail({
   onOpen,
   onSaved,
   canPlan,
+  initialPlanEdit = false,
   onPrepareTogether,
   onReuseSource,
 }: {
@@ -483,6 +587,7 @@ function StandardDetail({
   ) => void;
   onSaved: () => Promise<unknown>;
   canPlan: boolean;
+  initialPlanEdit?: boolean;
   onPrepareTogether: (
     standard: StandardDefinition,
     requirement: StandardRequirement,
@@ -569,7 +674,10 @@ function StandardDetail({
         onReuseSource={onReuseSource}
         onOpen={onOpen}
       />
-      <details className="std-simple-disclosure">
+      <details
+        className="std-simple-disclosure"
+        open={initialPlanEdit || undefined}
+      >
         <summary>
           <ChevronDown aria-hidden className="size-4" />
           {language === "en" ? "Goal and dates" : "Meta e datas"}
@@ -581,6 +689,8 @@ function StandardDetail({
             plan={workspace.plans?.find(
               plan => plan.standardId === standard.id
             )}
+            standardKind={standard.kind}
+            initialEdit={initialPlanEdit}
             canPlan={canPlan}
             onSaved={onSaved}
           />
@@ -667,8 +777,15 @@ function ProjectStandardsWorkspace({
 }) {
   const { language } = useLanguage();
   const text = standardsText(language);
-  if (projectId === undefined) return <EmptyState title={text("selectProject")} />;
-  return <ProjectStandardsMatrix projectId={projectId} projectCode={projectCode} context={context} />;
+  if (projectId === undefined)
+    return <EmptyState title={text("selectProject")} />;
+  return (
+    <ProjectStandardsMatrix
+      projectId={projectId}
+      projectCode={projectCode}
+      context={context}
+    />
+  );
 }
 
 function CorporateStandardsWorkspace() {
@@ -693,6 +810,7 @@ function CorporateStandardsWorkspace() {
     canRead && user?.role === "admin" && workspace?.canPlan === true;
   const [tab, setTab] = useState("standards");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [initialPlanEdit, setInitialPlanEdit] = useState(false);
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
   const [registerOpen, setRegisterOpen] = useState(false);
   const selected = canRead
@@ -950,19 +1068,30 @@ function CorporateStandardsWorkspace() {
                 <TabsTrigger value="training">
                   {language === "en" ? "Training" : "Formação"}
                 </TabsTrigger>
+                <TabsTrigger value="ai-review">
+                  <FileCheck2 aria-hidden className="size-4" />
+                  {language === "en" ? "AI review · 0–20" : "Análise IA · 0–20"}
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="standards" className="mt-4">
                 {selected ? (
                   <StandardDetail
-                    key={selected.id}
+                    key={`${selected.id}-${initialPlanEdit ? "plan" : "requirements"}`}
                     workspace={workspace}
                     projectId={null}
                     standard={selected}
-                    onSelect={standard => setSelectedId(standard.id)}
-                    onBack={() => setSelectedId(null)}
+                    onSelect={standard => {
+                      setInitialPlanEdit(false);
+                      setSelectedId(standard.id);
+                    }}
+                    onBack={() => {
+                      setInitialPlanEdit(false);
+                      setSelectedId(null);
+                    }}
                     onOpen={onOpen}
                     onSaved={refresh}
                     canPlan={canPlan}
+                    initialPlanEdit={initialPlanEdit}
                     onPrepareTogether={prepareTogether}
                     onReuseSource={reuseSource}
                   />
@@ -970,7 +1099,15 @@ function CorporateStandardsWorkspace() {
                   <StandardsCatalog
                     workspace={workspace}
                     projectId={null}
-                    onSelect={standard => setSelectedId(standard.id)}
+                    canPlan={canPlan}
+                    onSelect={standard => {
+                      setInitialPlanEdit(false);
+                      setSelectedId(standard.id);
+                    }}
+                    onPrepare={standard => {
+                      setInitialPlanEdit(true);
+                      setSelectedId(standard.id);
+                    }}
                   />
                 )}
               </TabsContent>
@@ -989,6 +1126,7 @@ function CorporateStandardsWorkspace() {
                   workspace={workspace}
                   onOpen={onOpen}
                   onSelect={standard => {
+                    setInitialPlanEdit(false);
                     setSelectedId(standard.id);
                     setTab("standards");
                   }}
@@ -1013,6 +1151,14 @@ function CorporateStandardsWorkspace() {
               </TabsContent>
               <TabsContent value="training" className="mt-4">
                 <StandardsTraining />
+              </TabsContent>
+              <TabsContent value="ai-review" className="mt-4">
+                {tab === "ai-review" && (
+                  <StandardsDocumentReview
+                    workspace={workspace}
+                    canWrite={canWrite}
+                  />
+                )}
               </TabsContent>
             </Tabs>
           </>

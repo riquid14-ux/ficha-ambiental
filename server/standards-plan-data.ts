@@ -24,6 +24,37 @@ const invalidSelection =
 const invalidStartOrder =
   "O início não pode ser posterior à data-alvo ou a 31 de dezembro do ano da meta / Start cannot be later than the target date or 31 December of the target year.";
 
+const milestoneFields = [
+  "preparationAt",
+  "internalAuditAt",
+  "externalAuditAt",
+] as const;
+const invalidMilestoneOrder =
+  "Os marcos com data devem seguir a ordem das etapas e não ultrapassar a meta / Dated milestones must follow the stage order and not exceed the goal.";
+const milestoneSchema = z
+  .number({ error: invalidInput })
+  .int({ error: invalidInput })
+  .min(FIRST_STANDARD_START, { error: invalidInput })
+  .max(LAST_STANDARD_START, { error: invalidInput })
+  .refine(validStandardStart, { error: invalidInput })
+  .nullable()
+  .optional();
+
+function invalidMilestones(input: StandardPlanInput): boolean {
+  const end =
+    input.mode === "date"
+      ? input.targetAt
+      : input.mode === "year" && input.targetYear != null
+        ? Date.UTC(input.targetYear, 11, 31)
+        : null;
+  const dates = [
+    input.plannedStartAt,
+    ...milestoneFields.map(field => input[field]),
+    end,
+  ].filter((date): date is number => date != null);
+  return dates.some((date, index) => index > 0 && date < dates[index - 1]);
+}
+
 function startAfterGoal(input: {
   mode: string;
   targetAt: number | null;
@@ -91,6 +122,9 @@ export const standardPlanInputSchema = z
         })
         .nullable()
         .optional(),
+      preparationAt: milestoneSchema,
+      internalAuditAt: milestoneSchema,
+      externalAuditAt: milestoneSchema,
     },
     { error: invalidInput }
   )
@@ -137,6 +171,8 @@ export const standardPlanInputSchema = z
         path: ["plannedStartAt"],
         message: invalidStartOrder,
       });
+    if (invalidMilestones(input))
+      ctx.addIssue({ code: "custom", message: invalidMilestoneOrder });
   });
 
 type Actor = {
@@ -182,6 +218,15 @@ function corporatePlan(row: typeof standardsPlans.$inferSelect): StandardPlan {
     ...(row.mandatory !== undefined ? { mandatory: row.mandatory } : {}),
     ...(row.plannedStartAt !== undefined
       ? { plannedStartAt: row.plannedStartAt }
+      : {}),
+    ...(row.preparationAt !== undefined
+      ? { preparationAt: row.preparationAt }
+      : {}),
+    ...(row.internalAuditAt !== undefined
+      ? { internalAuditAt: row.internalAuditAt }
+      : {}),
+    ...(row.externalAuditAt !== undefined
+      ? { externalAuditAt: row.externalAuditAt }
       : {}),
   };
 }
@@ -262,6 +307,20 @@ export async function persistStandardsPlan(
       fields.plannedStartAt === undefined
         ? (existing?.plannedStartAt ?? null)
         : fields.plannedStartAt;
+    const milestones = {
+      preparationAt:
+        fields.preparationAt === undefined
+          ? (existing?.preparationAt ?? null)
+          : fields.preparationAt,
+      internalAuditAt:
+        fields.internalAuditAt === undefined
+          ? (existing?.internalAuditAt ?? null)
+          : fields.internalAuditAt,
+      externalAuditAt:
+        fields.externalAuditAt === undefined
+          ? (existing?.externalAuditAt ?? null)
+          : fields.externalAuditAt,
+    };
     // Revalidate merged state inside the lock: omitted fields must not create invalid state.
     if (!selected && mandatory)
       throw new TRPCError({ code: "BAD_REQUEST", message: invalidSelection });
@@ -269,6 +328,18 @@ export async function persistStandardsPlan(
       throw new TRPCError({ code: "BAD_REQUEST", message: invalidInput });
     if (startAfterGoal({ ...fields, plannedStartAt }))
       throw new TRPCError({ code: "BAD_REQUEST", message: invalidStartOrder });
+    if (
+      milestoneFields.some(
+        field =>
+          milestones[field] != null && !validStandardStart(milestones[field])
+      )
+    )
+      throw new TRPCError({ code: "BAD_REQUEST", message: invalidInput });
+    if (invalidMilestones({ ...fields, plannedStartAt, ...milestones }))
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: invalidMilestoneOrder,
+      });
     const now = Date.now();
     const next = {
       scopeKey: CORPORATE_SCOPE,
@@ -281,6 +352,7 @@ export async function persistStandardsPlan(
       selected,
       mandatory,
       plannedStartAt,
+      ...milestones,
       startedAt:
         fields.mode === "now"
           ? previous?.scopeKey === CORPORATE_SCOPE &&

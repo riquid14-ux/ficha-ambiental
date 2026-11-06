@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, FileSearch, Loader2, Upload, X } from "lucide-react";
 import type {
   DocumentGapResult,
@@ -13,6 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "./StandardsPrimitives";
+import { scoreDocumentFindings } from "@shared/standards-document-score";
+import { StandardsDocumentScore } from "./StandardsDocumentScore";
+import { getDocumentReviewCopy } from "./standards-document-review-text";
 
 export function StandardsAnalysis({
   projectId,
@@ -40,6 +43,19 @@ export function StandardsAnalysis({
   const analyse = trpc.standards.analyse.useMutation();
   const extract = trpc.standards.extractPdf.useMutation();
   const busy = analyse.isPending || extract.isPending;
+  useEffect(() => {
+    generation.current++;
+    setResult(null);
+    setMessage("");
+    setError(null);
+    setConsent(false);
+  }, [standard.id, requirement.id, projectId, language, canWrite]);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    []
+  );
   async function upload(file?: File) {
     if (projectId !== null || !file || !canWrite || !consent || busy) return;
     setError(null);
@@ -238,6 +254,17 @@ export function StandardsAnalysis({
       )}
       {result ? (
         <div className="space-y-4" aria-live="polite">
+          {result.findings.length > 0 && (
+            <StandardsDocumentScore
+              value={scoreDocumentFindings(result.findings).value}
+              label={getDocumentReviewCopy(language).singleScore}
+              language={language}
+              total={result.findings.length}
+            />
+          )}
+          <p className="document-review-rubric">
+            {getDocumentReviewCopy(language).rubric}
+          </p>
           <div className="rounded-xl border bg-card p-5">
             <h4 className="font-semibold">{text("summary")}</h4>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-6">

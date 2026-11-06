@@ -108,6 +108,10 @@ export type StandardPlan = {
   selected?: boolean;
   mandatory?: boolean;
   plannedStartAt?: number | null;
+  /** Optional UTC-midnight planning dates; never confirmation of stage completion. */
+  preparationAt?: number | null;
+  internalAuditAt?: number | null;
+  externalAuditAt?: number | null;
 };
 export type StandardPlanInput = {
   projectId: null;
@@ -120,6 +124,10 @@ export type StandardPlanInput = {
   selected?: boolean;
   mandatory?: boolean;
   plannedStartAt?: number | null;
+  /** Omit to preserve; null explicitly clears a milestone. */
+  preparationAt?: number | null;
+  internalAuditAt?: number | null;
+  externalAuditAt?: number | null;
 };
 export type StandardWorkspace = {
   scope?: "corporate";

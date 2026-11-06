@@ -59,6 +59,18 @@ vi.mock("@/components/stand/StandPageHeader", () => ({
 vi.mock("@/components/standards/StandardsTraining", () => ({
   StandardsTraining: () => createElement("div", null, "Cursos ISO"),
 }));
+vi.mock("@/components/standards/StandardsDocumentReview", () => ({
+  StandardsDocumentReview: () =>
+    createElement("div", { "data-testid": "iso-ai-review" }, "Análise IA"),
+}));
+vi.mock("@/components/standards/ProjectStandardsMatrix", () => ({
+  default: ({ projectId }: any) =>
+    createElement(
+      "div",
+      { "data-testid": "project-matrix", "data-project-id": projectId },
+      "Matriz de projeto"
+    ),
+}));
 vi.mock("@/components/standards/StandardsDocuments", () => ({
   StandardsDocuments: ({ canWrite }: any) =>
     createElement(
@@ -222,16 +234,17 @@ describe("entrada corporativa ISO simplificada", () => {
       "Documentos comuns",
       "Preparação de auditoria",
       "Formação",
+      "Análise IA · 0–20",
     ]);
     expect(
       screen.getByRole("button", { name: `Continuar: ${selected.code}` })
     ).toBeTruthy();
     expect(
       screen.queryByRole("button", { name: `Continuar: ${other.code}` })
-    ).toBeNull();
+    ).toBeTruthy();
     expect(
       (screen.getByLabelText("Filtrar catálogo") as HTMLSelectElement).value
-    ).toBe("selected");
+    ).toBe("all");
     expect(
       container.querySelector(
         "img, .standards-stat-grid, .register-section-nav"
@@ -239,11 +252,19 @@ describe("entrada corporativa ISO simplificada", () => {
     ).toBeNull();
     expect(screen.queryByTestId("project-header")).toBeNull();
     expect(
-      screen.getByText("Qualidade", { exact: true }).getAttribute("title")
-    ).toBe(selected.title.pt);
+      within(
+        screen.getByRole("region", { name: "Normas a preparar" })
+      ).getByRole("heading", { name: selected.code })
+    ).toBeTruthy();
     expect(
-      container.querySelector(".std-simple-card-progress")?.textContent
+      container.querySelector(".std-preparation-readiness")?.textContent
     ).not.toContain("checkpoint");
+    expect(container.querySelector(".std-simple-catalog-grid")).toBeNull();
+    expect(
+      within(
+        screen.getByRole("region", { name: "Outras normas disponíveis" })
+      ).getByRole("button", { name: `Preparar: ${other.code}` })
+    ).toBeTruthy();
     expect(ui.registerQuery).not.toHaveBeenCalled();
     expect(
       container.querySelector(".std-simple-export")?.hasAttribute("open")
@@ -253,6 +274,16 @@ describe("entrada corporativa ISO simplificada", () => {
   it("permite pesquisar todas as normas e só filtra as selecionadas quando existem", async () => {
     const user = userEvent.setup();
     mount();
+    await user.selectOptions(
+      screen.getByLabelText("Filtrar catálogo"),
+      "selected"
+    );
+    expect(screen.getAllByRole("button", { name: /^Continuar:/ })).toHaveLength(
+      1
+    );
+    expect(
+      screen.queryByRole("region", { name: "Outras normas disponíveis" })
+    ).toBeNull();
     await user.selectOptions(screen.getByLabelText("Filtrar catálogo"), "all");
     expect(screen.getAllByRole("button", { name: /^Continuar:/ })).toHaveLength(
       2
@@ -294,7 +325,7 @@ describe("entrada corporativa ISO simplificada", () => {
           .parentElement?.hasAttribute("open")
       ).toBe(false);
     }
-    expect(screen.getAllByRole("tab")).toHaveLength(4);
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
     expect(screen.queryByTestId("roadmap")).toBeNull();
     expect(
       container.querySelector(".std-workflow-counters, .std-workflow-review")
@@ -401,14 +432,14 @@ describe("entrada corporativa ISO simplificada", () => {
   it("não altera o espaço individual nem solicita o workspace ISO", () => {
     ui.isAllProjects = false;
     mount();
-    expect(screen.getByTestId("project-header")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Normas ISO" })).toBeNull();
     expect(ui.workspaceQuery).not.toHaveBeenCalled();
-    expect(ui.registerQuery).toHaveBeenCalledWith(
-      { projectId: 2 },
-      expect.any(Object)
-    );
+    expect(ui.registerQuery).not.toHaveBeenCalled();
     expect(screen.queryByRole("tab")).toBeNull();
-    expect(screen.getByRole("button", { name: /Planeamento/ })).toBeTruthy();
+    expect(
+      screen.getByTestId("project-matrix").getAttribute("data-project-id")
+    ).toBe("2");
+    expect(screen.queryByTestId("iso-ai-review")).toBeNull();
   });
   it("preserva loading e erro sem apresentar dados desatualizados", () => {
     ui.loading = true;

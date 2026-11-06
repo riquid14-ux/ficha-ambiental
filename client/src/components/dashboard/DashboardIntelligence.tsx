@@ -1,38 +1,18 @@
 import { useId, useState } from "react";
 import { RefreshCw, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type {
-  DashboardIntelligenceWorkspace,
-  DashboardProjectSnapshot,
-} from "@shared/dashboard-intelligence";
+import type { DashboardIntelligenceWorkspace } from "@shared/dashboard-intelligence";
 import {
   readable,
   SOURCE_LABELS,
-  STATUS_LABELS,
   portfolioSummary,
   filterProjects,
-  pendingTasks,
-  reportingMix,
   phaseSummary,
-  percent,
   type ProjectFilter,
 } from "./dashboard-intelligence-model";
-import {
-  IntelligenceEmpty as Empty,
-  IntelligencePanel as Panel,
-  IntelligenceBars,
-  IntelligenceDonut,
-  INTELLIGENCE_COLORS,
-} from "./IntelligenceCharts";
-
 import "@/pages/dashboard-intelligence.css";
 
-import {
-  ProjectMatrix,
-  PriorityList,
-  Agenda,
-  SiteReports,
-} from "./IntelligenceOverview";
+import { DecisionProjectOverview } from "./DecisionProjectOverview";
 import { Reporting } from "./IntelligenceReporting";
 import { Performance } from "./IntelligencePerformance";
 import { Phases } from "./IntelligencePhases";
@@ -108,7 +88,6 @@ export function DashboardIntelligence(props: DashboardIntelligenceProps) {
         );
   const phase = project && phaseSummary(project);
   const report = project && readable(project.reporting);
-  const phasePct = phase ? percent(phase.completed, phase.total) : null;
   const operation =
     project?.code === "SIN01" ? readable(project.operation) : null;
   const operationalCards = [
@@ -209,7 +188,7 @@ export function DashboardIntelligence(props: DashboardIntelligenceProps) {
           },
         ];
   return (
-    <div className="di-workspace" aria-busy={loading}>
+    <div className="di-workspace do-workspace" aria-busy={loading}>
       <div className="di-toolbar">
         <p>
           {t("Atualizado em")} {new Date(data.asOf).toLocaleString(locale)} ·{" "}
@@ -240,18 +219,23 @@ export function DashboardIntelligence(props: DashboardIntelligenceProps) {
           )}
         </div>
       )}
-      <section className="di-hero" aria-label={t("Resumo das fontes visíveis")}>
-        {metricCards.map(card => (
-          <div className="di-metric" key={card.label}>
-            <p className="di-metric-label">{t(card.label)}</p>
-            <p className="di-metric-value">
-              {card.value}
-              {card.suffix && <small>{card.suffix}</small>}
-            </p>
-            <p className="di-metric-detail">{card.detail}</p>
-          </div>
-        ))}
-      </section>
+      {tab !== "overview" && (
+        <section
+          className="di-hero"
+          aria-label={t("Resumo das fontes visíveis")}
+        >
+          {metricCards.map(card => (
+            <div className="di-metric" key={card.label}>
+              <p className="di-metric-label">{t(card.label)}</p>
+              <p className="di-metric-value">
+                {card.value}
+                {card.suffix && <small>{card.suffix}</small>}
+              </p>
+              <p className="di-metric-detail">{card.detail}</p>
+            </div>
+          ))}
+        </section>
+      )}
       <div
         className="di-tabs"
         role="tablist"
@@ -330,137 +314,11 @@ export function DashboardIntelligence(props: DashboardIntelligenceProps) {
                 </label>
               )}
             </div>
-            {portfolio ? (
-              <ProjectMatrix
-                projects={projects}
-                open={openProject}
-                year={data.year}
-              />
-            ) : project ? (
-              <div className="di-grid di-grid-asymmetric">
-                <section className="di-panel di-story">
-                  <p className="di-kicker">
-                    {t(project.code === "SIN01" ? "Operação" : "Fase atual")}
-                  </p>
-                  <h3>
-                    {readable(project.phases)?.current
-                      ? t(
-                          readable(project.phases)!.rows.find(
-                            row => row.key === readable(project.phases)!.current
-                          )?.name ?? readable(project.phases)!.current!
-                        )
-                      : t("Fase por confirmar")}
-                  </h3>
-                  <p className="di-note">{t("Progresso global de medidas")}</p>
-                  <p className="di-story-stat">
-                    {fmt(phasePct, 1)}
-                    <small> %</small>
-                  </p>
-                  <p>
-                    {phase
-                      ? `${fmt(phase.completed)} / ${fmt(phase.total)} ${t("medidas concluídas")}`
-                      : t(SOURCE_LABELS[project.phases.state])}
-                  </p>
-                  {phasePct !== null && (
-                    <div className="di-progress" aria-hidden="true">
-                      <span style={{ width: `${phasePct}%` }} />
-                    </div>
-                  )}
-                  <p className="di-note">
-                    {t("Próxima fase")}:{" "}
-                    {readable(project.phases)?.next
-                      ? t(
-                          readable(project.phases)!.rows.find(
-                            row => row.key === readable(project.phases)!.next
-                          )?.name ?? readable(project.phases)!.next!
-                        )
-                      : t("Sem fase seguinte definida")}
-                    . {t("O fecho depende das medidas e evidências na fonte.")}
-                  </p>
-                </section>
-                {project.code === "SIN01" ? (
-                  <Panel
-                    title={t("NEST · operação")}
-                    note={t(
-                      "Últimas leituras no ano selecionado, não totais do mês."
-                    )}
-                  >
-                    <p>
-                      {t("Métricas com registo")}:{" "}
-                      {operation?.metrics.length ?? "—"}
-                    </p>
-                    <p className="di-note">
-                      {t(
-                        "PUE, WUE, energia e sistemas de arrefecimento com datas e unidades de origem."
-                      )}
-                    </p>
-                    {operation?.hasDemo && (
-                      <p className="di-demo">
-                        {t("Contém dados de demonstração")}
-                      </p>
-                    )}
-                    <button
-                      className="di-link"
-                      onClick={() => openProject(project.id, "/operacao")}
-                    >
-                      {t("Abrir Operação")} ↗
-                    </button>
-                  </Panel>
-                ) : (
-                  <SiteReports project={project} open={openProject} />
-                )}
-              </div>
-            ) : (
-              <Empty />
-            )}
-            {portfolio && (
-              <div className="di-grid">
-                <Panel
-                  title={t("Pendências de reporting por projeto")}
-                  note={t(
-                    "Tarefas abertas na página atual, não um score de cumprimento."
-                  )}
-                >
-                  <IntelligenceBars
-                    label={t("Tarefas abertas")}
-                    color={INTELLIGENCE_COLORS[2]}
-                    rows={projects.map(p => ({
-                      name: p.code,
-                      id: p.id,
-                      value: readable(p.reporting)
-                        ? pendingTasks(p).length
-                        : null,
-                    }))}
-                    onOpen={pid => openProject(pid, "/dashboard")}
-                  />
-                </Panel>
-                <Panel
-                  title={t("Estados do reporting")}
-                  note={t(
-                    "Percentagem de tarefas reais por estado. Não mede certificação."
-                  )}
-                >
-                  <IntelligenceDonut
-                    label={t("Estados do reporting")}
-                    unit="%"
-                    rows={reportingMix(projects).map(row => ({
-                      name: `${t(STATUS_LABELS[row.key] ?? "Estado por confirmar")} (${row.count})`,
-                      value: row.value,
-                    }))}
-                  />
-                </Panel>
-              </div>
-            )}
-            <div className="di-grid di-grid-asymmetric">
-              <PriorityList
-                projects={projects}
-                year={data.year}
-                month={data.month}
-                asOf={data.asOf}
-                open={openProject}
-              />
-              <Agenda workspace={data} projects={projects} open={openProject} />
-            </div>
+            <DecisionProjectOverview
+              workspace={data}
+              projects={projects}
+              open={openProject}
+            />
           </>
         )}
         {tab === "reporting" && (

@@ -84,6 +84,7 @@ function harness(projects: DashboardProject[] = [project()]) {
     "leed",
     "siteReports",
     "operation",
+    "certifications",
     "reporting",
     "calendar",
   ] as const;

@@ -23,11 +23,11 @@ import {
 import {
   CONTROL_DEFAULTS_KEY,
   controlWeeks,
-  isoWeekStart,
   type ControlMetric,
   type ControlWorkspace,
 } from "../shared/reporting-control";
 import { getDb } from "./db";
+import { selectControlMetricContributions } from "./control-metric-contributions";
 import {
   buildControlTasks,
   parseControlDefaults,
@@ -423,44 +423,15 @@ export async function loadControlWorkspace(input: {
     { ...input, defaults }
   );
   const metrics: ControlMetric[] = [];
-  // Latest delivered contribution per project/company. Never sum ratios or mix metric units.
-  const groups = new Map<string, (typeof kpis)[number]>();
-  for (const row of kpis.filter(
-    row =>
-      ["submitted", "partial"].includes(row.status || "") &&
-      row.deliveredAt !== null &&
-      row.deliveredAt <= input.asOf
+  // Delivered contributions for every selected week. Never sum ratios or mix units.
+  for (const contribution of selectControlMetricContributions(
+    kpis,
+    changeRows,
+    values,
+    input.asOf
   )) {
-    const key = `${row.projectId}:${row.companyId}`,
-      prior = groups.get(key);
-    if (
-      !prior ||
-      isoWeekStart(row.weekYear, row.weekNumber) >
-        isoWeekStart(prior.weekYear, prior.weekNumber)
-    )
-      groups.set(key, row);
-  }
-  for (const row of Array.from(groups.values())) {
-    const latestChange = [...changeRows]
-      .reverse()
-      .find(
-        change =>
-          change.submissionId === row.id &&
-          ["submitted", "imported", "corrected"].includes(change.action)
-      );
-    let snapshot: { metricId: number; value: string | null }[] | null = null;
-    try {
-      if (latestChange?.changedValues)
-        snapshot = JSON.parse(latestChange.changedValues).current;
-    } catch {
-      /* honest empty rather than future values */
-    }
-    const rows = Array.isArray(snapshot)
-      ? snapshot
-      : (timestamp(row.updatedAt) ?? Infinity) <= input.asOf
-        ? values.filter(value => value.submissionId === row.id)
-        : [];
-    for (const value of rows) {
+    const row = contribution.submission;
+    for (const value of contribution.values) {
       const metric = metricRows.find(
         metric => metric.id === Number(value.metricId)
       );
@@ -480,8 +451,8 @@ export async function loadControlWorkspace(input: {
         nameEn: metric.nameEn,
         value: value.value,
         unit: metric.unit,
-        recordedAt: timestamp(latestChange?.createdAt) ?? row.deliveredAt!,
-        historicalSnapshot: Array.isArray(snapshot),
+        recordedAt: contribution.recordedAt,
+        historicalSnapshot: contribution.historicalSnapshot,
       });
     }
   }

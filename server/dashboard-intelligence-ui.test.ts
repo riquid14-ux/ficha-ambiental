@@ -247,10 +247,16 @@ describe("dashboard intelligence UI", () => {
     show();
     expect(screen.queryByText(/PRIVATE SECRET/)).toBeNull();
     expect(screen.getByText(/Valores em falta não são zero/)).toBeTruthy();
-    const hero = screen.getByLabelText("Resumo das fontes visíveis");
+    const modules = screen
+      .getByRole("heading", { name: "Estado dos módulos" })
+      .closest("section")!;
+    expect(within(modules).getByText("Fonte indisponível")).toBeTruthy();
+    expect(within(modules).queryByText(/0 t/)).toBeNull();
     expect(
-      within(hero).getAllByText("—", { selector: ".di-metric-value" }).length
-    ).toBeGreaterThan(0);
+      within(modules)
+        .getByRole("button", { name: /Reporting e aprovações/ })
+        .hasAttribute("disabled")
+    ).toBe(true);
     await user.click(screen.getByRole("tab", { name: "Desempenho" }));
     expect(screen.queryByText("0 registos nas fontes legíveis")).toBeNull();
   });
@@ -299,12 +305,21 @@ describe("dashboard intelligence UI", () => {
     };
     props.data = workspace([p]);
     show();
-    const hero = screen.getByLabelText("Resumo das fontes visíveis");
+    const telemetry = screen
+      .getByRole("heading", { name: "Telemetria operacional" })
+      .closest("section")!;
     expect(
-      within(hero).getByText("PUE", { selector: ".di-metric-label" })
+      within(telemetry).getByText("PUE", { selector: ".di-metric-label" })
     ).toBeTruthy();
-    expect(within(hero).queryByText("Cobertura operacional")).toBeNull();
-    expect(within(hero).queryByText("Entregas registadas")).toBeNull();
+    expect(within(telemetry).queryByText("Cobertura operacional")).toBeNull();
+    expect(within(telemetry).queryByText("Entregas registadas")).toBeNull();
+    const eed = screen
+      .getByRole("heading", { name: "EED · eficiência reportada" })
+      .closest("section")!;
+    expect(within(eed).getAllByText("Sem dados para classificar")).toHaveLength(
+      2
+    );
+    expect(eed.querySelector(".do-eed-strip")).toBeNull();
     expect(
       screen.queryByRole("heading", { name: "ESQ / IAQ · âmbito de leitura" })
     ).toBeNull();

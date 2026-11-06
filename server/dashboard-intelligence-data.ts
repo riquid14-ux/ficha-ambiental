@@ -28,6 +28,9 @@ import type {
   DashboardWeeklyData,
 } from "../shared/dashboard-intelligence";
 import { buildDashboardOperationSeries } from "./dashboard-operation-series";
+import type { DashboardCertificationSummary } from "../shared/dashboard-certification-summary";
+import { buildDashboardCertificationSummary } from "./dashboard-certification-summary";
+import { readSin01Workspace } from "./sin01-certifications-data";
 import { DCAPE_PHASES } from "../shared/phases";
 import {
   logicalDcapeItems,
@@ -970,6 +973,28 @@ export const dashboardIntelligenceLoaders = {
       hasDemo: rows.some(row => row.isDemo),
       coverage: null,
     };
+  },
+  async certifications({
+    project,
+    user,
+    year,
+  }: DashboardLoadContext): Promise<DashboardCertificationSummary | null> {
+    // Defense in depth; module/documentacao gates are awaited in the router wrapper.
+    if (project.code !== "SIN01" || project.active !== 1)
+      throw new TRPCError({ code: "FORBIDDEN" });
+    if (!["admin", "dono_obra", "pm"].includes(user.role))
+      throw new TRPCError({ code: "FORBIDDEN" });
+    const workspace = await readSin01Workspace(
+      { projectId: project.id, year },
+      false
+    );
+    if (
+      workspace.projectId !== project.id ||
+      workspace.projectCode !== "SIN01" ||
+      workspace.year !== year
+    )
+      throw new TRPCError({ code: "SERVICE_UNAVAILABLE" });
+    return buildDashboardCertificationSummary(workspace);
   },
   async reporting({
     project,

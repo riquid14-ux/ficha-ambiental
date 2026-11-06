@@ -1,3 +1,5 @@
+import type { DashboardCertificationSummary } from "./dashboard-certification-summary";
+
 export type DashboardSourceState =
   | "ready"
   | "disabled"
@@ -187,6 +189,8 @@ export interface DashboardProjectSnapshot {
   leed: DashboardSource<DashboardLeedData>;
   siteReports: DashboardSource<DashboardSiteReportsData>;
   operation: DashboardSource<DashboardOperationData>;
+  /** Real SIN01 form aggregates only; independent of demo operation telemetry. */
+  certifications?: DashboardSource<DashboardCertificationSummary>;
   reporting: DashboardSource<DashboardReportingData>;
   calendar: DashboardSource<DashboardCalendarData>;
 }

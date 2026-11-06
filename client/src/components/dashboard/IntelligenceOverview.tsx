@@ -9,6 +9,7 @@ import {
   phaseSummary,
   priorities,
   agenda,
+  taskPath,
   STATUS_LABELS,
 } from "./dashboard-intelligence-model";
 import {
@@ -17,6 +18,11 @@ import {
 } from "./IntelligenceCharts";
 
 import { Source, Badge, Table, KINDS, type Open } from "./IntelligenceCommon";
+import {
+  decisionText,
+  humanDeliverable,
+  decisionMonth,
+} from "./decision-overview-text";
 export function ProjectMatrix({
   projects,
   open,
@@ -181,13 +187,56 @@ export function PriorityList({
   open: Open;
 }) {
   const { t, language } = useLanguage();
-  const rows = priorities(projects, year, month, asOf);
+  const rows = priorities(projects, year, month, asOf)
+    .filter(row => {
+      if (!row.id.includes(":task:")) return true;
+      return (
+        row.status !== "upcoming" &&
+        !(
+          row.date !== null &&
+          row.date > asOf &&
+          !["review", "pending_review", "submitted", "rejected"].includes(
+            row.status
+          )
+        )
+      );
+    })
+    .map(row => {
+      const project = projects.find(project => project.id === row.projectId);
+      const task = readable(project!.reporting)?.tasks.find(
+        task => row.id === `${project!.id}:task:${task.id}`
+      );
+      return {
+        ...row,
+        label: task
+          ? humanDeliverable(task.label, task.kind, language)
+          : row.label,
+      };
+    });
+  for (const project of projects) {
+    for (const report of readable(project.monthly)?.reports ?? []) {
+      if (report.month !== month || report.nc <= 0) continue;
+      rows.push({
+        id: `${project.id}:monthly:${report.id}`,
+        projectId: project.id,
+        project: project.code,
+        label: `${decisionText(language, "monthly")} · ${decisionMonth(year, month, language)}`,
+        detail: `${report.nc} ${decisionText(language, "nc")} · ${report.evaluated}/${report.total} ${decisionText(language, "assessed")}`,
+        owner: null,
+        date: report.updatedAt,
+        status: report.status,
+        path: `/relatorio-mensal?year=${year}&month=${month}`,
+        rank: 2,
+      });
+    }
+  }
+  rows.sort(
+    (a, b) => a.rank - b.rank || (a.date ?? Infinity) - (b.date ?? Infinity)
+  );
   return (
     <Panel
-      title={t("Prioridades de ação")}
-      note={t(
-        "Prazos ultrapassados, bloqueios e revisão primeiro. Apenas ações com uma fonte acessível."
-      )}
+      title={decisionText(language, "actNow")}
+      note={decisionText(language, "actNote")}
     >
       <ol className="di-priorities">
         {rows.slice(0, 5).map((row, index) => (
@@ -227,13 +276,7 @@ export function PriorityList({
           </li>
         ))}
       </ol>
-      {!rows.length && (
-        <Empty
-          text={t(
-            "Sem ações identificadas nas fontes legíveis. Não equivale a conformidade global."
-          )}
-        />
-      )}
+      {!rows.length && <Empty text={decisionText(language, "actEmpty")} />}
       {rows.length > 5 && (
         <p className="di-note">
           {t("Mostradas as primeiras cinco prioridades.")} {rows.length}{" "}
@@ -254,6 +297,48 @@ export function Agenda({
 }) {
   const { t, language } = useLanguage();
   const rows = agenda(workspace, projects);
+  for (const project of projects) {
+    for (const task of readable(project.reporting)?.tasks ?? []) {
+      if (
+        task.dueAt === null ||
+        task.dueAt < workspace.asOf ||
+        task.dueAt > workspace.asOf + 30 * 86400000 ||
+        [
+          "approved",
+          "delivered",
+          "finalized",
+          "completed",
+          "not_expected",
+          "not_configured",
+        ].includes(task.status)
+      )
+        continue;
+      const path = taskPath(task, workspace.year, workspace.month);
+      if (
+        !path ||
+        rows.some(
+          row =>
+            row.projectId === project.id &&
+            row.date === task.dueAt &&
+            row.name === task.label
+        )
+      )
+        continue;
+      rows.push({
+        id: -(rows.length + 1),
+        projectId: project.id,
+        project: project.code,
+        name: humanDeliverable(task.label, task.kind, language),
+        date: task.dueAt,
+        owner: task.owner,
+        status: task.status,
+        sourceType: task.kind,
+        corporate: false,
+        path,
+      });
+    }
+  }
+  rows.sort((a, b) => a.date! - b.date!);
   return (
     <Panel
       title={t("Agenda · próximos 30 dias")}

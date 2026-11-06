@@ -33,7 +33,7 @@ export interface DashboardIntelligenceDependencies {
     projectId: number,
     module: DashboardModule
   ) => Promise<any>;
-  /** Reuse the documentacao PM override. Without this hook, PM LEED stays restricted. */
+  /** Reuse documentacao permissions. Without this hook, PM document sources stay restricted. */
   assertProjectFeatureAccess?: (
     user: User,
     projectId: number,
@@ -175,6 +175,7 @@ export function createDashboardIntelligenceService(
       leed,
       siteReports,
       operation,
+      certifications,
       reporting,
       calendar,
     ] = await Promise.all([
@@ -202,6 +203,15 @@ export function createDashboardIntelligenceService(
         !isOperation && project.active !== 0
       ),
       read("operacao", loaders.operation, !observer, isOperation),
+      read(
+        "operacao",
+        async ctx => {
+          await documentAccess();
+          return loaders.certifications(ctx);
+        },
+        ["admin", "dono_obra", "pm"].includes(user.role),
+        project.code === "SIN01" && project.active === 1
+      ),
       // loadControlWorkspace is intentionally NEVER invoked for DO or PM.
       read(null, loaders.reporting, user.role === "admin"),
       read("calendar", loaders.calendar, !observer),
@@ -228,6 +238,7 @@ export function createDashboardIntelligenceService(
       leed,
       siteReports,
       operation,
+      certifications,
       reporting,
       calendar,
     };

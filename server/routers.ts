@@ -35,6 +35,7 @@ import { createReportingControlRouter } from "./reporting-control-router";
 import { createKpiForecastRouter } from "./kpi-forecast-router";
 import { createDashboardIntelligenceRouter } from "./dashboard-intelligence-router";
 import { createGammaRouter } from "./gamma-router";
+import { createSin01CertificationsRouter } from "./sin01-certifications-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -1354,6 +1355,18 @@ export const appRouter = router({
   standards: createStandardsRouter(),
   standardsTraining: standardsTrainingRouter,
   gamma: createGammaRouter(),
+  sin01Certifications: createSin01CertificationsRouter({
+    assertProjectAccess,
+    assertProjectModuleAccess,
+    assertDocumentView: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
+    assertDocumentManage: async (user, projectId) => {
+      if (!["admin", "dono_obra", "pm"].includes(user.role)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Sem permissão para gerir certificações." });
+      }
+      return assertProjectFeatureAccess(user, projectId, "documentacao");
+    },
+    logFileUpload,
+  }),
   monthlyInspection: createMonthlyInspectionRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   leedSiteReports: createLeedSiteReportsRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   reportingControl: createReportingControlRouter({ assertProjectAccess }),

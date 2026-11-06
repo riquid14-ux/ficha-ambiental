@@ -1,562 +1,636 @@
+import React from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useBrandImage } from "@/hooks/useBrandImage";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
-import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useProject } from "@/contexts/ProjectContext";
 import AppLayout from "@/components/AppLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useAuth } from "@/_core/hooks/useAuth";
-import { CheckCircle2, Circle, FileText, AlertTriangle, Plus, Trash2, Upload, Save } from "lucide-react";
-import { toast } from "sonner";
-
-// === Generator type for CELE inventory ===
-type Generator = {
-  id: number;
-  marca: string;
-  modelo: string;
-  potencia: string;
-  ano: string;
-};
-
+import {
+  Save,
+  Loader2,
+  Leaf,
+  Droplets,
+  Factory,
+  ArrowUpRight,
+  AlertTriangle,
+} from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import {
+  sin01StateSchema,
+  type Sin01State,
+  type Sin01Workspace,
+} from "@shared/sin01-certifications";
+import {
+  eedGuideClass,
+  leedSin01Summary,
+  celeSin01Summary,
+} from "@shared/sin01-certification-calculations";
+import {
+  sin01T,
+  sin01Number,
+  type Sin01Language,
+} from "@/lib/sin01-certifications-text";
+import {
+  Sin01Panel,
+  Sin01Notice,
+  Sin01Select,
+  Sin01Calendar,
+  sin01AnnualDisplay,
+} from "@/components/certifications/Sin01Common";
+import { Sin01EedPanel } from "@/components/certifications/Sin01EedPanel";
+import { Sin01LeedPanel } from "@/components/certifications/Sin01LeedPanel";
+import { Sin01CelePanel } from "@/components/certifications/Sin01CelePanel";
+import {
+  Sin01EvidencePanel,
+  sin01ReadFileBase64,
+} from "@/components/certifications/Sin01EvidencePanel";
+import "@/components/certifications/sin01-certifications.css";
+type Tab = "overview" | "eed" | "leed" | "cele";
+export function sin01ShouldGuardLink(
+  anchor: HTMLAnchorElement,
+  currentHref: string
+): boolean {
+  if (
+    anchor.hasAttribute("download") ||
+    anchor.dataset.sin01Download === "true" ||
+    anchor.target === "_blank" ||
+    /^(blob:|mailto:|tel:|javascript:)/i.test(anchor.href)
+  )
+    return false;
+  const next = new URL(anchor.href, currentHref);
+  const current = new URL(currentHref);
+  return (
+    next.origin !== current.origin ||
+    next.pathname !== current.pathname ||
+    next.search !== current.search
+  );
+}
+export function Sin01OverviewCards({
+  state,
+  language,
+  onSelect,
+}: {
+  state: Sin01State;
+  language: Sin01Language;
+  onSelect: (tab: Tab) => void;
+}) {
+  const t = sin01T(language);
+  const a = sin01AnnualDisplay(state);
+  const leed = leedSin01Summary(state);
+  const cele = celeSin01Summary(state);
+  const pc = eedGuideClass(a.pue, "pue");
+  const wc = eedGuideClass(a.freshWaterWue, "wue");
+  return (
+    <div className="sin01-overview-cards">
+      <button
+        className="sin01-overview-card is-eed"
+        onClick={() => onSelect("eed")}
+      >
+        <div className="sin01-card-eyebrow">
+          <Droplets size={20} />
+          <span>EED</span>
+          <ArrowUpRight size={18} />
+        </div>
+        <h2>{t("metrics")}</h2>
+        <div className="sin01-card-dual">
+          <div>
+            <span>PUE</span>
+            <strong>{sin01Number(a.pue, language, 3)}</strong>
+            <small>{pc?.letter ?? "—"}</small>
+          </div>
+          <div>
+            <span>{t("freshwaterWue")}</span>
+            <strong>{sin01Number(a.freshWaterWue, language, 3)}</strong>
+            <small>{wc?.letter ?? "—"} · L/kWh</small>
+          </div>
+        </div>
+        <p>
+          {a.completeEnergyMonths}/12 {t("energyCoverage")}
+        </p>
+        <footer>{t("guideSimulation")}</footer>
+      </button>
+      <button
+        className="sin01-overview-card is-leed"
+        onClick={() => onSelect("leed")}
+      >
+        <div className="sin01-card-eyebrow">
+          <Leaf size={20} />
+          <span>LEED O+M {state.installation.leedVersion}</span>
+          <ArrowUpRight size={18} />
+        </div>
+        <h2>{t(leed.complete ? "score" : "scorePartial")}</h2>
+        <div className="sin01-card-big">
+          {sin01Number(leed.total, language, 1)}
+          <span>/100</span>
+        </div>
+        <p>
+          {!leed.versionSupported
+            ? t("pending")
+            : leed.complete
+              ? leed.level === "Uncertified"
+                ? t("notCertified")
+                : leed.level
+              : t("partial")}
+        </p>
+        <footer>
+          {t(leed.isArc ? "arc" : "estimate")} · {t("target")}:{" "}
+          {state.installation.leedTarget}
+        </footer>
+      </button>
+      <button
+        className="sin01-overview-card is-cele"
+        onClick={() => onSelect("cele")}
+      >
+        <div className="sin01-card-eyebrow">
+          <Factory size={20} />
+          <span>CELE · EU ETS</span>
+          <ArrowUpRight size={18} />
+        </div>
+        <h2>{t("emissions")}</h2>
+        <div className="sin01-card-big">
+          {sin01Number(cele.emissionsTonnes, language, 3)}
+          <span>tCO₂</span>
+        </div>
+        <p>
+          {t("thermal")}:{" "}
+          {sin01Number(
+            cele.thermalKw === null ? null : cele.thermalKw / 1000,
+            language,
+            2
+          )}{" "}
+          MWt
+        </p>
+        <footer>
+          {t("hvoUnproven")}:{" "}
+          {state.fuelBatches.length
+            ? sin01Number(cele.unprovenHvoLitres, language, 1)
+            : "—"}{" "}
+          L
+        </footer>
+      </button>
+    </div>
+  );
+}
 export default function Certifications() {
-  const { t } = useLanguage();
-  const { user } = useAuth();
-  const certificationsImage = useBrandImage("certificacoes");
-  const [activeTab, setActiveTab] = useState("overview");
-  const isAdmin = user?.role === "admin" || user?.role === "dono_obra" || user?.role === "pm";
-
-  // === CELE State ===
-  const [generators, setGenerators] = useState<Generator[]>([
-    { id: 1, marca: "", modelo: "", potencia: "", ano: "" },
-  ]);
-  const [celeData, setCeleData] = useState({
-    combustivel: "HVO",
-    tegeeNumero: "",
-    tegeeValidade: "",
-    regime: "Ensaio semanal + emergência",
-    capacidadeDeposito: "",
-    horasEnsaio: "",
-    horasEmergencia: "",
-    combustivelEnsaio: "",
-    combustivelEmergencia: "",
-    emissoesCO2: "",
-    planoMonitorizacao: "",
-    raeSubmetido: false,
-    parecerVerificacao: false,
-    licencasDevolvidas: false,
-    notas: "",
+  const { language } = useLanguage();
+  const t = sin01T(language);
+  const {
+    activeProject,
+    setActiveProjectId,
+    loading: projectsLoading,
+  } = useProject();
+  const image = useBrandImage("certificacoes");
+  const utils = trpc.useUtils();
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  const [tab, setTab] = useState<Tab>("overview");
+  const [workspace, setWorkspace] = useState<Sin01Workspace | null>(null);
+  const [draft, setDraft] = useState<Sin01State | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [transientDirty, setTransientDirty] = useState(false);
+  const [evidenceDirty, setEvidenceDirty] = useState(false);
+  const [errorKey, setErrorKey] = useState<"saveError" | "conflict" | null>(
+    null
+  );
+  const [busy, setBusy] = useState(false);
+  const authorized =
+    activeProject?.code === "SIN01" && activeProject.active === 1;
+  const projectId = authorized ? activeProject.id : 0;
+  const scopeKey = `${projectId}:${year}`;
+  const scopeRef = useRef(scopeKey);
+  scopeRef.current = scopeKey;
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const workspaceRef = useRef(workspace);
+  workspaceRef.current = workspace;
+  const dirtyRef = useRef(dirty || transientDirty || evidenceDirty);
+  dirtyRef.current = dirty || transientDirty || evidenceDirty;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  const previousProject = useRef<number | null>(activeProject?.id ?? null);
+  const loadedKey = useRef<string | null>(null);
+  const input = useMemo(() => ({ projectId, year }), [projectId, year]);
+  const query = trpc.sin01Certifications.workspace.useQuery(input, {
+    enabled: authorized,
+    refetchOnWindowFocus: false,
   });
-
-  // === EED State ===
-  const [eedData, setEedData] = useState({
-    nome: "NEST — SIN01",
-    localizacao: "Sines, Portugal",
-    potenciaTI: "",
-    areaUtil: "",
-    dataOperacao: "",
-    operador: "Start Campus",
-    contacto: "",
-    racks: "",
-    trafegoDados: "",
-    dadosArmazenados: "",
-    pue: "",
-    consumoTotal: "",
-    consumoTI: "",
-    ref: "",
-    erf: "",
-    cue: "",
-    tempReferencia: "",
-    wue: "",
-    consumoAgua: "",
-    fonteAgua: "",
-    relatorioSubmetido: false,
-    publicacaoEBDC: false,
-    notas: "",
-  });
-
-  // === LEED State ===
-  const [leedData, setLeedData] = useState({
-    areaConstruida: "",
-    ocupantes: "",
-    visitantesDia: "",
-    horasOperacao: "",
-    plantasUpload: false,
-    cisternas: "",
-    areaVegetada: "",
-    acabamentos: false,
-    iluminacao: false,
-    consumoEnergia: "",
-    consumoAgua: "",
-    auditoriaEnergetica: false,
-    refrigerantes: false,
-    ventilacao: false,
-    qualidadeAr: false,
-    residuos: false,
-    planoGestao: false,
-    limpezaVerde: false,
-    comprasSustentaveis: false,
-    ipm: false,
-    tabaco: false,
-    notas: "",
-  });
-
-  const addGenerator = () => {
-    setGenerators(prev => [...prev, { id: Date.now(), marca: "", modelo: "", potencia: "", ano: "" }]);
+  const saveMutation = trpc.sin01Certifications.save.useMutation();
+  const uploadMutation = trpc.sin01Certifications.uploadEvidence.useMutation();
+  function adopt(next: Sin01Workspace) {
+    workspaceRef.current = next;
+    draftRef.current = structuredClone(next.state);
+    loadedKey.current = `${next.projectId}:${next.year}`;
+    setWorkspace(next);
+    setDraft(draftRef.current);
+    setDirty(false);
+    setErrorKey(null);
+    dirtyRef.current = transientDirty || evidenceDirty;
+    utils.sin01Certifications.workspace.setData(
+      { projectId: next.projectId, year: next.year },
+      next
+    );
+  }
+  useEffect(() => {
+    const id = activeProject?.id ?? null;
+    if (id === previousProject.current) return;
+    const old = previousProject.current;
+    if (
+      (dirtyRef.current || busyRef.current) &&
+      !window.confirm(t("discard"))
+    ) {
+      setActiveProjectId(old);
+      return;
+    }
+    previousProject.current = id;
+    loadedKey.current = null;
+    setWorkspace(null);
+    setDraft(null);
+    setDirty(false);
+    setTransientDirty(false);
+    setEvidenceDirty(false);
+    setErrorKey(null);
+    dirtyRef.current = false;
+  }, [activeProject?.id, setActiveProjectId, language]);
+  useEffect(() => {
+    const next = query.data;
+    if (
+      !next ||
+      next.projectId !== projectId ||
+      next.year !== year ||
+      next.projectCode !== "SIN01"
+    )
+      return;
+    if (loadedKey.current === scopeKey && (dirtyRef.current || busyRef.current))
+      return;
+    if (
+      loadedKey.current === scopeKey &&
+      workspaceRef.current?.revision === next.revision
+    )
+      return;
+    adopt(next);
+  }, [query.data, projectId, year, scopeKey]);
+  useEffect(() => {
+    const unload = (event: BeforeUnloadEvent) => {
+      if (dirtyRef.current || busyRef.current) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    const click = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(dirtyRef.current || busyRef.current)
+      )
+        return;
+      const anchor = (event.target as Element)?.closest?.("a");
+      if (
+        anchor &&
+        sin01ShouldGuardLink(anchor, window.location.href) &&
+        !window.confirm(t("discard"))
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+    const previousHref = window.location.href;
+    let restoring = false;
+    const pop = () => {
+      if (restoring) {
+        restoring = false;
+        return;
+      }
+      if (
+        (dirtyRef.current || busyRef.current) &&
+        !window.confirm(t("discard"))
+      ) {
+        history.pushState(null, "", previousHref);
+        restoring = true;
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    document.addEventListener("click", click, true);
+    window.addEventListener("popstate", pop);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      document.removeEventListener("click", click, true);
+      window.removeEventListener("popstate", pop);
+    };
+  }, [language]);
+  const scoped =
+    !!workspace &&
+    workspace.projectId === projectId &&
+    workspace.year === year &&
+    authorized;
+  const canEdit = scoped && workspace.canEdit;
+  const change = (next: Sin01State) => {
+    if (!canEdit || busyRef.current) return;
+    draftRef.current = next;
+    setDraft(next);
+    setDirty(true);
+    dirtyRef.current = true;
   };
-  const removeGenerator = (id: number) => {
-    if (generators.length > 1) setGenerators(prev => prev.filter(g => g.id !== id));
+  async function persist(): Promise<Sin01Workspace> {
+    const current = workspaceRef.current;
+    const state = draftRef.current;
+    const requestScope = scopeRef.current;
+    if (
+      !current ||
+      !state ||
+      !current.canEdit ||
+      requestScope !== `${current.projectId}:${current.year}`
+    )
+      throw new Error("Unavailable workspace");
+    if (!sin01StateSchema.safeParse(state).success) {
+      setErrorKey("saveError");
+      throw new Error("Invalid state");
+    }
+    try {
+      const next = await saveMutation.mutateAsync({
+        projectId: current.projectId,
+        year: current.year,
+        expectedRevision: current.revision,
+        state,
+      });
+      if (scopeRef.current === requestScope) adopt(next);
+      void utils.sin01Certifications.workspace
+        .invalidate({ projectId: current.projectId, year: current.year })
+        .catch(() => undefined);
+      return next;
+    } catch (error) {
+      if (scopeRef.current === requestScope)
+        setErrorKey(
+          (error as { data?: { code?: string } }).data?.code === "CONFLICT"
+            ? "conflict"
+            : "saveError"
+        );
+      throw error;
+    }
+  }
+  async function save() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await persist();
+    } catch {
+      /* Persistent inline error retains draft. */
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  async function upload(file: File, title: string) {
+    if (busyRef.current) throw new Error("Busy");
+    const requestScope = scopeRef.current;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      let current = workspaceRef.current;
+      if (dirty) current = await persist();
+      if (!current || !current.canEdit || scopeRef.current !== requestScope)
+        throw new Error("Scope changed");
+      const fileBase64 = await sin01ReadFileBase64(file);
+      if (scopeRef.current !== requestScope) throw new Error("Scope changed");
+      const next = await uploadMutation.mutateAsync({
+        projectId: current.projectId,
+        year: current.year,
+        expectedRevision: current.revision,
+        title,
+        filename: file.name,
+        mimeType: file.type as
+          | "application/pdf"
+          | "image/png"
+          | "image/jpeg"
+          | "image/webp",
+        fileBase64,
+      });
+      if (scopeRef.current === requestScope) adopt(next);
+      void utils.sin01Certifications.workspace
+        .invalidate({ projectId: current.projectId, year: current.year })
+        .catch(() => undefined);
+    } catch (error) {
+      if (
+        (error as { data?: { code?: string } }).data?.code === "CONFLICT" &&
+        scopeRef.current === requestScope
+      )
+        setErrorKey("conflict");
+      throw error;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  const changeYear = (value: string) => {
+    if (busyRef.current || Number(value) === year) return;
+    if (dirtyRef.current && !window.confirm(t("discard"))) return;
+    loadedKey.current = null;
+    setWorkspace(null);
+    setDraft(null);
+    setDirty(false);
+    setTransientDirty(false);
+    setEvidenceDirty(false);
+    dirtyRef.current = false;
+    setErrorKey(null);
+    setYear(Number(value));
   };
-  const updateGenerator = (id: number, field: keyof Generator, value: string) => {
-    setGenerators(prev => prev.map(g => g.id === id ? { ...g, [field]: value } : g));
-  };
-
-  const handleSave = (section: string) => {
-    toast.success(`${section} — dados guardados com sucesso`);
-  };
-
   return (
     <AppLayout>
-      <div className="space-y-6">
-        <StandPageHeader eyebrow="NEST · CONFORMIDADE E REPORTE" title={t("Certificações — SIN01 NEST")} description="LEED O&M v4.1 · EED (Art. 12.º Dir. 2023/1791) · CELE (EU ETS)" context="SIN01" tone="operations" image={certificationsImage.url} imagePosition={certificationsImage.position} imageMode={certificationsImage.mode} />
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="border-l-4 border-l-green-500 cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab("leed")}>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <FileText className="w-5 h-5 text-primary" />
-                <span className="font-semibold">LEED O&M v4.1</span>
+      <div className="sin01-certifications sin01-stack">
+        <StandPageHeader
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          description={t("subtitle")}
+          context="SIN01"
+          tone="operations"
+          image={image.url}
+          imagePosition={image.position}
+          imageMode={image.mode}
+          actions={
+            <Sin01Select
+              label={t("year")}
+              value={String(year)}
+              onChange={changeYear}
+              disabled={busy}
+              options={Array.from({ length: 11 }, (_, i) => {
+                const value = new Date().getFullYear() - 5 + i;
+                return { value: String(value), label: String(value) };
+              })}
+            />
+          }
+        />
+        {projectsLoading ? (
+          <Sin01Notice>{t("loading")}</Sin01Notice>
+        ) : !authorized ? (
+          <Sin01Notice>{t("scope")}</Sin01Notice>
+        ) : query.isError && !scoped ? (
+          <div role="alert">
+            <Sin01Notice danger>
+              {t("loadError")}
+              <Button variant="outline" onClick={() => query.refetch()}>
+                {t("retry")}
+              </Button>
+            </Sin01Notice>
+          </div>
+        ) : !scoped || !draft ? (
+          <Sin01Notice>
+            <Loader2 className="animate-spin" size={18} />
+            {t("loading")}
+          </Sin01Notice>
+        ) : (
+          <>
+            <div className="sin01-save-strip">
+              <div role="status" aria-live="polite">
+                <span
+                  className={`sin01-save-dot ${dirty || transientDirty || evidenceDirty ? "is-dirty" : ""}`}
+                />
+                {!canEdit
+                  ? t("readonly")
+                  : busy
+                    ? t("saving")
+                    : dirty || transientDirty || evidenceDirty
+                      ? t("unsaved")
+                      : workspace.updatedAt
+                        ? t("saved")
+                        : t("noData")}
+                <small>
+                  {t("revision")} {workspace.revision}
+                  {workspace.updatedAt &&
+                    ` · ${t("updated")}: ${new Date(workspace.updatedAt).toLocaleString(language === "en" ? "en-GB" : "pt-PT")}${workspace.updatedBy ? ` · ${workspace.updatedBy}` : ""}`}
+                </small>
               </div>
-              <p className="text-xs text-muted-foreground">{ t("Edifícios existentes") } · 6 { t("categorias") }</p>
-              <p className="text-xs text-muted-foreground mt-1">{t("Submissão contínua via Arc/LEED Online")}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-l-4 border-l-[#0A3638] cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab("eed")}>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <FileText className="w-5 h-5 text-[#0A3638]" />
-                <span className="font-semibold">EED — Centros de Dados</span>
-              </div>
-              <p className="text-xs text-muted-foreground">Art. 12.º Dir. (UE) 2023/1791</p>
-              <p className="text-xs text-muted-foreground mt-1">{t("Submissão à DGEG até 15 maio")}</p>
-            </CardContent>
-          </Card>
-          <Card className="border-l-4 border-l-[#6D7A70] cursor-pointer hover:shadow-md transition-shadow" onClick={() => setActiveTab("cele")}>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <FileText className="w-5 h-5 text-[#646461]" />
-                <span className="font-semibold">CELE — EU ETS</span>
-              </div>
-              <p className="text-xs text-muted-foreground">{ t("Geradores de emergência") } · { t("Fontes de minimis") }</p>
-              <p className="text-xs text-muted-foreground mt-1">{ t("RAE via SIRAPA até 31 março") }</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="flex-wrap">
-            <TabsTrigger value="overview">{t("Visão Geral")}</TabsTrigger>
-            <TabsTrigger value="leed">LEED O&M v4.1</TabsTrigger>
-            <TabsTrigger value="eed">EED</TabsTrigger>
-            <TabsTrigger value="cele">CELE</TabsTrigger>
-          </TabsList>
-
-          {/* === OVERVIEW === */}
-          <TabsContent value="overview" className="space-y-4">
-            <Card>
-              <CardHeader><CardTitle className="text-lg">{t("Próximos Prazos")}</CardTitle></CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3 p-2 border rounded"><Badge className="bg-[#EDEBEB] text-[#646461] text-xs">CELE</Badge><span className="text-sm flex-1">{t("RAE — Relatório Anual de Emissões")}</span><span className="text-xs text-muted-foreground">{ t("31 março") }</span></div>
-                  <div className="flex items-center gap-3 p-2 border rounded"><Badge className="bg-[#EDEBEB] text-[#646461] text-xs">CELE</Badge><span className="text-sm flex-1">{ t("Devolução de licenças de emissão") }</span><span className="text-xs text-muted-foreground">{ t("30 abril") }</span></div>
-                  <div className="flex items-center gap-3 p-2 border rounded"><Badge className="bg-[#0A3638] text-white text-xs">EED</Badge><span className="text-sm flex-1">{ t("Relatório anual à DGEG") }</span><span className="text-xs text-muted-foreground">{ t("15 maio") }</span></div>
-                  <div className="flex items-center gap-3 p-2 border rounded"><Badge className="bg-primary text-[#0A3638] text-xs">LEED</Badge><span className="text-sm flex-1">{t("Submissão de dados de performance (Arc)")}</span><span className="text-xs text-muted-foreground">{ t("Contínuo") }</span></div>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* === CELE — Smart Installation-Level Input === */}
-          <TabsContent value="cele" className="space-y-4">
-            <div className="p-3 bg-[#EDEBEB] dark:bg-muted/45 border border-[#6D7A70] rounded-lg">
-              <p className="text-xs text-[#646461]"><strong>{t("CELE — Comércio Europeu de Licenças de Emissão (EU ETS)")}</strong>{t("· Geradores de emergência qualificam-se como fontes de minimis. RAE submetido via SIRAPA até 31 de março.")}</p>
+              <Button disabled={!canEdit || busy || !dirty} onClick={save}>
+                {busy ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <Save size={16} />
+                )}
+                {t(busy ? "saving" : "save")}
+              </Button>
             </div>
-
-            {/* Section 1: Generator Inventory */}
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base">{t("Inventário de Geradores")}</CardTitle>
-                  <Button size="sm" variant="outline" onClick={addGenerator} className="text-xs"><Plus className="w-3 h-3 mr-1" /> {t("Adicionar Gerador")}</Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b text-left">
-                        <th className="p-2 text-xs font-medium text-muted-foreground">#</th>
-                        <th className="p-2 text-xs font-medium text-muted-foreground">Marca</th>
-                        <th className="p-2 text-xs font-medium text-muted-foreground">Modelo</th>
-                        <th className="p-2 text-xs font-medium text-muted-foreground">{t("Potência (kW)")}</th>
-                        <th className="p-2 text-xs font-medium text-muted-foreground">Ano</th>
-                        <th className="p-2"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {generators.map((g, i) => (
-                        <tr key={g.id} className="border-b last:border-0">
-                          <td className="p-2 text-xs text-muted-foreground">{i + 1}</td>
-                          <td className="p-1"><Input className="h-8 text-xs" placeholder="Ex: Caterpillar" value={g.marca} onChange={e => updateGenerator(g.id, "marca", e.target.value)} /></td>
-                          <td className="p-1"><Input className="h-8 text-xs" placeholder="Ex: C32" value={g.modelo} onChange={e => updateGenerator(g.id, "modelo", e.target.value)} /></td>
-                          <td className="p-1"><Input className="h-8 text-xs" placeholder="Ex: 1000" value={g.potencia} onChange={e => updateGenerator(g.id, "potencia", e.target.value)} /></td>
-                          <td className="p-1"><Input className="h-8 text-xs" placeholder="Ex: 2024" value={g.ano} onChange={e => updateGenerator(g.id, "ano", e.target.value)} /></td>
-                          <td className="p-1"><Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-red-400 hover:text-red-600" onClick={() => removeGenerator(g.id)} disabled={generators.length <= 1}><Trash2 className="w-3 h-3" /></Button></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Section 2: Installation-Level Data (applies to ALL generators) */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t("Dados da Instalação")}</CardTitle>
-                <p className="text-xs text-muted-foreground">{t("Informação comum a todos os geradores")}</p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">{t("Tipo de Combustível (todos os geradores)")}</label>
-                    <Input className="h-9 mt-1" value={celeData.combustivel} onChange={e => setCeleData(p => ({...p, combustivel: e.target.value}))} />
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{t("Ex: HVO, Diesel, Gás Natural")}</p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">{t("Capacidade Total dos Depósitos")}</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Input className="h-9" placeholder="Ex: 50000" value={celeData.capacidadeDeposito} onChange={e => setCeleData(p => ({...p, capacidadeDeposito: e.target.value}))} />
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">litros</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">{t("TEGEE — Nº do Título")}</label>
-                    <Input className="h-9 mt-1" placeholder={t("Nº do título de emissão")} value={celeData.tegeeNumero} onChange={e => setCeleData(p => ({...p, tegeeNumero: e.target.value}))} />
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">TEGEE — Validade</label>
-                    <Input className="h-9 mt-1" type="date" value={celeData.tegeeValidade} onChange={e => setCeleData(p => ({...p, tegeeValidade: e.target.value}))} />
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="text-xs font-medium text-muted-foreground">Regime de Funcionamento</label>
-                    <Input className="h-9 mt-1" value={celeData.regime} onChange={e => setCeleData(p => ({...p, regime: e.target.value}))} />
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{t("Ex: Ensaio semanal + emergência")}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Section 3: Annual Activity Data (totals, not per-generator) */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Dados Anuais de Atividade</CardTitle>
-                <p className="text-xs text-muted-foreground">{t("Totais da instalação (todos os geradores combinados)")}</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">Horas de Funcionamento — Ensaio</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Input className="h-9" placeholder="Total 12 meses" value={celeData.horasEnsaio} onChange={e => setCeleData(p => ({...p, horasEnsaio: e.target.value}))} />
-                      <span className="text-xs text-muted-foreground">horas</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">{t("Horas de Funcionamento — Emergência")}</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Input className="h-9" placeholder="Total 12 meses" value={celeData.horasEmergencia} onChange={e => setCeleData(p => ({...p, horasEmergencia: e.target.value}))} />
-                      <span className="text-xs text-muted-foreground">horas</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">{t("Combustível Consumido — Ensaios")}</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Input className="h-9" placeholder="Total anual" value={celeData.combustivelEnsaio} onChange={e => setCeleData(p => ({...p, combustivelEnsaio: e.target.value}))} />
-                      <span className="text-xs text-muted-foreground">litros</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-muted-foreground">{t("Combustível Consumido — Emergência")}</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Input className="h-9" placeholder="Total anual" value={celeData.combustivelEmergencia} onChange={e => setCeleData(p => ({...p, combustivelEmergencia: e.target.value}))} />
-                      <span className="text-xs text-muted-foreground">litros</span>
-                    </div>
-                  </div>
-                  <div className="md:col-span-2 p-3 bg-[#EDEBEB] dark:bg-muted/45 rounded-lg border border-[#6D7A70]">
-                    <label className="text-xs font-medium text-[#646461]">{t("Emissões de CO2 Calculadas")}</label>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Input className="h-9 bg-background" placeholder="Litros × FE × Densidade" value={celeData.emissoesCO2} onChange={e => setCeleData(p => ({...p, emissoesCO2: e.target.value}))} />
-                      <span className="text-xs text-muted-foreground">tCO2</span>
-                    </div>
-                    <p className="text-[10px] text-[#646461] mt-1">{t("Cálculo: total combustível × fator de emissão × densidade")}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Section 4: Documentation Checklist */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t("Documentação e Submissões")}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {[
-                  { key: "planoMonitorizacao", label: "Plano de monitorização aprovado pela APA", deadline: "Válido até revisão" },
-                  { key: "raeSubmetido", label: "RAE — Relatório Anual de Emissões submetido via SIRAPA", deadline: "Até 31 março" },
-                  { key: "parecerVerificacao", label: "Parecer de verificação por entidade acreditada", deadline: "Anual" },
-                  { key: "licencasDevolvidas", label: "Devolução de licenças de emissão (se aplicável)", deadline: "Até 30 abril" },
-                ].map(doc => (
-                  <label key={doc.key} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted cursor-pointer transition-colors">
-                    <input type="checkbox" className="accent-green-600 w-4 h-4" checked={!!(celeData as any)[doc.key]} onChange={e => setCeleData(p => ({...p, [doc.key]: e.target.checked}))} />
-                    <div className="flex-1">
-                      <p className="text-sm font-medium">{doc.label}</p>
-                      <p className="text-xs text-muted-foreground">{doc.deadline}</p>
-                    </div>
-                    <Button variant="outline" size="sm" className="text-xs h-7" onClick={e => { e.preventDefault(); toast.info("Upload disponível quando ligado ao SharePoint"); }}>
-                      <Upload className="w-3 h-3 mr-1" /> Anexar
+            {errorKey && (
+              <div role="alert">
+                <Sin01Notice danger>
+                  <AlertTriangle size={18} />
+                  {t(errorKey)}
+                  <div className="sin01-actions">
+                    <Button variant="outline" disabled={busy} onClick={save}>
+                      {t("retry")}
                     </Button>
-                  </label>
-                ))}
-              </CardContent>
-            </Card>
-
-            <div className="flex items-center gap-3">
-              <Textarea placeholder={t("Notas adicionais sobre CELE...")} className="text-sm" value={celeData.notas} onChange={e => setCeleData(p => ({...p, notas: e.target.value}))} />
+                    <Button
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (!window.confirm(t("discard"))) return;
+                        const requestScope = scopeRef.current;
+                        const result = await query.refetch();
+                        if (scopeRef.current === requestScope && result.data) {
+                          setTransientDirty(false);
+                          setEvidenceDirty(false);
+                          adopt(result.data);
+                        }
+                      }}
+                    >
+                      {t("reload")}
+                    </Button>
+                  </div>
+                </Sin01Notice>
+              </div>
+            )}
+            <Sin01OverviewCards
+              state={draft}
+              language={language}
+              onSelect={setTab}
+            />
+            <nav className="sin01-tabs" role="tablist" aria-label={t("title")}>
+              {(["overview", "eed", "leed", "cele"] as const).map(value => (
+                <button
+                  key={value}
+                  role="tab"
+                  id={`sin01-tab-${value}`}
+                  aria-selected={tab === value}
+                  aria-controls={`sin01-panel-${value}`}
+                  onClick={() => setTab(value)}
+                >
+                  {value === "overview" ? t("overview") : value.toUpperCase()}
+                </button>
+              ))}
+            </nav>
+            <div
+              role="tabpanel"
+              id="sin01-panel-overview"
+              aria-labelledby="sin01-tab-overview"
+              hidden={tab !== "overview"}
+            >
+              <div className="sin01-stack">
+                <Sin01Calendar year={year} language={language} />
+                <Sin01Panel
+                  title={t("integrations")}
+                  description={t("integrationsHelp")}
+                />
+              </div>
             </div>
-            <Button className="bg-primary hover:bg-primary" onClick={() => handleSave("CELE")}><Save className="w-4 h-4 mr-2" /> {t("Guardar CELE")}</Button>
-          </TabsContent>
-
-          {/* === EED — Grouped KPI Input === */}
-          <TabsContent value="eed" className="space-y-4">
-            <div className="p-3 bg-[#0A3638] dark:bg-primary/15 border border-[#0A3638] rounded-lg">
-              <p className="text-xs text-[#0A3638]"><strong>{t("EED — Relato de Sustentabilidade de Centros de Dados")}</strong> · {t("Art. 12.º da Diretiva (UE) 2023/1791. Aplica-se a centros de dados com potência TI ≥ 500 kW. Submissão anual à DGEG até 15 de maio.")}</p>
+            <div
+              role="tabpanel"
+              id="sin01-panel-eed"
+              aria-labelledby="sin01-tab-eed"
+              hidden={tab !== "eed"}
+            >
+              <Sin01EedPanel
+                key={`eed-${scopeKey}`}
+                state={draft}
+                year={year}
+                language={language}
+                disabled={!canEdit || busy}
+                onChange={change}
+              />
             </div>
-
-            {/* Identification */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">{t("Identificação da Instalação")}</CardTitle></CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Nome do Centro de Dados")}</label><Input className="h-9 mt-1" value={eedData.nome} onChange={e => setEedData(p => ({...p, nome: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Localização")}</label><Input className="h-9 mt-1" value={eedData.localizacao} onChange={e => setEedData(p => ({...p, localizacao: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">Operador</label><Input className="h-9 mt-1" value={eedData.operador} onChange={e => setEedData(p => ({...p, operador: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">Contacto</label><Input className="h-9 mt-1" placeholder="Email ou telefone" value={eedData.contacto} onChange={e => setEedData(p => ({...p, contacto: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Potência Instalada de TI (kW)")}</label><Input className="h-9 mt-1" placeholder="kW" value={eedData.potenciaTI} onChange={e => setEedData(p => ({...p, potenciaTI: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Área Útil (m²)")}</label><Input className="h-9 mt-1" placeholder="m²" value={eedData.areaUtil} onChange={e => setEedData(p => ({...p, areaUtil: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Data de Início de Operação")}</label><Input className="h-9 mt-1" type="date" value={eedData.dataOperacao} onChange={e => setEedData(p => ({...p, dataOperacao: e.target.value}))} /></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* IT Capacity */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">{t("Capacidade de TI e Tráfego")}</CardTitle></CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div><label className="text-xs font-medium text-muted-foreground">Racks/Servidores Instalados</label><Input className="h-9 mt-1" placeholder="Nº total" value={eedData.racks} onChange={e => setEedData(p => ({...p, racks: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Tráfego de Dados (TB/ano)")}</label><Input className="h-9 mt-1" placeholder="TB/ano" value={eedData.trafegoDados} onChange={e => setEedData(p => ({...p, trafegoDados: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">Dados Armazenados (PB)</label><Input className="h-9 mt-1" placeholder="PB" value={eedData.dadosArmazenados} onChange={e => setEedData(p => ({...p, dadosArmazenados: e.target.value}))} /></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Energy & Sustainability KPIs */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Indicadores de Energia e Sustentabilidade</CardTitle>
-                <p className="text-xs text-muted-foreground">Valores anuais — preencher uma vez por ano</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="p-3 bg-[#0A3638] dark:bg-primary/15 rounded-lg border border-[#0A3638]">
-                    <label className="text-xs font-medium text-[#0A3638]">PUE</label>
-                    <Input className="h-9 mt-1 bg-background" placeholder="Ex: 1.25" value={eedData.pue} onChange={e => setEedData(p => ({...p, pue: e.target.value}))} />
-                    <p className="text-[10px] text-[#0A3638] mt-0.5">Power Usage Effectiveness</p>
-                  </div>
-                  <div className="p-3 bg-primary dark:bg-primary/20 rounded-lg border border-primary">
-                    <label className="text-xs font-medium text-primary">REF (%)</label>
-                    <Input className="h-9 mt-1 bg-background" placeholder="Ex: 95" value={eedData.ref} onChange={e => setEedData(p => ({...p, ref: e.target.value}))} />
-                    <p className="text-[10px] text-primary mt-0.5">Renewable Energy Factor</p>
-                  </div>
-                  <div className="p-3 bg-[#EDEBEB] dark:bg-muted/45 rounded-lg border border-[#6D7A70]">
-                    <label className="text-xs font-medium text-[#646461]">ERF (%)</label>
-                    <Input className="h-9 mt-1 bg-background" placeholder="Ex: 0" value={eedData.erf} onChange={e => setEedData(p => ({...p, erf: e.target.value}))} />
-                    <p className="text-[10px] text-[#646461] mt-0.5">Energy Reuse Factor</p>
-                  </div>
-                  <div className="p-3 bg-muted rounded-lg border border-border">
-                    <label className="text-xs font-medium text-foreground">CUE</label>
-                    <Input className="h-9 mt-1 bg-background" placeholder="kgCO2/kWh" value={eedData.cue} onChange={e => setEedData(p => ({...p, cue: e.target.value}))} />
-                    <p className="text-[10px] text-muted-foreground mt-0.5">Carbon Usage Effectiveness</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                  <div><label className="text-xs font-medium text-muted-foreground">Consumo Total de Energia (MWh/ano)</label><Input className="h-9 mt-1" value={eedData.consumoTotal} onChange={e => setEedData(p => ({...p, consumoTotal: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">Consumo de Energia TI (MWh/ano)</label><Input className="h-9 mt-1" value={eedData.consumoTI} onChange={e => setEedData(p => ({...p, consumoTI: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Temperatura de Referência (°C)")}</label><Input className="h-9 mt-1" placeholder="Setpoint" value={eedData.tempReferencia} onChange={e => setEedData(p => ({...p, tempReferencia: e.target.value}))} /></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Water */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">{t("Água")}</CardTitle></CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="p-3 bg-[#0A3638] rounded-lg border border-[#0A3638]">
-                    <label className="text-xs font-medium text-[#0A3638]">WUE (L/kWh)</label>
-                    <Input className="h-9 mt-1 bg-background" placeholder="Ex: 0.5" value={eedData.wue} onChange={e => setEedData(p => ({...p, wue: e.target.value}))} />
-                    <p className="text-[10px] text-[#0A3638] mt-0.5">Water Usage Effectiveness</p>
-                  </div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Consumo Total de Água (m³/ano)")}</label><Input className="h-9 mt-1" value={eedData.consumoAgua} onChange={e => setEedData(p => ({...p, consumoAgua: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Fonte de Água")}</label><Input className="h-9 mt-1" placeholder="Rede, furo, reutilizada..." value={eedData.fonteAgua} onChange={e => setEedData(p => ({...p, fonteAgua: e.target.value}))} /></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Submissions */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">{t("Submissões")}</CardTitle></CardHeader>
-              <CardContent className="space-y-3">
-                <label className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted cursor-pointer">
-                  <input type="checkbox" className="accent-green-600 w-4 h-4" checked={eedData.relatorioSubmetido} onChange={e => setEedData(p => ({...p, relatorioSubmetido: e.target.checked}))} />
-                  <div className="flex-1"><p className="text-sm font-medium">{t("Relatório anual submetido à DGEG")}</p><p className="text-xs text-muted-foreground">{t("Até 15 maio")}</p></div>
-                  <Button variant="outline" size="sm" className="text-xs h-7" onClick={e => { e.preventDefault(); toast.info("Upload disponível quando ligado ao SharePoint"); }}><Upload className="w-3 h-3 mr-1" /> {t("Anexar")}</Button>
-                </label>
-                <label className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted cursor-pointer">
-                  <input type="checkbox" className="accent-green-600 w-4 h-4" checked={eedData.publicacaoEBDC} onChange={e => setEedData(p => ({...p, publicacaoEBDC: e.target.checked}))} />
-                  <div className="flex-1"><p className="text-sm font-medium">{t("Publicação na base de dados europeia (EBDC)")}</p><p className="text-xs text-muted-foreground">Anual</p></div>
-                </label>
-              </CardContent>
-            </Card>
-
-            <Textarea placeholder={t("Notas adicionais sobre EED...")} className="text-sm" value={eedData.notas} onChange={e => setEedData(p => ({...p, notas: e.target.value}))} />
-            <Button className="bg-[#0A3638] hover:bg-[#0A3638]" onClick={() => handleSave("EED")}><Save className="w-4 h-4 mr-2" /> {t("Guardar EED")}</Button>
-          </TabsContent>
-
-          {/* === LEED — Smart Category Grouping === */}
-          <TabsContent value="leed" className="space-y-4">
-            <div className="p-3 bg-primary dark:bg-primary/20 border border-primary rounded-lg">
-              <p className="text-xs text-primary"><strong>LEED O&M v4.1 — Existing Buildings</strong> · 90 pontos de performance + 10 pontos de créditos. Submissão contínua via plataforma Arc. Dados de 12 meses de operação.</p>
+            <div
+              role="tabpanel"
+              id="sin01-panel-leed"
+              aria-labelledby="sin01-tab-leed"
+              hidden={tab !== "leed"}
+            >
+              <Sin01LeedPanel
+                key={`leed-${scopeKey}`}
+                state={draft}
+                language={language}
+                disabled={!canEdit || busy}
+                onChange={change}
+              />
             </div>
-
-            {/* Building Info - fill once */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t("Informação do Edifício")}</CardTitle>
-                <p className="text-xs text-muted-foreground">{t("Preencher uma vez — dados estáticos")}</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Área Construída (GFA excl. estacionamento)")}</label><div className="flex items-center gap-2 mt-1"><Input className="h-9" placeholder="Ex: 45000" value={leedData.areaConstruida} onChange={e => setLeedData(p => ({...p, areaConstruida: e.target.value}))} /><span className="text-xs text-muted-foreground">m²</span></div></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">Nº Total de Ocupantes (FTE + visitantes)</label><Input className="h-9 mt-1" placeholder="Por inquilino" value={leedData.ocupantes} onChange={e => setLeedData(p => ({...p, ocupantes: e.target.value}))} /></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Nº Médio Diário de Visitantes")}</label><div className="flex items-center gap-2 mt-1"><Input className="h-9" value={leedData.visitantesDia} onChange={e => setLeedData(p => ({...p, visitantesDia: e.target.value}))} /><span className="text-xs text-muted-foreground">pessoas/dia</span></div></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Horas de Operação Semanais")}</label><div className="flex items-center gap-2 mt-1"><Input className="h-9" value={leedData.horasOperacao} onChange={e => setLeedData(p => ({...p, horasOperacao: e.target.value}))} /><span className="text-xs text-muted-foreground">h/semana</span></div></div>
-                </div>
-                <label className="flex items-center gap-3 p-3 mt-4 border rounded-lg hover:bg-muted cursor-pointer">
-                  <input type="checkbox" className="accent-green-600 w-4 h-4" checked={leedData.plantasUpload} onChange={e => setLeedData(p => ({...p, plantasUpload: e.target.checked}))} />
-                  <div className="flex-1"><p className="text-sm">Plantas de todos os pisos (MEP + arquitetura)</p><p className="text-xs text-muted-foreground">{t("DWG/PDF com áreas demarcadas")}</p></div>
-                  <Button variant="outline" size="sm" className="text-xs h-7" onClick={e => { e.preventDefault(); toast.info("Upload disponível quando ligado ao SharePoint"); }}><Upload className="w-3 h-3 mr-1" /> {t("Anexar")}</Button>
-                </label>
-              </CardContent>
-            </Card>
-
-            {/* Site */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">Local (Site)</CardTitle></CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Volume Cisterna Águas Pluviais")}</label><div className="flex items-center gap-2 mt-1"><Input className="h-9" placeholder="Volume" value={leedData.cisternas} onChange={e => setLeedData(p => ({...p, cisternas: e.target.value}))} /><span className="text-xs text-muted-foreground">m³</span></div></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Áreas Vegetadas / Pedonais / Veículos")}</label><Input className="h-9 mt-1" placeholder="m² por tipologia" value={leedData.areaVegetada} onChange={e => setLeedData(p => ({...p, areaVegetada: e.target.value}))} /></div>
-                </div>
-                <div className="space-y-2 mt-4">
-                  {[
-                    { key: "acabamentos", label: "Fichas técnicas de acabamentos de superfície (SR/SRI)" },
-                    { key: "iluminacao", label: "Plano de iluminação exterior e fichas técnicas de luminárias" },
-                  ].map(doc => (
-                    <label key={doc.key} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted cursor-pointer">
-                      <input type="checkbox" className="accent-green-600 w-4 h-4" checked={!!(leedData as any)[doc.key]} onChange={e => setLeedData(p => ({...p, [doc.key]: e.target.checked}))} />
-                      <span className="text-sm flex-1">{doc.label}</span>
-                      <Button variant="outline" size="sm" className="text-xs h-7" onClick={e => { e.preventDefault(); toast.info("Upload disponível quando ligado ao SharePoint"); }}><Upload className="w-3 h-3 mr-1" /> {t("Anexar")}</Button>
-                    </label>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Consumption - annual data */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base">Consumos (12 Meses)</CardTitle>
-                <p className="text-xs text-muted-foreground">Dados mensais por contador — preencher anualmente</p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="text-xs font-medium text-muted-foreground">Consumo Total de Energia</label><div className="flex items-center gap-2 mt-1"><Input className="h-9" placeholder="Total 12 meses" value={leedData.consumoEnergia} onChange={e => setLeedData(p => ({...p, consumoEnergia: e.target.value}))} /><span className="text-xs text-muted-foreground">kWh</span></div></div>
-                  <div><label className="text-xs font-medium text-muted-foreground">{t("Consumo Total de Água")}</label><div className="flex items-center gap-2 mt-1"><Input className="h-9" placeholder="Total 12 meses" value={leedData.consumoAgua} onChange={e => setLeedData(p => ({...p, consumoAgua: e.target.value}))} /><span className="text-xs text-muted-foreground">m³</span></div></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Systems & Audits */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">{t("Sistemas do Edifício e Auditorias")}</CardTitle></CardHeader>
-              <CardContent className="space-y-2">
-                {[
-                  { key: "auditoriaEnergetica", label: "Auditoria energética ASHRAE Nível 1 (últimos 5 anos)" },
-                  { key: "refrigerantes", label: "Inventário de equipamentos com refrigerante (tipo, carga, GWP)" },
-                  { key: "ventilacao", label: "Lista de equipamentos de ventilação e fichas técnicas" },
-                  { key: "qualidadeAr", label: "Auditoria de qualidade do ar interior (caudais, COVs, CO2)" },
-                  { key: "residuos", label: "Certificados de gestão de RSU e resíduos desviados (12 meses)" },
-                ].map(doc => (
-                  <label key={doc.key} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted cursor-pointer">
-                    <input type="checkbox" className="accent-green-600 w-4 h-4" checked={!!(leedData as any)[doc.key]} onChange={e => setLeedData(p => ({...p, [doc.key]: e.target.checked}))} />
-                    <span className="text-sm flex-1">{doc.label}</span>
-                    <Button variant="outline" size="sm" className="text-xs h-7" onClick={e => { e.preventDefault(); toast.info("Upload disponível quando ligado ao SharePoint"); }}><Upload className="w-3 h-3 mr-1" /> {t("Anexar")}</Button>
-                  </label>
-                ))}
-              </CardContent>
-            </Card>
-
-            {/* Policies */}
-            <Card>
-              <CardHeader className="pb-3"><CardTitle className="text-base">{t("Políticas e Planos")}</CardTitle></CardHeader>
-              <CardContent className="space-y-2">
-                {[
-                  { key: "planoGestao", label: "Plano de Gestão do Local (Site Management Plan)" },
-                  { key: "limpezaVerde", label: "Política de Limpeza Verde (Green Cleaning Policy)" },
-                  { key: "comprasSustentaveis", label: "Política de Compras Sustentáveis" },
-                  { key: "ipm", label: "Plano Integrado de Gestão de Pragas (IPM)" },
-                  { key: "tabaco", label: "Política de Controlo de Tabaco" },
-                ].map(doc => (
-                  <label key={doc.key} className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted cursor-pointer">
-                    <input type="checkbox" className="accent-green-600 w-4 h-4" checked={!!(leedData as any)[doc.key]} onChange={e => setLeedData(p => ({...p, [doc.key]: e.target.checked}))} />
-                    <span className="text-sm flex-1">{doc.label}</span>
-                    <Button variant="outline" size="sm" className="text-xs h-7" onClick={e => { e.preventDefault(); toast.info("Upload disponível quando ligado ao SharePoint"); }}><Upload className="w-3 h-3 mr-1" /> {t("Anexar")}</Button>
-                  </label>
-                ))}
-              </CardContent>
-            </Card>
-
-            <Textarea placeholder={t("Notas adicionais sobre LEED...")} className="text-sm" value={leedData.notas} onChange={e => setLeedData(p => ({...p, notas: e.target.value}))} />
-            <Button className="bg-primary hover:bg-primary" onClick={() => handleSave("LEED")}><Save className="w-4 h-4 mr-2" /> {t("Guardar LEED")}</Button>
-          </TabsContent>
-        </Tabs>
+            <div
+              role="tabpanel"
+              id="sin01-panel-cele"
+              aria-labelledby="sin01-tab-cele"
+              hidden={tab !== "cele"}
+            >
+              <Sin01CelePanel
+                key={`cele-${scopeKey}`}
+                state={draft}
+                year={year}
+                language={language}
+                disabled={!canEdit || busy}
+                onChange={change}
+                onTransientDirty={setTransientDirty}
+              />
+            </div>
+            <Sin01EvidencePanel
+              key={`evidence-${scopeKey}`}
+              evidence={draft.evidence}
+              language={language}
+              disabled={!canEdit || busy}
+              uploading={busy}
+              onUpload={upload}
+              onTransientDirty={setEvidenceDirty}
+            />
+          </>
+        )}
       </div>
     </AppLayout>
   );

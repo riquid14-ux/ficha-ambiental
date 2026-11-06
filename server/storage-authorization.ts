@@ -2,6 +2,8 @@ import type { User } from "../drizzle/schema";
 import { sql } from "drizzle-orm";
 import * as db from "./db";
 import { canReadStandardsTrainingObject } from "./standards-training-data";
+import { canReadSin01ProjectDocuments } from "./sin01-certifications-data";
+import { requiresTwoFactorEnrollment } from "../shared/two-factor-policy";
 
 const PUBLIC_BRANDING_KEYS = new Set([
   "start_campus_logo_be5e1215.png",
@@ -187,6 +189,32 @@ async function canReadSiteReportEvidence(user: User, key: string) {
  */
 export async function authorizeStorageRead(user: User, key: string) {
   if (!isSafeStorageKey(key)) return false;
+
+  if (key.startsWith("sin01-certifications/")) {
+    const match = key.match(/^sin01-certifications\/([1-9]\d*)\/(20\d{2}|2100)\/[A-Za-z0-9_-]+\.(pdf|jpg|png|webp)$/);
+    if (!match || user.mustChangePassword || requiresTwoFactorEnrollment(user) || !Number.isSafeInteger(user.id) || user.id < 1) return false;
+    const projectId = Number(match[1]), year = Number(match[2]);
+    if (projectId > 2147483647 || !(await canReadSin01ProjectDocuments(user, projectId))) return false;
+    const project = await db.getProjectById(projectId);
+    // The operation module and PM operation grant are also required by the RPC.
+    try {
+      if (!project || !JSON.parse(project.enabledModules).includes("operacao")) return false;
+    } catch { return false; }
+    if (user.role === "pm") {
+      const assignment = (await db.getUserProjects(user.id)).find(item => item.projectId === projectId);
+      if (assignment?.accessModules) {
+        try { if (!JSON.parse(assignment.accessModules).includes("operacao")) return false; } catch { return false; }
+      }
+    }
+    // Never authorize by prefix/project alone: only an exact key in this year's
+    // authoritative server-owned evidence array grants a private download.
+    const rows = await findRows(sql`
+      SELECT projectId, year FROM sin01_certification_workspaces
+      WHERE projectId = ${projectId} AND year = ${year}
+        AND JSON_CONTAINS(JSON_EXTRACT(IF(JSON_VALID(stateJson), stateJson, '{}'), '$.evidence'), JSON_OBJECT('fileKey', ${key})) = 1
+    `);
+    return rows.length === 1 && Number(rows[0].projectId) === projectId && Number(rows[0].year) === year;
+  }
 
   if (key.startsWith("standards-training/")) {
     return canReadStandardsTrainingObject(user, key);

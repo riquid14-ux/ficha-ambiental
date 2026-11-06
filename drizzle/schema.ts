@@ -1801,3 +1801,20 @@ export const gammaEditions = mysqlTable("gamma_workbook_editions", {
 });
 export type GammaEdition = typeof gammaEditions.$inferSelect;
 export type InsertGammaEdition = typeof gammaEditions.$inferInsert;
+
+/** Private, single-year SIN01 certification state. Evidence bytes live in storage. */
+export const sin01CertificationWorkspaces = mysqlTable("sin01_certification_workspaces", {
+  id: int("id").autoincrement().primaryKey(),
+  projectId: int("projectId").notNull(),
+  year: int("year").notNull(),
+  stateJson: mediumtext("stateJson").notNull(),
+  revision: int("revision").notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+  createdBy: int("createdBy").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+  updatedBy: int("updatedBy").notNull(),
+  updatedByName: varchar("updatedByName", { length: 255 }).notNull(),
+}, table => ({
+  scopeUnique: uniqueIndex("sin01_certification_workspace_project_year_uq").on(table.projectId, table.year),
+}));
+export type Sin01CertificationWorkspaceRow = typeof sin01CertificationWorkspaces.$inferSelect;

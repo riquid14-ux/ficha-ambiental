@@ -535,10 +535,18 @@ describe("Cenário C: Injeção, SSRF e Comprometimento de Infraestrutura", () =
     });
 
     it("LLM provider uses configured endpoints only, not user URLs", () => {
-      if (llmCode) {
-        expect(llmCode).not.toMatch(/fetch\(input\./);
-        expect(llmCode).toMatch(/process\.env|ENV\./);
-      }
+      // Compatibility owns no transport: policy/gateway own the only approved URL.
+      // Runtime rejection/zero-egress cases are covered by ai-gateway.test.ts.
+      const policyCode = readFile("server/ai-policy.ts");
+      const gatewayCode = readFile("server/ai-gateway.ts");
+      expect(llmCode).toContain("callApprovedAi");
+      expect(llmCode).not.toMatch(/fetch\s*\(|input\.url|input\.endpoint|BUILT_IN_FORGE/);
+      expect(policyCode).toContain("AI_ALLOWED_HOSTS");
+      expect(policyCode).toContain("AZURE_OPENAI_ENDPOINT");
+      expect(gatewayCode).toContain("getApprovedAiConfig()");
+      expect(gatewayCode).toMatch(/fetch\(config\.url/);
+      expect(gatewayCode).toContain('redirect: "error"');
+      expect(gatewayCode).not.toMatch(/fetch\(input\./);
     });
   });
 

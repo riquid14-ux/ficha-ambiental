@@ -302,11 +302,17 @@ describe("Cenário 2: Blind SSRF via SVG/XML em Microserviços", () => {
     }
   });
 
-  it("LLM provider calls use hardcoded API endpoints, not user-supplied URLs", () => {
-    if (llmCode) {
-      expect(llmCode).toMatch(/process\.env|BUILT_IN_FORGE/);
-      expect(llmCode).not.toMatch(/input\.url|input\.endpoint/);
-    }
+  it("LLM compatibility delegates only to the approved gateway, never a user-supplied URL", () => {
+    // Static wiring is complementary; real gateway/caller tests cover egress.
+    const policyCode = readFile("server/ai-policy.ts");
+    const gatewayCode = readFile("server/ai-gateway.ts");
+    expect(llmCode).toContain("callApprovedAi");
+    expect(llmCode).not.toMatch(/fetch\s*\(|input\.url|input\.endpoint|BUILT_IN_FORGE/);
+    expect(policyCode).toContain("AI_ALLOWED_HOSTS");
+    expect(policyCode).toContain("AZURE_OPENAI_ENDPOINT");
+    expect(gatewayCode).toMatch(/fetch\(config\.url/);
+    expect(gatewayCode).toContain('redirect: "error"');
+    expect(gatewayCode).not.toMatch(/input\.url|input\.endpoint/);
   });
 
   it("archive provider uses configured S3 endpoints only", () => {

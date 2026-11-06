@@ -8,6 +8,10 @@ import { createLocalSessionToken } from "./auth/session";
 import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, partnerAllowedProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
+import { toSafeUser } from "./user-projection";
+import { getApprovedAiConfig } from "./ai-gateway";
+import { assertWeeklyEvidenceEditable, assertWeeklyEvidenceRemovalAvailable } from "./evidence-policy";
+import { insertWeeklyEvidenceFileSafely } from "./weekly-evidence-data";
 import { and, sql, eq } from "drizzle-orm";
 import * as schema from "../drizzle/schema";
 import { storageGet, storageGetSignedUrl, storagePut } from "./storage";
@@ -1574,8 +1578,9 @@ export const appRouter = router({
     me: publicProcedure.query((opts) => {
       const u = opts.ctx.user;
       if (!u) return null;
-      const { passwordHash, totpSecret, ...safe } = u as any;
-      return { ...safe, passwordHash: !!passwordHash, totpEnabled: !!(u as any).totpEnabled };
+      const passwordHash = u.passwordHash;
+      // Exceção legada exclusiva de auth.me: disponibilidade, nunca o hash.
+      return { ...toSafeUser(u), passwordHash: !!passwordHash };
     }),
     logout: partnerAllowedProcedure.mutation(async ({ ctx }) => {
       await db.incrementUserSessionVersion(ctx.user.id);
@@ -2226,6 +2231,7 @@ export const appRouter = router({
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
         const actor = { id: ctx.user.id, name: getUserDisplayName(ctx.user) };
+        getApprovedAiConfig(); // Authorized; before storage IO or queued history.
         return withLeedAnalysisGuard(actor.id, document.id, async () => {
           const credits = await db.getLeedCredits(certification.id);
           const ids = parseJsonSafely<number[]>(material.creditIdsJson, []);
@@ -2235,7 +2241,7 @@ export const appRouter = router({
           await db.recordLeedMaterialDocumentAnalysis(document.id, { analysisStatus: "queued" }, actor, "analysis_started", context);
           try {
             const pdf = await extractLeedPdf(await readLeedStoredPdf(document.fileKey));
-            const analysed = await analyseLeedMaterialPdf(material, linked, certification.leedSystem, pdf, input.language);
+            const analysed = await analyseLeedMaterialPdf(material, linked, certification.leedSystem, pdf, input.language, { actor: { id: ctx.user.id }, documentId: document.id });
             if (analysed.version !== undefined && analysed.version !== certification.leedSystem) throw new Error("Analysis version mismatch");
             const review = { ...analysed, version: certification.leedSystem, context: analysisContext };
             const analysisJson = JSON.stringify(review);
@@ -2366,7 +2372,7 @@ export const appRouter = router({
   users: router({
     list: adminProcedure.query(async ({ ctx }) => {
       assertAdminOnly(ctx.user);
-      return db.getAllUsers();
+      return (await db.getAllUsers()).map(toSafeUser);
     }),
     assignCompany: adminProcedure
       .input(z.object({ userId: z.number(), companyId: z.number().nullable() }))
@@ -3059,7 +3065,7 @@ export const appRouter = router({
           throw new TRPCError({ code: "BAD_REQUEST", message: `Ficheiro rejeitado por segurança: ${sanitizeResult.threats[0]}` });
         }
 
-        const { callLLM } = await import("./llm-provider");
+        const { callApprovedAi } = await import("./ai-gateway");
         const { extractDocumentText, extractImagesFromPdf, extractImagesFromDocx } = await import("./image-extractor");
         let documentText = "";
         try {
@@ -3090,7 +3096,9 @@ export const appRouter = router({
         const measureList = allMeasures
           .map((measure: any) => `ID:${measure.id} | ${measure.number || ""} | ${measure.description}`)
           .join("\n");
-        const llmResponse = await callLLM([
+        const llmResponse = await callApprovedAi({
+          purpose: "weekly_import_preview", actor: { id: ctx.user.id }, entity: "projects", entityId: input.projectId,
+          maxTokens: 16384, temperature: 0.1, messages: [
           {
             role: "system",
             content: "Analisa fichas portuguesas de controlo ambiental. Devolve exclusivamente JSON válido. Para cada medida identificada, indica measureId, status (I, C, NC ou NA) e observations. Não inventes respostas que não estejam no documento.",
@@ -3099,11 +3107,12 @@ export const appRouter = router({
             role: "user",
             content: `MEDIDAS DISPONÍVEIS:\n${measureList}\n\nTEXTO EXTRAÍDO DA FICHA:\n${documentText.slice(0, 90000)}\n\nDevolve {"responses":[{"measureId":1,"status":"C","observations":"texto ou null"}]}.`,
           },
-        ], 16384);
+        ] });
 
         let rawResponses: any[] = [];
         try {
-          const content = llmResponse.content || "{}";
+          const rawContent = llmResponse.choices?.[0]?.message?.content;
+          const content = typeof rawContent === "string" ? rawContent : "{}";
           const jsonMatch = content.match(/\{[\s\S]*\}/);
           const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : content);
           rawResponses = Array.isArray(parsed.responses) ? parsed.responses : [];
@@ -3161,7 +3170,7 @@ export const appRouter = router({
           matchedMeasures: responses.length,
           totalMeasures: allMeasures.length,
           extractedPhotos: images.length,
-          provider: llmResponse.provider,
+          provider: "azure_openai" as const,
           warnings: extractedImages.length > 80 ? ["Foram extraídas mais de 80 imagens; apenas as primeiras 80 serão associadas."] : [],
         };
       }),
@@ -3364,7 +3373,7 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const database = await db.getDb();
         if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database unavailable" });
-        const { callLLM } = await import("./llm-provider");
+        const { callApprovedAi } = await import("./ai-gateway");
         const { extractImagesFromPdf, extractImagesFromDocx } = await import("./image-extractor");
 
         // Upload PDF to storage first
@@ -3398,14 +3407,17 @@ export const appRouter = router({
         const measureList = allMeasures.map((m: any) => `ID:${m.id} - ${m.number || ''} ${m.description}`).join('\n');
         
         // Use LLM to extract responses from the PDF
-        const llmResponse = await callLLM([
+        const llmResponse = await callApprovedAi({
+          purpose: "weekly_import_legacy", actor: { id: ctx.user.id }, entity: "projects", entityId: input.projectId,
+          maxTokens: 16384, temperature: 0.1, messages: [
           { role: "system", content: "You are an environmental compliance document parser. Extract measure responses from a Portuguese environmental control sheet (Ficha de Controlo Ambiental). For each measure found in the PDF, return the measure ID, status (I=Implementado, C=Conforme, NC=Não Conforme, NA=Não Aplicável), and any observations text. Return JSON only." },
           { role: "user", content: `Here are the measures in our system:\n${measureList}\n\nI have uploaded a PDF environmental control sheet. The PDF content has been uploaded to: ${pdfStorageUrl}\nMatch each response to the correct measure ID. Return a JSON object with a "responses" array of objects with: measureId (number), status (string: I/C/NC/NA), observations (string or null).` }
-        ], 16384);
+        ] });
 
         let extractedResponses: any[] = [];
         try {
-          const content = llmResponse.content || "{}";
+          const rawContent = llmResponse.choices?.[0]?.message?.content;
+          const content = typeof rawContent === "string" ? rawContent : "{}";
           // Try to extract JSON from the response (may be wrapped in markdown code blocks)
           const jsonMatch = content.match(/\{[\s\S]*\}/);
           const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : content);
@@ -3610,7 +3622,7 @@ export const appRouter = router({
       }),
 
     delete: protectedProcedure
-      .input(z.object({ id: z.number() }))
+      .input(z.object({ id: z.number(), reason: z.string().trim().max(500).optional() }))
       .mutation(async ({ ctx, input }) => {
         const image = await db.getImageById(input.id);
         if (!image) throw new TRPCError({ code: "NOT_FOUND" });
@@ -3622,8 +3634,9 @@ export const appRouter = router({
         if (!isAdminOrDono(ctx.user.role) && sub.companyId !== ctx.user.companyId) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
-        await db.deleteEvidenceImage(input.id);
-        return { success: true };
+        await assertWeeklyMeasureWriteAccess(ctx.user, sub, response.measureId);
+        assertWeeklyEvidenceEditable(ctx.user.role, sub.status, input.reason);
+        assertWeeklyEvidenceRemovalAvailable();
       }),
   }),
 
@@ -4124,6 +4137,7 @@ export const appRouter = router({
         mimeType: z.string(),
         data: z.string(), // base64
         fileSize: z.number().optional(),
+        reason: z.string().trim().max(500).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const sub = await db.getSubmissionById(input.submissionId);
@@ -4133,6 +4147,7 @@ export const appRouter = router({
           throw new TRPCError({ code: "FORBIDDEN" });
         }
         await assertWeeklyMeasureWriteAccess(ctx.user, sub, input.measureId);
+        assertWeeklyEvidenceEditable(ctx.user.role, sub.status, input.reason);
         // Decode base64
         // Security: validate file type and size
         if (!ALLOWED_FILE_TYPES.has(input.mimeType)) throw new TRPCError({ code: "BAD_REQUEST", message: "Tipo de ficheiro não permitido" });
@@ -4152,21 +4167,15 @@ export const appRouter = router({
         const { storagePut } = await import("./storage");
         const { key, url } = await storagePut(fileKey, buffer, contentType);
 
-        // Ensure measure response exists
-        const { id: responseId } = await db.upsertMeasureResponse({
+        // Attachment and business audit commit under a current submission lock.
+        const result = await insertWeeklyEvidenceFileSafely({
           submissionId: input.submissionId,
           measureId: input.measureId,
-          status: null,
-          observations: null,
-        });
-
-        const result = await db.addEvidenceFile({
-          responseId,
-          fileKey: key,
-          url,
-          filename: input.filename,
-          mimeType: contentType,
-          fileSize: input.fileSize || buffer.length,
+          expectedProjectId: sub.projectId,
+          expectedCompanyId: sub.companyId,
+          actor: { id: ctx.user.id, name: ctx.user.name || "Utilizador", role: ctx.user.role },
+          reason: input.reason,
+          file: { fileKey: key, url, filename: input.filename, mimeType: contentType, fileSize: buffer.length },
         });
 
         return { id: result.id, url, fileKey: key, filename: input.filename };
@@ -4182,7 +4191,7 @@ export const appRouter = router({
       }),
 
     delete: protectedProcedure
-      .input(z.object({ id: z.number() }))
+      .input(z.object({ id: z.number(), reason: z.string().trim().max(500).optional() }))
       .mutation(async ({ ctx, input }) => {
         const file = await db.getFileById(input.id);
         if (!file) throw new TRPCError({ code: "NOT_FOUND" });
@@ -4194,8 +4203,9 @@ export const appRouter = router({
         if (!isAdminOrDono(ctx.user.role) && sub.companyId !== ctx.user.companyId) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
-        await db.deleteEvidenceFile(input.id);
-        return { success: true };
+        await assertWeeklyMeasureWriteAccess(ctx.user, sub, response.measureId);
+        assertWeeklyEvidenceEditable(ctx.user.role, sub.status, input.reason);
+        assertWeeklyEvidenceRemovalAvailable();
       }),
   }),
 

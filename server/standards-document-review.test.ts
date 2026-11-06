@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   persist: vi.fn(),
   read: vi.fn(),
 }));
-vi.mock("./_core/llm", () => ({ invokeLLM: mocks.llm }));
+vi.mock("./ai-gateway", () => ({ callApprovedAi: mocks.llm, getApprovedAiConfig: () => ({ provider: "azure_openai", deployment: "test-deployment" }) }));
 vi.mock("./standards-data", () => ({
   loadStandardsWorkspace: mocks.read,
   persistStandardsAssessment: mocks.persist,
@@ -165,7 +165,7 @@ describe("Corporate joint document analysis", () => {
       expect(mocks.read).not.toHaveBeenCalled();
       expect(mocks.persist).not.toHaveBeenCalled();
       const request = mocks.llm.mock.calls[0][0];
-      expect(request.model).toBe("gpt-6.1-sol");
+      expect(request.model).toBeUndefined();
       expect(request.reasoning.effort).toBe("medium");
       expect(request.response_format.json_schema.strict).toBe(true);
       expect(

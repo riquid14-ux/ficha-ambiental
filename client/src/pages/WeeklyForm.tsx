@@ -23,6 +23,7 @@ import SubmissionHistoryFull from "./SubmissionHistory";
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isWeeklyControlMeasureNumber } from "@shared/weekly-control";
+import { canEditWeeklyEvidence, weeklyEvidenceCopy } from "@/lib/weekly-evidence-policy";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { StandMetricCard } from "@/components/stand/StandMetricCard";
 import { StandStatusBadge } from "@/components/stand/StandStatusBadge";
@@ -61,6 +62,15 @@ function getWeekDates(weekNumber: number, year: number) {
 
 type ResponseMap = Record<number, { status: "I" | "C" | "NC" | "NA" | null; observations: string | null }>;
 
+function readEvidenceFileBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(new Error("File read failed"));
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function WeeklyForm() {
   const { user } = useAuth();
   const { t, language } = useLanguage();
@@ -70,6 +80,8 @@ export default function WeeklyForm() {
   const weeklyImage = useBrandImage("ficha_semanal");
   const [responses, setResponses] = useState<ResponseMap>({});
   const [saving, setSaving] = useState(false);
+  const [evidenceReason, setEvidenceReason] = useState("");
+  const evidenceCopy = weeklyEvidenceCopy[language];
   const [submitting, setSubmitting] = useState(false);
   const [uploadingMeasure, setUploadingMeasure] = useState<number | null>(null);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -187,17 +199,11 @@ export default function WeeklyForm() {
   const uploadFileMutation = trpc.files.upload.useMutation({
     onSuccess: () => {
       utils.files.getBySubmission.invalidate({ submissionId: submissionId! });
+      utils.responses.getBySubmission.invalidate({ submissionId: submissionId! });
       toast.success(t("Ficheiro anexado com sucesso"));
     },
     onError: (err) => {
       toast.error(err.message || t("Erro ao anexar ficheiro"));
-    },
-  });
-
-  const deleteFileMutation = trpc.files.delete.useMutation({
-    onSuccess: () => {
-      utils.files.getBySubmission.invalidate({ submissionId: submissionId! });
-      toast.success(t("Ficheiro removido"));
     },
   });
 
@@ -338,39 +344,20 @@ export default function WeeklyForm() {
   }, [submissionId, responses]);
 
   const handleImageUpload = useCallback(async (measureId: number, files: FileList) => {
-    if (!submissionId) return;
+    if (!submissionId || !canEditWeeklyEvidence(user?.role, submissionQuery.data?.status, evidenceReason)) return;
     setUploadingMeasure(measureId);
-
-    for (const file of Array.from(files)) {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64 = (reader.result as string).split(",")[1];
-        try {
-          const res = await fetch("/api/upload/evidence", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              submissionId,
-              measureId,
-              filename: file.name,
-              mimeType: file.type,
-              data: base64,
-            }),
-          });
-          if (res.ok) {
-            utils.evidence.getBySubmission.invalidate({ submissionId });
-            toast.success(`Imagem "${file.name}" carregada`);
-          } else {
-            toast.error(t("Erro ao carregar imagem"));
-          }
-        } catch {
-          toast.error("Erro ao carregar imagem");
-        }
-        setUploadingMeasure(null);
-      };
-      reader.readAsDataURL(file);
+    try {
+      for (const file of Array.from(files)) {
+        const data = await readEvidenceFileBase64(file);
+        await uploadFileMutation.mutateAsync({ submissionId, measureId, filename: file.name,
+          mimeType: file.type, data, fileSize: file.size, reason: evidenceReason.trim() || undefined });
+      }
+    } catch {
+      // The mutation displays its error; always release the upload indicator.
+    } finally {
+      setUploadingMeasure(null);
     }
-  }, [submissionId]);
+  }, [submissionId, user?.role, submissionQuery.data?.status, evidenceReason, uploadFileMutation]);
 
   const subStatus = submissionQuery.data?.status;
   const isSubmitted = subStatus === "submitted";
@@ -379,6 +366,10 @@ export default function WeeklyForm() {
   const isUnderReview = subStatus === "under_review";
   const canEdit = subStatus === "draft" || subStatus === "rejected";
   const isReadOnly = user?.role === "observador" || (!canEdit && user?.role !== "admin" && user?.role !== "dono_obra");
+  const canEditEvidence = canEditWeeklyEvidence(user?.role, subStatus, evidenceReason);
+  const canCorrectEvidence = ["admin", "dono_obra"].includes(user?.role || "") &&
+    ["submitted", "under_review", "approved"].includes(subStatus || "");
+  useEffect(() => { setEvidenceReason(""); }, [submissionId, subStatus]);
 
   // Can delete: only creator or admin, and only draft/rejected
   const canDelete = (user?.role === "admin" || user?.role === "dono_obra") ||
@@ -464,30 +455,21 @@ export default function WeeklyForm() {
   const [uploadingFileMeasure, setUploadingFileMeasure] = useState<number | null>(null);
 
   const handleFileUpload = useCallback(async (measureId: number, files: FileList) => {
-    if (!submissionId) return;
+    if (!submissionId || !canEditEvidence) return;
     setUploadingFileMeasure(measureId);
-
-    for (const file of Array.from(files)) {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64 = (reader.result as string).split(",")[1];
-        try {
-          await uploadFileMutation.mutateAsync({
-            submissionId,
-            measureId,
-            filename: file.name,
-            mimeType: file.type || "application/octet-stream",
-            data: base64,
-            fileSize: file.size,
-          });
-        } catch {
-          // error handled by mutation
-        }
-        setUploadingFileMeasure(null);
-      };
-      reader.readAsDataURL(file);
+    try {
+      for (const file of Array.from(files)) {
+        const data = await readEvidenceFileBase64(file);
+        await uploadFileMutation.mutateAsync({ submissionId, measureId, filename: file.name,
+          mimeType: file.type || "application/octet-stream", data, fileSize: file.size,
+          reason: evidenceReason.trim() || undefined });
+      }
+    } catch {
+      // The mutation displays its error; always release the upload indicator.
+    } finally {
+      setUploadingFileMeasure(null);
     }
-  }, [submissionId, uploadFileMutation]);
+  }, [submissionId, canEditEvidence, evidenceReason, uploadFileMutation]);
 
   if (!user?.companyId && user?.role !== "admin") {
     return (
@@ -744,6 +726,17 @@ export default function WeeklyForm() {
                 </div>
               </div>
             )}
+            <div className="rounded-xl border border-border bg-card p-4 text-sm text-card-foreground" data-evidence-preservation="true">
+              <p className="text-muted-foreground">{evidenceCopy.retained}</p>
+              {!canEdit && <p className="mt-2">{evidenceCopy.closed}</p>}
+              {canCorrectEvidence && (
+                <div className="mt-3 space-y-2">
+                  <Label htmlFor="weekly-evidence-reason">{evidenceCopy.correction}</Label>
+                  <Input id="weekly-evidence-reason" value={evidenceReason} maxLength={500}
+                    placeholder={evidenceCopy.reason} onChange={event => setEvidenceReason(event.target.value)} />
+                </div>
+              )}
+            </div>
             {/* Measures by Section */}
             <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
               <div>
@@ -833,7 +826,7 @@ export default function WeeklyForm() {
                               <img src={img.url} alt={`${t("Imagem")} — ${measure.number}`} className="h-full w-full object-cover" />
                             </div>
                           ))}
-                          {!isReadOnly && (
+                          {canEditEvidence && (
                             <label className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-lg border border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary/[0.04] hover:text-primary focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
                               {uploadingMeasure === measure.id ? (
                                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -842,7 +835,7 @@ export default function WeeklyForm() {
                               )}
                               <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/jpeg,image/png,image/webp"
                                 multiple
                                 aria-label={`Carregar imagem — ${measure.number}`}
                                 className="hidden"
@@ -862,6 +855,7 @@ export default function WeeklyForm() {
                                   {measureFiles.map((f: any) => (
                                     <div key={f.id} className="group flex min-h-9 items-center gap-1.5 rounded-lg border bg-muted/40 px-2.5 py-1.5 text-[12px]">
                                       <File className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                      {String(f.mimeType || "").startsWith("image/") && <img src={f.url} alt={f.filename} className="h-14 w-20 rounded object-cover" loading="lazy" />}
                                       <a href={f.url} target="_blank" rel="noopener noreferrer" className="hover:underline truncate max-w-[150px]" title={f.filename}>
                                         {f.filename}
                                       </a>
@@ -871,21 +865,11 @@ export default function WeeklyForm() {
                                       <a href={f.url} target="_blank" rel="noopener noreferrer" aria-label={`${t("Download")} ${f.filename}`} className="text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                                         <Download className="h-3.5 w-3.5" />
                                       </a>
-                                      {!isReadOnly && (
-                                        <button
-                                          type="button"
-                                          onClick={() => deleteFileMutation.mutate({ id: f.id })}
-                                          aria-label={`${t("Eliminar")} ${f.filename}`}
-                                          className="text-muted-foreground hover:text-destructive opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        >
-                                          <X className="h-3.5 w-3.5" />
-                                        </button>
-                                      )}
                                     </div>
                                   ))}
                                 </div>
                               )}
-                              {!isReadOnly && (
+                              {canEditEvidence && (
                                 <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
                                   {uploadingFileMeasure === measure.id ? (
                                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1278,7 +1262,7 @@ function HistoricoPdfEmbedded() {
 }
 
 function HistoricoEmbedded() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const { activeProject } = useProject();
   const canChooseCompany = ["admin", "dono_obra", "raa"].includes(user?.role || "");
@@ -1356,7 +1340,11 @@ function HistoricoEmbedded() {
       setPreview(result);
       toast.success(t("Análise concluída. Confirme a pré-visualização antes de gravar."));
     } catch (error: any) {
-      toast.error(error.message || t("Não foi possível analisar o ficheiro."));
+      toast.error(error.data?.code === "PRECONDITION_FAILED"
+        ? language === "en"
+          ? "AI analysis is not enabled. Import preview requires AI; you can create and review the weekly form manually."
+          : "A análise por IA não está ativa. A pré-visualização da importação exige IA; pode criar e rever a ficha semanal manualmente."
+        : error.message || t("Não foi possível analisar o ficheiro."));
     }
   };
 

@@ -288,7 +288,8 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
           standard,
           requirement,
           input.text,
-          input.language
+          input.language,
+          { id: ctx.user.id }
         );
       }),
     analyseJoint: writeProcedure
@@ -325,7 +326,8 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
         return analyseJointStandardsDocument(
           targets,
           input.text,
-          input.language
+          input.language,
+          { id: ctx.user.id }
         );
       }),
     extractPdf: writeProcedure

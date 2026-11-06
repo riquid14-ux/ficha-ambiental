@@ -59,8 +59,8 @@ describe("Security Drill Tests", () => {
 
     it("should strip totpSecret from API responses", () => {
       expect(routerCode).toContain("totpSecret");
-      // Destructured out in auth.me
-      expect(routerCode).toContain("{ passwordHash, totpSecret, ...safe }");
+      // auth.me usa a projeção central; o contrato real é testado em user-projection.test.ts.
+      expect(routerCode).toMatch(/me: publicProcedure\.query\([\s\S]*?\.\.\.toSafeUser\(u\)/);
     });
   });
 
@@ -150,20 +150,21 @@ describe("Security Drill Tests", () => {
   });
 
   describe("LLM Provider Security", () => {
-    it("should support Azure OpenAI as secure alternative", () => {
+    it("delegates Azure to the sole approved gateway", () => {
       expect(llmProvider).toContain("azure_openai");
-      expect(llmProvider).toContain("AZURE_OPENAI_ENDPOINT");
-      expect(llmProvider).toContain("AZURE_OPENAI_API_KEY");
+      expect(llmProvider).toContain("callApprovedAi");
+      expect(llmProvider).not.toContain("fetch(");
     });
 
-    it("should support multiple LLM providers", () => {
-      expect(llmProvider).toContain("callAzureOpenAI");
-      expect(llmProvider).toContain("callGeminiDirect");
-      expect(llmProvider).toContain("callManusLLM");
+    it("has no alternative provider transports", () => {
+      expect(llmProvider).not.toContain("callAzureOpenAI");
+      expect(llmProvider).not.toContain("callGeminiDirect");
+      expect(llmProvider).not.toContain("callManusLLM");
     });
 
-    it("should auto-detect provider when set to auto", () => {
-      expect(llmProvider).toContain('"auto"');
+    it("never selects a provider automatically", () => {
+      expect(llmProvider).not.toContain('"auto"');
+      expect(llmProvider).not.toContain("LLM_PROVIDER");
     });
   });
 

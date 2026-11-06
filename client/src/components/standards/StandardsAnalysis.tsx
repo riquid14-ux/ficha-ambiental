@@ -34,7 +34,7 @@ export function StandardsAnalysis({
   const [consent, setConsent] = useState(false);
   const [result, setResult] = useState<DocumentGapResult | null>(null);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState<"pdf" | "extract" | "analyse" | null>(
+  const [error, setError] = useState<"pdf" | "extract" | "analyse" | "inactive" | null>(
     null
   );
   const fileRef = useRef<HTMLInputElement>(null);
@@ -119,8 +119,9 @@ export function StandardsAnalysis({
         language: language === "en" ? "en" : "pt",
       });
       if (request === generation.current) setResult(output);
-    } catch {
-      if (request === generation.current) setError("analyse");
+    } catch (failure) {
+      const code = (failure as { data?: { code?: string } })?.data?.code;
+      if (request === generation.current) setError(code === "PRECONDITION_FAILED" ? "inactive" : "analyse");
     }
   }
   return (
@@ -242,7 +243,7 @@ export function StandardsAnalysis({
         <div role="alert" className="standards-error flex items-start gap-2">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <span>
-            {text(
+            {error === "inactive" ? getDocumentReviewCopy(language).aiInactive : text(
               error === "pdf"
                 ? "invalidPdf"
                 : error === "extract"

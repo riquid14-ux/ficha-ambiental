@@ -44,6 +44,7 @@ export const documentReviewCopy = {
     invalidPdf: "Use um PDF válido até 6 MB.",
     extractError:
       "Não foi possível extrair texto. Verifique proteção/digitalização, execute OCR na origem e cole o texto.",
+    aiInactive: "A análise por IA não está ativa. Pode continuar a revisão manual; qualquer decisão de conformidade exige evidência atual elegível.",
     analysisError:
       "Não foi possível obter uma análise validada. Confirme limites, acesso e política de IA, ou tente novamente.",
     rateLimit:
@@ -125,6 +126,7 @@ export const documentReviewCopy = {
     invalidPdf: "Use a valid PDF up to 6 MB.",
     extractError:
       "Text extraction failed. Check protection/scanning, run OCR in the source system and paste the text.",
+    aiInactive: "AI analysis is not enabled. You can continue manual review; any conformity decision requires eligible current evidence.",
     analysisError:
       "A validated analysis was unavailable. Check limits, access and AI policy, or retry.",
     rateLimit:
@@ -172,7 +174,9 @@ export function documentReviewError(
 ) {
   const copy = getDocumentReviewCopy(language);
   const code = (error as { data?: { code?: string } })?.data?.code;
-  return code === "TOO_MANY_REQUESTS"
+  return code === "PRECONDITION_FAILED"
+    ? copy.aiInactive
+    : code === "TOO_MANY_REQUESTS"
     ? copy.rateLimit
     : code === "FORBIDDEN" || code === "UNAUTHORIZED"
       ? copy.forbidden

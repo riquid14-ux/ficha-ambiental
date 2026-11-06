@@ -97,8 +97,14 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
     analysisLock.current = false; setAnalysisBusyId(null); toast.success(t("analysisDone")); refresh();
   }, onError: (error, input) => {
     if (!mounted.current || currentScope.current !== scope) return;
-    setLocalDocuments(current => ({ ...current, [input.documentId]: { ...(documents.find(document => document.id === input.documentId) ?? {}), ...current[input.documentId], id: input.documentId, analysisStatus: "failed" } }));
-    analysisLock.current = false; setAnalysisBusyId(null); setOperationError(error.message); toast.error(error.message); refresh();
+    const inactive = error.data?.code === "PRECONDITION_FAILED";
+    const message = inactive
+      ? language === "en"
+        ? "AI analysis is not enabled. You can continue manual review and record pending evidence, non-conformity or justified non-applicability. Conformity requires eligible current analysis."
+        : "A análise por IA não está ativa. Pode continuar a revisão manual e registar pendência, não conformidade ou não aplicabilidade fundamentada. A conformidade exige análise atual elegível."
+      : error.message;
+    if (!inactive) setLocalDocuments(current => ({ ...current, [input.documentId]: { ...(documents.find(document => document.id === input.documentId) ?? {}), ...current[input.documentId], id: input.documentId, analysisStatus: "failed" } }));
+    analysisLock.current = false; setAnalysisBusyId(null); setOperationError(message); toast.error(message); refresh();
   } });
   const review = trpc.leed.reviewMaterial.useMutation({ onSuccess: () => { toast.success(t("reviewed")); setDecision(""); setConclusion(""); setReference(""); setConfirmed(false); refresh(); }, onError: error => toast.error(error.message) });
   function choosePdf(event: ChangeEvent<HTMLInputElement>) {
@@ -128,7 +134,7 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
   }
   function analyseDocument(documentId: number) {
     if (analysisLock.current || analyse.isPending) return;
-    analysisLock.current = true; setDecision(""); setConclusion(""); setReference(""); setConfirmed(false); setDecisionDocumentIds([]); setAnalysisBusyId(documentId); setOperationError("");
+    analysisLock.current = true; setAnalysisBusyId(documentId); setOperationError("");
     analyse.mutate({ documentId, language });
   }
   const merged = new Map(documents.filter(document => document.materialId == null || document.materialId === material.id).map(document => [document.id, document]));

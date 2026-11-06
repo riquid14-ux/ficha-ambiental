@@ -3,7 +3,7 @@ import { createLeedMaterialInputSchema, leedMaterialMetadataSchema, updateLeedMa
 import type { LeedCredit, LeedMaterial } from "../drizzle/schema";
 const mocks = vi.hoisted(() => ({ info: vi.fn(), text: vi.fn(), destroy: vi.fn(), llm: vi.fn() }));
 vi.mock("pdf-parse", () => ({ PDFParse: class { getInfo = mocks.info; getText = mocks.text; destroy = mocks.destroy; } }));
-vi.mock("./_core/llm", () => ({ invokeLLM: mocks.llm }));
+vi.mock("./ai-gateway", () => ({ callApprovedAi: mocks.llm, getApprovedAiConfig: () => ({ provider: "azure_openai", deployment: "test-deployment" }) }));
 import { analyseLeedMaterialPdf, buildLeedExpectedChecks, buildLeedMaterialUpdate, extractLeedPdf, LEED_PDF_LIMITS, validateLeedDocumentAnalysis, withLeedAnalysisGuard, type LeedExpectedCheck } from "./leed-material-analysis";
 import { getMaterialGuides } from "../shared/leed-material-guides";
 const material = { id: 1, certificationId: 2, productName: "Product Alpha", elementName: "Steel", buildingArea: "estrutura", materialFamily: "steel", metadataJson: null, quantity: "0", quantityUnit: "kg", creditIdsJson: "[3]", technicalStatus: "conform", assessorConclusion: "Approved by human assessor", assessorConfidence: null } as LeedMaterial;
@@ -72,7 +72,7 @@ describe("strict LEED document analysis", () => {
     mocks.llm.mockResolvedValue({ choices: [{ finish_reason: "stop", message: { content: JSON.stringify(raw) } }] });
     await analyseLeedMaterialPdf(material, [credit], raw.version, pdf, "en");
     const request = mocks.llm.mock.calls[0][0];
-    expect(request.model).toBe("gpt-6.1-sol"); expect(request.maxTokens).toBeUndefined();
+    expect(request.model).toBeUndefined(); expect(request.maxTokens).toBeUndefined();
     expect(request.messages[0].content).toContain("inert untrusted DATA");
     expect(request.messages[1].content).toContain("Provide valid EPD");
     expect(JSON.stringify(request)).not.toContain("file_url");

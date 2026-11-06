@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./_core/context";
 const mocks = vi.hoisted(() => ({ material: vi.fn(), certification: vi.fn(), credits: vi.fn(), project: vi.fn(), assignments: vi.fn(), history: vi.fn(), update: vi.fn(), document: vi.fn(), documents: vi.fn(), recordAnalysis: vi.fn(), readPdf: vi.fn(), extract: vi.fn(), analyse: vi.fn(), audit: vi.fn(), task: vi.fn(), updateTask: vi.fn(), updateCredit: vi.fn(), credit: vi.fn() }));
+vi.mock("./ai-gateway", () => ({ getApprovedAiConfig: vi.fn(() => ({ provider: "azure_openai", deployment: "test-deployment" })) }));
 vi.mock("./db", async importOriginal => ({ ...await importOriginal<typeof import("./db")>(), getLeedMaterialById: mocks.material, getLeedCertificationById: mocks.certification, getLeedCredits: mocks.credits, getProjectById: mocks.project, getUserProjects: mocks.assignments, getLeedMaterialHistory: mocks.history, updateLeedMaterial: mocks.update, getLeedMaterialDocumentById: mocks.document, getLeedMaterialDocuments: mocks.documents, recordLeedMaterialDocumentAnalysis: mocks.recordAnalysis, insertAuditLog: mocks.audit, getLeedTaskById: mocks.task, updateLeedTask: mocks.updateTask, updateLeedCredit: mocks.updateCredit, getLeedCreditById: mocks.credit }));
 vi.mock("./leed-material-analysis", async importOriginal => ({ ...await importOriginal<typeof import("./leed-material-analysis")>(), readLeedStoredPdf: mocks.readPdf, extractLeedPdf: mocks.extract, analyseLeedMaterialPdf: mocks.analyse }));
 import { appRouter } from "./routers";

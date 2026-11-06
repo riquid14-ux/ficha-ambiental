@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   pdfDestroy: vi.fn(),
 }));
 vi.mock("./db", () => ({ getDb: mocks.getDb, insertAuditLog: mocks.audit }));
-vi.mock("./_core/llm", () => ({ invokeLLM: mocks.llm }));
+vi.mock("./ai-gateway", () => ({ callApprovedAi: mocks.llm, getApprovedAiConfig: () => ({ provider: "azure_openai", deployment: "test-deployment" }) }));
 vi.mock("pdf-parse", () => ({
   PDFParse: class {
     getInfo = mocks.pdfInfo;
@@ -922,7 +922,7 @@ describe("Bounded document gap analysis", () => {
     expect(result.findings).toHaveLength(requirement.evidence.length);
     expect(result.limitation).toContain("not a complete audit");
     const request = mocks.llm.mock.calls[0][0];
-    expect(request.model).toBe("gpt-6.1-sol");
+    expect(request.model).toBeUndefined();
     expect(request.response_format.json_schema.strict).toBe(true);
     expect(
       request.response_format.json_schema.schema.additionalProperties

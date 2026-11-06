@@ -80,7 +80,7 @@ describe("PDF Import", () => {
     const fs = await import("fs");
     const router = fs.readFileSync(`${process.cwd()}/server/routers.ts`, "utf-8");
     expect(router).toContain("importPdf:");
-    expect(router).toContain("callLLM");
+    expect(router).toContain("callApprovedAi");
   });
 });
 

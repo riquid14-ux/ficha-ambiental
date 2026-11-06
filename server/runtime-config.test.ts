@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const relevantKeys = [
+  "AI_PROVIDER",
+  "AI_ALLOWED_HOSTS",
+  "AZURE_OPENAI_ENDPOINT",
+  "AZURE_OPENAI_DEPLOYMENT",
+  "AZURE_OPENAI_API_VERSION",
+  "AZURE_OPENAI_API_KEY",
   "NODE_ENV",
   "STAND_RUNTIME_MODE",
   "DATABASE_URL",
@@ -38,6 +44,7 @@ describe("modo de runtime", () => {
       STAND_RUNTIME_MODE: "corporate",
     });
     expect(result.valid).toBe(false);
+    expect(result.missing).toContain("AI_PROVIDER");
     expect(result.missing).toEqual(
       expect.arrayContaining(["DATABASE_URL", "VALKEY_URL", "SCHEDULER_TOKEN"])
     );
@@ -47,6 +54,7 @@ describe("modo de runtime", () => {
     const result = await readConfiguration({
       NODE_ENV: "production",
       STAND_RUNTIME_MODE: "corporate",
+      AI_PROVIDER: "disabled",
       DATABASE_URL: "mysql://app:password@db/stand",
       JWT_SECRET:
         "a-secure-corporate-session-secret-of-more-than-32-characters",

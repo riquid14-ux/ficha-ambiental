@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { invokeLLM } from "./_core/llm";
+import { callApprovedAi, type AiActor } from "./ai-gateway";
 import {
   DOCUMENT_SCORE_RUBRIC,
   findingCredit,
@@ -41,7 +41,8 @@ export async function analyseStandardsDocument(
   standard: StandardDefinition,
   requirement: StandardRequirement,
   text: string,
-  language: "pt" | "en"
+  language: "pt" | "en",
+  actor?: AiActor
 ): Promise<ScoredDocumentGapResult> {
   if (text.length > 45000 || !text.trim())
     throw new TRPCError({
@@ -101,11 +102,11 @@ export async function analyseStandardsDocument(
     additionalProperties: false,
   };
   try {
-    const response = await invokeLLM({
-      model: "gpt-6.1-sol", // Confirmed in the project's live model catalog.
+    const response = await callApprovedAi({
+      purpose: "standards_document", actor, entity: "standards_checkpoints", entityId: null,
+      checkpointIds: [`${standard.id}:${requirement.id}`],
       reasoning: { effort: "medium" },
-      // The existing helper only forwards max_tokens (not GPT's
-      // max_completion_tokens), so bound visible output through schema instead.
+      // Preserve the existing absent token budget; IT must validate deployment compatibility.
       response_format: {
         type: "json_schema",
         json_schema: { name: "standards_document_gap", strict: true, schema },
@@ -163,7 +164,8 @@ export async function analyseStandardsDocument(
       score: scoreDocumentFindings(parsed.findings),
       limitation: limitation[language],
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof TRPCError && error.code === "PRECONDITION_FAILED") throw error;
     // Never log document text, prompt, provider error body, or fabricate success.
     throw new TRPCError({
       code: "BAD_GATEWAY",
@@ -252,11 +254,12 @@ export type ResolvedDocumentTarget = {
   standard: StandardDefinition;
   requirement: StandardRequirement;
 };
-/** One provider invocation, no URLs, persistence, approval or model training. */
+/** One audited provider invocation; no document persistence, approval or training. */
 export async function analyseJointStandardsDocument(
   targets: ResolvedDocumentTarget[],
   text: string,
-  language: "pt" | "en"
+  language: "pt" | "en",
+  actor?: AiActor
 ): Promise<StandardsJointDocumentResult> {
   if (
     !targets.length ||
@@ -377,11 +380,11 @@ export async function analyseJointStandardsDocument(
     additionalProperties: false,
   };
   try {
-    const response = await invokeLLM({
-      model: "gpt-6.1-sol",
+    const response = await callApprovedAi({
+      purpose: "standards_joint_document", actor, entity: "standards_checkpoints", entityId: null,
+      checkpointIds: targets.map(({ standard, requirement }) => `${standard.id}:${requirement.id}`),
       reasoning: { effort: "medium" },
-      // Do not bypass the corporate helper or send GPT's wrong token parameter.
-      // Input, schema, evidence count and shared user bucket bound this feature.
+      // Preserve reasoning, schema and the existing absent token budget unchanged.
       response_format: {
         type: "json_schema",
         json_schema: { name: "standards_joint_document", strict: true, schema },
@@ -528,7 +531,8 @@ export async function analyseJointStandardsDocument(
       rubric: DOCUMENT_SCORE_RUBRIC,
       limitation: limitation[language],
     };
-  } catch {
+  } catch (error) {
+    if (error instanceof TRPCError && error.code === "PRECONDITION_FAILED") throw error;
     throw new TRPCError({
       code: "BAD_GATEWAY",
       message:

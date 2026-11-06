@@ -6,7 +6,7 @@ import type { LeedCredit, LeedMaterial, LeedMaterialDocument } from "../drizzle/
 const mocks = vi.hoisted(() => ({ database: null as any, llm: vi.fn(), assignments: vi.fn(), audit: vi.fn(), read: vi.fn(), extract: vi.fn(), update: vi.fn(), race: null as null | (() => void) }));
 vi.mock("drizzle-orm/mysql2", () => ({ drizzle: () => mocks.database }));
 vi.mock("drizzle-orm", async original => ({ ...await original<typeof import("drizzle-orm")>(), eq: (column: any, value: any) => ({ column, value }), and: (...conditions: any[]) => ({ conditions }) }));
-vi.mock("./_core/llm", () => ({ invokeLLM: mocks.llm }));
+vi.mock("./ai-gateway", () => ({ callApprovedAi: mocks.llm, getApprovedAiConfig: () => ({ provider: "azure_openai", deployment: "test-deployment" }) }));
 vi.mock("./db", async original => {
   const db = await original<typeof import("./db")>();
   return { ...db, getProjectById: vi.fn(async () => ({ id: 31 })), getUserProjects: mocks.assignments, insertAuditLog: mocks.audit,
@@ -181,7 +181,7 @@ describe("context persistence, byte limits and append-only evidence", () => {
   it("attaches server context after validated LLM output and never auto-approves", async () => {
     const result = await caller().leed.analyseMaterialDocument({ documentId: 41, language: "pt" });
     expect(result.review.context).toEqual(materialAnalysisContext(base, version, [credit])); expect(result.review.checks.find(check => check.checkId === "asbuilt:flow")?.status).toBe("does_not_support");
-    expect(mocks.llm.mock.calls[0][0].model).toBe("gpt-6.1-sol"); expect(JSON.parse(rows.get(leedMaterialDocuments)![0].analysisJson).context).toEqual(result.review.context); expect(rows.get(leedMaterials)![0].assessorConclusion).toBe(base.assessorConclusion);
+    expect(mocks.llm.mock.calls[0][0]).toMatchObject({ purpose: "leed_material_document", actor: { id: actor.id }, entityId: 41 }); expect(JSON.parse(rows.get(leedMaterialDocuments)![0].analysisJson).context).toEqual(result.review.context); expect(rows.get(leedMaterials)![0].assessorConclusion).toBe(base.assessorConclusion);
     expect(rows.get(leedMaterialEvents)!.map(event => event.eventType)).toEqual(["analysis_started", "analysis_completed"]);
   });
   it("rejects an oversized final enriched analysis and retains previous analysis/history", async () => {

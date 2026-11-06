@@ -1,4 +1,5 @@
 import { ENV } from "./_core/env";
+import { aiConfigurationIssues } from "./ai-policy";
 
 export type RuntimeConfiguration = {
   valid: boolean;
@@ -33,6 +34,7 @@ export function validateProductionRuntime(): RuntimeConfiguration {
   if ((ENV.storageProvider || "s3").toLowerCase() === "manus")
     missing.push("STORAGE_PROVIDER=s3");
 
+  missing.push(...aiConfigurationIssues(process.env));
   return { valid: missing.length === 0, missing };
 }
 

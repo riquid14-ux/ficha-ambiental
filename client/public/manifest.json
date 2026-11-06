@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "NorthStart",
+  "short_name": "NorthStart",
+  "description": "Uma plataforma Start Campus.",
+  "lang": "pt-PT",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A3638",
+  "theme_color": "#0A3638",
+  "icons": [
+    {
+      "src": "/api/brand/media?key=northstart-android-chrome-192_53a33d28.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/api/brand/media?key=northstart-icon-dark-512_60824dc1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

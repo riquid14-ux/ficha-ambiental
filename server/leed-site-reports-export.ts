@@ -32,6 +32,12 @@ import {
   SITE_REPORT_MODEL_FIELDS,
   siteReportSignoffKey,
 } from "../shared/leed-site-reports-templates";
+import { NORTHSTART_NAME } from "../shared/northstart-brand";
+import {
+  getNorthStartReportBrand,
+  reportBrandParagraph,
+  reportSignature,
+} from "./northstart-report-brand";
 
 type Language = "pt" | "en";
 export interface LeedSiteReportWordInput {
@@ -669,8 +675,9 @@ export async function buildLeedSiteReportWord(
   if (otherSignoff.length)
     children.push(table(["Field", "Detail"], otherSignoff, [35, 65]));
 
+  const brand = await getNorthStartReportBrand();
   const doc = new Document({
-    creator: "STAND",
+    creator: NORTHSTART_NAME,
     title,
     description: `${template.credit} · ${model.sourceDocument}`,
     styles: {
@@ -693,12 +700,20 @@ export async function buildLeedSiteReportWord(
         properties: {
           page: {
             size: { width: 11906, height: 16838 },
-            margin: { top: 850, bottom: 850, left: 750, right: 750 },
+            margin: {
+              top: 1200,
+              bottom: 1100,
+              left: 750,
+              right: 750,
+              header: 180,
+              footer: 180,
+            },
           },
         },
         headers: {
           default: new Header({
             children: [
+              reportBrandParagraph(brand.cobrand),
               textParagraph(
                 `${input.projectName} · ${report.type === "esq" ? "ESC (ESQ)" : "IAQ"} · ${cadence}`,
                 { color: GREEN, size: 17 }
@@ -709,6 +724,11 @@ export async function buildLeedSiteReportWord(
         footers: {
           default: new Footer({
             children: [
+              reportBrandParagraph(brand.startCampus, 75, true),
+              textParagraph(reportSignature(language), {
+                size: 14,
+                color: "61766F",
+              }),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 children: [

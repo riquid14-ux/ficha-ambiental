@@ -1,0 +1,250 @@
+/* NorthStart entry and navigation identity. Approved artwork is never recoloured.
+   Scoped selectors preserve dashboard layouts, charts and operational components. */
+.northstart-login,
+.northstart-home,
+.northstart-welcome,
+.northstart-sidebar,
+.northstart-mobile-header,
+.northstart-owner-footer {
+  font-family: "Figtree", sans-serif;
+  font-weight: 400;
+}
+
+.northstart-login :is(h1, h2, h3),
+.northstart-home :is(h1, h2, h3),
+.northstart-welcome :is(h1, h2, h3, [data-slot="card-title"]),
+.northstart-welcome .stand-os-module-value,
+.northstart-welcome .stand-os-command-content strong {
+  font-family: "Figtree", sans-serif;
+  font-weight: 700;
+}
+
+.northstart-login :is(button, label),
+.northstart-home :is(button, label),
+.northstart-welcome :is(button, label),
+.northstart-sidebar :is(button, label),
+.northstart-mobile-header button {
+  font-family: "Figtree", sans-serif;
+  font-weight: 500;
+}
+
+.northstart-login .stand-kicker,
+.northstart-home .stand-kicker,
+.northstart-welcome :is(.stand-kicker, .stand-os-code, .stand-os-hero-top, .stand-os-hero-bottom, .stand-os-module-head, .stand-rack-slot-index, .stand-rack-access-badge, .stand-rack-footnote),
+.northstart-sidebar :is(.stand-kicker, .stand-mono) {
+  font-family: "Figtree", sans-serif;
+  font-weight: 500;
+  letter-spacing: .07em;
+}
+
+.northstart-login-heading {
+  margin: 0;
+  line-height: 1;
+}
+
+.northstart-brand.northstart-login-mark {
+  width: 260px;
+  min-width: 120px;
+  padding: 12px 0;
+}
+
+.northstart-login-form-panel {
+  padding-top: 6rem;
+  padding-bottom: 2rem;
+}
+
+.northstart-login .stand-login-card {
+  border-color: color-mix(in srgb, #009447 22%, var(--border));
+  box-shadow: 0 24px 64px -34px rgb(10 54 56 / .3);
+}
+
+.northstart-restricted-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border: 1px solid rgb(0 148 71 / .2);
+  border-radius: 999px;
+  background: rgb(0 193 89 / .07);
+  padding: .35rem .7rem;
+  color: #0A3638;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.dark .northstart-restricted-label {
+  border-color: rgb(91 240 160 / .24);
+  color: #5BF0A0;
+}
+
+.northstart-login-visual-kicker {
+  color: #5BF0A0;
+}
+
+.northstart-owner-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem 1rem;
+  color: var(--muted-foreground);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+/* Keep the original Start Campus artwork legible in either theme without filters. */
+.northstart-owner-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid rgb(10 54 56 / .08);
+  border-radius: .4rem;
+  background: #FFFFFF;
+}
+
+.northstart-owner-logo img {
+  display: block;
+  width: 72px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.northstart-login-footer {
+  color: rgb(255 255 255 / .84);
+  padding: 1.25rem .5rem 0;
+}
+
+.northstart-workspace-footer {
+  margin: 0 1rem;
+  border-top: 1px solid var(--border);
+  padding: 1rem 0;
+}
+
+.northstart-brand.northstart-home-mark {
+  width: 180px;
+  min-width: 120px;
+}
+
+/* The persistent shell uses the primary corporate green, not an altered logo. */
+.stand-sidebar.northstart-sidebar,
+.dark .stand-sidebar.northstart-sidebar {
+  --sidebar: #0A3638;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #00C159;
+  --sidebar-primary-foreground: #0A3638;
+  --sidebar-accent: rgb(91 240 160 / .1);
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: rgb(255 255 255 / .14);
+  --sidebar-ring: #5BF0A0;
+  background: #0A3638;
+  color: #FFFFFF;
+}
+
+.northstart-sidebar-header {
+  background: #0A3638;
+  color: #FFFFFF;
+}
+
+.northstart-sidebar-brandblock {
+  min-width: 120px;
+  padding-left: 2px;
+}
+
+.northstart-brand.northstart-sidebar-mark {
+  width: 160px;
+  min-width: 120px;
+  padding: 4px 0;
+}
+
+.northstart-sidebar-owner {
+  color: rgb(255 255 255 / .76);
+  font-size: .875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.northstart-brand.northstart-sidebar-icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.northstart-sidebar-header button {
+  color: rgb(255 255 255 / .76);
+}
+
+.northstart-sidebar-header button svg {
+  color: inherit;
+}
+
+.northstart-sidebar-header button:hover {
+  background: rgb(91 240 160 / .12);
+  color: #FFFFFF;
+}
+
+.northstart-sidebar-header button:focus-visible {
+  outline: 2px solid #5BF0A0;
+  outline-offset: 3px;
+}
+
+.northstart-brand.northstart-mobile-mark {
+  width: 120px;
+  min-width: 120px;
+  padding: 4px 0;
+}
+
+.northstart-brand.northstart-welcome-mark {
+  width: 160px;
+  min-width: 120px;
+  padding: 4px 0;
+}
+
+.northstart-hero-brandline {
+  flex-wrap: wrap;
+  gap: .8rem;
+}
+
+.northstart-hero-divider {
+  width: 1px;
+  height: 20px;
+  background: rgb(255 255 255 / .25);
+}
+
+.northstart-welcome .stand-os-brandline > span:last-child {
+  color: #5BF0A0;
+}
+
+.northstart-welcome .stand-os-hero-copy h1 {
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: .98;
+}
+
+.northstart-welcome .stand-os-module-head {
+  gap: .4rem;
+}
+
+.northstart-brand.northstart-trust-mark {
+  width: 160px;
+  min-width: 120px;
+  padding: 4px 0;
+}
+
+@media (max-width: 640px) {
+  .northstart-brand.northstart-home-mark {
+    width: 120px;
+  }
+
+  .northstart-brand.northstart-login-mark {
+    width: 220px;
+  }
+
+  .northstart-login .stand-login-card {
+    padding: 1.5rem;
+  }
+
+  .northstart-welcome .stand-os-hero-top {
+    row-gap: 1rem;
+  }
+}

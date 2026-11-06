@@ -1,7 +1,7 @@
 export const kpiForecastText = {
   pt: {
     title: "Previsões de KPI",
-    eyebrow: "STAND · Planeamento estatístico",
+    eyebrow: "NorthStart · Planeamento estatístico",
     intro:
       "Histórico real da obra, uma estimativa prudente e o contexto que a acompanha.",
     selectProject:
@@ -137,7 +137,7 @@ export const kpiForecastText = {
   },
   en: {
     title: "KPI forecasts",
-    eyebrow: "STAND · Statistical planning",
+    eyebrow: "NorthStart · Statistical planning",
     intro: "Real construction history, a cautious estimate and its context.",
     selectProject:
       "Select a construction project. The global view never pools consumption from different projects.",

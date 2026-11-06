@@ -3,6 +3,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { LOGO_URL } from "@/lib/logo";
 import { Button } from "@/components/ui/button";
+import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
+import "@/components/stand/northstart-shell.css";
 import {
   ArrowRight,
   CheckCircle2,
@@ -59,17 +61,17 @@ export default function Home() {
   if (user) return null;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+    <div className="northstart-home relative min-h-screen overflow-hidden bg-background text-foreground">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_8%_8%,color-mix(in_oklch,var(--primary)_20%,transparent),transparent_26%),radial-gradient(circle_at_88%_16%,color-mix(in_oklch,var(--chart-2)_15%,transparent),transparent_29%),linear-gradient(135deg,color-mix(in_oklch,var(--surface-dashboard)_78%,transparent),transparent_62%)]" />
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col px-5 py-5 sm:px-8 lg:px-10">
         <header className="flex items-center justify-between gap-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <img src={LOGO_URL} alt="Start Campus" className="h-8 max-w-36 object-contain sm:h-9" />
+            <NorthStartBrand className="northstart-home-mark" />
             <span className="hidden h-5 w-px bg-border sm:block" />
-            <span className="stand-kicker hidden text-primary sm:inline">STAND · Environmental governance</span>
+            <span className="stand-kicker hidden text-primary md:inline">{t("Governação ambiental")}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="border-border/70 bg-card/70 shadow-sm backdrop-blur" onClick={() => toggleTheme?.()}>
+            <Button variant="outline" size="sm" aria-label={theme === "dark" ? t("Modo claro") : t("Modo escuro")} className="border-border/70 bg-card/70 shadow-sm backdrop-blur" onClick={() => toggleTheme?.()}>
               {theme === "dark" ? <Sun className="mr-1.5 h-3.5 w-3.5" /> : <Moon className="mr-1.5 h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{theme === "dark" ? t("Modo claro") : t("Modo escuro")}</span>
             </Button>
@@ -85,9 +87,9 @@ export default function Home() {
             <div className="relative max-w-2xl">
               <div className="mb-6 flex items-center gap-2 text-primary">
                 <span className="flex size-8 items-center justify-center rounded-xl bg-primary/10"><Leaf className="size-4" /></span>
-                <span className="stand-kicker">STAND · START CAMPUS</span>
+                <span className="stand-kicker">{t("Uma plataforma Start Campus")}</span>
               </div>
-              <h1 className="max-w-xl text-4xl font-semibold tracking-[-0.065em] sm:text-5xl lg:text-6xl">
+              <h1 className="max-w-xl text-4xl font-bold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
                 {t("Onde a sustentabilidade ganha posição")}
               </h1>
               <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
@@ -144,7 +146,7 @@ export default function Home() {
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 py-5 text-xs text-muted-foreground">
-          <span>Start Campus · Sines, Portugal</span>
+          <div className="northstart-owner-footer"><span>{t("Uma plataforma Start Campus")}</span><span className="northstart-owner-logo"><img src={LOGO_URL} alt="Start Campus" /></span></div>
           <span className="flex items-center gap-1.5"><CheckCircle2 className="size-3.5 text-primary" />{t("Governance workspace")}</span>
         </footer>
       </div>

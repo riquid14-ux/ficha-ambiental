@@ -59,7 +59,7 @@ export default function Standard() {
   return (
     <AppLayout>
       <div className="space-y-5 stand-page-enter">
-        <StandPageHeader eyebrow={`STAND · STANDARD · ${projectCode}`} title={t("Start Campus Standard")} description={t("Uma referência viva para decidir materiais, sistemas, desempenho e fim de vida do campus.")} context={projectCode} tone="operations" image={image.url} imagePosition={image.position} imageMode={image.mode} />
+        <StandPageHeader eyebrow={`NorthStart · STANDARD · ${projectCode}`} title={t("Start Campus Standard")} description={t("Uma referência viva para decidir materiais, sistemas, desempenho e fim de vida do campus.")} context={projectCode} tone="operations" image={image.url} imagePosition={image.position} imageMode={image.mode} />
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Layers3 className="size-5" /></div><div><p className="font-semibold">{t("Standard por projeto")}</p><p className="text-xs text-muted-foreground">{t("Selecione uma peça no modelo para abrir os materiais, camadas, metas e critérios LEED.")}</p></div></div>

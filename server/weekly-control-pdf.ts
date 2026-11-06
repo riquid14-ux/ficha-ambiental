@@ -1,6 +1,13 @@
 import PDFDocument from "pdfkit";
 import { isWeeklyControlMeasureNumber } from "@shared/weekly-control";
 
+import {
+  NORTHSTART_NAME,
+  NORTHSTART_OWNER,
+  NORTHSTART_REPORT_SIGNATURE,
+} from "../shared/northstart-brand";
+import type { NorthStartReportBrand } from "./northstart-report-brand";
+
 export type WeeklyControlEvidence = {
   responseId: number;
   filename?: string | null;
@@ -20,6 +27,7 @@ export type WeeklyControlPdfInput = {
   measureReviews?: any[];
   reviewComments?: any[];
   companyLogo?: Buffer | null;
+  reportBrand?: NorthStartReportBrand;
 };
 
 const PAGE_WIDTH = 841.89;
@@ -149,6 +157,25 @@ function drawPageChrome(doc: PDFKit.PDFDocument, input: WeeklyControlPdfInput): 
   const titleX = TABLE_X + logoWidth;
   const weekX = titleX + titleWidth;
 
+  // Use the unused top strip; leave the contractor's original logo and table intact.
+  const cobrand = input.reportBrand?.cobrand;
+  let branded = false;
+  if (cobrand) {
+    try {
+      doc.image(cobrand.data, TABLE_X, 4, { fit: [156, 27] });
+      branded = true;
+    } catch {
+      /* optional artwork; retain the text fallback */
+    }
+  }
+  if (!branded)
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(8)
+      .fillColor("#0A3638")
+      .text(`${NORTHSTART_OWNER} · ${NORTHSTART_NAME}`, TABLE_X, 12, {
+        width: 240,
+      });
   doc.save().lineWidth(0.75).strokeColor("#111827");
   doc.rect(TABLE_X, HEADER_Y, logoWidth, HEADER_HEIGHT).stroke();
   doc.rect(titleX, HEADER_Y, titleWidth, HEADER_HEIGHT).stroke();
@@ -189,6 +216,21 @@ function drawPageChrome(doc: PDFKit.PDFDocument, input: WeeklyControlPdfInput): 
   doc.font("Helvetica").fontSize(7.2).fillColor("#111827")
     .text("I - Implementado; C – conforme; NC – não conforme; NA – não aplicável", TABLE_X + 14, FOOTER_Y, { width: TABLE_WIDTH - 28 })
     .text("MM – Medidas de Minimização da DCAPE relativa ao Projeto Start Campus Data Center SIN02; EE – Entidade Executante; DO – Dono de Obra; RAA – Responsável pelo Acompanhamento Ambiental; RAP – Responsável pelo Acompanhamento Patrimonial", TABLE_X + 14, FOOTER_Y + 13, { width: TABLE_WIDTH - 28 });
+  doc
+    .font("Helvetica")
+    .fontSize(6.5)
+    .fillColor("#4b5563")
+    .text(NORTHSTART_REPORT_SIGNATURE, TABLE_X + 14, 562, { width: 500 });
+  const startCampus = input.reportBrand?.startCampus;
+  if (startCampus) {
+    try {
+      doc.image(startCampus.data, TABLE_X + TABLE_WIDTH - 100, 553, {
+        fit: [85, 22],
+      });
+    } catch {
+      /* Start Campus is also present in the signature above. */
+    }
+  }
   doc.restore();
 }
 
@@ -365,7 +407,8 @@ export function generateWeeklyControlPdfBuffer(input: WeeklyControlPdfInput): Pr
       bufferPages: true,
       info: {
         Title: `Ficha de Controlo de Medidas S${input.submission.weekNumber}/${input.submission.weekYear}`,
-        Author: input.company?.name || "Plataforma de Gestão Ambiental — Start Campus",
+        Author: input.company?.name || NORTHSTART_OWNER,
+        Creator: NORTHSTART_NAME,
         Subject: "Ficha de Controlo de Medidas de Gestão Ambiental Semanal",
       },
     });

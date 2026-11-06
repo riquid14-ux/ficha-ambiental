@@ -421,7 +421,7 @@ export default function ProjectStandardsMatrix({
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `STAND-${projectCode}-standards.csv`;
+    link.download = `NorthStart-${projectCode}-standards.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

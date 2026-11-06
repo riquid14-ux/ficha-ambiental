@@ -12,6 +12,7 @@ import {
   WidthType,
   ImageRun,
   Footer,
+  Header,
   PageNumber,
   AlignmentType,
 } from "docx";
@@ -25,6 +26,12 @@ import type {
   MonthlySnapshot,
 } from "../shared/monthly-inspection";
 import { isMonthlyStorageKey } from "./monthly-inspection-data";
+import { NORTHSTART_NAME } from "../shared/northstart-brand";
+import {
+  getNorthStartReportBrand,
+  reportBrandParagraph,
+  reportSignature,
+} from "./northstart-report-brand";
 
 type Lang = "pt" | "en";
 const text = (language: Lang, pt: string, en: string) =>
@@ -126,15 +133,34 @@ export async function prepareMonthlyPhoto(buffer: Buffer, mimeType: string) {
   if (mimeType === "image/png" || mimeType === "image/jpeg") {
     return { buffer, mimeType, dimension: photoDimensions(buffer, mimeType) };
   }
-  if (mimeType !== "image/webp" && mimeType !== "image/gif") throw new Error("Unsupported raster photo");
+  if (mimeType !== "image/webp" && mimeType !== "image/gif")
+    throw new Error("Unsupported raster photo");
   // Convert only while exporting. One bounded raster at a time; no copy is
   // stored and the GC original/reference is never changed.
-  const image = sharp(buffer, { limitInputPixels: 20_000_000, animated: false });
+  const image = sharp(buffer, {
+    limitInputPixels: 20_000_000,
+    animated: false,
+  });
   const metadata = await image.metadata();
-  if (metadata.format !== (mimeType === "image/webp" ? "webp" : "gif")) throw new Error("Photo MIME mismatch");
-  const converted = await image.rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).png().toBuffer();
-  if (converted.length > MONTHLY_PHOTO_MAX_BYTES) throw new Error("Converted photo too large");
-  return { buffer: converted, mimeType: "image/png", dimension: photoDimensions(converted, "image/png") };
+  if (metadata.format !== (mimeType === "image/webp" ? "webp" : "gif"))
+    throw new Error("Photo MIME mismatch");
+  const converted = await image
+    .rotate()
+    .resize({
+      width: 1600,
+      height: 1600,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .png()
+    .toBuffer();
+  if (converted.length > MONTHLY_PHOTO_MAX_BYTES)
+    throw new Error("Converted photo too large");
+  return {
+    buffer: converted,
+    mimeType: "image/png",
+    dimension: photoDimensions(converted, "image/png"),
+  };
 }
 export async function exportMonthlyCompilation(
   compilation: MonthlyCompilation,
@@ -143,6 +169,7 @@ export async function exportMonthlyCompilation(
   draft = false
 ) {
   const warnings: string[] = [];
+  const brand = await getNorthStartReportBrand();
   const children: (Paragraph | Table)[] = [];
   children.push(
     paragraph(
@@ -342,7 +369,7 @@ export async function exportMonthlyCompilation(
       );
   }
   const document = new Document({
-    creator: "STAND",
+    creator: NORTHSTART_NAME,
     title: text(
       language,
       "Fiscalização mensal PAAO",
@@ -359,15 +386,33 @@ export async function exportMonthlyCompilation(
     sections: [
       {
         properties: {
-          page: { margin: { top: 850, bottom: 850, left: 850, right: 850 } },
+          page: {
+            margin: {
+              top: 1100,
+              bottom: 1100,
+              left: 850,
+              right: 850,
+              header: 180,
+              footer: 180,
+            },
+          },
+        },
+        headers: {
+          default: new Header({
+            children: [reportBrandParagraph(brand.cobrand)],
+          }),
         },
         footers: {
           default: new Footer({
             children: [
+              reportBrandParagraph(brand.startCampus, 85, true),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 children: [
-                  new TextRun("STAND · "),
+                  new TextRun({
+                    text: `${reportSignature(language)} · `,
+                    size: 16,
+                  }),
                   new TextRun({ children: [PageNumber.CURRENT] }),
                 ],
               }),

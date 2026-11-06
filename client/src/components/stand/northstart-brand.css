@@ -1,0 +1,41 @@
+.northstart-brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 200px;
+  max-width: 100%;
+  padding: 8px 0;
+}
+.northstart-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.northstart-brand .northstart-brand__dark {
+  display: none;
+}
+.dark .northstart-brand .northstart-brand__light {
+  display: none;
+}
+.dark .northstart-brand .northstart-brand__dark {
+  display: block;
+}
+.northstart-brand--icon {
+  width: 32px;
+  padding: 0;
+}
+.northstart-brand--by {
+  width: 260px;
+}
+.northstart-brand--cobrand {
+  width: 280px;
+}
+@media print {
+  .northstart-brand .northstart-brand__light {
+    display: block !important;
+  }
+  .northstart-brand .northstart-brand__dark {
+    display: none !important;
+  }
+}

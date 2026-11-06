@@ -9,8 +9,8 @@ const pair = (pt: string, en: string): LocalText => ({ pt, en });
 /** Feature-local vocabulary: intentionally independent of global translation keys. */
 export const standardsUIText = {
   eyebrow: pair(
-    "STAND · GOVERNANÇA E CONFORMIDADE",
-    "STAND · GOVERNANCE & COMPLIANCE"
+    "NorthStart · GOVERNANÇA E CONFORMIDADE",
+    "NorthStart · GOVERNANCE & COMPLIANCE"
   ),
   title: pair("Standards", "Standards"),
   description: pair(

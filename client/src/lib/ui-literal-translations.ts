@@ -1,5 +1,15 @@
 /* Generated fixed translations for historical static UI literals. */
 export const uiLiteralTranslations: Record<string, string> = {
+  "ACESSO POR PERFIL": "ROLE-BASED ACCESS",
+  "A sua rack de trabalho": "Your work rack",
+  "gavetas autorizadas": "authorised drawers",
+  "GAVETA ATIVA": "ACTIVE DRAWER",
+  "Formação": "Training",
+  "Uma plataforma Start Campus": "A Start Campus platform",
+  "Governação ambiental": "Environmental governance",
+  "Centro de comando NorthStart": "NorthStart command centre",
+  "Expandir navegação": "Expand navigation",
+  "Recolher navegação": "Collapse navigation",
   "Projeto em análise": "Project in focus",
   "Fontes por projeto": "Sources by project",
   "Abrir fases": "Open phases",
@@ -2025,7 +2035,6 @@ export const uiLiteralTranslations: Record<string, string> = {
   ,"A autenticar via Autodesk...": "Authenticating through Autodesk..."
   ,"Acesso auditado": "Audited access"
   ,"MFA obrigatório": "MFA required"
-  ,"Governação ambiental": "Environmental governance"
   ,"Introduza as suas credenciais para aceder": "Enter your credentials to sign in"
   ,"Crie uma conta para solicitar acesso": "Create an account to request access"
   ,"Introduza o código do Authenticator": "Enter the Authenticator code"
@@ -2089,7 +2098,6 @@ export const uiLiteralTranslations: Record<string, string> = {
   ,"Rede e salas TI": "Grid and IT halls"
   ,"Fluxo operacional monitorizado": "Monitored operational flow"
   ,"Leitura": "Reading"
-  ,"Centro de comando STAND": "STAND command centre"
   ,"Centro de comando ambiental": "Environmental command centre"
   ,"Sessão protegida": "Protected session"
   ,"A sustentabilidade ganha posição.": "Sustainability takes its position."
@@ -2460,7 +2468,7 @@ export const uiLiteralTranslations: Record<string, string> = {
   "A certificação foi iniciada sem scorecard. Importe o scorecard oficial antes de avaliar requisitos ou pontos.": "This certification was started without a scorecard. Import the official scorecard before assessing requirements or points.",
   "a fechar antes da submissão": "to close before submission",
   "A meta só é indicativa até todos os pré-requisitos, créditos e evidências serem revistos pelo LEED AP.": "The target is only indicative until all prerequisites, credits, and evidence have been reviewed by the LEED AP.",
-  "A STAND centraliza decisões, tarefas e referências. ACC, SharePoint, BIM e documentos técnicos continuam a ser as fontes corporativas de origem.": "STAND centralizes decisions, tasks, and references. ACC, SharePoint, BIM, and technical documents remain the corporate source systems.",
+  "A NorthStart centraliza decisões, tarefas e referências. ACC, SharePoint, BIM e documentos técnicos continuam a ser as fontes corporativas de origem.": "NorthStart centralizes decisions, tasks, and references. ACC, SharePoint, BIM, and technical documents remain the corporate source systems.",
   "A vista organiza o edifício por sistemas; o registo de materiais só fica confirmado depois de ligado a uma fonte documental.": "The view organizes the building by systems; a material record is confirmed only after it is linked to a document source.",
   "Adicione apenas materiais propostos, instalados ou a verificar; nunca assuma instalação por defeito.": "Add only proposed, installed, or pending-verification materials; never assume installation by default.",
   "Âmbito do projeto": "Project scope",
@@ -2468,7 +2476,7 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Cenário selecionado": "Selected scenario",
   "Central LEED: estratégia, materiais e evidência": "LEED hub: strategy, materials, and evidence",
   "Clique numa peça para abrir o respetivo dossiê": "Click a component to open its dossier",
-  "Comece pela fronteira do projeto e pela versão. A STAND cria o plano de ciclo; os créditos só entram através do scorecard oficial ou de uma cópia explicitamente aprovada.": "Start with the project boundary and version. STAND creates the lifecycle plan; credits are introduced only through the official scorecard or an explicitly approved copy.",
+  "Comece pela fronteira do projeto e pela versão. A NorthStart cria o plano de ciclo; os créditos só entram através do scorecard oficial ou de uma cópia explicitamente aprovada.": "Start with the project boundary and version. NorthStart creates the lifecycle plan; credits are introduced only through the official scorecard or an explicitly approved copy.",
   "Crédito relacionado": "Related credit",
   "Créditos a avaliar para aumentar a meta": "Credits to assess for increasing the target",
   "créditos ainda fora da meta": "credits still outside the target",

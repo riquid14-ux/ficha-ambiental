@@ -192,7 +192,7 @@ export default function AdminPanel() {
     <AppLayout>
       <div className="space-y-6 pb-8">
         <StandPageHeader
-          eyebrow="STAND · GOVERNAÇÃO"
+          eyebrow="NorthStart · GOVERNAÇÃO"
           title={t("Administração")}
           description={t("Gestão de empresas, utilizadores e submissões")}
           context={activeProject?.code || "Âmbito global"}

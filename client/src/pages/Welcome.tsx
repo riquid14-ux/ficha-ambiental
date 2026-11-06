@@ -9,6 +9,8 @@ import { getVisibleNavigationPaths } from "@/lib/role-navigation";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { StandStatusBadge } from "@/components/stand/StandStatusBadge";
 import { useBrandImage } from "@/hooks/useBrandImage";
+import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
+import "@/components/stand/northstart-shell.css";
 import { useLocation } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -150,13 +152,13 @@ export default function Welcome() {
 
   return (
     <AppLayout>
-      <div className="stand-command-shell space-y-6 pb-8">
-        <section className="stand-os-hero" aria-label={t("Centro de comando STAND")}>
+      <div className="stand-command-shell northstart-welcome space-y-6 pb-8">
+        <section className="stand-os-hero" aria-label={t("Centro de comando NorthStart")}>
           <img className="stand-os-hero-image" src={welcomeHeaderImage.url} alt="" style={{ objectPosition: welcomeHeaderImage.position }} />
           <div className="stand-os-hero-wash" />
           <div className="stand-os-scanline" aria-hidden="true" />
           <div className="stand-os-hero-top">
-            <div className="stand-os-brandline"><span className="status-dot success ops-glow-dot" /><span>STAND_OS</span><span className="opacity-45">/</span><span>{t("Centro de comando ambiental")}</span></div>
+            <div className="stand-os-brandline northstart-hero-brandline"><NorthStartBrand onDark className="northstart-welcome-mark" /><span className="northstart-hero-divider" aria-hidden="true" /><span>{t("Centro de comando ambiental")}</span></div>
             <div className="stand-os-topmeta"><span>{projectName}</span><span className="stand-os-live"><span className="status-dot success" />{t("Sessão protegida")}</span></div>
           </div>
           <div className="stand-os-hero-core">
@@ -200,7 +202,7 @@ export default function Welcome() {
             <span className="stand-os-command-scrim" />
             <span className="stand-os-command-content"><span className="stand-os-code">PRJ.02</span><strong>{t("Fases, equipas e evidências")}</strong><small>{t("Cumprimento DCAPE ponto a ponto")}</small></span><span className="stand-os-arrow"><ArrowRight className="size-4" /></span>
           </button>}
-          <div className="stand-os-trust-panel"><span className="stand-os-code">STAND / START CAMPUS</span><p>{t("Uma plataforma de conformidade que se comporta como um sistema de missão crítica.")}</p><div><Shield className="size-4 text-primary" /><span>{t("Permissões, histórico e fontes visíveis")}</span></div></div>
+          <div className="stand-os-trust-panel"><NorthStartBrand variant="by" className="northstart-trust-mark" /><p>{t("Uma plataforma de conformidade que se comporta como um sistema de missão crítica.")}</p><div><Shield className="size-4 text-primary" /><span>{t("Permissões, histórico e fontes visíveis")}</span></div></div>
         </section>
 
         {/* Video + Features side by side */}

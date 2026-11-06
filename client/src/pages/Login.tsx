@@ -9,6 +9,8 @@ import { useLocation, useSearch } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getBrandImageDefinition, resolvePublicBrandImageUrl } from "@/lib/brand-images";
+import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
+import "@/components/stand/northstart-shell.css";
 
 type ViewMode = "login" | "register" | "2fa" | "changePassword" | "forgotPassword";
 const LOGIN_FALLBACK_IMAGE = resolvePublicBrandImageUrl(getBrandImageDefinition("login").fallback);
@@ -132,7 +134,8 @@ export default function Login() {
 
   if (loading || autoLoginLoading) {
     return (
-      <div className="stand-login min-h-screen flex flex-col items-center justify-center gap-4">
+      <div className="stand-login northstart-login min-h-screen flex flex-col items-center justify-center gap-4">
+        <NorthStartBrand className="northstart-login-mark" />
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
         <p className="text-sm text-muted-foreground">
           {autoLoginLoading ? t("A autenticar via Autodesk...") : t("A carregar...")}
@@ -172,7 +175,7 @@ export default function Login() {
   const isInIframe = window.self !== window.top;
 
   return (
-    <div className="stand-login min-h-screen flex relative overflow-hidden bg-background">
+    <div className="stand-login northstart-login min-h-screen flex relative overflow-hidden bg-background">
       <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_78%_8%,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_29%),radial-gradient(circle_at_4%_96%,color-mix(in_oklch,var(--chart-2)_9%,transparent),transparent_34%)]" />
       <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
         <Button variant="outline" size="sm" className="bg-background/80 backdrop-blur" onClick={() => toggleTheme?.()}>
@@ -203,9 +206,8 @@ export default function Login() {
           }}
         />
         <div className="absolute inset-0 flex flex-col justify-end p-10 text-white">
-          <p className="stand-kicker text-primary">START CAMPUS</p>
-          <h2 className="mt-3 text-5xl font-semibold tracking-[-0.06em]">STAND</h2>
-          <p className="mt-3 max-w-sm text-white/90 text-xl font-medium leading-7">{t("Acesso seguro para equipas autorizadas.")}</p>
+          <p className="stand-kicker northstart-login-visual-kicker">{t("Acesso restrito")}</p>
+          <h2 className="mt-3 max-w-sm text-white text-3xl font-bold leading-tight">{t("Acesso seguro para equipas autorizadas.")}</h2>
           <div className="stand-login-security-note mt-8">
             <Shield className="size-4 text-primary" />
             <span>{t("Autenticação, permissões e atividade sujeitas a controlo de segurança.")}</span>
@@ -213,16 +215,13 @@ export default function Login() {
         </div>
       </div>
       {/* Right panel - login form */}
-      <div className="relative flex-1 flex items-center justify-center px-4 py-8">
+      <div className="northstart-login-form-panel relative flex-1 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="stand-login-card bg-card/95 p-7 sm:p-8 backdrop-blur">
         <div className="flex flex-col items-center gap-5 mb-8">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/20">
-            <img src={LOGO_URL} alt="Start Campus" className="h-9 object-contain brightness-0 invert" />
-          </div>
+          <h1 className="northstart-login-heading"><NorthStartBrand className="northstart-login-mark" /></h1>
           <div className="text-center">
-            <p className="stand-kicker text-primary">{t("Acesso restrito")}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-foreground">STAND</h1>
+            <p className="northstart-restricted-label"><Shield className="size-3.5" aria-hidden="true" />{t("Acesso restrito")}</p>
             <p className="text-sm text-muted-foreground mt-2">
               {viewMode === "login" && t("Introduza as suas credenciais para aceder")}
               {viewMode === "register" && t("Crie uma conta para solicitar acesso")}
@@ -411,6 +410,10 @@ export default function Login() {
           </form>
         )}
         </div>
+        <footer className="northstart-owner-footer northstart-login-footer">
+          <span>{t("Uma plataforma Start Campus")}</span>
+          <span className="northstart-owner-logo"><img src={LOGO_URL} alt="Start Campus" /></span>
+        </footer>
       </div>
       </div>
     </div>

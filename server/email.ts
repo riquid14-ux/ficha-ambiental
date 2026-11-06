@@ -1,7 +1,10 @@
 import nodemailer from "nodemailer";
 import * as db from "./db";
+import { NORTHSTART_NAME, NORTHSTART_OWNER } from "../shared/northstart-brand";
 
-const PLATFORM_URL = (process.env.APP_BASE_URL || "https://stand.startcampus.pt").replace(/\/$/, "");
+const PLATFORM_URL = (
+  process.env.APP_BASE_URL || "https://stand.startcampus.pt"
+).replace(/\/$/, "");
 
 // Email configuration - stored in app_settings, configurable by admin
 // Default: uses a generic SMTP config that IT can replace
@@ -21,7 +24,7 @@ const DEFAULT_CONFIG: EmailConfig = {
   smtpUser: process.env.SMTP_USER || "",
   smtpPass: process.env.SMTP_PASS || "",
   fromEmail: process.env.SMTP_FROM || "apoioamb@startcampus.pt",
-  fromName: "Plataforma de Gestão Ambiental - Start Campus",
+  fromName: `${NORTHSTART_NAME} · ${NORTHSTART_OWNER}`,
   enabled: !!(process.env.SMTP_HOST && process.env.SMTP_USER),
 };
 
@@ -30,7 +33,9 @@ async function getEmailConfig(): Promise<EmailConfig> {
     const database = await db.getDb();
     if (!database) return DEFAULT_CONFIG;
     const { sql } = await import("drizzle-orm");
-    const rows = await database.execute(sql`SELECT \`key\`, value FROM app_settings WHERE \`key\` LIKE 'email_%'`);
+    const rows = await database.execute(
+      sql`SELECT \`key\`, value FROM app_settings WHERE \`key\` LIKE 'email_%'`
+    );
     const settings: Record<string, string> = {};
     for (const row of rows as any[]) {
       settings[row.key] = row.value;
@@ -69,14 +74,15 @@ function wrapHtml(title: string, body: string): string {
 <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f5f5f5;">
   <div style="background: white; border-radius: 8px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
     <div style="text-align: center; margin-bottom: 20px;">
-      <h2 style="color: #16a34a; margin: 0;">Plataforma de Gestão Ambiental</h2>
+      <h2 style="color: #0A3638; margin: 0;">${NORTHSTART_NAME}</h2>
       <p style="color: #666; font-size: 12px; margin: 4px 0 0;">Start Campus — Sines, Portugal</p>
     </div>
-    <hr style="border: none; border-top: 2px solid #16a34a; margin: 20px 0;">
+    <hr style="border: none; border-top: 2px solid #00C159; margin: 20px 0;">
     ${body}
     <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
     <p style="color: #999; font-size: 11px; text-align: center;">
-      Este email foi enviado automaticamente pela Plataforma de Gestão Ambiental.<br>
+      ${NORTHSTART_OWNER} · Equipa de Ambiente e Sustentabilidade<br>
+      Este email foi enviado automaticamente por ${NORTHSTART_NAME}.<br>
       Em caso de dúvida, contacte <a href="mailto:apoioamb@startcampus.pt">apoioamb@startcampus.pt</a>
     </p>
   </div>
@@ -99,7 +105,7 @@ export async function sendFichaSubmittedNotification(
     console.log("[Email] Notifications disabled or no RAA emails. Skipping.");
     return false;
   }
-  const subject = `[Plataforma de Gestão Ambiental] Nova Ficha Submetida — ${projectCode} Semana ${weekNumber}/${weekYear}`;
+  const subject = `[${NORTHSTART_NAME}] Nova Ficha Submetida — ${projectCode} Semana ${weekNumber}/${weekYear}`;
   const body = `
     <h3 style="color: #333;">Nova Ficha de Controlo Submetida</h3>
     <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
@@ -120,7 +126,9 @@ export async function sendFichaSubmittedNotification(
       subject,
       html: wrapHtml(subject, body),
     });
-    console.log(`[Email] Ficha submitted notification sent to ${raaEmails.length} RAA(s)`);
+    console.log(
+      `[Email] Ficha submitted notification sent to ${raaEmails.length} RAA(s)`
+    );
     return true;
   } catch (err) {
     console.warn("[Email] Failed to send ficha submitted notification:", err);
@@ -139,24 +147,26 @@ export async function sendFichaReviewedNotification(
 ): Promise<boolean> {
   const config = await getEmailConfig();
   if (!config.enabled || !submitterEmail) {
-    console.log("[Email] Notifications disabled or no submitter email. Skipping.");
+    console.log(
+      "[Email] Notifications disabled or no submitter email. Skipping."
+    );
     return false;
   }
   const isApproved = status === "approved";
   const statusLabel = isApproved ? "Aprovada" : "Rejeitada";
   const statusColor = isApproved ? "#16a34a" : "#dc2626";
-  const subject = `[Plataforma de Gestão Ambiental] Ficha ${statusLabel} — ${projectCode} Semana ${weekNumber}/${weekYear}`;
+  const subject = `[${NORTHSTART_NAME}] Ficha ${statusLabel} — ${projectCode} Semana ${weekNumber}/${weekYear}`;
   const body = `
     <h3 style="color: #333;">Ficha de Controlo ${statusLabel}</h3>
-    <div style="background: ${isApproved ? '#f0fdf4' : '#fef2f2'}; border-left: 4px solid ${statusColor}; padding: 12px 16px; margin: 15px 0; border-radius: 4px;">
-      <strong style="color: ${statusColor};">${isApproved ? '✓' : '✗'} ${statusLabel}</strong>
+    <div style="background: ${isApproved ? "#f0fdf4" : "#fef2f2"}; border-left: 4px solid ${statusColor}; padding: 12px 16px; margin: 15px 0; border-radius: 4px;">
+      <strong style="color: ${statusColor};">${isApproved ? "✓" : "✗"} ${statusLabel}</strong>
     </div>
     <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
       <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666; width: 40%;">Projeto:</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">${projectCode}</td></tr>
       <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Semana:</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">${weekNumber}/${weekYear}</td></tr>
       <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Ficha ID:</td><td style="padding: 8px; border-bottom: 1px solid #eee;">#${submissionId}</td></tr>
     </table>
-    ${reviewNotes ? `<div style="background: #f9fafb; padding: 12px 16px; border-radius: 4px; margin: 15px 0;"><strong>Notas da revisão:</strong><p style="margin: 8px 0 0; color: #333;">${reviewNotes}</p></div>` : ''}
+    ${reviewNotes ? `<div style="background: #f9fafb; padding: 12px 16px; border-radius: 4px; margin: 15px 0;"><strong>Notas da revisão:</strong><p style="margin: 8px 0 0; color: #333;">${reviewNotes}</p></div>` : ""}
     ${!isApproved ? `<p style="color: #333;">Por favor, reveja as observações e resubmeta a ficha corrigida.</p><div style="text-align: center; margin: 20px 0;"><a href="${PLATFORM_URL}/ficha" style="display: inline-block; background: #dc2626; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;">Corrigir Ficha</a></div>` : '<p style="color: #333;">A ficha foi aprovada com sucesso. Não é necessária nenhuma ação adicional.</p>'}`;
   try {
     const transporter = createTransporter(config);
@@ -166,7 +176,9 @@ export async function sendFichaReviewedNotification(
       subject,
       html: wrapHtml(subject, body),
     });
-    console.log(`[Email] Ficha ${status} notification sent to ${submitterEmail}`);
+    console.log(
+      `[Email] Ficha ${status} notification sent to ${submitterEmail}`
+    );
     return true;
   } catch (err) {
     console.warn("[Email] Failed to send ficha reviewed notification:", err);
@@ -186,11 +198,11 @@ export async function sendInvitationEmail(
     console.log("[Email] Notifications disabled. Skipping invitation email.");
     return false;
   }
-  const subject = `[Plataforma de Gestão Ambiental] Convite — Start Campus`;
+  const subject = `[${NORTHSTART_NAME}] Convite — Start Campus`;
   const body = `
-    <h3 style="color: #333;">Bem-vindo à Plataforma de Gestão Ambiental</h3>
-    <p style="color: #333;">Olá${recipientName ? ` ${recipientName}` : ''},</p>
-    <p style="color: #333;">Foi convidado(a) por <strong>${invitedByName}</strong> para aceder à Plataforma de Gestão Ambiental da Start Campus.</p>
+    <h3 style="color: #333;">Bem-vindo ao ${NORTHSTART_NAME}</h3>
+    <p style="color: #333;">Olá${recipientName ? ` ${recipientName}` : ""},</p>
+    <p style="color: #333;">Foi convidado(a) por <strong>${invitedByName}</strong> para aceder ao ${NORTHSTART_NAME}, a plataforma de gestão ambiental da Start Campus.</p>
     <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
       <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666; width: 40%;">Empresa:</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">${companyName}</td></tr>
       <tr><td style="padding: 8px; border-bottom: 1px solid #eee; color: #666;">Função:</td><td style="padding: 8px; border-bottom: 1px solid #eee; font-weight: bold;">${roleName}</td></tr>
@@ -222,7 +234,7 @@ export async function sendAccessDeniedNotification(
 ): Promise<boolean> {
   const config = await getEmailConfig();
   if (!config.enabled) return false;
-  const subject = `[Plataforma de Gestão Ambiental] Tentativa de acesso não autorizada — ${attemptEmail}`;
+  const subject = `[${NORTHSTART_NAME}] Tentativa de acesso não autorizada — ${attemptEmail}`;
   const body = `
     <h3 style="color: #333;">Tentativa de Acesso Registada</h3>
     <p style="color: #333;">O email <strong>${attemptEmail}</strong> tentou aceder à plataforma mas não tem permissões.</p>
@@ -252,7 +264,7 @@ export async function sendFichaDeletedNotification(
 ): Promise<boolean> {
   const config = await getEmailConfig();
   if (!config.enabled) return false;
-  const subject = `[Plataforma de Gestão Ambiental] Ficha Semanal Eliminada — S${weekNumber}/${weekYear}`;
+  const subject = `[${NORTHSTART_NAME}] Ficha Semanal Eliminada — S${weekNumber}/${weekYear}`;
   const body = `
     <h3 style="color: #d32f2f;">Ficha Semanal Eliminada</h3>
     <p style="color: #333;">A ficha semanal da empresa <strong>${companyName}</strong> referente à <strong>Semana ${weekNumber}/${weekYear}</strong> foi eliminada.</p>
@@ -288,8 +300,18 @@ export async function sendDeadlineReminderEmail(params: {
   const config = await getEmailConfig();
   if (!config.enabled) return false;
 
-  const urgencyColor = params.daysLeft <= 7 ? "#d32f2f" : params.daysLeft <= 15 ? "#f57c00" : "#1976d2";
-  const urgencyLabel = params.daysLeft <= 7 ? "URGENTE" : params.daysLeft <= 15 ? "ATENÇÃO" : "LEMBRETE";
+  const urgencyColor =
+    params.daysLeft <= 7
+      ? "#d32f2f"
+      : params.daysLeft <= 15
+        ? "#f57c00"
+        : "#1976d2";
+  const urgencyLabel =
+    params.daysLeft <= 7
+      ? "URGENTE"
+      : params.daysLeft <= 15
+        ? "ATENÇÃO"
+        : "LEMBRETE";
 
   const subject = `[${urgencyLabel}] Prazo em ${params.daysLeft} dias — ${params.eventName}`;
   const body = `
@@ -302,7 +324,7 @@ export async function sendDeadlineReminderEmail(params: {
       ${params.category ? `<tr><td style="padding: 8px 14px; color: #666; background: #f5f5f5;">Categoria:</td><td style="padding: 8px 14px;">${params.category}</td></tr>` : ""}
       <tr><td style="padding: 8px 14px; color: #666; background: #f5f5f5;">Dias restantes:</td><td style="padding: 8px 14px; font-weight: bold; color: ${urgencyColor};">${params.daysLeft} dias</td></tr>
     </table>
-    <p style="color: #666; font-size: 13px;">Este é um lembrete automático da Plataforma de Gestão Ambiental. Aceda à plataforma para mais detalhes.</p>`;
+    <p style="color: #666; font-size: 13px;">Este é um lembrete automático do ${NORTHSTART_NAME}. Aceda à plataforma para mais detalhes.</p>`;
 
   try {
     const transporter = createTransporter(config);
@@ -338,7 +360,10 @@ export async function sendOperationalSummaryEmail(params: {
       from: `"${config.fromName}" <${config.fromEmail}>`,
       to: recipients.join(", "),
       subject: params.title,
-      html: wrapHtml(params.title, `<h3 style="color:#333;">${params.title}</h3><p style="color:#333;white-space:pre-line;">${params.content.replace(/[&<>]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[character] || character)}</p>`),
+      html: wrapHtml(
+        params.title,
+        `<h3 style="color:#333;">${params.title}</h3><p style="color:#333;white-space:pre-line;">${params.content.replace(/[&<>]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[character] || character)}</p>`
+      ),
     });
     return true;
   } catch (error) {

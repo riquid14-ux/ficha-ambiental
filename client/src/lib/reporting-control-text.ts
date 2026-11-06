@@ -1,7 +1,7 @@
 import type { ControlMetric, ControlTask, ControlWeek, ReportingKind, ReportingStatus } from "@shared/reporting-control";
 const text = {
   title: ["Painel de controlo", "Reporting control room"],
-  eyebrow: ["STAND · Administração", "STAND · Administration"],
+  eyebrow: ["NorthStart · Administração", "NorthStart · Administration"],
   subtitle: [
     "Entregas, revisão e prazos internos — numa só leitura, por projeto e empresa.",
     "Deliveries, review and internal deadlines — one view, by project and company.",

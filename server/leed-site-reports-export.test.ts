@@ -14,6 +14,15 @@ import type {
   SiteReportType,
 } from "../shared/leed-site-reports";
 
+// The approved, optional report artwork has its own security/cache tests.
+// Keep these tests scoped to private contractor evidence and model contents.
+vi.mock("./northstart-report-brand", async importOriginal => ({
+  ...(await importOriginal<typeof import("./northstart-report-brand")>()),
+  getNorthStartReportBrand: vi.fn(async () => ({
+    cobrand: null,
+    startCampus: null,
+  })),
+}));
 vi.mock("./storage", () => ({
   storageGet: vi.fn(),
   storageGetSignedUrl: vi.fn(),

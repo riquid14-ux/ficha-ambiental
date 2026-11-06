@@ -171,7 +171,7 @@ export function StandardsPrintReport({
   return (
     <section className="standards-print-report">
       <header>
-        <p className="standards-kicker">STAND · Start Campus</p>
+        <p className="standards-kicker">NorthStart · Start Campus</p>
         <h1>{text("reportTitle")}</h1>
         <p>{text("corporateScope")}</p>
         <p>

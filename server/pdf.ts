@@ -6,6 +6,16 @@ import { authenticateLocalRequest } from "./auth/session";
 import * as db from "./db";
 import { generateWeeklyControlPdfBuffer } from "./weekly-control-pdf";
 
+import {
+  NORTHSTART_NAME,
+  NORTHSTART_OWNER,
+  NORTHSTART_REPORT_SIGNATURE,
+} from "../shared/northstart-brand";
+import {
+  getNorthStartReportBrand,
+  type NorthStartReportBrand,
+} from "./northstart-report-brand";
+
 const TRACKING_STATUS_LABELS: Record<string, string> = {
   nao_iniciado: "Não iniciado",
   em_curso: "Em curso",
@@ -67,18 +77,80 @@ export function formatMonitoringPlanSubmissionStatus(status?: string | null) {
   return labels[status || ""] || "Pendente";
 }
 
-function writePdfHeader(doc: any, title: string, subtitle: string, project: any) {
-  doc.fontSize(17).font("Helvetica-Bold").fillColor("#047857").text(title, { align: "center" });
+const pdfBrands = new WeakMap<object, NorthStartReportBrand>();
+async function writePdfBrandHeader(doc: any) {
+  const brand = await getNorthStartReportBrand();
+  pdfBrands.set(doc, brand);
+  const y = doc.y;
+  let drawn = false;
+  if (brand.cobrand) {
+    try {
+      doc.image(brand.cobrand.data, (doc.page.width - 260) / 2, y, {
+        width: 260,
+      });
+      doc.y = y + (260 * brand.cobrand.height) / brand.cobrand.width + 12;
+      drawn = true;
+    } catch {
+      /* optional artwork */
+    }
+  }
+  if (!drawn)
+    doc
+      .fontSize(10)
+      .font("Helvetica-Bold")
+      .text(`${NORTHSTART_OWNER} · ${NORTHSTART_NAME}`, { align: "center" })
+      .moveDown();
+}
+
+async function writePdfHeader(
+  doc: any,
+  title: string,
+  subtitle: string,
+  project: any
+) {
+  await writePdfBrandHeader(doc);
+  doc
+    .fontSize(17)
+    .font("Helvetica-Bold")
+    .fillColor("#047857")
+    .text(title, { align: "center" });
   doc.moveDown(0.25);
-  doc.fontSize(10).font("Helvetica").fillColor("#334155").text(subtitle, { align: "center" });
-  doc.fontSize(9).text(`Projeto: ${project?.code || "—"} — ${project?.name || "—"}`, { align: "center" });
+  doc
+    .fontSize(10)
+    .font("Helvetica")
+    .fillColor("#334155")
+    .text(subtitle, { align: "center" });
+  doc
+    .fontSize(9)
+    .text(`Projeto: ${project?.code || "—"} — ${project?.name || "—"}`, {
+      align: "center",
+    });
   doc.moveDown(1);
   doc.fillColor("#111827");
 }
 
 function writePdfFooter(doc: any) {
   doc.moveDown(1);
-  doc.fontSize(7).font("Helvetica").fillColor("#64748b").text(`STAND — Onde a sustentabilidade ganha posição · Gerado em ${new Date().toLocaleString("pt-PT")}`, { align: "center" });
+  const artwork = pdfBrands.get(doc)?.startCampus;
+  if (artwork) {
+    const height = (75 * artwork.height) / artwork.width;
+    if (doc.y + height + 30 > doc.page.height - doc.page.margins.bottom)
+      doc.addPage();
+    try {
+      doc.image(artwork.data, (doc.page.width - 75) / 2, doc.y, { width: 75 });
+      doc.y += height + 4;
+    } catch {
+      /* Start Campus remains in the text signature. */
+    }
+  }
+  doc
+    .fontSize(7)
+    .font("Helvetica")
+    .fillColor("#64748b")
+    .text(
+      `${NORTHSTART_REPORT_SIGNATURE} · Gerado em ${new Date().toLocaleString("pt-PT")}`,
+      { align: "center" }
+    );
   doc.fillColor("#111827");
 }
 
@@ -171,7 +243,7 @@ async function buildWeeklyControlPdf(
   sections: any[],
   measures: any[],
 ): Promise<Buffer> {
-  const [responses, images, measureReviews, reviewComments, project, reviewer, companyLogo] = await Promise.all([
+  const [responses, images, measureReviews, reviewComments, project, reviewer, companyLogo, reportBrand] = await Promise.all([
     db.getResponsesBySubmission(sub.id),
     db.getImagesBySubmission(sub.id),
     db.getMeasureReviewsBySubmission(sub.id),
@@ -179,6 +251,7 @@ async function buildWeeklyControlPdf(
     sub.projectId ? db.getProjectById(sub.projectId) : Promise.resolve(null),
     sub.reviewedBy ? db.getUserById(sub.reviewedBy) : Promise.resolve(null),
     company?.logoUrl ? fetchImageBuffer(company.logoUrl) : Promise.resolve(null),
+    getNorthStartReportBrand(),
   ]);
 
   const evidence = await Promise.all(images.map(async (image) => ({
@@ -200,6 +273,7 @@ async function buildWeeklyControlPdf(
     measureReviews,
     reviewComments,
     companyLogo,
+    reportBrand,
   });
 }
 
@@ -230,7 +304,7 @@ export function registerPdfRoutes(app: Express) {
       res.setHeader("Cache-Control", "private, no-store");
       res.setHeader("Content-Disposition", `attachment; filename="${requestedPhaseId === null ? "Fases" : "Fase"}_${project.code}${requestedPhaseId === null ? "" : `_${requestedPhaseId}`}.pdf"`);
       doc.pipe(res);
-      writePdfHeader(doc, requestedPhaseId === null ? "RELATÓRIO DE FASES" : "RELATÓRIO DE FASE", requestedPhaseId === null ? "Estado, responsáveis, suporte e atualizações dos pontos de acompanhamento" : "Estado, responsáveis, suporte, atualizações e evidências da fase selecionada", project);
+      await writePdfHeader(doc, requestedPhaseId === null ? "RELATÓRIO DE FASES" : "RELATÓRIO DE FASE", requestedPhaseId === null ? "Estado, responsáveis, suporte e atualizações dos pontos de acompanhamento" : "Estado, responsáveis, suporte, atualizações e evidências da fase selecionada", project);
       for (const phase of renderedPhases) {
         if (doc.y > 630) doc.addPage();
         const sectionPhase = resolveTimelineSectionPhase(phase);
@@ -284,7 +358,7 @@ export function registerPdfRoutes(app: Express) {
       res.setHeader("Cache-Control", "private, no-store");
       res.setHeader("Content-Disposition", `attachment; filename="Planos_${project.code}.pdf"`);
       doc.pipe(res);
-      writePdfHeader(doc, "RELATÓRIO DE PLANOS DE MONITORIZAÇÃO", "Estado, reporting, responsáveis, suporte e última atualização", project);
+      await writePdfHeader(doc, "RELATÓRIO DE PLANOS DE MONITORIZAÇÃO", "Estado, reporting, responsáveis, suporte e última atualização", project);
       for (const plan of plans) {
         if (doc.y > 650) doc.addPage();
         const assignment = await db.getMonitoringPlanAssignment(plan.id, projectId);
@@ -580,6 +654,7 @@ export function registerPdfRoutes(app: Express) {
       doc.pipe(res);
 
       // ─── Header ───
+      await writePdfBrandHeader(doc);
       doc.fontSize(16).font("Helvetica-Bold").text("EVOLUÇÃO DE MEDIDA(S)", { align: "center" });
       doc.moveDown(0.3);
       doc.fontSize(10).font("Helvetica").text("Acompanhamento Ambiental de Obra — Relatório por Medida", { align: "center" });
@@ -671,11 +746,7 @@ export function registerPdfRoutes(app: Express) {
       }
 
       // Footer
-      doc.moveDown(1);
-      doc.fontSize(8).font("Helvetica").fillColor("#6b7280").text(
-        `Gerado automaticamente em ${new Date().toLocaleString("pt-PT")}`,
-        { align: "center" }
-      );
+      writePdfFooter(doc);
 
       doc.end();
     } catch (error: any) {

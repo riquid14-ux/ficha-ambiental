@@ -104,7 +104,7 @@ export function DocumentLibraryReadOnlyContent({ role, documents, projectId, pro
   const mandatoryDocuments = documents.filter(document => document.isMandatoryRead === 1).length;
   return (
     <div className="space-y-6 pb-8">
-      <StandPageHeader eyebrow="STAND · REPOSITÓRIO CENTRAL" title="Documentação Ambiental" description="Consulte a documentação publicada pela Start Campus para apoiar o cumprimento ambiental, as certificações e as decisões no projecto." context={projectContext || "Projeto ativo"} tone="governance" image={libraryImage.url} imagePosition={libraryImage.position} imageMode={libraryImage.mode}>
+      <StandPageHeader eyebrow="NorthStart · REPOSITÓRIO CENTRAL" title="Documentação Ambiental" description="Consulte a documentação publicada pela Start Campus para apoiar o cumprimento ambiental, as certificações e as decisões no projecto." context={projectContext || "Projeto ativo"} tone="governance" image={libraryImage.url} imagePosition={libraryImage.position} imageMode={libraryImage.mode}>
         <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><BookOpen className="h-3.5 w-3.5 text-primary" />Fonte documental controlada para consulta operacional.</div>
       </StandPageHeader>
 

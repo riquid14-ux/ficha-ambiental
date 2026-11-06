@@ -51,6 +51,8 @@ import { Input } from "@/components/ui/input";
 import { Recycle, Home, Bell, Gauge, Globe2, Moon, Sun } from "lucide-react";
 import { isProjectRouteEnabled } from "@/lib/project-modules";
 import { getVisibleNavigationPaths } from "@/lib/role-navigation";
+import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
+import "@/components/stand/northstart-shell.css";
 
 // Projects that are operation-only (no construction phase)
 const OPERATION_ONLY_PROJECT_CODES = ["SIN01"];
@@ -290,29 +292,28 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
   return (
     <>
       <div className="relative" ref={sidebarRef}>
-        <Sidebar collapsible="icon" className="stand-sidebar border-r border-sidebar-border/70" disableTransition={isResizing}>
-          <SidebarHeader className="h-[4.5rem] justify-center border-b border-sidebar-border/70">
-            <div className="flex items-center gap-3 px-2 transition-all w-full">
+        <Sidebar collapsible="icon" className="stand-sidebar northstart-sidebar border-r border-sidebar-border/70" disableTransition={isResizing}>
+          <SidebarHeader className="northstart-sidebar-header h-20 justify-center border-b border-sidebar-border/70">
+            <div className={`flex items-center gap-2 w-full ${isCollapsed && !isMobile ? "justify-center" : ""}`}>
+              {(!isCollapsed || isMobile) && (
+                <div className="northstart-sidebar-brandblock flex-1 min-w-0">
+                  <NorthStartBrand onDark className="northstart-sidebar-mark" />
+                  <div className="flex items-center justify-between gap-2"><span className="northstart-sidebar-owner">Start Campus</span>{userRole !== "ee_partner" && <NotificationBell />}</div>
+                </div>
+              )}
               <button
                 onClick={toggleSidebar}
                 className="h-8 w-8 flex items-center justify-center hover:bg-accent rounded-lg transition-colors shrink-0"
-                aria-label="Toggle navigation"
+                aria-label={isCollapsed && !isMobile ? t("Expandir navegação") : t("Recolher navegação")}
               >
-                <PanelLeft className="h-4 w-4 text-muted-foreground" />
+                {isCollapsed && !isMobile ? <NorthStartBrand variant="icon" onDark className="northstart-sidebar-icon" /> : <PanelLeft className="h-4 w-4 text-muted-foreground" />}
               </button>
-              {!isCollapsed && (
-                <div className="flex items-center gap-2 flex-1 min-w-0">
-                  <img src={LOGO_URL} alt="Start Campus" className="h-6 object-contain" />
-                  <div className="min-w-0"><span className="block font-semibold tracking-tight truncate text-sm">STAND</span><span className="block text-[10px] leading-none text-muted-foreground">Start Campus</span></div>
-                  {userRole !== "ee_partner" && <NotificationBell />}
-                </div>
-              )}
             </div>
           </SidebarHeader>
 
           <SidebarContent className="gap-0">
             {/* Project Selector */}
-            {!isCollapsed && projects.length > 0 && (
+            {(!isCollapsed || isMobile) && projects.length > 0 && (
               <div className="stand-sidebar-project px-3 py-3 border-b border-sidebar-border/70">
                 <label className="stand-kicker text-muted-foreground mb-1.5 block">
                   {t("Projeto")}
@@ -345,7 +346,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
             )}
             <SidebarMenu className="px-2 py-3">
               {navigationGroups.map((group, groupIndex) => <div key={group.label} className={groupIndex ? "mt-4" : ""}>
-                {!isCollapsed && <p className="stand-kicker mb-1.5 px-2 text-muted-foreground">{group.label}</p>}
+                {(!isCollapsed || isMobile) && <p className="stand-kicker mb-1.5 px-2 text-muted-foreground">{group.label}</p>}
                 {group.items.map((item) => {
                   const isActive = location === item.path || location.startsWith(`${item.path}/`);
                   return <SidebarMenuItem key={item.path}>
@@ -360,7 +361,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
           </SidebarContent>
 
           <SidebarFooter className="p-3 pb-14">
-            {!isCollapsed && (
+            {(!isCollapsed || isMobile) && (
               <div className="stand-sidebar-session mb-2 flex items-center gap-2 rounded-xl px-2.5 py-2">
                 <span className="status-dot success shrink-0" aria-hidden="true" />
                 <div className="min-w-0"><p className="stand-mono text-[9px] font-medium text-foreground/80">{t("SESSÃO PROTEGIDA")}</p><p className="mt-0.5 truncate text-[10px] text-muted-foreground">{t("Acesso auditado e sujeito a permissões")}</p></div>
@@ -427,16 +428,21 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
         />
       </div>
 
-      <SidebarInset className="stand-workspace">
+      <SidebarInset className="stand-workspace northstart-workspace">
         {isMobile && (
-          <div className="flex border-b h-14 items-center justify-between bg-background/95 px-3 backdrop-blur sticky top-0 z-40">
-            <div className="flex items-center gap-2">
+          <div className="northstart-mobile-header flex border-b min-h-16 items-center justify-between gap-3 bg-background/95 px-3 py-2 backdrop-blur sticky top-0 z-40">
+            <div className="flex items-center gap-2 min-w-0">
               <SidebarTrigger className="h-9 w-9 rounded-lg bg-background" />
-              <div><span className="block tracking-tight text-foreground text-sm font-semibold">{activeMenuItem ? t(activeMenuItem.label) : t("Menu")}</span>{activeProject && !isAllProjects && <span className="block text-[10px] text-muted-foreground">{activeProject.code} · {activeProject.name}</span>}</div>
+              <div className="min-w-0"><span className="block truncate tracking-tight text-foreground text-sm font-medium">{activeMenuItem ? t(activeMenuItem.label) : t("Menu")}</span>{activeProject && !isAllProjects && <span className="block truncate text-[10px] text-muted-foreground">{activeProject.code} · {activeProject.name}</span>}</div>
             </div>
+            <NorthStartBrand className="northstart-mobile-mark" />
           </div>
         )}
         <main className="flex-1 p-4 md:p-6 pb-16 overflow-auto"><div className="mx-auto w-full max-w-[1680px]">{children}</div></main>
+        <footer className="northstart-owner-footer northstart-workspace-footer">
+          <span>{t("Uma plataforma Start Campus")}</span>
+          <span className="northstart-owner-logo"><img src={LOGO_URL} alt="Start Campus" /></span>
+        </footer>
       </SidebarInset>
       {/* 2FA Enforcement Overlay */}
       {needs2FA && (

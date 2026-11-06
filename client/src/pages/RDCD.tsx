@@ -112,6 +112,16 @@ import {
   restoreMonthlyRdcdSource,
   type MonthlyInspectionReport,
 } from "@/lib/monthly-rdcd";
+import {
+  NORTHSTART_IMAGES,
+  NORTHSTART_NAME,
+  NORTHSTART_OWNER,
+  NORTHSTART_REPORT_SIGNATURE,
+  NORTHSTART_REPORT_SIGNATURE_EN,
+} from "@shared/northstart-brand";
+
+const START_CAMPUS_REPORT_LOGO =
+  "/api/brand/media?key=start_campus_logo_be5e1215.png";
 
 // Wizard steps
 const STEPS = [
@@ -1313,7 +1323,75 @@ export default function RDCD() {
           }
         }
       }
-
+      // Fixed original brand artwork is optional and has its own small budget.
+      // Never change limits or failure handling for the selected report evidence.
+      const brandAssets = await Promise.all(
+        [NORTHSTART_IMAGES.cobrandLight, START_CAMPUS_REPORT_LOGO].map(
+          async url => {
+            try {
+              const response = await fetch(url, {
+                signal: AbortSignal.timeout(2500),
+              });
+              if (
+                !response.ok ||
+                Number(response.headers.get("content-length") || 0) >
+                  1024 * 1024
+              )
+                return null;
+              const data = await readMonthlyRdcdAsset(response, {
+                usedBytes: MONTHLY_RDCD_ASSET_LIMITS.totalBytes - 1024 * 1024,
+              });
+              const bitmap = await createImageBitmap(
+                new Blob([data], { type: "image/png" })
+              );
+              const size = { width: bitmap.width, height: bitmap.height };
+              bitmap.close();
+              return { data, ...size };
+            } catch {
+              return null;
+            }
+          }
+        )
+      );
+      const brandRuns = (index: number, width: number) => {
+        const asset = brandAssets[index];
+        return asset
+          ? [
+              new ImageRun({
+                data: asset.data,
+                type: "png",
+                transformation: {
+                  width,
+                  height: Math.round((width * asset.height) / asset.width),
+                },
+              }),
+            ]
+          : [
+              new TextRun({
+                text:
+                  index === 1
+                    ? NORTHSTART_OWNER
+                    : `${NORTHSTART_OWNER} · ${NORTHSTART_NAME}`,
+                color: "0A3638",
+                bold: true,
+                size: 16,
+              }),
+            ];
+      };
+      const brandSignature =
+        language === "en"
+          ? NORTHSTART_REPORT_SIGNATURE_EN
+          : NORTHSTART_REPORT_SIGNATURE;
+      const reportBrandFooter = () => [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: brandRuns(1, 70),
+        }),
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({ text: brandSignature, size: 14 })],
+        }),
+      ];
       const technicalRows = [
         ["Modelo de relatório", reportModel.label],
         ["Designação do relatório", reportModel.reportTitle],
@@ -1478,13 +1556,23 @@ export default function RDCD() {
           ];
 
       const document = new Document({
+        creator: NORTHSTART_NAME,
         sections: [
           {
-            properties: { titlePage: true },
+            properties: {
+              titlePage: true,
+              page: {
+                margin: { top: 1700, bottom: 1200, header: 180, footer: 180 },
+              },
+            },
             headers: {
               first: new Header({ children: [] }),
               default: new Header({
                 children: [
+                  new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: brandRuns(0, 220),
+                  }),
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
                     children: headerLogos,
@@ -1493,9 +1581,10 @@ export default function RDCD() {
               }),
             },
             footers: {
-              first: new Footer({ children: [] }),
+              first: new Footer({ children: reportBrandFooter() }),
               default: new Footer({
                 children: [
+                  ...reportBrandFooter(),
                   new Paragraph({
                     alignment: AlignmentType.CENTER,
                     children: [
@@ -1509,6 +1598,10 @@ export default function RDCD() {
               }),
             },
             children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: brandRuns(0, 320),
+              }),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 children: coverLogos,
@@ -2153,6 +2246,41 @@ export default function RDCD() {
   const reportPeriodLabel =
     startMonth && endMonth ? `${startMonth} — ${endMonth}` : "—";
 
+  const renderReportBrand = (footer = false) => (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: footer ? "flex-start" : "center",
+        gap: 3,
+      }}
+    >
+      <img
+        src={footer ? START_CAMPUS_REPORT_LOGO : NORTHSTART_IMAGES.cobrandLight}
+        alt={
+          footer ? NORTHSTART_OWNER : `${NORTHSTART_NAME} · ${NORTHSTART_OWNER}`
+        }
+        style={{
+          width: footer ? 64 : 210,
+          maxWidth: "100%",
+          height: "auto",
+          maxHeight: footer ? 24 : 38,
+          objectFit: "contain",
+        }}
+        onError={event => {
+          event.currentTarget.hidden = true;
+        }}
+      />
+      <span style={{ fontSize: footer ? 8 : 9, color: "#0A3638" }}>
+        {footer
+          ? language === "en"
+            ? NORTHSTART_REPORT_SIGNATURE_EN
+            : NORTHSTART_REPORT_SIGNATURE
+          : `${NORTHSTART_OWNER} · ${NORTHSTART_NAME}`}
+      </span>
+    </div>
+  );
+
   const renderLiveDocumentPage = (mode: "measure" | "chapter") => {
     const isMeasurePreview = mode === "measure";
     const measureStatus = curationPreviewMeasure
@@ -2171,7 +2299,7 @@ export default function RDCD() {
       <div className="rdcd-document-page" aria-live="polite">
         <div className="rdcd-document-header">
           <div>
-            <p className="rdcd-document-brand">START CAMPUS · STAND</p>
+            {renderReportBrand()}
             <p className="rdcd-document-type">
               {t("RELATÓRIO DE DEMONSTRAÇÃO DE CUMPRIMENTO")}
             </p>
@@ -2326,6 +2454,7 @@ export default function RDCD() {
         )}
 
         <footer className="rdcd-document-footer">
+          {renderReportBrand(true)}
           <span>{t("Pré-visualização viva do documento")}</span>
           <span>{t("Emissão Word sujeita a revisão humana")}</span>
         </footer>
@@ -2495,6 +2624,7 @@ export default function RDCD() {
             )}
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>
               {isActive
                 ? t("Página em atualização")
@@ -2510,7 +2640,7 @@ export default function RDCD() {
       <div className="rdcd-full-document" aria-live="polite">
         <article className="rdcd-document-sheet rdcd-document-cover">
           <div className="rdcd-document-cover-top">
-            <p>START CAMPUS · STAND</p>
+            {renderReportBrand()}
             <span>{reportId}</span>
           </div>
           <div className="rdcd-document-cover-main">
@@ -2537,6 +2667,7 @@ export default function RDCD() {
             ))}
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Rascunho para revisão técnica")}</span>
             <span>
               {t("Revisão")} {revision || "00"}
@@ -2583,6 +2714,7 @@ export default function RDCD() {
             </ol>
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Documento completo")}</span>
             <span>{reportPeriodLabel}</span>
           </div>
@@ -2610,6 +2742,7 @@ export default function RDCD() {
             </p>
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Rascunho de trabalho")}</span>
             <span>{t("Página 2")}</span>
           </div>
@@ -2667,6 +2800,7 @@ export default function RDCD() {
             </div>
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Dados rastreáveis")}</span>
             <span>{t("Página 4")}</span>
           </div>
@@ -2693,6 +2827,7 @@ export default function RDCD() {
             />
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Apenas fontes aprovadas")}</span>
             <span>{t("Capítulo 5")}</span>
           </div>
@@ -2742,6 +2877,7 @@ export default function RDCD() {
             )}
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Planos selecionados")}</span>
             <span>{t("Página 7")}</span>
           </div>
@@ -2792,6 +2928,7 @@ export default function RDCD() {
             </p>
           </div>
           <div className="rdcd-document-sheet-footer">
+            {renderReportBrand(true)}
             <span>{t("Fim do rascunho")}</span>
             <span>{reportId}</span>
           </div>

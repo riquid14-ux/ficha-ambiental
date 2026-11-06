@@ -301,7 +301,7 @@ export function StandardsRegister({
     );
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `STAND-register-${projectId || "portfolio"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `NorthStart-register-${projectId || "portfolio"}-${new Date().toISOString().slice(0, 10)}.csv`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -486,7 +486,7 @@ export function StandardsRegister({
               <header className="register-heading">
                 <div>
                   <p className="standards-kicker text-muted-foreground">
-                    STAND ·{" "}
+                    NorthStart ·{" "}
                     {isAllProjects
                       ? isoText("corporateScope")
                       : activeProject?.code}
@@ -532,7 +532,7 @@ export function StandardsRegister({
             >
               <div>
                 <p className="standards-kicker text-muted-foreground">
-                  STAND ·{" "}
+                  NorthStart ·{" "}
                   {isAllProjects ? text("readOnly") : activeProject?.code}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight">

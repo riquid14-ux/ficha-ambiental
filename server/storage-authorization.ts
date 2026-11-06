@@ -4,8 +4,10 @@ import * as db from "./db";
 import { canReadStandardsTrainingObject } from "./standards-training-data";
 import { canReadSin01ProjectDocuments } from "./sin01-certifications-data";
 import { requiresTwoFactorEnrollment } from "../shared/two-factor-policy";
+import { NORTHSTART_ASSET_KEYS } from "../shared/northstart-brand";
 
 const PUBLIC_BRANDING_KEYS = new Set([
+  ...Object.values(NORTHSTART_ASSET_KEYS),
   "start_campus_logo_be5e1215.png",
   "sc-aerial-1_176e4635.jpg",
   "sc-aerial-2_18fcfe53.png",

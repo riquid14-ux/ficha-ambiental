@@ -359,13 +359,13 @@ describe("project Standards matrix", () => {
     );
     expect(rows.get(projectStandardsMatrices)).toEqual([]);
   });
-  it("keeps Orange provenance separate from Amazon and SIN04 scope unconfirmed elsewhere", () => {
+  it("keeps Orange provenance separate from Amazon and exclusive to SIN04", () => {
     const config = defaultMatrixConfig();
     const led = config.rows.find(row => row.id === "interior-lighting")!;
     expect(orangeReference(led, "SIN02", "pt")).toBeNull();
     const concrete = orangeReference(
       config.rows.find(row => row.id === "concrete")!,
-      "SIN02",
+      "SIN04",
       "pt"
     )!;
     expect(concrete.ids).toBe("311");
@@ -376,8 +376,15 @@ describe("project Standards matrix", () => {
         config.rows.find(row => row.id === "rainwater")!,
         "SIN02",
         "pt"
+      )
+    ).toBeNull();
+    expect(
+      orangeReference(
+        config.rows.find(row => row.id === "rainwater")!,
+        "SIN04",
+        "pt"
       )!.text
-    ).toContain("especificamente SIN04");
+    ).toContain("SIN04");
   });
   it("fails safely on corrupt configuration instead of silently discarding stored data", () => {
     expect(() =>

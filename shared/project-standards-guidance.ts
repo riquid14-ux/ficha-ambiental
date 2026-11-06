@@ -1,5 +1,6 @@
 import { getStandard } from "./standards-catalog";
 import { LEED_MATERIAL_LIBRARY } from "./leed-material-library";
+import { technicalMatrixChecks } from "./project-standards-technical";
 import {
   getMaterialGuides,
   LEED_MATERIAL_GUIDES,
@@ -371,6 +372,42 @@ export function matrixGuidance(
           : "Documentar fluxos de resíduos, operadores, destinos e método de cálculo face ao crédito de resíduos perseguido no sistema registado; não equiparar recolha a reciclagem.",
         documents: elementDocuments(row, lang),
       });
+  } else if (column.kind === "standard" || column.kind === "directive") {
+    const checks = technicalMatrixChecks(
+      row.templateId || row.id,
+      column,
+      lang
+    );
+    result.scope = en
+      ? "Technical preparation checklist. Confirm the edition, national annex, project design and legal applicability; this is not an approved specification. Project-specific limits must be sourced and reviewed."
+      : "Lista técnica de preparação. Confirmar edição, anexo nacional, projeto e aplicabilidade legal; não é uma especificação aprovada. Os limites próprios do projeto exigem fonte e revisão.";
+    result.checks = checks.map(({ sources: _sources, ...check }) => check);
+    result.sources = checks
+      .flatMap(check => check.sources)
+      .filter(
+        (source, index, sources) =>
+          sources.findIndex(other => other.url === source.url) === index
+      );
+    result.reference = unique(checks.map(check => check.reference)).join("; ");
+    if (!checks.length) {
+      result.scope = en
+        ? "No reviewed technical checklist is mapped to this reference and element. Record the exact document, edition and project scope; no limits are inferred."
+        : "Não existe lista técnica revista ligada a esta referência e elemento. Registar o documento exato, edição e âmbito do projeto; não são inferidos limites.";
+      result.documents = elementDocuments(row, lang);
+    }
+  } else if (
+    column.id === "nscale" ||
+    (column.kind === "client" && column.label.trim().toUpperCase() === "NSCALE")
+  ) {
+    result.scope = en
+      ? "NSCALE is assigned to SIN02. The original customer specification and revision are not available in this catalogue; record them before defining project limits. Orange requirements are not reused."
+      : "NSCALE está associado ao SIN02. O caderno original do cliente e a revisão não estão disponíveis neste catálogo; registar antes de definir limites do projeto. Não são reutilizados requisitos Orange.";
+    result.documents = [
+      en
+        ? "NSCALE customer specification, revision and approved SIN02 applicability."
+        : "Caderno de requisitos NSCALE, revisão e aplicabilidade aprovada ao SIN02.",
+      ...elementDocuments(row, lang),
+    ];
   } else if (column.id === "orange") {
     const orange = orangeReference(row, projectCode, lang);
     result.scope =

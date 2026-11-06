@@ -1,0 +1,671 @@
+{
+  "elements": [
+    {
+      "id": "bms",
+      "area": "eletrico",
+      "label": { "pt": "BMS e automação de edifício", "en": "BMS and building automation" },
+      "checks": [
+        {
+          "id": "mechanical-bms-functional-design",
+          "kind": "standard",
+          "title": { "pt": "Definir funções de controlo e fronteiras do BMS", "en": "Define control functions and BMS boundaries" },
+          "detail": {
+            "pt": "Preparar uma matriz equipamento–função–controlador que distinga controlo local, supervisão, monitorização e interfaces com segurança e energia. Usar EN ISO 52120-1 e a série EN ISO 16484 como referenciais técnicos candidatos, confirmando edição, adoção nacional e âmbito antes de os contratar; selecionar as funções pela base de projeto, sem atribuir uma classe BACS universal ao centro de dados.",
+            "en": "Prepare an equipment–function–controller matrix distinguishing local control, supervision, monitoring and interfaces with safety and energy systems. Use EN ISO 52120-1 and the EN ISO 16484 series as candidate technical references, confirming edition, national adoption and scope before specifying them; select functions from the basis of design rather than assigning a universal BACS class to the data centre."
+          },
+          "reference": "EN ISO 52120-1 e série EN ISO 16484 — edições e adoção NP a confirmar; JRC141521, Best Practice Guidelines 2025, práticas 5.2.6 e 7.1.4",
+          "documents": [
+            { "pt": "Matriz de funções e arquitetura de controladores por sistema", "en": "System control-function matrix and controller architecture" },
+            { "pt": "Base de projeto BMS com âmbito, edição normativa e funções selecionadas", "en": "BMS basis of design stating scope, standard edition and selected functions" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines for Data Centre Energy Efficiency", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-bms-interoperability",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar protocolos e intercâmbio de dados ponto a ponto", "en": "Test protocols and point-by-point data exchange" },
+          "detail": {
+            "pt": "Identificar protocolo e versão de cada equipamento, endereços, unidades, escalas, permissões de escrita e comportamento dos gateways, verificando leitura e comando até ao equipamento real. Para BACnet, avaliar EN ISO 16484-5 na edição contratada e pedir a declaração de implementação do fabricante; a escolha de protocolo aberto é orientação técnica JRC, não uma obrigação de adotar BACnet nem prova de interoperabilidade por si só.",
+            "en": "Identify each device's protocol and version, addresses, units, scaling, write permissions and gateway behaviour, verifying reads and commands through to the actual equipment. For BACnet, assess EN ISO 16484-5 in the contracted edition and request the manufacturer's protocol implementation statement; the JRC open-protocol recommendation is technical guidance, not an obligation to use BACnet or standalone proof of interoperability."
+          },
+          "reference": "EN ISO 16484-5 — edição a confirmar se BACnet for escolhido; JRC141521, edição 2025, prática 7.1.4",
+          "documents": [
+            { "pt": "Mapa de integração com objetos/registos, unidades e permissões", "en": "Integration schedule with objects/registers, units and permissions" },
+            { "pt": "Declaração de implementação do protocolo e relatório de ensaios de gateways", "en": "Protocol implementation statement and gateway test report" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, open-protocol monitoring", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-bms-field-chain",
+          "kind": "standard",
+          "title": { "pt": "Verificar sensores, atuadores e cadeia de aquisição", "en": "Verify sensors, actuators and the acquisition chain" },
+          "detail": {
+            "pt": "Definir gama, precisão necessária, localização e método de calibração para temperatura, humidade, pressão diferencial, caudal e posição das válvulas/registos, considerando o ponto realmente controlado. Ensaiar sinal de campo, escala no controlador, valor no BMS e retorno de posição, fixando no projeto tolerâncias e cobertura dos ensaios; não pressupor uma malha espacial ou quantidade de sensores exigida por LEED.",
+            "en": "Define range, required accuracy, location and calibration method for temperature, humidity, differential pressure, flow and valve/damper position, considering the actual controlled variable. Test the field signal, controller scaling, displayed BMS value and position feedback, setting tolerances and test coverage in the project; do not assume a spatial grid or sensor quantity required by LEED."
+          },
+          "reference": "JRC141521, edição 2025, práticas 5.2.5 e 9.1.3–9.1.8; série EN ISO 16484 — edição e parte aplicável a confirmar",
+          "documents": [
+            { "pt": "Lista de pontos e planta de implantação de sensores com gamas e tolerâncias", "en": "Point list and sensor location plan with ranges and tolerances" },
+            { "pt": "Certificados de calibração e fichas de ensaio ponto a ponto", "en": "Calibration certificates and point-to-point test sheets" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, cooling controls and environmental measurement", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-bms-cooling-sequences",
+          "kind": "standard",
+          "title": { "pt": "Validar sequenciação e otimização do arrefecimento", "en": "Validate cooling staging and optimisation" },
+          "detail": {
+            "pt": "Escrever e ensaiar as sequências de chillers, bombas, ventiladores e free cooling para carga inicial, parcial e final, incluindo transições e limites do fabricante. Confirmar setpoints, bandas mortas, temporizações, caudais mínimos e prioridades na base de projeto, comparando a energia do conjunto e não apenas a potência de um componente; testar que controladores de unidades distintas não provocam aquecimento e arrefecimento ou humidificação e desumidificação em oposição.",
+            "en": "Write and test chiller, pump, fan and free-cooling sequences at initial, part and ultimate load, including transitions and manufacturer limits. Confirm setpoints, deadbands, delays, minimum flows and priorities in the basis of design, comparing whole-system energy rather than one component's power; test that separate unit controllers do not cause conflicting heating/cooling or humidification/dehumidification."
+          },
+          "reference": "JRC141521, edição 2025, práticas 5.2.5–5.2.8, 5.4.2.3–5.4.2.8 e 5.5",
+          "documents": [
+            { "pt": "Descrição funcional de sequências e tabela aprovada de setpoints", "en": "Functional sequence description and approved setpoint schedule" },
+            { "pt": "Guiões de ensaio por modo e históricos sincronizados dos equipamentos", "en": "Mode-specific test scripts and synchronised equipment trends" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, cooling management and plant control", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-bms-alarms-failure-data",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar alarmes, falhas e preservação dos históricos", "en": "Test alarms, failures and trend preservation" },
+          "detail": {
+            "pt": "Definir matriz de alarmes com origem, prioridade, destinatário, reconhecimento e condições de reposição, e ensaiar perda de comunicação, sensor inválido, falha de controlador e recuperação da alimentação. Fixar por projeto frequência de aquisição, retenção, sincronização horária, exportação e recuperação dos históricos, verificando valores obsoletos e lacunas; a avaliação de novos pontos únicos de falha e a qualidade dos dados são orientação técnica, não uma certificação de disponibilidade.",
+            "en": "Define an alarm matrix covering origin, priority, recipient, acknowledgement and reset conditions, and test communication loss, invalid sensors, controller failure and power restoration. Set acquisition frequency, retention, clock synchronisation, export and trend recovery for the project, checking stale values and gaps; assessment of new single points of failure and data quality is technical guidance, not an availability certification."
+          },
+          "reference": "JRC141521, edição 2025, práticas 5.2.5, 5.5.3 e secções 9.1–9.3",
+          "documents": [
+            { "pt": "Matriz de alarmes e estados de falha aprovada", "en": "Approved alarm and failure-state matrix" },
+            { "pt": "Relatório de perda/recuperação de comunicação e teste de exportação/restauro de históricos", "en": "Communication loss/recovery report and trend export/restore test" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, monitoring and control failure risks", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-bms-sace-legal-scope",
+          "kind": "directive",
+          "title": { "pt": "Determinar enquadramento legal SACE em Portugal", "en": "Determine Portuguese BACS legal applicability" },
+          "detail": {
+            "pt": "Solicitar ao autor do projeto e ao perito qualificado uma avaliação do uso licenciado, sistemas abrangidos, potência nominal global relevante e eventuais isenções, separando arrefecimento de processo IT de climatização para conforto. O artigo 13.º do Decreto-Lei n.º 101-D/2020 prevê SACE e funcionalidades de monitorização, análise e interoperabilidade nas situações abrangidas; confirmar redação vigente, regulamentação e regime temporal aplicáveis antes de concluir obrigação, dispensa ou equivalência do BMS instalado.",
+            "en": "Request an assessment by the designer and qualified energy expert of licensed use, covered systems, relevant aggregate rated capacity and possible exemptions, separating IT process cooling from comfort conditioning. Article 13 of Decree-Law 101-D/2020 provides for BACS and monitoring, analysis and interoperability functions in covered cases; confirm the applicable current wording, implementing rules and transitional regime before concluding that the installed BMS is mandatory, exempt or equivalent."
+          },
+          "reference": "Decreto-Lei n.º 101-D/2020, de 7 de dezembro, artigos 3.º, 6.º, 9.º e 13.º — texto publicado consultado; redação vigente e regulamentação complementar a confirmar",
+          "documents": [
+            { "pt": "Nota fundamentada de enquadramento SCE/SACE e inventário de potências abrangidas", "en": "Reasoned SCE/BACS applicability note and covered-capacity schedule" },
+            { "pt": "Demonstração das funcionalidades SACE e justificação de dispensa, se admissível", "en": "Evidence of BACS functions and exemption justification, if admissible" }
+          ],
+          "sources": [ { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, texto publicado", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" } ]
+        }
+      ]
+    },
+    {
+      "id": "energy-meters",
+      "area": "eletrico",
+      "label": { "pt": "Contadores e analisadores de energia", "en": "Energy meters and analysers" },
+      "checks": [
+        {
+          "id": "mechanical-meters-energy-boundaries",
+          "kind": "standard",
+          "title": { "pt": "Desenhar fronteiras de medição IT, arrefecimento e perdas", "en": "Design IT, cooling and loss metering boundaries" },
+          "detail": {
+            "pt": "Marcar no unifilar a entrada de energia, alimentação IT com e sem UPS, arrefecimento, auxiliares e consumos partilhados, cobrindo todas as alimentações previstas sem dupla contagem. Para PUE, adotar EN 50600-4-2 ou ISO/IEC 30134-2 na edição selecionada, documentando fronteira e período comum dos numeradores e denominadores; não substituir energia acumulada por potência instantânea nem presumir um PUE-alvo normativo.",
+            "en": "Mark incoming energy, IT supplies with and without UPS, cooling, auxiliaries and shared loads on the single-line diagram, covering all intended supplies without double counting. For PUE, adopt EN 50600-4-2 or ISO/IEC 30134-2 in the selected edition and document consistent boundaries and periods for numerator and denominator; do not replace accumulated energy with instantaneous power or assume a normative PUE target."
+          },
+          "reference": "EN 50600-4-2 e ISO/IEC 30134-2 — edições a confirmar; JRC141521, edição 2025, práticas 9.1.1, 9.1.2, 9.1.5 e 9.3.5",
+          "documents": [
+            { "pt": "Plano de contagem e unifilares com fronteiras IT/não IT", "en": "Metering plan and single-line diagrams with IT/non-IT boundaries" },
+            { "pt": "Ficha de método PUE com período, exclusões e tratamento de sistemas partilhados", "en": "PUE methodology sheet with period, exclusions and shared-system treatment" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, incoming and IT energy metering and PUE", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-meters-product-selection",
+          "kind": "standard",
+          "title": { "pt": "Selecionar contador e transformadores para a grandeza pretendida", "en": "Select meters and instrument transformers for the intended quantity" },
+          "detail": {
+            "pt": "Distinguir contador de energia, analisador de rede e estimativa interna de equipamento, selecionando gama, precisão, bidirecionalidade e capacidade de registar energia e procura adequadas à finalidade. Avaliar IEC 61557-12, IEC 62052-11 e a parte pertinente da série IEC 62053 como normas candidatas, confirmando edição e ensaios do modelo; dimensionar transformadores de corrente/tensão, carga e cadeia de medição para os regimes inicial e final, sem impor uma classe universal.",
+            "en": "Distinguish an energy meter, a power quality analyser and an equipment's internal estimate, selecting range, accuracy, bidirectional measurement and energy/demand recording suitable for the purpose. Assess IEC 61557-12, IEC 62052-11 and the relevant IEC 62053 part as candidate standards, confirming edition and model test evidence; size current/voltage transformers, burden and the measurement chain for initial and ultimate operating conditions without imposing a universal accuracy class."
+          },
+          "reference": "IEC 61557-12, IEC 62052-11 e série IEC 62053 — normas candidatas, partes/edições a confirmar; JRC141521, edição 2025, práticas 7.1.4 e 9.1",
+          "documents": [
+            { "pt": "Fichas do contador e transformadores com gama, relação e desempenho declarado", "en": "Meter and instrument-transformer data sheets with range, ratio and declared performance" },
+            { "pt": "Relatórios de ensaio do modelo e cálculo da cadeia de medição", "en": "Model test reports and measurement-chain calculation" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, equipment and distribution-level metering", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-meters-installation-tests",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar cablagem, relações e sentido de energia", "en": "Test wiring, ratios and energy direction" },
+          "detail": {
+            "pt": "Verificar associação de fases de tensão/corrente, polaridade, relações de transformação e programação, com procedimento seguro para circuitos de transformadores de corrente. Comparar leituras com instrumento de referência sob carga representativa e confirmar sinal de importação/exportação, energia acumulada e valor recebido pelo BMS; fixar tolerâncias e condições de ensaio no plano de verificação, não numa classe presumida.",
+            "en": "Verify voltage/current phase association, polarity, transformation ratios and programming using a safe procedure for current-transformer circuits. Compare readings with a reference instrument under representative load and confirm import/export sign, accumulated energy and the value received by the BMS; set tolerances and test conditions in the verification plan rather than using an assumed class."
+          },
+          "reference": "JRC141521, edição 2025, secções 9.1–9.3; requisitos de instalação do fabricante e normas de medição selecionadas, edição a confirmar",
+          "documents": [
+            { "pt": "Folha de verificação de fases, polaridades, relações e parametrização", "en": "Phase, polarity, ratio and parameter verification sheet" },
+            { "pt": "Relatório de comparação com referência rastreável e teste de integração BMS", "en": "Traceable reference comparison report and BMS integration test" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, measurement and performance logging", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-meters-data-quality",
+          "kind": "standard",
+          "title": { "pt": "Preservar dados coerentes e auditáveis", "en": "Preserve consistent and auditable data" },
+          "detail": {
+            "pt": "Configurar identificadores, unidades, relógios, intervalos de integração, retenção e exportação, distinguindo índices acumulados de médias e valores instantâneos. Ensaiar falta de comunicação, reinício, mudança de contador, overflow e dados em falta com regras explícitas de reconciliação; a granularidade e retenção dependem da análise operacional, do regime de reporte e da versão de certificação efetivamente adotados, não de uma exigência LEED genérica.",
+            "en": "Configure identifiers, units, clocks, integration intervals, retention and export, distinguishing cumulative registers from averages and instantaneous values. Test communication failure, restart, meter replacement, overflow and missing data using explicit reconciliation rules; granularity and retention depend on the actual operating analysis, reporting regime and certification version, not on a generic LEED requirement."
+          },
+          "reference": "JRC141521, edição 2025, secções 9.2 e 9.3; EN 50600-4-2/ISO/IEC 30134-2 se PUE for reportado, edição a confirmar",
+          "documents": [
+            { "pt": "Dicionário de dados e política de amostragem, retenção e reconciliação", "en": "Data dictionary and sampling, retention and reconciliation policy" },
+            { "pt": "Exportação de teste com relatório de lacunas e recuperação", "en": "Test export with data-gap and recovery report" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, automated data collection and KPI reporting", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-meters-cooling-efficiency",
+          "kind": "standard",
+          "title": { "pt": "Medir produção térmica e auxiliares para avaliar eficiência", "en": "Measure thermal output and auxiliaries to assess efficiency" },
+          "detail": {
+            "pt": "Coordenar medição elétrica de chillers, bombas e ventiladores com caudal e temperaturas de ida/retorno, registando fluido, concentração de glicol, posição dos sensores e período comum. Se for reportado Cooling Efficiency Ratio, selecionar ISO/IEC 30134-7 ou EN 50600-4-7 e confirmar edição e fronteira; uma razão calculada apenas com potência nominal ou com períodos distintos não demonstra eficiência medida do sistema.",
+            "en": "Coordinate electrical measurements of chillers, pumps and fans with flow and supply/return temperatures, recording fluid, glycol concentration, sensor positions and a common period. If Cooling Efficiency Ratio is reported, select ISO/IEC 30134-7 or EN 50600-4-7 and confirm edition and boundary; a ratio based only on nameplate capacity or mismatched periods does not demonstrate measured system efficiency."
+          },
+          "reference": "ISO/IEC 30134-7 e EN 50600-4-7 — edições a confirmar; JRC141521, edição 2025, prática 9.3.10",
+          "documents": [
+            { "pt": "Esquema de medição térmica e elétrica com fronteira CER", "en": "Thermal and electrical metering diagram with CER boundary" },
+            { "pt": "Certificados de calibração e cálculo de eficiência com séries temporais reconciliadas", "en": "Calibration certificates and efficiency calculation with reconciled time series" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, Cooling Efficiency Ratio reporting", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-meters-legal-use-reporting",
+          "kind": "directive",
+          "title": { "pt": "Distinguir submedição operacional, faturação e reporte legal", "en": "Distinguish operational submetering, billing and statutory reporting" },
+          "detail": {
+            "pt": "Registar se cada contador serve gestão interna, repartição contratual, faturação ou reporte obrigatório, verificando separadamente o enquadramento de metrologia legal quando houver cobrança. Para edifícios enquadrados como GES, o artigo 12.º do Decreto-Lei n.º 101-D/2020 prevê monitorização anual de consumos; confirmar redação vigente, classificação SCE e outros regimes de reporte aplicáveis ao centro de dados, sem assumir que qualquer analisador BMS é instrumento legal de faturação.",
+            "en": "Record whether each meter supports internal management, contractual allocation, billing or mandatory reporting, separately checking legal-metrology applicability where charges are levied. For buildings classified as GES, Article 12 of Decree-Law 101-D/2020 provides for annual energy-consumption monitoring; confirm current wording, SCE classification and other reporting regimes applicable to the data centre rather than assuming that any BMS analyser is a legally valid billing instrument."
+          },
+          "reference": "Decreto-Lei n.º 101-D/2020, de 7 de dezembro, artigos 3.º e 12.º — texto publicado consultado; redação vigente e enquadramento de metrologia/reporte adicionais a confirmar",
+          "documents": [
+            { "pt": "Matriz da finalidade dos contadores e regimes de reporte/faturação", "en": "Meter-purpose matrix and reporting/billing regimes" },
+            { "pt": "Parecer de enquadramento GES e evidência do reporte de consumos exigível", "en": "GES applicability assessment and evidence of required energy reporting" }
+          ],
+          "sources": [ { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, monitorização dos consumos", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" } ]
+        }
+      ]
+    },
+    {
+      "id": "chiller",
+      "area": "arrefecimento",
+      "label": { "pt": "Chillers e bombas de calor", "en": "Chillers and heat pumps" },
+      "checks": [
+        {
+          "id": "mechanical-chiller-load-selection",
+          "kind": "standard",
+          "title": { "pt": "Selecionar capacidade nas condições reais e por fase", "en": "Select capacity at actual conditions and by phase" },
+          "detail": {
+            "pt": "Reconciliar carga IT, perdas elétricas, auxiliares e cargas de conforto, definindo cenários inicial, parcial e final e o cenário de indisponibilidade contratado. Confirmar condições exteriores, temperaturas de água, caudal, fluido, limites operacionais e capacidade disponível em cada cenário, avaliando EN 50600-2-3 na edição a selecionar; a norma de avaliação do produto não define por si só redundância nem capacidade do projeto.",
+            "en": "Reconcile IT load, electrical losses, auxiliaries and comfort loads, defining initial, part and ultimate scenarios and the contracted equipment-unavailability scenario. Confirm outdoor conditions, water temperatures, flow, fluid, operating limits and available capacity in each scenario, assessing EN 50600-2-3 in the edition to be selected; the product rating standard does not itself define project redundancy or capacity."
+          },
+          "reference": "JRC141521, edição 2025, práticas 5.2.1 e 5.4.2; EN 50600-2-3 — norma de projeto candidata, edição e adoção NP a confirmar",
+          "documents": [
+            { "pt": "Memória de cargas e matriz de cenários por fase e indisponibilidade", "en": "Load calculation and phased/unavailability scenario matrix" },
+            { "pt": "Seleção do fabricante nas condições exteriores e hidráulicas do projeto", "en": "Manufacturer selection at project outdoor and hydraulic conditions" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, modular and efficient cooling plant", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-chiller-product-rating",
+          "kind": "standard",
+          "title": { "pt": "Comprovar capacidade e potência pela série EN 14511", "en": "Substantiate capacity and input power under EN 14511" },
+          "detail": {
+            "pt": "Pedir resultados do modelo exato segundo as partes aplicáveis de EN 14511:2022, identificando condições de ensaio, capacidade, potência absorvida e auxiliares incluídos. Confirmar se o produto é chiller de processo ou de climatização e se a configuração é abrangida, incluindo condensador remoto ou assistência evaporativa; comparar equipamentos em condições equivalentes e não extrapolar a classificação normalizada para o ponto de projeto sem seleção do fabricante.",
+            "en": "Request results for the exact model under the applicable EN 14511:2022 parts, identifying test conditions, capacity, input power and included auxiliaries. Confirm whether it is a process or comfort chiller and whether the configuration is covered, including remote condensers or evaporative assistance; compare equipment at equivalent conditions and do not extrapolate standard ratings to the design point without a manufacturer selection."
+          },
+          "reference": "EN 14511-1:2022, EN 14511-2:2022, EN 14511-3:2022 e EN 14511-4:2022 — edições confirmadas no catálogo EVS; adoção NP a confirmar",
+          "documents": [
+            { "pt": "Relatório de ensaio de capacidade e potência do modelo/configuração selecionados", "en": "Capacity and input-power test report for the selected model/configuration" },
+            { "pt": "Ficha de condições de avaliação e lista dos auxiliares incluídos", "en": "Rating-condition sheet and schedule of included auxiliaries" }
+          ],
+          "sources": [ { "title": "EVS — EN 14511-1:2022, âmbito e partes relacionadas da série", "url": "https://www.evs.ee/en/evs-en-14511-1-2022" } ]
+        },
+        {
+          "id": "mechanical-chiller-part-load",
+          "kind": "standard",
+          "title": { "pt": "Verificar desempenho parcial e balanço anual", "en": "Verify part-load performance and the annual balance" },
+          "detail": {
+            "pt": "Solicitar curvas de capacidade e potência para a faixa de carga e temperaturas previstas, incluindo consumo de reserva, limites de modulação e ciclos de arranque. EN 14825:2022 é referencial de ensaio a carga parcial e cálculo sazonal, cujo método deve corresponder à aplicação; confrontar a avaliação normalizada com perfil anual local e energia de bombas/ventiladores, sem impor COP, SEER ou classe de eficiência não definidos pelo projeto ou pela legislação aplicável.",
+            "en": "Request capacity and power curves across the anticipated load and temperature range, including standby consumption, modulation limits and start cycling. EN 14825:2022 is a reference for part-load testing and seasonal calculation whose method must match the application; compare the standard rating with the local annual profile and pump/fan energy rather than imposing a COP, SEER or efficiency class not set by the project or applicable law."
+          },
+          "reference": "EN 14825:2022 — edição confirmada no catálogo EVS; JRC141521, edição 2025, práticas 5.4.2.1–5.4.2.4",
+          "documents": [
+            { "pt": "Relatório EN 14825 e curvas de carga parcial com condições de avaliação", "en": "EN 14825 report and part-load curves with rating conditions" },
+            { "pt": "Simulação anual de energia com perfil IT, clima e auxiliares", "en": "Annual energy simulation with IT profile, weather and auxiliaries" }
+          ],
+          "sources": [
+            { "title": "EVS — EN 14511-1:2022, ligação à EN 14825:2022", "url": "https://www.evs.ee/en/evs-en-14511-1-2022" },
+            { "title": "JRC — 2025 Best Practice Guidelines, efficient part-load cooling", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" }
+          ]
+        },
+        {
+          "id": "mechanical-chiller-safety-product",
+          "kind": "standard",
+          "title": { "pt": "Verificar segurança do circuito e documentação do conjunto", "en": "Verify circuit safety and assembly documentation" },
+          "detail": {
+            "pt": "Usar EN 378-2:2016 como referencial identificado de projeto, construção, ensaio, marcação e documentação, confirmando alterações e as restantes partes aplicáveis da série para refrigerante, localização e ocupação reais. Pedir avaliação de riscos, documentação de conformidade do conjunto, proteções, alívio e instruções de instalação, identificando separadamente os atos legais de produto aplicáveis; não substituir esta avaliação por uma declaração de baixo GWP nem copiar limites de carga sem condições de aplicação.",
+            "en": "Use EN 378-2:2016 as an identified design, construction, testing, marking and documentation reference, confirming amendments and other applicable series parts for the actual refrigerant, location and occupancy. Request the assembly risk assessment, conformity documentation, protections, relief arrangements and installation instructions, identifying applicable product legislation separately; do not replace this assessment with a low-GWP statement or copy charge limits without their applicability conditions."
+          },
+          "reference": "EN 378-2:2016 — edição base confirmada no catálogo EVS; alterações, restantes partes da série EN 378, adoção NP e atos legais de produto a confirmar",
+          "documents": [
+            { "pt": "Avaliação de riscos e dossier de conformidade do conjunto chiller", "en": "Risk assessment and chiller assembly conformity dossier" },
+            { "pt": "Plano de proteções, alívio, deteção e instruções de instalação/manutenção", "en": "Protection, relief and detection plan and installation/maintenance instructions" }
+          ],
+          "sources": [ { "title": "EVS — catálogo EN 14511-1:2022, norma relacionada EN 378-2:2016", "url": "https://www.evs.ee/en/evs-en-14511-1-2022" } ]
+        },
+        {
+          "id": "mechanical-chiller-hydraulic-startup",
+          "kind": "standard",
+          "title": { "pt": "Verificar instalação hidráulica e arranque funcional", "en": "Verify hydraulic installation and functional startup" },
+          "detail": {
+            "pt": "Confirmar caudais mínimo e máximo, volume de água exigido pelo fabricante, perda de carga, concentração do fluido, limpeza, purga e proteção contra gelo antes do arranque. Documentar pressão e duração de ensaios de estanquidade segundo materiais e procedimento aprovados, e ensaiar válvulas, prova de caudal, paragem de bomba e recuperação; nenhum valor de ensaio ou temporização é atribuído universalmente pelo catálogo.",
+            "en": "Confirm manufacturer minimum/maximum flows, required water volume, pressure drop, fluid concentration, cleanliness, venting and frost protection before startup. Record leak-test pressure and duration under the approved material-specific procedure and test valves, flow proving, pump shutdown and recovery; the catalogue assigns no universal test value or delay."
+          },
+          "reference": "JRC141521, edição 2025, práticas 3.2.14, 5.2.7 e 5.4.2.8; série EN 378 se aplicável — parte/edição de execução a confirmar",
+          "documents": [
+            { "pt": "Registos de limpeza, análise do fluido e ensaios de estanquidade", "en": "Cleaning records, fluid analysis and leak-test records" },
+            { "pt": "Relatório de arranque com caudais, temperaturas, proteções e ensaios de recuperação", "en": "Startup report with flows, temperatures, protections and recovery tests" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, commissioning records and cooling maintenance", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-chiller-fgas-market",
+          "kind": "directive",
+          "title": { "pt": "Verificar elegibilidade F-gas na data de aquisição", "en": "Check F-gas market eligibility at procurement" },
+          "detail": {
+            "pt": "Identificar tipo de equipamento, capacidade nominal, refrigerante, GWP na base legal e data de colocação no mercado, confrontando-os com o artigo 11.º e anexo IV do Regulamento (UE) 2024/573. Distinguir restrições de equipamento novo das regras de manutenção do artigo 13.º e documentar qualquer exceção admissível; confirmar texto vigente e atos complementares na contratação, sem usar uma preferência ambiental privada como substituto da verificação legal.",
+            "en": "Identify equipment type, rated capacity, refrigerant, legally based GWP and placing-on-market date, checking them against Article 11 and Annex IV of Regulation (EU) 2024/573. Distinguish new-equipment restrictions from Article 13 servicing rules and document any admissible exception; confirm current text and implementing acts at procurement rather than substituting a private environmental preference for legal verification."
+          },
+          "reference": "Regulamento (UE) 2024/573, de 7 de fevereiro de 2024, artigos 11.º–13.º e anexo IV, categoria de chillers — texto publicado consultado; alterações e exceções a confirmar",
+          "documents": [
+            { "pt": "Ficha de verificação F-gas com categoria, capacidade, refrigerante e data relevante", "en": "F-gas verification sheet with category, capacity, refrigerant and relevant date" },
+            { "pt": "Rotulagem e prova da colocação legal no mercado ou exceção fundamentada", "en": "Labelling and evidence of lawful placing on the market or justified exception" }
+          ],
+          "sources": [ { "title": "EUR-Lex — Regulamento (UE) 2024/573, restrições e informação de produto", "url": "https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" } ]
+        },
+        {
+          "id": "mechanical-chiller-fgas-operation",
+          "kind": "directive",
+          "title": { "pt": "Preparar contenção, deteção e registos de refrigerante", "en": "Prepare containment, detection and refrigerant records" },
+          "detail": {
+            "pt": "Inventariar refrigerante e carga final por circuito, incluindo carga adicionada em obra, e determinar se os artigos 5.º e 6.º exigem verificações de fugas ou deteção automática segundo o gás e a quantidade relevantes. Definir responsáveis, qualificação/certificação aplicável, registos de intervenções e recuperação no fim de vida segundo os artigos 4.º, 7.º, 8.º e 10.º, confirmando periodicidades e regime complementar; baixo GWP não dispensa avaliação de segurança nem prova de qualificação.",
+            "en": "Inventory refrigerant and final charge per circuit, including field-added charge, and determine whether Articles 5 and 6 require leak checks or automatic detection based on the relevant gas and quantity. Define responsibilities, applicable qualifications/certification, intervention records and end-of-life recovery under Articles 4, 7, 8 and 10, confirming frequencies and implementing rules; low GWP does not remove the need for safety assessment or qualification evidence."
+          },
+          "reference": "Regulamento (UE) 2024/573, de 7 de fevereiro de 2024, artigos 4.º–8.º e 10.º — texto publicado consultado; atos de execução e regime nacional a confirmar",
+          "documents": [
+            { "pt": "Inventário por circuito e plano de verificações/deteção de fugas", "en": "Circuit-level inventory and leak-check/detection plan" },
+            { "pt": "Certificados dos intervenientes e livro de registos de carga, intervenções e recuperação", "en": "Personnel/company certificates and charge, intervention and recovery logbook" }
+          ],
+          "sources": [ { "title": "EUR-Lex — Regulamento (UE) 2024/573, contenção, registos e certificação", "url": "https://eur-lex.europa.eu/eli/reg/2024/573/oj/eng" } ]
+        }
+      ]
+    },
+    {
+      "id": "dry-cooler",
+      "area": "arrefecimento",
+      "label": { "pt": "Dry coolers e rejeição de calor seca/adiabática", "en": "Dry coolers and dry/adiabatic heat rejection" },
+      "checks": [
+        {
+          "id": "mechanical-dry-cooler-thermal-rating",
+          "kind": "standard",
+          "title": { "pt": "Comprovar rejeição de calor na tecnologia selecionada", "en": "Substantiate heat rejection for the selected technology" },
+          "detail": {
+            "pt": "Confirmar se a unidade é dry cooler de fluido, condensador refrigerante ou sistema com assistência adiabática, e pedir capacidade, caudal, perda de carga e potência de ventiladores nas condições reais de ar e fluido. Avaliar EN 1048 como norma de ensaio candidata apenas para o âmbito compatível, confirmando edição e método para operação seca/adiabática; não aplicar automaticamente EN 14511 a um permutador sem compressor nem presumir que existe refrigerante.",
+            "en": "Confirm whether the unit is a fluid dry cooler, refrigerant condenser or adiabatically assisted system, and request capacity, flow, pressure drop and fan power at actual air and fluid conditions. Assess EN 1048 as a candidate test standard only where its scope matches, confirming edition and the dry/adiabatic operating method; do not automatically apply EN 14511 to a compressor-free heat exchanger or assume it contains refrigerant."
+          },
+          "reference": "EN 1048 — norma de ensaio candidata, edição e âmbito a confirmar; JRC141521, edição 2025, práticas 5.4.1.3–5.4.1.6; EN 14511-1:2022 apenas para delimitação de âmbito",
+          "documents": [
+            { "pt": "Ficha de tecnologia e seleção térmica/hidráulica em modo seco e assistido", "en": "Technology sheet and thermal/hydraulic selection in dry and assisted modes" },
+            { "pt": "Relatório de ensaio do fabricante com método, condições e auxiliares", "en": "Manufacturer test report with method, conditions and auxiliaries" }
+          ],
+          "sources": [
+            { "title": "JRC — 2025 Best Practice Guidelines, dry-cooler free-cooling configurations", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" },
+            { "title": "EVS — EN 14511-1:2022, âmbito de equipamentos com compressores", "url": "https://www.evs.ee/en/evs-en-14511-1-2022" }
+          ]
+        },
+        {
+          "id": "mechanical-dry-cooler-free-cooling",
+          "kind": "standard",
+          "title": { "pt": "Avaliar free cooling e transições de modo", "en": "Assess free cooling and mode transitions" },
+          "detail": {
+            "pt": "Calcular horas e energia anual de modo seco, assistência adiabática e arrefecimento mecânico usando clima local, perfil IT, temperaturas do circuito e perdas dos permutadores. Ensaiar transições, bypass, prova de caudal e atuação dos ventiladores, confirmando setpoints, histerese e limites de operação no projeto; free cooling reduz uso do compressor mas não significa consumo elétrico ou hídrico nulo.",
+            "en": "Calculate annual hours and energy for dry operation, adiabatic assistance and mechanical cooling using local weather, IT profile, loop temperatures and exchanger losses. Test transitions, bypass, flow proving and fan operation, confirming project setpoints, hysteresis and operating limits; free cooling reduces compressor use but does not mean zero electricity or water use."
+          },
+          "reference": "JRC141521, edição 2025, secção 5.4.1 e prática 9.3.4",
+          "documents": [
+            { "pt": "Estudo anual de modos com clima, perfil de carga e energia auxiliar", "en": "Annual mode study with weather, load profile and auxiliary energy" },
+            { "pt": "Sequência aprovada e registos de ensaio das transições", "en": "Approved sequence and mode-transition test records" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, economised cooling and operating-hours reporting", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-dry-cooler-installation-maintenance",
+          "kind": "standard",
+          "title": { "pt": "Verificar implantação, proteção do fluido e manutenção", "en": "Verify siting, fluid protection and maintainability" },
+          "detail": {
+            "pt": "Verificar afastamentos e acessos indicados pelo fabricante, recirculação de ar quente entre unidades, exposição a vento e corrosão, carga dos apoios e possibilidade de limpeza/substituição. Confirmar proteção contra gelo, drenagem, compatibilidade e concentração do fluido e ensaios de estanquidade por procedimento aprovado, registando valores definidos pelo projeto; coordenar com estrutura e ruído exterior sem criar classes ou afastamentos universais.",
+            "en": "Check manufacturer clearances and access, hot-air recirculation between units, wind/corrosion exposure, support loads and cleaning/replacement access. Confirm frost protection, drainage, fluid compatibility and concentration, and leak testing under an approved procedure, recording project-defined values; coordinate structure and outdoor noise without creating universal classes or clearances."
+          },
+          "reference": "JRC141521, edição 2025, práticas 3.2.14 e 5.2.7; instruções do fabricante e referenciais de instalação/ruído a selecionar",
+          "documents": [
+            { "pt": "Planta de implantação com acessos, recirculação e cargas nos apoios", "en": "Siting plan with access, recirculation and support loads" },
+            { "pt": "Ficha do fluido, plano de proteção contra gelo e ensaios de instalação", "en": "Fluid sheet, frost-protection plan and installation test records" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, maintainable cooling infrastructure", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-dry-cooler-water-environment",
+          "kind": "standard",
+          "title": { "pt": "Quantificar água e risco sanitário quando houver assistência", "en": "Quantify water and hygiene risk where assistance is used" },
+          "detail": {
+            "pt": "Se existir assistência adiabática, calcular consumo de água por modo e clima, identificar qualidade exigida, tratamento, drenagem, períodos de estagnação e eventual geração de aerossóis. Prever medição e manutenção para verificar o balanço água–energia e solicitar avaliação autónoma do enquadramento sanitário e ambiental em Portugal; a orientação JRC não autoriza considerar um dry cooler assistido isento de risco nem tratá-lo automaticamente como torre de arrefecimento.",
+            "en": "Where adiabatic assistance exists, calculate water use by mode and weather, identifying required quality, treatment, drainage, stagnation periods and possible aerosol generation. Provide metering and maintenance to verify the water–energy balance and obtain a separate assessment of Portuguese hygiene and environmental applicability; JRC guidance does not justify treating an assisted dry cooler as risk-free or automatically as a cooling tower."
+          },
+          "reference": "JRC141521, edição 2025, práticas 5.4.1.3 e 8.3.3; Decreto-Lei n.º 101-D/2020, artigo 16.º, n.º 11 — interface com legislação sanitária específica, a verificar",
+          "documents": [
+            { "pt": "Balanço anual de água/energia e mapa de medição por modo", "en": "Annual water/energy balance and mode-specific metering schedule" },
+            { "pt": "Avaliação de risco de aerossóis e plano de tratamento, drenagem e limpeza", "en": "Aerosol risk assessment and treatment, drainage and cleaning plan" }
+          ],
+          "sources": [
+            { "title": "JRC — 2025 Best Practice Guidelines, assisted free cooling and water metering", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" },
+            { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, interface com regime dos legionários", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" }
+          ]
+        },
+        {
+          "id": "mechanical-dry-cooler-failure-performance",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar capacidade e comportamento em indisponibilidade", "en": "Test capacity and unavailable-equipment behaviour" },
+          "detail": {
+            "pt": "Definir ensaios de ventilador parado, perda de água assistida, sonda exterior inválida e indisponibilidade de uma unidade quando esse cenário fizer parte do requisito aprovado. Registar carga térmica, clima, temperaturas, caudais e potência antes e depois da falha, verificando alarmes e recuperação com critérios definidos no projeto; não inferir uma classe de disponibilidade nem equivalência a certificação a partir de um ensaio isolado.",
+            "en": "Define tests for a stopped fan, lost assistance water, invalid outdoor sensor and one unavailable unit where that scenario is part of the approved requirement. Record thermal load, weather, temperatures, flows and power before and after failure, verifying alarms and recovery against project-defined criteria; do not infer an availability class or certification equivalence from an isolated test."
+          },
+          "reference": "JRC141521, edição 2025, práticas 3.2.14, 5.2.5 e 5.4.1.3; EN 50600-2-3 se adotada — edição e classe do projeto a confirmar",
+          "documents": [
+            { "pt": "Guiões de ensaios de capacidade e falha com critérios aprovados", "en": "Capacity and failure test scripts with approved criteria" },
+            { "pt": "Relatórios com condições de carga/clima e registo de correções/reensaios", "en": "Reports with load/weather conditions and correction/retest records" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, cooling backup and commissioning documentation", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        }
+      ]
+    },
+    {
+      "id": "ventilation",
+      "area": "arrefecimento",
+      "label": { "pt": "Ventilação, UTA e recuperação de calor", "en": "Ventilation, AHUs and heat recovery" },
+      "checks": [
+        {
+          "id": "mechanical-ventilation-design-zones",
+          "kind": "standard",
+          "title": { "pt": "Separar ventilação humana, pressurização e recirculação IT", "en": "Separate human ventilation, pressurisation and IT recirculation" },
+          "detail": {
+            "pt": "Classificar espaços por uso, ocupação, horário e fontes de poluição, calculando ar exterior e extração separadamente da recirculação necessária para remover calor IT. Avaliar EN 16798-1 e EN 16798-3 como referenciais de projeto, confirmando edições e parâmetros nacionais aplicáveis; condições de entrada dos servidores não substituem critérios de saúde e conforto dos espaços ocupados e a baixa ocupação não prova dispensa legal.",
+            "en": "Classify spaces by use, occupancy, schedule and pollution sources, calculating outdoor air and exhaust separately from the recirculation needed to remove IT heat. Assess EN 16798-1 and EN 16798-3 as design references, confirming editions and applicable national parameters; server inlet conditions do not replace health and comfort criteria for occupied spaces, and low occupancy is not proof of a legal exemption."
+          },
+          "reference": "EN 16798-1 e EN 16798-3 — normas candidatas, edições/adoção NP e parâmetros nacionais a confirmar; JRC141521, edição 2025, prática 3.2.13",
+          "documents": [
+            { "pt": "Matriz de espaços, ocupação e fontes de poluição com cálculo de ar exterior/extração", "en": "Space, occupancy and pollutant-source matrix with outdoor-air/exhaust calculation" },
+            { "pt": "Plantas de zonas e bases de seleção dos parâmetros de ventilação", "en": "Zone plans and ventilation parameter selection basis" }
+          ],
+          "sources": [
+            { "title": "JRC — 2025 Best Practice Guidelines, technical-space versus office conditioning", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" },
+            { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, ventilação e QAI", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" }
+          ]
+        },
+        {
+          "id": "mechanical-ventilation-ahu-product",
+          "kind": "standard",
+          "title": { "pt": "Comprovar desempenho da UTA e recuperação", "en": "Substantiate AHU and heat-recovery performance" },
+          "detail": {
+            "pt": "Solicitar desempenho da UTA completa no caudal e pressão de seleção, incluindo potência dos ventiladores, fugas, comportamento da envolvente, filtros e recuperação com condições declaradas. Avaliar EN 13053 e EN 1886 como referenciais de produto na edição a confirmar, verificando bypass, proteção contra gelo e transferência indesejada entre extração e insuflação; classes e eficiência mínima dependem do projeto e do regime de produto aplicável, não de uma classe universal de centro de dados.",
+            "en": "Request complete AHU performance at the selected flow and pressure, including fan power, leakage, casing behaviour, filters and heat recovery with declared conditions. Assess EN 13053 and EN 1886 as product references in the edition to be confirmed, checking bypass, frost protection and unwanted transfer between exhaust and supply; classes and minimum efficiency depend on the project and applicable product regime, not on a universal data-centre class."
+          },
+          "reference": "EN 13053 e EN 1886 — normas de produto candidatas, edições e adoção NP a confirmar; JRC141521, edição 2025, secções 5.2, 5.4 e 5.5",
+          "documents": [
+            { "pt": "Seleção da UTA completa e relatórios de desempenho dos componentes e envolvente", "en": "Complete AHU selection and component/casing performance reports" },
+            { "pt": "Esquema de recuperação com bypass, proteção contra gelo e avaliação de transferência", "en": "Heat-recovery diagram with bypass, frost protection and transfer assessment" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, efficient air-handling and cooling equipment", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-ventilation-filters",
+          "kind": "standard",
+          "title": { "pt": "Selecionar e verificar filtros com evidência de ensaio", "en": "Select and verify filters using test evidence" },
+          "detail": {
+            "pt": "Selecionar filtragem por qualidade do ar exterior, sensibilidade dos espaços e perdas de carga admissíveis, pedindo relatório do modelo segundo a parte pertinente da série ISO 16890 na edição a confirmar. Verificar caudal, perda de carga inicial/final, vedação, bypass e alarme de filtro, incluindo resistência na seleção dos ventiladores; não converter classes antigas por equivalência comercial nem impor HEPA ou ePM1 específicos como requisito LEED universal.",
+            "en": "Select filtration according to outdoor air quality, space sensitivity and allowable pressure losses, requesting a model report under the relevant ISO 16890 part in the edition to be confirmed. Check flow, initial/final pressure drop, sealing, bypass and filter alarms, including resistance in fan selection; do not convert historical classes using commercial equivalence tables or impose HEPA or a specific ePM1 rating as a universal LEED requirement."
+          },
+          "reference": "Série ISO 16890 — partes, edições e adoção NP a confirmar; JRC141521, edição 2025, práticas 5.2.7 e 5.4.1.1",
+          "documents": [
+            { "pt": "Relatórios de ensaio por modelo de filtro e justificação da seleção", "en": "Model-specific filter test reports and selection justification" },
+            { "pt": "Cálculo de perda de carga e registo de inspeção de vedação e alarmes", "en": "Pressure-drop calculation and sealing/alarm inspection record" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, filter maintenance and outdoor-air contamination", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-ventilation-cleanliness-installation",
+          "kind": "standard",
+          "title": { "pt": "Controlar limpeza e acessibilidade durante a execução", "en": "Control cleanliness and access during installation" },
+          "detail": {
+            "pt": "Preparar plano de proteção de condutas e UTA em transporte, armazenamento e obra, inspecionando resíduos, humidade, filtros provisórios e acessos para limpeza/manutenção antes da entrega. Avaliar EN 15780 e EN 12097 como referenciais candidatos, confirmando edição, âmbito e critérios escolhidos; registar método de inspeção/limpeza e alterações de filtros, sem declarar classe de limpeza ou limiar de poeira não verificados.",
+            "en": "Prepare a duct/AHU protection plan for transport, storage and construction, checking debris, moisture, temporary filters and cleaning/maintenance access before handover. Assess EN 15780 and EN 12097 as candidate references, confirming edition, scope and selected criteria; record inspection/cleaning methods and filter changes without declaring an unverified cleanliness class or dust threshold."
+          },
+          "reference": "EN 15780 e EN 12097 — normas candidatas, edições e critérios contratuais a confirmar; JRC141521, edição 2025, práticas 3.2.14 e 5.2.7",
+          "documents": [
+            { "pt": "Plano de proteção e limpeza de condutas/UTA com critérios de aceitação", "en": "Duct/AHU protection and cleaning plan with acceptance criteria" },
+            { "pt": "Registo fotográfico de inspeção, limpeza e substituição de filtros", "en": "Photographic inspection, cleaning and filter replacement record" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, cooling cleanliness and maintenance documentation", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-ventilation-tab-functional",
+          "kind": "standard",
+          "title": { "pt": "Medir, equilibrar e ensaiar ventilação por zona", "en": "Measure, balance and function-test ventilation by zone" },
+          "detail": {
+            "pt": "Preparar ensaios de aceitação segundo EN 12599 na edição a confirmar, medindo caudais exteriores, insuflação/extração e pressões com instrumentos calibrados e configuração documentada. Ajustar redes e ensaiar registos, variadores, recuperação, monitorização e interfaces de segurança previstas, fixando tolerâncias e modos no projeto; um relatório de equilíbrio isolado não demonstra funcionamento integrado nem conformidade QAI em operação.",
+            "en": "Prepare acceptance tests under EN 12599 in the edition to be confirmed, measuring outdoor, supply/exhaust flows and pressures with calibrated instruments and documented configuration. Adjust the networks and test dampers, drives, recovery, monitoring and specified safety interfaces, setting project tolerances and modes; a balancing report alone does not demonstrate integrated operation or operating indoor-air-quality compliance."
+          },
+          "reference": "EN 12599 — norma de ensaio candidata, edição e adoção NP a confirmar; JRC141521, edição 2025, prática 3.2.14; Decreto-Lei n.º 101-D/2020, artigo 6.º, n.º 4",
+          "documents": [
+            { "pt": "Plano TAB e relatório de caudais/pressões por terminal e modo", "en": "TAB plan and terminal/mode-specific flow and pressure report" },
+            { "pt": "Certificados de calibração e relatórios de testes funcionais da UTA", "en": "Calibration certificates and AHU functional test reports" }
+          ],
+          "sources": [
+            { "title": "JRC — 2025 Best Practice Guidelines, effective commissioning and documentation", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" },
+            { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, ajustamento dos sistemas técnicos", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" }
+          ]
+        },
+        {
+          "id": "mechanical-ventilation-portuguese-iaq",
+          "kind": "directive",
+          "title": { "pt": "Determinar requisitos portugueses de ventilação e QAI", "en": "Determine Portuguese ventilation and IAQ requirements" },
+          "detail": {
+            "pt": "Avaliar com técnicos habilitados a classificação dos espaços e do edifício e a aplicação dos artigos 10.º, 15.º e 16.º do Decreto-Lei n.º 101-D/2020, incluindo manutenção, inspeções e avaliação de qualidade do ar nas situações abrangidas. Confirmar redação vigente, portarias e despachos que definem métodos, limiares e periodicidades e o regime sanitário específico, sem transpor valores de conforto para salas IT nem concluir isenção a partir da mera existência de BMS.",
+            "en": "Have qualified specialists assess space/building classification and applicability of Articles 10, 15 and 16 of Decree-Law 101-D/2020, including maintenance, inspections and air-quality assessment in covered cases. Confirm current wording, implementing orders defining methods, thresholds and frequencies, and specific hygiene legislation rather than transferring comfort values to IT rooms or inferring an exemption from the mere presence of a BMS."
+          },
+          "reference": "Decreto-Lei n.º 101-D/2020, de 7 de dezembro, artigos 10.º, 15.º e 16.º — texto publicado consultado; redação vigente e regulamentação complementar a confirmar",
+          "documents": [
+            { "pt": "Nota de enquadramento QAI/inspeções por espaço e sistema", "en": "Space/system-specific IAQ and inspection applicability note" },
+            { "pt": "Plano de manutenção e protocolo de avaliações/inspeções legalmente exigíveis", "en": "Maintenance plan and protocol for legally required assessments/inspections" }
+          ],
+          "sources": [ { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, manutenção, inspeções e QAI", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" } ]
+        }
+      ]
+    },
+    {
+      "id": "tech-hvac-commissioning",
+      "area": "gestao",
+      "label": { "pt": "Commissioning HVAC, BMS e medição", "en": "HVAC, BMS and metering commissioning" },
+      "checks": [
+        {
+          "id": "mechanical-cx-requirements-plan",
+          "kind": "standard",
+          "title": { "pt": "Fixar requisitos, âmbito e critérios antes dos ensaios", "en": "Set requirements, scope and criteria before testing" },
+          "detail": {
+            "pt": "Reunir requisitos do dono de obra, base de projeto, sistemas entregues por fase e responsabilidades num plano de commissioning com critérios de aceitação e pontos de testemunho aprovados. Usar EN 50600-3-1 na edição a selecionar para enquadrar documentação operacional e entrega, complementando com procedimentos de commissioning contratados; não atribuir independência, níveis de ensaio ou requisitos LEED sem identificar a versão e o contrato que os exigem.",
+            "en": "Bring owner requirements, basis of design, systems delivered by phase and responsibilities into a commissioning plan with approved acceptance criteria and witness points. Use EN 50600-3-1 in the edition to be selected to frame operational documentation and handover, supplementing it with contracted commissioning procedures; do not assign independence rules, testing levels or LEED requirements without identifying the version and contract that require them."
+          },
+          "reference": "EN 50600-3-1 — edição a confirmar; JRC141521, edição 2025, prática 3.2.14",
+          "documents": [
+            { "pt": "Requisitos do dono de obra e base de projeto aprovados", "en": "Approved owner requirements and basis of design" },
+            { "pt": "Plano Cx com âmbito por fase, responsáveis e critérios de aceitação", "en": "Cx plan with phased scope, responsibilities and acceptance criteria" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, site documentation and EN 50600-3-1", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-cx-preconditions",
+          "kind": "standard",
+          "title": { "pt": "Verificar prontidão e evidências pré-funcionais", "en": "Verify readiness and pre-functional evidence" },
+          "detail": {
+            "pt": "Antes dos testes funcionais, confirmar montagem, limpeza, fluido, estanquidade, balanceamento, calibração, alimentação elétrica, proteções e ensaios ponto a ponto dos sistemas incluídos. Reconciliar resultados de fábrica, arranque do fabricante e ensaios em obra com a configuração final, identificando pendências e condições para autorizar cada etapa; FAT ou SAT de um equipamento não substitui commissioning integrado do sistema.",
+            "en": "Before functional tests, confirm installation, cleanliness, fluid, leak tightness, balancing, calibration, electrical supply, protections and point-to-point tests for included systems. Reconcile factory results, manufacturer startup and site tests with the final configuration, identifying open items and prerequisites for authorising each stage; an equipment FAT or SAT does not replace integrated system commissioning."
+          },
+          "reference": "JRC141521, edição 2025, prática 3.2.14; EN 14511:2022 para avaliação de produto e EN 12599 para ventilação, edição/âmbito de execução a confirmar",
+          "documents": [
+            { "pt": "Checklists pré-funcionais e certificados de calibração/TAB", "en": "Pre-functional checklists and calibration/TAB certificates" },
+            { "pt": "Matriz de evidências FAT, arranque e SAT com autorização de prontidão", "en": "FAT, startup and SAT evidence matrix with readiness authorisation" }
+          ],
+          "sources": [
+            { "title": "JRC — 2025 Best Practice Guidelines, commissioning and as-built records", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" },
+            { "title": "EVS — EN 14511-1:2022, âmbito de avaliação de produto", "url": "https://www.evs.ee/en/evs-en-14511-1-2022" }
+          ]
+        },
+        {
+          "id": "mechanical-cx-functional-modes",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar modos normais e controlo a carga variável", "en": "Test normal modes and variable-load control" },
+          "detail": {
+            "pt": "Ensaiar arranque/paragem, sequenciação, carga parcial, resets, free cooling e recuperação de calor previstos, com valores de carga, caudal, temperatura e energia registados. Definir no projeto a cobertura e duração dos testes, instrumentos e critérios de estabilidade e capacidade, mantendo históricos BMS sincronizados; qualquer carga simulada deve representar o modo ensaiado e ter avaliação de segurança aprovada.",
+            "en": "Test specified startup/shutdown, staging, part-load operation, resets, free cooling and heat recovery, recording load, flow, temperature and energy. Define test coverage/duration, instruments and stability/capacity criteria in the project, retaining synchronised BMS trends; any simulated load must represent the tested mode and have an approved safety assessment."
+          },
+          "reference": "JRC141521, edição 2025, práticas 3.2.14, 5.2.6, 5.4.2.3–5.4.2.4 e 9.3.4",
+          "documents": [
+            { "pt": "Guiões funcionais por modo/carga e plano de carga simulada quando aplicável", "en": "Mode/load-specific functional scripts and simulated-load plan where applicable" },
+            { "pt": "Relatórios de execução com tendências, instrumentos e resultados de aceitação", "en": "Execution reports with trends, instruments and acceptance results" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, dynamic cooling and part-load efficiency", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-cx-integrated-failures",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar interfaces e recuperação após falhas previstas", "en": "Test interfaces and recovery after specified failures" },
+          "detail": {
+            "pt": "Preparar matriz de cenários para perda de alimentação, comunicação, sensor, bomba, chiller ou ventilador conforme requisitos aprovados, incluindo interfaces com energia de emergência e segurança. Definir autorizações, estados seguros e critérios de recuperação antes de executar, registando transitórios térmicos e alarmes; não assumir redundância N+1, tempos máximos ou requisitos Orange/NSCALE sem especificação original verificável.",
+            "en": "Prepare a scenario matrix for loss of power, communication, sensor, pump, chiller or fan as required by approved requirements, including emergency-power and safety interfaces. Define authorisations, safe states and recovery criteria before execution, recording thermal transients and alarms; do not assume N+1 redundancy, maximum times or Orange/NSCALE requirements without a verifiable original specification."
+          },
+          "reference": "JRC141521, edição 2025, práticas 3.2.14, 5.2.5 e 5.5.3; EN 50600-2-3 se adotada — edição e requisitos de projeto a confirmar",
+          "documents": [
+            { "pt": "Matriz de cenários integrados e avaliação de risco/autorizações de teste", "en": "Integrated scenario matrix and test risk assessment/authorisations" },
+            { "pt": "Relatório de falhas simuladas, transitórios e recuperação com reensaios", "en": "Simulated-failure, transient and recovery report with retests" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, commissioning and control-related failure modes", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-cx-handover-seasonal",
+          "kind": "standard",
+          "title": { "pt": "Fechar deficiências e transferir sistemas para operação", "en": "Close deficiencies and transfer systems to operation" },
+          "detail": {
+            "pt": "Manter registo de deficiências com responsável, correção e reensaio, entregando desenhos as-built, configurações, lista de setpoints, manuais e formação dos operadores. Programar testes diferidos/sazonais e revisão dos históricos quando as condições não puderem ser reproduzidas na entrega, com responsáveis e critérios aprovados; o intervalo e a retenção resultam do projeto, da certificação escolhida e das obrigações aplicáveis, não de um prazo universal de commissioning.",
+            "en": "Maintain an issues log with owner, correction and retest evidence, handing over as-built drawings, configurations, setpoint schedules, manuals and operator training. Schedule deferred/seasonal tests and trend review where conditions cannot be reproduced at handover, with approved responsibilities and criteria; intervals and retention follow the project, selected certification and applicable obligations rather than a universal commissioning deadline."
+          },
+          "reference": "EN 50600-3-1 — edição a confirmar; JRC141521, edição 2025, práticas 3.2.14–3.2.15 e secções 9.2–9.3",
+          "documents": [
+            { "pt": "Registo de deficiências fechado e relatório final de commissioning", "en": "Closed issues log and final commissioning report" },
+            { "pt": "Manual de sistemas, as-built, registos de formação e plano de testes diferidos", "en": "Systems manual, as-builts, training records and deferred-test plan" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, documentation, training and monitoring", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-cx-legal-performance-evidence",
+          "kind": "directive",
+          "title": { "pt": "Documentar desempenho legal dos sistemas abrangidos", "en": "Document statutory performance of covered systems" },
+          "detail": {
+            "pt": "Para sistemas técnicos enquadrados no SCE, identificar o âmbito da instalação/substituição/atualização e documentar dimensionamento, instalação, ajustamento e desempenho geral nos termos dos artigos 6.º e 11.º do Decreto-Lei n.º 101-D/2020. Confirmar técnico habilitado, formato, submissões e redação/regulamentação aplicáveis, distinguindo esta evidência das inspeções periódicas do artigo 15.º e do commissioning contratual; um relatório Cx não constitui automaticamente certificado energético ou dispensa de inspeção.",
+            "en": "For technical systems within SCE scope, identify the installation/replacement/upgrade scope and document sizing, installation, adjustment and overall performance under Articles 6 and 11 of Decree-Law 101-D/2020. Confirm qualified personnel, format, submissions and applicable wording/implementing rules, distinguishing this evidence from Article 15 periodic inspections and contractual commissioning; a Cx report is not automatically an energy certificate or an inspection exemption."
+          },
+          "reference": "Decreto-Lei n.º 101-D/2020, de 7 de dezembro, artigos 6.º, 10.º, 11.º e 15.º — texto publicado consultado; redação vigente e regulamentação complementar a confirmar",
+          "documents": [
+            { "pt": "Relatório de desempenho geral do sistema técnico e âmbito da alteração", "en": "Overall technical-system performance report and alteration scope" },
+            { "pt": "Termos de responsabilidade e comprovativos de submissão exigíveis no SCE", "en": "Responsibility statements and evidence of required SCE submissions" }
+          ],
+          "sources": [ { "title": "Diário da República — Decreto-Lei n.º 101-D/2020, documentação de desempenho", "url": "https://data.dre.pt/eli/dec-lei/101-d/2020/12/07/p/dre/pt/html" } ]
+        }
+      ]
+    },
+    {
+      "id": "tech-liquid-cooling",
+      "area": "arrefecimento",
+      "label": { "pt": "Arrefecimento líquido IT e unidades CDU", "en": "IT liquid cooling and CDUs" },
+      "checks": [
+        {
+          "id": "mechanical-liquid-cooling-interface",
+          "kind": "standard",
+          "title": { "pt": "Definir fronteiras e condições entre IT, CDU e circuito predial", "en": "Define IT, CDU and facility-loop boundaries and conditions" },
+          "detail": {
+            "pt": "Se o projeto incluir arrefecimento líquido direto, definir separação de circuitos, cargas removidas por líquido e por ar, temperaturas, pressão, caudal e pontos de responsabilidade entre equipamento IT, CDU e rede predial. O JRC cita ASHRAE Liquid Cooling Guidelines for Datacom Equipment Centers, 2.ª edição de 2013, como orientação técnica; confirmar compatibilidade com a tecnologia e requisitos atuais dos fabricantes, sem presumir classe térmica ou utilização desta solução no projeto.",
+            "en": "If direct liquid cooling is included, define circuit separation, liquid- and air-removed loads, temperatures, pressure, flow and responsibility boundaries between IT equipment, CDU and facility piping. JRC cites ASHRAE Liquid Cooling Guidelines for Datacom Equipment Centers, second edition, 2013, as technical guidance; confirm compatibility with the technology and current manufacturer requirements rather than assuming a thermal class or use of this solution in the project."
+          },
+          "reference": "ASHRAE, Liquid Cooling Guidelines for Datacom Equipment Centers, 2.ª edição, 2013 — edição citada pelo JRC, não declarada como a mais recente; JRC141521, edição 2025, prática 5.6.1",
+          "documents": [
+            { "pt": "Diagrama de fronteiras IT/CDU/rede com cargas e condições por circuito", "en": "IT/CDU/facility boundary diagram with loads and circuit conditions" },
+            { "pt": "Requisitos aprovados dos fabricantes IT/CDU e base de seleção térmica", "en": "Approved IT/CDU manufacturer requirements and thermal selection basis" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, direct liquid cooling and ASHRAE references", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-liquid-cooling-fluid-integrity",
+          "kind": "standard",
+          "title": { "pt": "Verificar fluido, materiais e integridade junto do IT", "en": "Verify fluid, materials and integrity near IT equipment" },
+          "detail": {
+            "pt": "Pedir especificação do fluido e compatibilidade com materiais, elastómeros, conectores e permutadores, definindo qualidade, filtração, limpeza, tratamento e controlo de condensação segundo fabricantes e projeto. Ensaiar ligações, isolamento, deteção de fugas e procedimento de manutenção/substituição com critérios aprovados; não inventar limites de condutividade, pH, pressão ou classe de estanquidade a partir de orientações genéricas de arrefecimento líquido.",
+            "en": "Request fluid specifications and compatibility with materials, elastomers, connectors and exchangers, defining quality, filtration, cleanliness, treatment and condensation control from manufacturer and project requirements. Test connections, isolation, leak detection and maintenance/replacement procedures against approved criteria; do not invent conductivity, pH, pressure or leak-tightness limits from generic liquid-cooling guidance."
+          },
+          "reference": "JRC141521, edição 2025, prática 5.6.1; ASHRAE Liquid Cooling Guidelines, 2.ª edição de 2013 citada pelo JRC — critérios do fabricante e referência contratual a confirmar",
+          "documents": [
+            { "pt": "Especificação do fluido, matriz de compatibilidade e análises de qualidade", "en": "Fluid specification, compatibility matrix and quality analyses" },
+            { "pt": "Procedimento de estanquidade/deteção e relatório de ensaio das ligações", "en": "Leak-tightness/detection procedure and connection test report" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, direct liquid-cooling applicability", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-liquid-cooling-control-tests",
+          "kind": "standard",
+          "title": { "pt": "Ensaiar CDU, perda de caudal e recuperação térmica", "en": "Test CDUs, loss of flow and thermal recovery" },
+          "detail": {
+            "pt": "Ensaiar controlo da CDU sob carga representativa, transições, alarmes e perda de bomba/caudal ou comunicação quando previstos, coordenando com o comportamento do equipamento IT. Definir temperaturas e pressões admissíveis, temporizações e ações de proteção por fabricante e requisito aprovado, mantendo históricos de caudal, temperatura, potência e estado; o ensaio não demonstra capacidade de recuperação superior à condição efetivamente testada.",
+            "en": "Test CDU control under representative load, transitions, alarms and specified pump/flow or communication loss, coordinating with IT equipment behaviour. Define allowable temperatures/pressures, delays and protective actions from manufacturer and approved requirements, retaining flow, temperature, power and status trends; the test does not demonstrate recovery capability beyond the condition actually tested."
+          },
+          "reference": "JRC141521, edição 2025, práticas 3.2.14, 5.2.6 e 5.6.1; requisitos IT/CDU e procedimento de commissioning do projeto",
+          "documents": [
+            { "pt": "Matriz de controlo/proteção CDU–IT e guiões de falha aprovados", "en": "CDU–IT control/protection matrix and approved failure scripts" },
+            { "pt": "Relatório de commissioning CDU com carga e históricos sincronizados", "en": "CDU commissioning report with load and synchronised trends" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, commissioning and direct liquid cooling", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        },
+        {
+          "id": "mechanical-liquid-cooling-energy-reuse",
+          "kind": "standard",
+          "title": { "pt": "Avaliar energia auxiliar e potencial de reutilização de calor", "en": "Assess auxiliary energy and heat-reuse potential" },
+          "detail": {
+            "pt": "Comparar a solução líquida com a alternativa aprovada incluindo bombas CDU, rejeição de calor e arrefecimento residual por ar, registando carga IT e clima equivalentes. Avaliar temperatura e disponibilidade de calor recuperável e, se houver reporte de reutilização, selecionar ISO/IEC 30134-6 ou EN 50600-4-6 na edição a confirmar; potencial de recuperação não é calor efetivamente entregue nem redução automática da energia consumida pelo centro de dados.",
+            "en": "Compare liquid cooling with the approved alternative including CDU pumps, heat rejection and residual air cooling, recording equivalent IT load and weather. Assess recoverable heat temperature and availability and, where reuse is reported, select ISO/IEC 30134-6 or EN 50600-4-6 in the edition to be confirmed; recovery potential is not heat actually delivered or an automatic reduction in the data centre's energy consumption."
+          },
+          "reference": "ISO/IEC 30134-6 e EN 50600-4-6 — edições a confirmar; JRC141521, edição 2025, práticas 5.6.1, 5.7.1–5.7.5 e 9.3.9",
+          "documents": [
+            { "pt": "Balanço comparativo de energia com auxiliares e arrefecimento residual", "en": "Comparative energy balance including auxiliaries and residual cooling" },
+            { "pt": "Estudo de calor recuperável e plano de medição do calor efetivamente entregue", "en": "Recoverable-heat study and metering plan for heat actually delivered" }
+          ],
+          "sources": [ { "title": "JRC — 2025 Best Practice Guidelines, liquid cooling, waste-heat reuse and ERF", "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141521" } ]
+        }
+      ]
+    }
+  ]
+}

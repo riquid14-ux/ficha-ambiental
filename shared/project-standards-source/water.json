@@ -1,0 +1,370 @@
+{
+  "elements": [
+    {
+      "id": "handwash-faucet",
+      "area": "agua",
+      "label": {"pt": "Torneiras de lavatório e lavagem de mãos", "en": "Lavatory and handwashing faucets"},
+      "checks": [
+        {
+          "id": "water-faucet-product-type",
+          "kind": "standard",
+          "title": {"pt": "Selecionar a norma de produto pela tecnologia da torneira", "en": "Select the product standard by faucet technology"},
+          "detail": {"pt": "Orientação técnica: distinguir torneira simples, misturadora mecânica, fecho automático e abertura eletrónica, pedindo relatório de ensaio para o modelo e configuração propostos. Confirmar compatibilidade com o sistema de abastecimento, ligações e condições de pressão e temperatura do projeto; a publicação EN não confirma por si só a adoção NP, uma obrigação legal ou a conformidade do produto.", "en": "Technical guidance: distinguish single taps, mechanical mixers, automatic shut-off and electronic opening, and request a test report for the proposed model and configuration. Confirm compatibility with the supply system, connections and project pressure and temperature conditions; EN publication alone does not establish Portuguese adoption, a legal obligation or product conformity."},
+          "reference": "EN 200:2023; EN 817:2024 + AC:2025; EN 816:2017; EN 15091:2024 + AC:2025 — edições publicadas no catálogo CEN; adoção NP e edição contratual a confirmar",
+          "documents": [{"pt": "Mapa de torneiras por tecnologia, modelo, localização e norma declarada", "en": "Faucet schedule by technology, model, location and declared standard"}, {"pt": "Relatório de ensaio de produto e ficha das condições de utilização", "en": "Product test report and rated operating conditions datasheet"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-faucet-flow-aerator",
+          "kind": "standard",
+          "title": {"pt": "Verificar caudal na configuração efetivamente fornecida", "en": "Verify flow in the actual supplied configuration"},
+          "detail": {"pt": "Orientação técnica: pedir curva ou resultados de caudal com pressão de ensaio, arejador e posição de abertura identificados, verificando a mesma combinação no fornecimento. Confirmar caudal de projeto, pressão disponível e duração por utilização quando exista temporização; a EN 246 não fixa uma meta universal de poupança, nem este catálogo atribui limites LEED ou privados.", "en": "Technical guidance: request a flow curve or test results identifying test pressure, aerator and opening position, and verify the same combination in the delivered product. Confirm design flow, available pressure and duration per use where timed operation is provided; EN 246 does not establish a universal savings target, and this catalogue assigns no LEED or private limits."},
+          "reference": "EN 246:2021; EN 817:2024 + AC:2025 ou norma de torneira aplicável — adoção NP a confirmar",
+          "documents": [{"pt": "Relatório caudal–pressão com referência do arejador e configuração ensaiada", "en": "Flow–pressure report with aerator reference and tested configuration"}, {"pt": "Registo de medição de caudal e pressão no lavatório durante a entrega", "en": "Handover record of flow and pressure measured at the basin"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-faucet-electronic-shutoff",
+          "kind": "standard",
+          "title": {"pt": "Ensaiar sensor, temporização e resposta a falhas", "en": "Test sensing, timing and fault response"},
+          "detail": {"pt": "Orientação técnica, apenas para torneiras eletrónicas ou temporizadas: testar abertura, fecho, reativação e comportamento perante perda de alimentação, sensor obstruído ou falta de água segundo a tecnologia e instruções do fabricante. Registar os ajustes de alcance, duração, alimentação e eventual função de descarga higiénica aprovados pelo projeto, sem inventar tempos normativos ou presumir que qualquer sensor elimina desperdícios.", "en": "Technical guidance, only for electronic or timed faucets: test opening, closing, reactivation and response to power loss, an obstructed sensor or loss of water according to the technology and manufacturer's instructions. Record project-approved sensing range, duration, supply and any hygienic flushing settings without inventing standard timings or assuming that any sensor eliminates waste."},
+          "reference": "EN 15091:2024 + AC:2025; EN 816:2017 — conforme tecnologia; parâmetros funcionais do projeto",
+          "documents": [{"pt": "Ficha de parâmetros e instruções de alimentação/manutenção da torneira", "en": "Faucet parameter sheet and power supply/maintenance instructions"}, {"pt": "Protocolo de ensaio funcional com cenários de falha e reposição", "en": "Functional test protocol including fault and recovery scenarios"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-faucet-potable-contact",
+          "kind": "directive",
+          "title": {"pt": "Demonstrar aptidão sanitária dos materiais em contacto", "en": "Demonstrate hygienic suitability of wetted materials"},
+          "detail": {"pt": "Obrigação legal aplicável à água de lavagem de mãos, incluída na higiene pessoal: identificar corpo, cartucho, vedantes, arejador e flexíveis em contacto com a água e recolher evidência sanitária para o produto fornecido. Confirmar o sistema de aprovação e disposições transitórias aplicáveis à data de aquisição e conservar a documentação exigida pelo regime português; uma ficha de caudal ou marcação CE não substitui esta verificação.", "en": "Legal obligation applicable to handwashing water, which falls within personal hygiene: identify the body, cartridge, seals, aerator and flexible connectors in contact with water and collect hygienic evidence for the supplied product. Confirm the approval system and transitional provisions applicable at the purchase date and retain documentation required by Portuguese law; a flow datasheet or CE marking does not replace this check."},
+          "reference": "Decreto-Lei n.º 69/2023, de 21 de agosto, arts. 3.º, 33.º e 34.º; transposição da Diretiva (UE) 2020/2184 — regulamentação e transição vigentes a confirmar",
+          "documents": [{"pt": "Dossier de materiais molhados e evidência de aprovação sanitária aplicável", "en": "Wetted-material dossier and evidence of applicable hygienic approval"}, {"pt": "Registo de aquisição, lote e documentação sanitária dos flexíveis e acessórios", "en": "Purchase, batch and hygienic documentation record for flexible connectors and fittings"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-faucet-connection-temperature",
+          "kind": "standard",
+          "title": {"pt": "Verificar ligações e mistura sem risco de retorno", "en": "Verify connections and mixing without backflow risk"},
+          "detail": {"pt": "Orientação técnica: verificar o percurso e acessibilidade dos flexíveis, compatibilidade de roscas e vedantes, isolamento local e estanquidade após montagem. Avaliar refluxo e estabilidade da temperatura de mistura nas condições reais de pressão e confirmar a proteção e temperatura de utilização definidas pelo projeto, sem atribuir a qualquer válvula antirretorno uma proteção universal.", "en": "Technical guidance: check flexible connector routing and accessibility, thread and seal compatibility, local isolation and leak-tightness after installation. Assess backflow and mixed-temperature stability under actual pressure conditions and confirm the protection and use temperature defined by the design, without assigning universal protection to any check valve."},
+          "reference": "EN 13618:2016; EN 806-2:2005; EN 806-4:2010; EN 1717:2025+A1:2026 — adoção NP e edição aplicável a confirmar",
+          "documents": [{"pt": "Desenho de ligação do lavatório com flexíveis, isolamento e proteção contra refluxo", "en": "Basin connection drawing showing flexible connectors, isolation and backflow protection"}, {"pt": "Relatório de estanquidade e temperatura de mistura nas condições de entrega", "en": "Leak-tightness and mixed-temperature report under handover conditions"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-faucet-hygiene-maintenance",
+          "kind": "standard",
+          "title": {"pt": "Prevenir estagnação e manter arejadores e sensores", "en": "Prevent stagnation and maintain aerators and sensors"},
+          "detail": {"pt": "Orientação técnica: elaborar rotina para pontos de uso pouco frequente, limpeza de arejadores, inspeção de sensores e reposição após paragens, considerando a baixa ocupação possível de um centro de dados. Confirmar responsáveis, periodicidades e procedimentos de limpeza compatíveis com os materiais e a avaliação de risco; estas referências técnicas não tornam o edifício automaticamente uma instalação prioritária legal.", "en": "Technical guidance: prepare routines for infrequently used outlets, aerator cleaning, sensor inspection and restart after shutdown, considering potentially low data-center occupancy. Confirm responsibilities, intervals and cleaning procedures compatible with materials and the risk assessment; these technical references do not automatically make the building a legally designated priority premise."},
+          "reference": "EN 806-5:2012; CEN/TR 16355:2012; CEN/TR 17801:2022 — orientação técnica, adoção e aplicação a confirmar",
+          "documents": [{"pt": "Plano de manutenção de torneiras e gestão de pontos de baixo uso", "en": "Faucet maintenance and low-use outlet management plan"}, {"pt": "Registo de limpeza, descarga e inspeção com responsável identificado", "en": "Cleaning, flushing and inspection log identifying the responsible person"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        }
+      ]
+    },
+    {
+      "id": "water-flowmeters",
+      "area": "agua",
+      "label": {"pt": "Caudalímetros e contadores de água", "en": "Water flowmeters and meters"},
+      "checks": [
+        {
+          "id": "water-meter-mid-scope",
+          "kind": "directive",
+          "title": {"pt": "Distinguir medição legal de instrumentação de processo", "en": "Distinguish legal metering from process instrumentation"},
+          "detail": {"pt": "Obrigação legal condicionada ao âmbito: identificar quais contadores medem volumes de água limpa, fria ou aquecida nos usos abrangidos pelo anexo MI-001 e quais servem apenas controlo interno de processo. Para os abrangidos, recolher declaração UE de conformidade, marcação CE e metrológica suplementar e evidência do procedimento de avaliação; confirmar transposição e controlo metrológico portugueses vigentes, sem exigir MID automaticamente a qualquer circuito técnico.", "en": "Scope-dependent legal obligation: identify which meters measure clean cold or heated water volumes for uses covered by Annex MI-001 and which serve only internal process control. For covered meters, collect the EU declaration of conformity, CE and supplementary metrology markings and conformity assessment evidence; confirm current Portuguese implementation and legal metrological control without automatically requiring MID for every technical circuit."},
+          "reference": "Diretiva 2014/32/UE, de 26 de fevereiro de 2014, arts. 1.º–3.º e anexos I e III (MI-001) — texto original consultado; alterações e regime português a confirmar",
+          "documents": [{"pt": "Mapa de contadores com finalidade legal, faturação ou controlo de processo", "en": "Meter schedule identifying legal, billing or process-control purpose"}, {"pt": "Declaração UE de conformidade, fotografia das marcações e certificado aplicável", "en": "EU declaration of conformity, marking photographs and applicable certificate"}],
+          "sources": [{"title": "EUR-Lex — Directive 2014/32/EU", "url": "https://eur-lex.europa.eu/eli/dir/2014/32/oj/eng"}]
+        },
+        {
+          "id": "water-meter-operating-range",
+          "kind": "directive",
+          "title": {"pt": "Compatibilizar a gama de medição com o consumo previsto", "en": "Match the measuring range to expected consumption"},
+          "detail": {"pt": "Para contadores no âmbito MI-001, confirmar os caudais declarados Q1, Q2, Q3 e Q4, gama de temperatura, pressão e alimentação elétrica face aos consumos previsíveis, incluindo períodos de baixo caudal e picos. Documentar erros máximos admissíveis e condições do certificado por zona de caudal e temperatura; não escolher apenas pelo diâmetro da tubagem nem aplicar estes requisitos a misturas com glicol sem verificar o âmbito.", "en": "For meters within MI-001 scope, confirm declared Q1, Q2, Q3 and Q4 flow rates, temperature range, pressure and power supply against foreseeable consumption, including low-flow periods and peaks. Document maximum permissible errors and certificate conditions by flow zone and temperature; do not select solely by pipe diameter or apply these requirements to glycol mixtures without checking scope."},
+          "reference": "Diretiva 2014/32/UE, anexo III (MI-001), condições nominais de funcionamento, erros e colocação em serviço — texto original de 2014; versão vigente a confirmar",
+          "documents": [{"pt": "Folha de seleção com perfil de caudal, Q1–Q4, temperatura e pressão", "en": "Selection sheet with flow profile, Q1–Q4, temperature and pressure"}, {"pt": "Certificado do contador com condições metrológicas e configurações aprovadas", "en": "Meter certificate with metrological conditions and approved configurations"}],
+          "sources": [{"title": "EUR-Lex — Directive 2014/32/EU", "url": "https://eur-lex.europa.eu/eli/dir/2014/32/oj/eng"}]
+        },
+        {
+          "id": "water-meter-installation",
+          "kind": "standard",
+          "title": {"pt": "Verificar instalação hidráulica e acesso ao contador", "en": "Verify hydraulic installation and meter access"},
+          "detail": {"pt": "Orientação técnica para a rede predial: verificar sentido do escoamento, tubagem cheia, posição autorizada, isolamento para manutenção e condições de entrada e saída prescritas pelo fabricante. Confirmar os troços retos ou condicionadores efetivamente exigidos pelo modelo, perda de carga, risco de cavitação e possibilidade de remoção, sem impor comprimentos universais de tubagem.", "en": "Technical guidance for building plumbing: check flow direction, a fully filled pipe, authorised orientation, maintenance isolation and manufacturer-prescribed inlet and outlet conditions. Confirm model-specific straight lengths or flow conditioners, pressure loss, cavitation risk and removal access without prescribing universal pipe lengths."},
+          "reference": "EN 806-2:2005; EN 806-4:2010 — redes de água para consumo humano; instruções específicas do modelo",
+          "documents": [{"pt": "Pormenor de montagem do contador e instruções do fabricante aprovadas", "en": "Meter installation detail and approved manufacturer instructions"}, {"pt": "Checklist de inspeção de sentido, posição, acessibilidade e condições hidráulicas", "en": "Inspection checklist for direction, orientation, accessibility and hydraulic conditions"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-meter-data-integrity",
+          "kind": "directive",
+          "title": {"pt": "Conciliar totalizador local, telemetria e dados protegidos", "en": "Reconcile the local totaliser, telemetry and protected data"},
+          "detail": {"pt": "Para medição abrangida pela MID, identificar quais indicações e interfaces integram a função metrologicamente controlada e verificar proteção de parâmetros e recuperação de dados conforme o instrumento aprovado. Ensaiar a correspondência entre leitura local e BMS, unidades, fator de impulsos, reinício e retorno de comunicação, com critérios definidos pelo projeto; o BMS não passa a ser uma indicação legal apenas por receber o mesmo valor.", "en": "For MID-covered metering, identify which indications and interfaces form part of the legally controlled function and verify parameter protection and data recovery according to the approved instrument. Test correspondence between local and BMS readings, units, pulse factor, restart and communication recovery using project-defined criteria; a BMS reading does not become a legal indication merely by receiving the same value."},
+          "reference": "Diretiva 2014/32/UE, anexo I, proteção, informação e indicação do resultado; anexo III, perturbações — texto original de 2014; versão vigente a confirmar",
+          "documents": [{"pt": "Lista de pontos de medição, unidades, fatores de escala e interfaces aprovadas", "en": "Metering points list, units, scale factors and approved interfaces"}, {"pt": "Relatório de conciliação local–BMS e testes de perda/retorno de alimentação e comunicação", "en": "Local–BMS reconciliation report and power/communication loss and recovery tests"}],
+          "sources": [{"title": "EUR-Lex — Directive 2014/32/EU", "url": "https://eur-lex.europa.eu/eli/dir/2014/32/oj/eng"}]
+        },
+        {
+          "id": "water-meter-verification-reverse",
+          "kind": "directive",
+          "title": {"pt": "Verificar exatidão, retorno e manutenção metrológica", "en": "Verify accuracy, reverse flow and metrological maintenance"},
+          "detail": {"pt": "Para contadores no âmbito MI-001, verificar o tratamento declarado para escoamento inverso e recolher evidência metrológica correspondente ao modelo e às condições de uso. Definir testes de aceitação e plano de manutenção, confirmando separadamente eventual verificação legal periódica em Portugal e calibração técnica; não inventar intervalos, nem tratar uma calibração como substituto automático da verificação legal.", "en": "For meters within MI-001 scope, verify the declared reverse-flow treatment and collect metrological evidence matching the model and use conditions. Define acceptance tests and a maintenance plan, separately confirming any Portuguese periodic legal verification and technical calibration; do not invent intervals or treat calibration as an automatic replacement for legal verification."},
+          "reference": "Diretiva 2014/32/UE, anexos I e III (MI-001), aptidão e instruções de manutenção — regime nacional de verificação em serviço a confirmar",
+          "documents": [{"pt": "Relatório de aceitação e certificado metrológico rastreado ao número de série", "en": "Acceptance report and metrological certificate traceable to serial number"}, {"pt": "Plano de manutenção que distingue calibração de verificação legal em serviço", "en": "Maintenance plan distinguishing calibration from in-service legal verification"}],
+          "sources": [{"title": "EUR-Lex — Directive 2014/32/EU", "url": "https://eur-lex.europa.eu/eli/dir/2014/32/oj/eng"}]
+        },
+        {
+          "id": "water-meter-alternative-balance",
+          "kind": "standard",
+          "title": {"pt": "Medir água pluvial sem confundir reposição e recirculação", "en": "Meter rainwater without confusing makeup and recirculation"},
+          "detail": {"pt": "Orientação técnica para sistemas não potáveis existentes no projeto: posicionar medição para distinguir água pluvial utilizada, reposição potável e descargas, indicando claramente a fronteira do balanço. Confirmar resolução, frequência de leitura e tratamento de falhas necessários à conciliação de volumes; estes parâmetros são do projeto e a referência não impõe uma cobertura universal de subcontagem nem demonstra um crédito LEED.", "en": "Technical guidance for non-potable systems included in the design: position metering to distinguish rainwater used, potable makeup and discharges, clearly identifying the balance boundary. Confirm resolution, reading frequency and fault treatment needed to reconcile volumes; these are project parameters, and this reference neither imposes universal submetering coverage nor demonstrates a LEED credit."},
+          "reference": "EN 16941-1:2024 — sistema de utilização de águas pluviais; estratégia de medição e balanço definida pelo projeto",
+          "documents": [{"pt": "Esquema de contagem por origem e destino com fronteiras do balanço hídrico", "en": "Metering diagram by source and destination with water-balance boundaries"}, {"pt": "Modelo de conciliação de leituras, reposição, descargas e volumes não contabilizados", "en": "Reconciliation template for readings, makeup, discharges and unaccounted volumes"}],
+          "sources": [{"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        }
+      ]
+    },
+    {
+      "id": "water-treatment",
+      "area": "agua",
+      "label": {"pt": "Tratamento e filtração de água", "en": "Water treatment and filtration"},
+      "checks": [
+        {
+          "id": "water-treatment-quality-use",
+          "kind": "directive",
+          "title": {"pt": "Fixar qualidade por origem e uso, sem confundir água de processo", "en": "Set quality by source and use without confusing process water"},
+          "detail": {"pt": "Obrigação legal para água destinada ao consumo humano: identificar a origem, caracterizar a água de entrada e confirmar qualidade requerida e ponto de verificação de conformidade para cada destino. Separar explicitamente consumo, higiene pessoal, usos não potáveis e circuitos técnicos; dimensionar o tratamento pelos riscos e análises reais, não por limites químicos de um crédito ambiental ou de outro processo.", "en": "Legal obligation for water intended for human consumption: identify the source, characterise inlet water and confirm required quality and the compliance verification point for each end use. Explicitly separate drinking, personal hygiene, non-potable uses and technical circuits; size treatment using actual risks and analyses rather than chemical limits from an environmental credit or a different process."},
+          "reference": "Decreto-Lei n.º 69/2023, de 21 de agosto, arts. 2.º, 3.º, 6.º–8.º, 17.º e anexo I; Diretiva (UE) 2020/2184 transposta — redação vigente e transições a confirmar",
+          "documents": [{"pt": "Matriz origem–uso–qualidade com análises de água bruta e pontos de conformidade", "en": "Source–use–quality matrix with raw-water analyses and compliance points"}, {"pt": "Memória de seleção do processo com caudal e qualidade de saída garantidos", "en": "Process selection report with guaranteed flow and outlet quality"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-treatment-filter-product",
+          "kind": "standard",
+          "title": {"pt": "Selecionar filtros mecânicos ou de meio ativo pelo âmbito", "en": "Select mechanical or active-media filters by scope"},
+          "detail": {"pt": "Orientação técnica para condicionamento de água dentro de edifícios: selecionar a referência de filtro conforme tecnologia e gama efetiva de retenção, confirmando o âmbito da parte aplicável em vez de impor uma malha única. Pedir desempenho de retenção, perda de carga, capacidade, materiais, lavagem e segurança para o caudal e qualidade de entrada de projeto; filtração de partículas não comprova desinfeção.", "en": "Technical guidance for water conditioning inside buildings: select the filter reference according to technology and actual retention range, confirming the scope of the applicable part rather than imposing a single mesh size. Request retention performance, pressure loss, capacity, materials, backwashing and safety evidence for the design flow and inlet quality; particle filtration does not demonstrate disinfection."},
+          "reference": "EN 13443-1:2002+A1:2007; EN 13443-2:2005+A1:2007; EN 14898:2006+A1:2007 — edições CEN; parte, adoção NP e aplicabilidade a confirmar",
+          "documents": [{"pt": "Submittal do filtro com tecnologia, retenção declarada e curva de perda de carga", "en": "Filter submittal with technology, declared retention and pressure-loss curve"}, {"pt": "Relatório de ensaio e procedimento de lavagem, troca e destino dos resíduos", "en": "Test report and backwashing, replacement and residue disposal procedure"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-treatment-softener",
+          "kind": "standard",
+          "title": {"pt": "Verificar capacidade e regeneração do descalcificador", "en": "Verify softener capacity and regeneration"},
+          "detail": {"pt": "Orientação técnica, apenas se existir descalcificação no âmbito do equipamento: confirmar dureza de entrada, capacidade útil, caudal de serviço, qualidade resultante e compatibilidade das resinas e componentes. Documentar consumo de sal e água por regeneração, controlo, bypass e destino da salmoura, definindo critérios de aceitação para o uso real; não presumir que descalcificar é desinfetar ou que toda a água de processo deve ser descalcificada.", "en": "Technical guidance, only where softening is provided within the equipment scope: confirm inlet hardness, usable capacity, service flow, resulting quality and resin/component compatibility. Document salt and water consumption per regeneration, controls, bypass and brine destination, defining acceptance criteria for the actual use; do not assume that softening disinfects or that all process water needs softening."},
+          "reference": "EN 14743:2005+A1:2007; EN 12873-3:2019 — desempenho de descalcificadores e ensaio de migração de resinas; âmbito e adoção NP a confirmar",
+          "documents": [{"pt": "Folha de dimensionamento com dureza, capacidade, caudal e regime de regeneração", "en": "Sizing sheet with hardness, capacity, flow and regeneration regime"}, {"pt": "Balanço de salmoura e relatório de aceitação da qualidade de saída", "en": "Brine balance and outlet-quality acceptance report"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-treatment-uv-validation",
+          "kind": "standard",
+          "title": {"pt": "Validar UV para a tecnologia e condições propostas", "en": "Validate UV for the proposed technology and conditions"},
+          "detail": {"pt": "Orientação técnica: se forem usados radiadores UV de mercúrio de baixa pressão dentro do âmbito da norma, pedir desempenho validado para caudal, transmitância, envelhecimento e condições de manutenção propostos. Definir dose de projeto e ações para falha da lâmpada, baixa intensidade ou caudal excessivo com base na validação e avaliação de risco; não transpor automaticamente esta norma para UV LED nem inventar uma dose universal.", "en": "Technical guidance: where low-pressure mercury UV radiators are used within the standard's scope, request validated performance for the proposed flow, transmittance, ageing and maintenance conditions. Define design dose and responses to lamp failure, low intensity or excessive flow using validation and risk assessment; do not automatically transfer this standard to UV LEDs or invent a universal dose."},
+          "reference": "EN 14897:2006+A1:2007 — dispositivos UV com radiadores de mercúrio de baixa pressão; tecnologia e adoção NP a confirmar",
+          "documents": [{"pt": "Relatório de validação UV com caudal, transmitância e condições de envelhecimento", "en": "UV validation report with flow, transmittance and ageing conditions"}, {"pt": "Sequência de alarmes/interbloqueios e ensaio de falha da desinfeção", "en": "Alarm/interlock sequence and disinfection failure test"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-treatment-chemicals-biocides",
+          "kind": "directive",
+          "title": {"pt": "Verificar pureza, autorização e uso dos químicos de tratamento", "en": "Verify treatment chemical purity, authorisation and use"},
+          "detail": {"pt": "Obrigação legal para tratamento de água de consumo humano: confirmar qualidade e pureza dos químicos e meios filtrantes segundo a referência específica e verificar que os biocidas estão legalmente disponibilizados para o uso no mercado nacional. Recolher ficha de segurança, certificado do lote e condições da autorização, separando desinfeção potável de tratamento de torres ou outros circuitos; confirmar dose e resíduos pelo processo, sem considerar a ficha de segurança uma autorização de biocida.", "en": "Legal obligation for drinking-water treatment: confirm the quality and purity of chemicals and filter media against their specific reference and verify that biocides are legally available for the intended use on the national market. Collect the safety data sheet, batch certificate and authorisation conditions, distinguishing potable disinfection from tower or other loop treatment; confirm dosing and residuals through the process, without treating a safety data sheet as biocide authorisation."},
+          "reference": "Decreto-Lei n.º 69/2023, art. 35.º; Regulamento (UE) n.º 528/2012 e Decreto-Lei n.º 140/2017 referidos nesse artigo — autorizações e redações vigentes a confirmar",
+          "documents": [{"pt": "Lista de químicos por circuito com SDS, certificado de análise do lote e autorização de uso", "en": "Chemical list by loop with SDS, batch analysis certificate and use authorisation"}, {"pt": "Procedimento de dosagem, armazenamento, contenção e resposta a derrames", "en": "Dosing, storage, containment and spill-response procedure"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, art. 35.º", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-treatment-commissioning-risk",
+          "kind": "directive",
+          "title": {"pt": "Demonstrar eficácia do tratamento e resposta a água não conforme", "en": "Demonstrate treatment effectiveness and response to non-compliant water"},
+          "detail": {"pt": "Obrigação legal conforme a função do operador no abastecimento: identificar responsabilidades, validar a eficiência da desinfeção quando prevista e definir monitorização e comunicação de falhas nos termos aplicáveis. Preparar ensaios representativos de entrada e saída e testar alarmes, bypass e bloqueio de fornecimento conforme a avaliação de risco; confirmar a necessidade de programa formal de controlo e os requisitos do laboratório, sem importar automaticamente todas as obrigações de uma entidade gestora pública para uma rede predial.", "en": "Legal obligation according to the operator's supply role: identify responsibilities, validate disinfection efficiency where provided and define monitoring and fault communication under applicable provisions. Prepare representative inlet and outlet tests and test alarms, bypass and supply blocking according to the risk assessment; confirm whether a formal control programme and specific laboratory requirements apply, without automatically importing all public supplier duties into building plumbing."},
+          "reference": "Decreto-Lei n.º 69/2023, arts. 4.º, 12.º, 14.º–16.º e 36.º e anexo II — papel do operador, classificação da instalação e redação vigente a confirmar",
+          "documents": [{"pt": "Matriz de responsabilidades sanitárias e plano de monitorização aplicável", "en": "Hygienic responsibility matrix and applicable monitoring plan"}, {"pt": "Relatório de validação de desinfeção e testes de alarmes/bloqueio com resultados laboratoriais", "en": "Disinfection validation and alarm/blocking test report with laboratory results"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-treatment-residues-environment",
+          "kind": "standard",
+          "title": {"pt": "Quantificar consumíveis, lavagens e rejeitados", "en": "Quantify consumables, backwashing and rejects"},
+          "detail": {"pt": "Orientação técnica e ambiental: integrar água de lavagem, regeneração, purgas e substituição de meios no balanço do sistema, separando volumes e composição por destino. Confirmar aceitação da descarga pela entidade competente e gestão dos resíduos antes de operar, medindo água, energia e consumíveis nas condições de projeto; as normas de desempenho do equipamento não são uma licença de descarga nem impõem aqui um limite ambiental universal.", "en": "Technical and environmental guidance: include backwash water, regeneration, blowdown and media replacement in the system balance, separating volumes and composition by destination. Confirm discharge acceptance by the competent entity and residue management before operation, measuring water, energy and consumables under design conditions; equipment performance standards are not discharge permits and impose no universal environmental limit here."},
+          "reference": "EN 13443-1:2002+A1:2007; EN 13443-2:2005+A1:2007; EN 14743:2005+A1:2007; EN 14898:2006+A1:2007 — conforme equipamento; licenciamento ambiental e regras locais a confirmar separadamente",
+          "documents": [{"pt": "Balanço de lavagem/regeneração, energia e consumíveis por equipamento", "en": "Backwash/regeneration, energy and consumable balance by equipment"}, {"pt": "Caracterização de efluentes e registo das condições de aceitação e gestão de meios usados", "en": "Effluent characterisation and record of acceptance conditions and spent-media management"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        }
+      ]
+    },
+    {
+      "id": "rainwater",
+      "area": "agua",
+      "label": {"pt": "Captação e rede de águas pluviais", "en": "Rainwater collection and network"},
+      "checks": [
+        {
+          "id": "water-rainwater-scope-uses",
+          "kind": "standard",
+          "title": {"pt": "Definir usos não potáveis e fronteira do sistema", "en": "Define non-potable uses and the system boundary"},
+          "detail": {"pt": "Orientação técnica: identificar superfícies de captação, tratamento, armazenamento, distribuição e destinos abrangidos pelo sistema não potável de águas pluviais. Confirmar a adequação de cada uso com as autoridades e o projeto, distinguindo água de chuva de águas cinzentas e de águas residuais tratadas; a EN 16941-1 não autoriza, por si só, água para lavagem de mãos nem comprova adequação a torres ou humidificação.", "en": "Technical guidance: identify catchment surfaces, treatment, storage, distribution and end uses covered by the non-potable rainwater system. Confirm the suitability of each use with the authorities and design, distinguishing rainwater from greywater and treated wastewater; EN 16941-1 does not by itself authorise handwashing water or demonstrate suitability for towers or humidification."},
+          "reference": "EN 16941-1:2024; EN 16941-2:2021 apenas para sistema distinto de águas cinzentas — edições CEN; adoção NP e usos permitidos a confirmar",
+          "documents": [{"pt": "Esquema do sistema e matriz de origens e usos não potáveis propostos", "en": "System diagram and matrix of proposed sources and non-potable uses"}, {"pt": "Registo de validação sanitária dos usos e da fronteira de responsabilidade", "en": "Record of hygienic validation of uses and responsibility boundary"}],
+          "sources": [{"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        },
+        {
+          "id": "water-rainwater-catchment-quality",
+          "kind": "standard",
+          "title": {"pt": "Avaliar captação, contaminação e pré-tratamento", "en": "Assess catchment, contamination and pretreatment"},
+          "detail": {"pt": "Orientação técnica: avaliar materiais das superfícies, deposição, acessos de manutenção e possíveis contaminantes antes de definir grades, filtragem e eventual rejeição inicial. Confirmar retenção de partículas, capacidade hidráulica e regras de limpeza com base na qualidade de entrada e uso previsto; não inventar uma malha normativa, volume de primeira descarga ou frequência universal.", "en": "Technical guidance: assess surface materials, deposition, maintenance access and potential contaminants before defining screens, filtration and any initial diversion. Confirm particle retention, hydraulic capacity and cleaning rules using inlet quality and intended use; do not invent a standard mesh size, first-flush volume or universal interval."},
+          "reference": "EN 16941-1:2024 — avaliação e parâmetros do sistema de utilização de água pluvial; projeto e adoção NP a confirmar",
+          "documents": [{"pt": "Avaliação de riscos das superfícies e caracterização da qualidade de água captada", "en": "Catchment surface risk assessment and collected-water quality characterisation"}, {"pt": "Pormenor de grades, filtros e desvio inicial com memória de seleção", "en": "Screen, filter and initial diversion detail with selection rationale"}],
+          "sources": [{"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        },
+        {
+          "id": "water-rainwater-storage-balance",
+          "kind": "standard",
+          "title": {"pt": "Dimensionar volume útil com oferta e procura locais", "en": "Size usable storage using local supply and demand"},
+          "detail": {"pt": "Orientação técnica e ambiental: calcular oferta e procura com precipitação local, áreas contributivas, perdas, consumos sazonais, volume útil e estratégia de reposição, documentando o método e passo temporal escolhidos. Confirmar água disponível no período crítico e separar reutilização, extravasamento e volume reservado para gestão pluvial; a capacidade nominal da cisterna não pode ser contada integralmente em funções concorrentes sem simulação.", "en": "Technical and environmental guidance: calculate supply and demand using local rainfall, contributing areas, losses, seasonal demands, usable volume and makeup strategy, documenting the chosen method and time step. Confirm availability in the critical period and distinguish reuse, overflow and volume reserved for stormwater management; nominal tank capacity cannot be fully allocated to competing functions without simulation."},
+          "reference": "EN 16941-1:2024 — sistema de uso de água pluvial; EN 752:2017 para a interface com drenagem exterior, conforme âmbito",
+          "documents": [{"pt": "Simulação oferta–procura com série de precipitação local e volumes operacionais da cisterna", "en": "Supply–demand simulation with local rainfall series and tank operating volumes"}, {"pt": "Balanço de água pluvial, reposição e extravasamento no período crítico", "en": "Rainwater, makeup and overflow balance during the critical period"}],
+          "sources": [{"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        },
+        {
+          "id": "water-rainwater-potable-makeup",
+          "kind": "standard",
+          "title": {"pt": "Proteger reposição potável e impedir ligações cruzadas", "en": "Protect potable makeup and prevent cross-connections"},
+          "detail": {"pt": "Orientação técnica: avaliar o risco na interface potável–não potável e selecionar a separação ou proteção correspondente, verificando também extravasamento, sifonagem e acesso para inspeção. Confirmar o dispositivo e suas dimensões na norma de produto aplicável e testar identificação e ausência de ligações cruzadas em todos os modos, sem considerar uma válvula antirretorno simples uma solução universal.", "en": "Technical guidance: assess risk at the potable–non-potable interface and select matching separation or protection, also checking overflow, siphoning and inspection access. Confirm the device and its dimensions against the applicable product standard and test identification and absence of cross-connections in every mode, without treating a simple check valve as a universal solution."},
+          "reference": "EN 16941-1:2024; EN 1717:2025+A1:2026; EN 13076:2003 ou EN 13077:2023 apenas se o dispositivo selecionado estiver no respetivo âmbito — adoção NP a confirmar",
+          "documents": [{"pt": "Pormenor de reposição potável com avaliação de risco e dispositivo selecionado", "en": "Potable makeup detail with risk assessment and selected device"}, {"pt": "Relatório de inspeção da separação e ensaio de ligações cruzadas", "en": "Separation inspection and cross-connection test report"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}, {"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        },
+        {
+          "id": "water-rainwater-drainage-overflow",
+          "kind": "standard",
+          "title": {"pt": "Projetar extravasamento e verificar drenagem exterior", "en": "Design overflow and verify external drainage"},
+          "detail": {"pt": "Orientação técnica: definir percurso seguro de extravasamento, capacidade de drenagem, cotas e risco de retorno a partir do coletor, protegendo áreas técnicas e acessos. Confirmar evento de cálculo, condições de descarga e autorização de ligação com a entidade competente; aplicar os ensaios de execução aos troços de drenagem abrangidos, sem confundir uma norma de drenagem com licença de descarga ou requisito de retenção ambiental.", "en": "Technical guidance: define a safe overflow route, drainage capacity, levels and sewer surcharge risk, protecting technical areas and access routes. Confirm the design event, discharge conditions and connection authorisation with the competent entity; apply construction tests to covered drainage sections without confusing a drainage standard with a discharge permit or environmental retention requirement."},
+          "reference": "EN 752:2017; EN 16933-2:2017; EN 1610:2015 — drenagem exterior e ensaios conforme âmbito; condições locais e adoção NP a confirmar",
+          "documents": [{"pt": "Cálculo hidráulico, perfil de cotas e plano de extravasamento seguro", "en": "Hydraulic calculation, level profile and safe overflow plan"}, {"pt": "Condições de ligação/descarga e relatório de ensaio dos troços de drenagem", "en": "Connection/discharge conditions and drainage-section test report"}],
+          "sources": [{"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        },
+        {
+          "id": "water-rainwater-commissioning-maintenance",
+          "kind": "standard",
+          "title": {"pt": "Entregar o sistema não potável com ensaios e manutenção", "en": "Hand over the non-potable system with tests and maintenance"},
+          "detail": {"pt": "Orientação técnica: testar estanquidade, bombagem, níveis, reposição, falta de água, alarmes e extravasamento segundo os componentes e sequências aprovados, verificando rotulagem das redes e pontos de uso. Confirmar acessos para limpeza, periodicidade de inspeções e procedimentos de paragem e reposição definidos pelo risco e fabricante; este checklist não certifica qualidade sanitária permanente nem comprova uma certificação ambiental.", "en": "Technical guidance: test leak-tightness, pumping, levels, makeup, water shortage, alarms and overflow against approved components and sequences, checking pipework and outlet labelling. Confirm cleaning access, inspection intervals and shutdown/restart procedures based on risk and manufacturer instructions; this checklist does not certify permanent hygienic quality or demonstrate environmental certification."},
+          "reference": "EN 16941-1:2024 — entrega e operação do sistema no âmbito aplicável; critérios de aceitação e adoção NP a confirmar",
+          "documents": [{"pt": "Protocolo de ensaio integrado de níveis, bombagem, reposição e extravasamento", "en": "Integrated test protocol for levels, pumping, makeup and overflow"}, {"pt": "Manual de operação não potável com as-built, identificação, inspeções e limpeza", "en": "Non-potable operation manual with as-built records, identification, inspections and cleaning"}],
+          "sources": [{"title": "CEN/TC 165 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6146,25&cs=1A03E33EE08A1061DD0F965A420A9964B"}]
+        }
+      ]
+    },
+    {
+      "id": "plumbing",
+      "area": "agua",
+      "label": {"pt": "Redes prediais de água", "en": "Building water supply networks"},
+      "checks": [
+        {
+          "id": "water-plumbing-design-scope",
+          "kind": "standard",
+          "title": {"pt": "Definir fronteira e dimensionar a rede de consumo humano", "en": "Define the boundary and size the drinking-water network"},
+          "detail": {"pt": "Orientação técnica: separar rede de consumo humano, rede não potável, incêndio e circuitos térmicos, indicando os limites de aplicação da série EN 806. Calcular caudais, simultaneidade, pressão disponível e perdas para os usos reais, confirmando se o método simplificado é adequado ou se é necessário cálculo detalhado; diâmetros, velocidades e redundância dependem do projeto e não são fixados neste catálogo.", "en": "Technical guidance: separate drinking-water, non-potable, fire and thermal networks and state EN 806 application boundaries. Calculate flow, diversity, available pressure and losses for actual uses, confirming whether the simplified method is suitable or detailed calculation is needed; diameters, velocities and redundancy depend on the design and are not fixed by this catalogue."},
+          "reference": "EN 806-1:2000 + A1:2001; EN 806-2:2005; EN 806-3:2006 — edições CEN; adoção NP, edição contratual e regras prediais portuguesas a confirmar",
+          "documents": [{"pt": "Memória de cálculo hidráulico com fronteiras, caudais, simultaneidade e pressões", "en": "Hydraulic design report with boundaries, flows, diversity and pressures"}, {"pt": "Esquema unifilar hidráulico e justificação do método de dimensionamento", "en": "Hydraulic schematic and sizing-method justification"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-plumbing-wetted-materials",
+          "kind": "directive",
+          "title": {"pt": "Rastrear materiais da rede e evidência sanitária", "en": "Trace network materials and hygienic evidence"},
+          "detail": {"pt": "Obrigação legal para componentes em contacto com água de consumo humano: identificar tubos, acessórios, juntas, revestimentos e produtos aplicados em obra, garantindo que a evidência corresponde à formulação e utilização propostas. Confirmar aprovação aplicável, compatibilidade química e térmica e registo de aquisição exigido; não tratar ensaio de pressão ou declaração ambiental como prova de aptidão sanitária.", "en": "Legal obligation for components in contact with drinking water: identify pipes, fittings, joints, coatings and site-applied products, ensuring evidence matches the proposed formulation and use. Confirm applicable approval, chemical and thermal compatibility and required purchase records; do not treat a pressure test or environmental declaration as proof of hygienic suitability."},
+          "reference": "Decreto-Lei n.º 69/2023, arts. 33.º e 34.º e anexo V — sistema de aprovação e disposições transitórias vigentes a confirmar",
+          "documents": [{"pt": "Mapa de materiais da rede com fabricante, lote, uso e evidência sanitária", "en": "Network material schedule with manufacturer, batch, use and hygienic evidence"}, {"pt": "Registos de aquisição e aplicação de revestimentos, vedantes e acessórios", "en": "Purchase and application records for coatings, seals and fittings"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-plumbing-backflow-design",
+          "kind": "standard",
+          "title": {"pt": "Avaliar refluxo em cada ligação a processos", "en": "Assess backflow at each process connection"},
+          "detail": {"pt": "Orientação técnica: inventariar ligações a tratamento, água pluvial, rega, lavagem e reposição de circuitos técnicos e avaliar os riscos de contrapressão e sifonagem em cada interface. Selecionar e documentar o tipo de proteção adequado à classificação efetiva do fluido e às condições de instalação, verificando a edição aplicável; não atribuir categorias de fluido nem tipos de dispositivo sem avaliação específica.", "en": "Technical guidance: inventory connections to treatment, rainwater, irrigation, washing and technical-loop makeup and assess backpressure and backsiphonage risks at each interface. Select and document protection appropriate to the actual fluid classification and installation conditions, checking the applicable edition; do not assign fluid categories or device types without a specific assessment."},
+          "reference": "EN 1717:2025+A1:2026; EN 12729:2023, EN 13076:2003 ou EN 13077:2023 apenas conforme dispositivo selecionado — adoção NP e edição contratual a confirmar",
+          "documents": [{"pt": "Matriz de interfaces, riscos de refluxo e fundamentação do dispositivo por ligação", "en": "Interface and backflow-risk matrix with device rationale for each connection"}, {"pt": "Desenho de proteção com descarga, acesso e plano de inspeção/ensaio", "en": "Protection drawing with discharge, access and inspection/test plan"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-plumbing-installation-pressure-test",
+          "kind": "standard",
+          "title": {"pt": "Inspecionar execução e ensaiar pressão por material", "en": "Inspect installation and pressure-test by material"},
+          "detail": {"pt": "Orientação técnica: inspecionar juntas, suportes, acessibilidade, proteção das extremidades e identificação antes de fechar roços ou ocultar a rede. Aprovar procedimento de ensaio compatível com material, fabricante e norma adotada, fixando pressão, duração, temperatura, estabilização e critérios de aceitação, e usar instrumentos identificados; não impor uma pressão ou duração universal a todos os materiais.", "en": "Technical guidance: inspect joints, supports, accessibility, protected pipe ends and identification before closing chases or concealing pipework. Approve a test procedure compatible with the material, manufacturer and adopted standard, setting pressure, duration, temperature, stabilisation and acceptance criteria, and use identified instruments; do not impose a universal test pressure or duration for all materials."},
+          "reference": "EN 806-4:2010 — instalação de redes de consumo humano; procedimento por material e adoção NP a confirmar",
+          "documents": [{"pt": "Plano de inspeção e ensaio por material e troço, com critérios aprovados", "en": "Inspection and test plan by material and section with approved criteria"}, {"pt": "Relatório de pressão/estanquidade com instrumentos, condições e resultados", "en": "Pressure/leak-tightness test report with instruments, conditions and results"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-plumbing-flushing-disinfection",
+          "kind": "standard",
+          "title": {"pt": "Preparar limpeza, descarga e entrada em serviço", "en": "Prepare cleaning, flushing and entry into service"},
+          "detail": {"pt": "Orientação técnica: aprovar limpeza e descarga da rede e, quando necessária pela avaliação de risco ou requisitos aplicáveis, desinfeção compatível com todos os componentes. Confirmar caudais e sequência de descarga, produto, concentração, tempo de contacto, destino da água e critérios de libertação para uso através de procedimento aprovado, sem reproduzir tabelas licenciadas nem inventar dose ou tempo universal.", "en": "Technical guidance: approve network cleaning and flushing and, where needed by risk assessment or applicable requirements, disinfection compatible with every component. Confirm flushing flow and sequence, product, concentration, contact time, water destination and release criteria through an approved procedure, without reproducing licensed tables or inventing a universal dose or contact time."},
+          "reference": "EN 806-4:2010; EN 806-5:2012 — execução e entrada em serviço; critérios sanitários legais a confirmar separadamente",
+          "documents": [{"pt": "Procedimento aprovado de limpeza, descarga e eventual desinfeção por circuito", "en": "Approved cleaning, flushing and any disinfection procedure by circuit"}, {"pt": "Registo de execução e autorização de libertação da rede após ensaios", "en": "Execution record and network release authorisation after testing"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-plumbing-building-risk-legal",
+          "kind": "directive",
+          "title": {"pt": "Confirmar classificação do edifício e deveres de avaliação de risco", "en": "Confirm premise classification and risk-assessment duties"},
+          "detail": {"pt": "Obrigação legal condicionada à classificação: verificar se o edifício é instalação prioritária segundo o anexo VI ou se existe determinação fundamentada da autoridade de saúde para avaliação da rede. Quando aplicável, documentar riscos, monitorização e medidas corretivas relativos à água nas torneiras, incluindo materiais e Legionella; não classificar automaticamente todos os centros de dados como prioritários nem aplicar aqui limiares de torres de arrefecimento.", "en": "Classification-dependent legal obligation: verify whether the building is a priority premise under Annex VI or whether the health authority has issued a reasoned determination for network assessment. Where applicable, document risks, monitoring and corrective measures for water at taps, including materials and Legionella; do not automatically classify every data center as a priority premise or apply cooling-tower thresholds here."},
+          "reference": "Decreto-Lei n.º 69/2023, arts. 14.º e 15.º e anexos I e VI; referência à Lei n.º 52/2018 nesses artigos — âmbito e redação vigente a confirmar",
+          "documents": [{"pt": "Parecer de enquadramento como instalação prioritária ou determinação da autoridade de saúde", "en": "Priority-premise applicability assessment or health authority determination"}, {"pt": "Avaliação de risco predial e registo de monitorização e medidas corretivas, quando exigidos", "en": "Building water risk assessment and monitoring/corrective-action records where required"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-plumbing-maintenance-handover",
+          "kind": "standard",
+          "title": {"pt": "Entregar identificação, isolamento e rotina de operação", "en": "Hand over identification, isolation and operating routines"},
+          "detail": {"pt": "Orientação técnica: entregar desenhos de execução, lista de válvulas, identificação das redes e procedimentos para isolamento, paragens prolongadas e retorno ao serviço, assegurando acesso aos componentes. Confirmar responsáveis e periodicidades de inspeção pelo risco e fabricante, incluindo fugas e pontos pouco utilizados; disponibilidade, redundância e interfaces com a operação do centro de dados são parâmetros do projeto e não requisitos privados presumidos.", "en": "Technical guidance: hand over as-built drawings, valve schedules, network identification and procedures for isolation, extended shutdowns and restart, ensuring component access. Confirm inspection responsibilities and intervals based on risk and manufacturer instructions, including leaks and infrequently used outlets; availability, redundancy and interfaces with data-center operations are design parameters, not assumed private requirements."},
+          "reference": "EN 806-5:2012; CEN/TR 17801:2022 — operação e plano de segurança da água; adoção e requisitos contratuais a confirmar",
+          "documents": [{"pt": "Manual da rede com as-built, lista de válvulas e instruções de isolamento/reposição", "en": "Network manual with as-built records, valve schedule and isolation/restart instructions"}, {"pt": "Plano de manutenção e inspeção de fugas com responsáveis e registos", "en": "Maintenance and leak-inspection plan with responsibilities and logs"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        }
+      ]
+    },
+    {
+      "id": "tech-water-quality-sampling",
+      "area": "agua",
+      "label": {"pt": "Pontos de amostragem e libertação sanitária das redes", "en": "Network sampling points and hygienic release"},
+      "checks": [
+        {
+          "id": "water-sampling-plan-points",
+          "kind": "directive",
+          "title": {"pt": "Localizar pontos de conformidade e amostragem representativa", "en": "Locate compliance and representative sampling points"},
+          "detail": {"pt": "Obrigação legal conforme o sistema e responsabilidades: identificar pontos de verificação de conformidade e selecionar amostragem representativa da água de consumo humano, distinguindo entrada, pós-tratamento, armazenamento e torneiras. Confirmar parâmetros, métodos e frequência exigíveis ao operador e os adicionais determinados pelo risco; um resultado na entrada não comprova automaticamente a qualidade em todos os pontos de uso.", "en": "Legal obligation according to the system and responsibilities: identify compliance verification points and select representative drinking-water sampling, distinguishing inlet, post-treatment, storage and taps. Confirm parameters, methods and frequencies required for the operator and any risk-driven additions; an inlet result does not automatically establish quality at every outlet."},
+          "reference": "Decreto-Lei n.º 69/2023, arts. 14.º, 16.º e 17.º e anexo II — programa aplicável, papel do operador e redação vigente a confirmar",
+          "documents": [{"pt": "Planta de pontos de amostragem com finalidade e circuito de cada ponto", "en": "Sampling-point plan identifying purpose and circuit for each point"}, {"pt": "Plano de parâmetros, frequência, métodos e responsabilidades de amostragem", "en": "Sampling parameter, frequency, method and responsibility plan"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-sampling-lab-evidence",
+          "kind": "directive",
+          "title": {"pt": "Verificar competência laboratorial e rastreabilidade da amostra", "en": "Verify laboratory competence and sample traceability"},
+          "detail": {"pt": "Quando os ensaios sejam realizados no âmbito do regime de qualidade da água, confirmar os requisitos de aptidão e competência do laboratório para os parâmetros e métodos efetivamente contratados. Registar identificação do ponto, data, condições de colheita, transporte e relatório, verificando se a evidência laboratorial cobre o âmbito pretendido; não presumir que qualquer análise comercial serve o programa legal.", "en": "Where testing is performed under the drinking-water quality regime, confirm laboratory suitability and competence requirements for the parameters and methods actually contracted. Record point identification, date, sampling conditions, transport and report, checking whether laboratory evidence covers the intended scope; do not assume that any commercial analysis satisfies the statutory programme."},
+          "reference": "Decreto-Lei n.º 69/2023, art. 36.º e anexo III — requisitos laboratoriais no âmbito do diploma; redação vigente a confirmar",
+          "documents": [{"pt": "Evidência de competência do laboratório para os parâmetros e métodos contratados", "en": "Evidence of laboratory competence for the contracted parameters and methods"}, {"pt": "Ficha de colheita, cadeia de rastreabilidade e relatório laboratorial identificado", "en": "Sampling sheet, traceability chain and identified laboratory report"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        },
+        {
+          "id": "water-sampling-release-after-work",
+          "kind": "standard",
+          "title": {"pt": "Definir libertação após obras, tratamento e paragens", "en": "Define release after works, treatment and shutdowns"},
+          "detail": {"pt": "Orientação técnica: definir um ponto de aprovação antes de disponibilizar a rede após construção, reparação, limpeza, desinfeção ou paragem prolongada, relacionando inspeções e resultados com a avaliação de risco. Confirmar os circuitos, critérios de aceitação e autoridade interna para libertar ou manter isolamento, sem declarar um número universal de amostras ou prazo de espera normativo.", "en": "Technical guidance: define an approval hold point before making the network available after construction, repair, cleaning, disinfection or extended shutdown, linking inspections and results to the risk assessment. Confirm circuits, acceptance criteria and internal authority to release or maintain isolation without declaring a universal sample count or standard waiting period."},
+          "reference": "EN 806-4:2010; EN 806-5:2012; CEN/TR 17801:2022 — orientação de entrega e segurança da água; adoção e critérios do projeto a confirmar",
+          "documents": [{"pt": "Procedimento de libertação sanitária com pontos de aprovação e critérios de aceitação", "en": "Hygienic release procedure with approval hold points and acceptance criteria"}, {"pt": "Termo de libertação por circuito com ensaios e responsável", "en": "Circuit release record with tests and responsible person"}],
+          "sources": [{"title": "CEN/TC 164 — Published Standards", "url": "https://standards.cencenelec.eu/ords/f?p=205:32:::::FSP_ORG_ID,FSP_LANG_ID:6145,25&cs=127F62CA53CE8C5503EB4547BDA528361"}]
+        },
+        {
+          "id": "water-sampling-noncompliance-response",
+          "kind": "directive",
+          "title": {"pt": "Preparar resposta a resultados não conformes", "en": "Prepare response to non-compliant results"},
+          "detail": {"pt": "Obrigação legal conforme a entidade responsável: definir circuito de comunicação, avaliação da causa e medidas de correção ou restrição de utilização aplicáveis quando a qualidade da água não cumpre o regime. Confirmar quem contacta a autoridade de saúde e a entidade gestora e como se verifica a eficácia das medidas antes da reposição; os prazos e ações concretas devem ser retirados da redação vigente e das determinações competentes, não inventados neste catálogo.", "en": "Legal obligation according to the responsible entity: define communication, cause assessment and applicable corrective or use-restriction measures when water quality fails the statutory regime. Confirm who contacts the health authority and water supplier and how effectiveness is checked before reinstatement; specific deadlines and actions must come from current legislation and competent determinations, not be invented in this catalogue."},
+          "reference": "Decreto-Lei n.º 69/2023, arts. 14.º e 23.º–26.º — responsabilidades, redação vigente e determinações da autoridade a confirmar",
+          "documents": [{"pt": "Plano de resposta a não conformidade sanitária com contactos e responsabilidades", "en": "Hygienic non-compliance response plan with contacts and responsibilities"}, {"pt": "Registo de causa, medidas corretivas e verificação antes de reposição", "en": "Cause, corrective-action and pre-reinstatement verification record"}],
+          "sources": [{"title": "Diário da República — Decreto-Lei n.º 69/2023, de 21 de agosto", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/69-2023-220113533"}]
+        }
+      ]
+    }
+  ]
+}

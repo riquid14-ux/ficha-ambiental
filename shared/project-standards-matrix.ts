@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { LEED_MATERIAL_LIBRARY } from "./leed-material-library";
 import type { LocalText } from "./standards-types";
+import { matrixNumericRequirementSchema } from "./project-standards-constraints";
+import {
+  TECHNICAL_MATRIX_ROWS,
+  technicalMatrixRowLabel,
+} from "./project-standards-technical";
 export const MATRIX_STATUSES = [
   "to_define",
   "in_progress",
@@ -57,6 +62,11 @@ export const matrixCellSchema = z.strictObject({
   gap: z.string().trim().max(3000),
   responsible: z.string().trim().max(255),
   humanReviewed: z.boolean().default(false),
+  // Optional for existing JSON and empty-cell deep equality; never infer from prose.
+  numericRequirements: z
+    .array(matrixNumericRequirementSchema)
+    .max(30)
+    .optional(),
 });
 export type MatrixCellInput = z.infer<typeof matrixCellSchema>;
 export type MatrixCell = MatrixCellInput & {
@@ -107,7 +117,70 @@ const initialIds = [
   "water-treatment",
   "evse",
 ];
-export function defaultMatrixConfig(): MatrixConfig {
+export function projectMatrixClient(
+  projectCode?: string | null
+): "orange" | "nscale" | null {
+  const code = projectCode?.trim().toUpperCase();
+  return code === "SIN04" ? "orange" : code === "SIN02" ? "nscale" : null;
+}
+/** Known clients are recognized by id OR exact label; custom clients remain custom. */
+export function knownMatrixColumnClients(
+  column: MatrixConfig["columns"][number]
+): ("orange" | "nscale")[] {
+  const id = column.id.toLowerCase();
+  const label = column.label.trim().toLowerCase();
+  return (["orange", "nscale"] as const).filter(
+    client => id === client || label === client
+  );
+}
+/** Preserve non-client selections and never rename an old client's evidence key.
+ * Cells are deliberately NOT transformed: removed client columns remain hidden.
+ * Only new tech-* catalogue ids are additive; user-removed original rows stay removed.
+ */
+export function scopeMatrixClientConfig(
+  config: MatrixConfig,
+  projectCode?: string | null
+): MatrixConfig {
+  const desired = projectMatrixClient(projectCode);
+  const correct = desired
+    ? config.columns.find(column => {
+        const clients = knownMatrixColumnClients(column);
+        return clients.length === 1 && clients[0] === desired;
+      })
+    : undefined;
+  const columns = config.columns.filter(
+    column => knownMatrixColumnClients(column).length === 0
+  );
+  if (desired && columns.length < 28) {
+    // A conflicting id/label pair may already own the canonical evidence key.
+    // Use a new key rather than reattribute that old evidence to another client.
+    let clientId = correct?.id || desired;
+    if (!correct) {
+      let suffix = 1;
+      while (config.columns.some(column => column.id === clientId))
+        clientId = `${desired}-project-${suffix++}`;
+    }
+    columns.push({
+      id: clientId,
+      label: desired === "orange" ? "Orange" : "NSCALE",
+      kind: "client",
+    });
+  }
+  const rows = [...config.rows];
+  for (const row of TECHNICAL_MATRIX_ROWS) {
+    if (rows.length >= 120) break;
+    if (
+      !rows.some(
+        existing =>
+          existing.id === row.id ||
+          (row.templateId && existing.templateId === row.templateId)
+      )
+    )
+      rows.push({ ...row });
+  }
+  return { ...config, rows, columns };
+}
+export function defaultMatrixConfig(projectCode?: string): MatrixConfig {
   const rows: MatrixRow[] = initialIds.flatMap(id => {
     const item = LEED_MATERIAL_LIBRARY.find(item => item.id === id);
     return item
@@ -136,17 +209,26 @@ export function defaultMatrixConfig(): MatrixConfig {
     { id: "climate", area: "gestao", label: "Adaptação climática" },
     { id: "induction", area: "gestao", label: "Indução e comunicação" }
   );
-  return {
-    rows,
-    columns: [
-      { id: "standards", label: "Standards técnicos", kind: "standard" },
-      { id: "directives", label: "Diretivas e obrigações", kind: "directive" },
-      { id: "orange", label: "Orange", kind: "client" },
-    ],
-    includeLeed: true,
-  };
+  return scopeMatrixClientConfig(
+    {
+      rows,
+      columns: [
+        { id: "standards", label: "Standards técnicos", kind: "standard" },
+        {
+          id: "directives",
+          label: "Diretivas e obrigações",
+          kind: "directive",
+        },
+      ],
+      includeLeed: true,
+    },
+    projectCode
+  );
 }
 export function matrixRowLabel(row: MatrixRow, language: "pt" | "en") {
+  const technicalDefault = technicalMatrixRowLabel(row.id, "pt");
+  if (row.id.startsWith("tech-") && row.label === technicalDefault)
+    return technicalMatrixRowLabel(row.id, language) || row.label;
   const original = LEED_MATERIAL_LIBRARY.find(
     item => item.id === row.templateId
   );
@@ -170,6 +252,8 @@ export function orangeReference(
   projectCode: string,
   language: "pt" | "en"
 ): { ids: string; text: string; scope: string } | null {
+  // Orange has no customer applicability outside SIN04, even for legacy data.
+  if (projectMatrixClient(projectCode) !== "orange") return null;
   const en = language === "en";
   const scope = en
     ? "Source: StartCampus_Standard.zip / arena/BRIEF.md, lines 20–30. Internal summary; confirm the original customer document, revision and project applicability."
@@ -260,6 +344,15 @@ export function matrixHasMatch(
   hasLeed: boolean
 ): boolean {
   if (cell.status === "not_applicable") return false;
+  if (column.kind !== "leed") {
+    const clients = knownMatrixColumnClients(column);
+    if (
+      clients.length &&
+      (clients.length !== 1 || clients[0] !== projectMatrixClient(projectCode))
+    )
+      return false;
+  }
+  if (cell.numericRequirements?.length) return true;
   if (cell.requirement.trim() || cell.reference.trim()) return true;
   if (column.id === "orange")
     return orangeReference(row, projectCode, "pt") !== null;
@@ -278,7 +371,13 @@ export function matrixHasMatch(
         ["eletrico", "arrefecimento", "geradores"].includes(row.area) ||
         row.id === "environment-handover"
       );
-    if (standard === "iso-14001") return !!template || ["waste", "environment-handover", "climate", "induction"].includes(row.id);
+    if (standard === "iso-14001")
+      return (
+        !!template ||
+        ["waste", "environment-handover", "climate", "induction"].includes(
+          row.id
+        )
+      );
     if (standard === "iso-9001")
       return (
         !!template || ["environment-handover", "induction"].includes(row.id)

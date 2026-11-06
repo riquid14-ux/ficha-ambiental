@@ -1,6 +1,102 @@
 const texts = {
   consolidatedNeeds: ["Necessidades consolidadas", "Consolidated needs"],
-  finalGoal: ["Objetivo final", "End goal"],
+  finalGoal: ["OBJETIVO FINAL", "FINAL OBJECTIVE"],
+  finalChecklist: ["Checklist final", "Final checklist"],
+  expandElement: ["Expandir elemento", "Expand element"],
+  collapseElement: ["Recolher elemento", "Collapse element"],
+  expandIntersection: [
+    "Ver requisitos e documentos",
+    "View requirements and documents",
+  ],
+  elementCaption: ["Material / capítulo", "Material / chapter"],
+  checksCaption: ["verificações", "checks"],
+  sourcesCount: ["fontes registadas", "recorded sources"],
+  pendingCount: ["pendências", "pending items"],
+  conflictsCount: ["conflitos", "conflicts"],
+  overviewScope: [
+    "Indicadores de preparação dos elementos visíveis; não são aprovações.",
+    "Preparation indicators for visible elements; not approvals.",
+  ],
+  numericLimits: ["Limites comparáveis", "Comparable limits"],
+  numericLimitsHelp: [
+    "Registe apenas valores presentes numa fonte aplicável ao projeto. Só limites com a mesma métrica, unidade, âmbito e base de cálculo podem ser comparados. As alterações ficam no rascunho até Guardar.",
+    "Record only values found in a source applicable to this project. Only limits with the same metric, unit, scope and calculation basis can be compared. Changes remain in the draft until Save.",
+  ],
+  noNumericLimits: [
+    "Ainda sem limites numéricos registados. Não é inferido um valor.",
+    "No numerical limits recorded yet. No value is inferred.",
+  ],
+  numericPending: ["Limites por confirmar", "Limits to confirm"],
+  numericConflict: [
+    "Conflito: revisão necessária",
+    "Conflict: review required",
+  ],
+  numericObjective: ["Limites do objetivo", "Objective limits"],
+  numericTrace: ["Fontes e limites originais", "Sources and original limits"],
+  numericBinding: [
+    "Contribui para o limite final",
+    "Contributes to the final limit",
+  ],
+  numericSuperseded: [
+    "Suplantado no grupo comparável",
+    "Superseded within the comparable group",
+  ],
+  numericConflicting: ["Fonte em conflito", "Conflicting source"],
+  numericApplicabilityPending: [
+    "Aplicabilidade da fonte por confirmar",
+    "Source applicability unconfirmed",
+  ],
+  numericSourceInvalid: ["Fonte HTTPS inválida", "Invalid HTTPS source"],
+  numericRequirementInvalid: [
+    "Dados do limite incompletos ou inválidos",
+    "Incomplete or invalid limit data",
+  ],
+  numericConversionOverflow: [
+    "Conversão fora do intervalo numérico",
+    "Conversion exceeds the numerical range",
+  ],
+  addNumericLimit: ["Adicionar limite", "Add limit"],
+  removeNumericLimit: ["Remover limite", "Remove limit"],
+  numericMetric: ["Métrica (identificador)", "Metric (identifier)"],
+  numericLabel: ["Nome do indicador", "Indicator name"],
+  numericOperator: ["Operador", "Operator"],
+  numericValue: ["Valor", "Value"],
+  numericUnit: ["Unidade", "Unit"],
+  numericScope: ["Âmbito comparável", "Comparable scope"],
+  numericBasis: ["Base / método de cálculo", "Calculation basis / method"],
+  numericMinimum: ["Mínimo", "Minimum"],
+  numericMaximum: ["Máximo", "Maximum"],
+  numericExact: ["Exatamente", "Exactly"],
+  numericConfirmed: [
+    "Fonte e aplicabilidade confirmadas",
+    "Source and applicability confirmed",
+  ],
+  numericConfirmationHelp: [
+    "Confirma a origem, revisão e aplicabilidade deste limite; não aprova o material, a certificação ou o cliente. Alterar o limite remove esta confirmação e invalida a revisão humana da célula.",
+    "Confirms this limit's source, revision and applicability; it does not approve the material, certification or customer. Changing the limit removes this confirmation and invalidates the cell's human review.",
+  ],
+  numericMissingFields: [
+    "Preencha métrica, nome, valor finito, unidade, âmbito, base, referência e fonte HTTPS antes de confirmar.",
+    "Fill in metric, name, finite value, unit, scope, basis, reference and HTTPS source before confirming.",
+  ],
+  numericDistinctScopes: [
+    "Grupos distintos: confirmar a compatibilidade de unidades, âmbito e base. Não são fundidos automaticamente.",
+    "Separate groups: confirm compatibility of units, scope and basis. They are not merged automatically.",
+  ],
+  verifiedFieldsMissing: [
+    "Para Verificado, complete requisito, referência, fonte HTTPS e evidência, resolva a pendência e confirme a revisão humana.",
+    "For Verified, complete the requirement, reference, HTTPS source and evidence, resolve the gap and confirm human review.",
+  ],
+  defaultStandardsColumn: ["Standards técnicos", "Technical standards"],
+  defaultDirectivesColumn: [
+    "Diretivas e obrigações",
+    "Directives and obligations",
+  ],
+  projectClientHelp: ["Cliente deste projeto", "This project's customer"],
+  projectClientHelpScope: [
+    "Use apenas documentos deste cliente aplicáveis a este projeto. Fontes de outros projetos não são transferidas.",
+    "Use only this customer's documents applicable to this project. Sources from other projects are not transferred.",
+  ],
   deliverables: ["O que entregar", "What to deliver"],
   requirementsCount: ["requisitos", "requirements"],
   documentsCount: ["documentos distintos", "distinct documents"],
@@ -37,7 +133,7 @@ const texts = {
     "Dados deste material / capítulo",
     "This material's / chapter's data",
   ],
-  showNeeds: ["Ver necessidades consolidadas", "View consolidated needs"],
+  showNeeds: ["Ver objetivo final", "View final objective"],
   useConcreteDraft: [
     "Usar estes requisitos no rascunho",
     "Use these requirements in the draft",
@@ -126,8 +222,8 @@ const texts = {
   match: ["Correspondência · abrir requisitos", "Match · open requirements"],
   undefinedMatch: ["Correspondência por definir", "Match not yet defined"],
   crossLegend: [
-    "Cada × abre o requisito identificado para este material ou capítulo. — Definir requisito quando não há referência concreta. Nenhum X significa aprovação.",
-    "Each × opens the named requirement for this material or chapter. — Define a requirement when no specific reference exists. No X means approval.",
+    "× indica requisitos associados: clique para expandir verificações e documentos. Abra uma verificação para o seu detalhe. — significa requisito por definir. Cor e texto mostram o estado do registo, nunca aprovação automática.",
+    "× indicates linked requirements: click to expand checks and documents. Open a check for its specific detail. — means a requirement needs defining. Colour and text show the record status, never automatic approval.",
   ],
   leedWasteHelp: [
     "Plano e relatório de resíduos de construção, guias e pesagens, destinos e metodologia de cálculo conforme o crédito e a versão LEED do projeto.",

@@ -1,5 +1,20 @@
-import { useMemo, useRef, useState } from "react";
-import { Download, Loader2, Plus, Search, Settings2, X } from "lucide-react";
+import React, { useMemo, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  Blocks,
+  ChevronDown,
+  ClipboardList,
+  Download,
+  Droplets,
+  FileText,
+  Layers3,
+  Loader2,
+  Plus,
+  Search,
+  Settings2,
+  X,
+  Zap,
+} from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -21,6 +36,7 @@ import {
   matrixHasMatch,
   matrixLeedColumnKey,
   matrixRowLabel,
+  projectMatrixClient,
   type MatrixCellInput,
   type MatrixColumn,
   type MatrixConfig,
@@ -30,6 +46,13 @@ import { LEED_MATERIAL_LIBRARY } from "@shared/leed-material-library";
 import MatrixRequirementDetail from "./MatrixRequirementDetail";
 import MatrixRequirementLinks from "./MatrixRequirementLinks";
 import MatrixNeedsSummary from "./MatrixNeedsSummary";
+import MatrixNumericRequirements, {
+  validNumericRequirement,
+} from "./MatrixNumericRequirements";
+import {
+  isMatrixNumericSourceUrl,
+  type MatrixNumericRequirement,
+} from "@shared/project-standards-constraints";
 import {
   compileMatrixRowNeeds,
   matrixRowNeedsText,
@@ -49,10 +72,34 @@ type CellDraft = {
   certificationSystem: string | null;
   focusCheckId?: string;
 };
-const defaultColumnLabels: Record<string, [string, string]> = {
-  standards: ["Standards técnicos", "Technical standards"],
-  directives: ["Diretivas e obrigações", "Directives and obligations"],
+const defaultColumnKeys: Record<string, ProjectStandardsTextKey> = {
+  standards: "defaultStandardsColumn",
+  directives: "defaultDirectivesColumn",
 };
+const areaIcon = (area: string) =>
+  area === "agua"
+    ? Droplets
+    : ["eletrico", "geradores"].includes(area)
+      ? Zap
+      : ["estrutura", "fachada", "cobertura"].includes(area)
+        ? Layers3
+        : Blocks;
+
+/** Explicitly copy optional arrays, including legacy cells whose empty defaults lack the key. */
+export function cloneMatrixCellDraft(saved: MatrixCellInput): MatrixCellInput {
+  return {
+    ...emptyMatrixCell(),
+    status: saved.status,
+    requirement: saved.requirement,
+    reference: saved.reference,
+    sourceUrl: saved.sourceUrl,
+    evidence: saved.evidence,
+    gap: saved.gap,
+    responsible: saved.responsible,
+    humanReviewed: saved.humanReviewed,
+    numericRequirements: structuredClone(saved.numericRequirements || []),
+  };
+}
 export default function ProjectStandardsMatrix({
   projectId,
   projectCode,
@@ -73,6 +120,9 @@ export default function ProjectStandardsMatrix({
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("all");
   const [config, setConfig] = useState<MatrixConfig | null>(null);
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(
+    () => new Set()
+  );
   const [configRevision, setConfigRevision] = useState(0);
   const [draft, setDraft] = useState<CellDraft | null>(null);
   const [changed, setChanged] = useState(false);
@@ -95,12 +145,12 @@ export default function ProjectStandardsMatrix({
   const columns: MatrixColumn[] = useMemo(() => {
     if (!workspace) return [];
     const entries: MatrixColumn[] = workspace.config.columns.map(column => {
-      const labels = defaultColumnLabels[column.id];
+      const labelKey = defaultColumnKeys[column.id];
       return {
         ...column,
         label:
-          labels && column.label === labels[0]
-            ? labels[lang === "en" ? 1 : 0]
+          labelKey && column.label === projectStandardsText("pt", labelKey)
+            ? tx(labelKey)
             : column.label,
       };
     });
@@ -165,12 +215,7 @@ export default function ProjectStandardsMatrix({
     setDraft({
       row,
       column,
-      value: Object.fromEntries(
-        Object.keys(emptyMatrixCell()).map(key => [
-          key,
-          saved[key as keyof MatrixCellInput],
-        ])
-      ) as MatrixCellInput,
+      value: cloneMatrixCellDraft(saved),
       revision: workspace.revision,
       certificationId: workspace.leed?.id || null,
       certificationSystem: workspace.leed?.leedSystem || null,
@@ -186,7 +231,11 @@ export default function ProjectStandardsMatrix({
     setError("");
     setChanged(false);
   }
-  function patchCell(key: keyof MatrixCellInput, value: string | boolean) {
+  function patchCell(
+    key: keyof MatrixCellInput,
+    value: string | boolean | MatrixNumericRequirement[]
+  ) {
+    if (!workspace?.canWrite || busy) return;
     setDraft(previous =>
       previous
         ? {
@@ -202,7 +251,19 @@ export default function ProjectStandardsMatrix({
     setChanged(true);
   }
   async function persistCell() {
-    if (!draft || !workspace?.canWrite) return;
+    if (!draft || !workspace?.canWrite || busy) return;
+    if (
+      draft.value.status === "verified" &&
+      (!draft.value.humanReviewed ||
+        !draft.value.requirement.trim() ||
+        !draft.value.reference.trim() ||
+        !isMatrixNumericSourceUrl(draft.value.sourceUrl) ||
+        !draft.value.evidence.trim() ||
+        !!draft.value.gap.trim())
+    ) {
+      setError(tx("verifiedFieldsMissing"));
+      return;
+    }
     try {
       await saveCell.mutateAsync({
         projectId,
@@ -221,6 +282,59 @@ export default function ProjectStandardsMatrix({
       /* Persistent mutation error. */
     }
   }
+  const visibleSummaries = rows
+    .map(row => summaries.get(row.id)!)
+    .filter(Boolean);
+  const overview = {
+    checks: visibleSummaries.reduce(
+      (total, summary) =>
+        total +
+        summary.references.reduce(
+          (count, reference) =>
+            count +
+            (reference.cell.status === "not_applicable"
+              ? 0
+              : new Set(reference.guidance.checks.map(check => check.id)).size +
+                (reference.cell.requirement.trim() &&
+                reference.cell.requirement.trim() !==
+                  reference.generatedRequirement.trim()
+                  ? 1
+                  : 0) +
+                (reference.cell.numericRequirements?.length || 0)),
+          0
+        ),
+      0
+    ),
+    sources: new Set(
+      visibleSummaries
+        .flatMap(summary =>
+          summary.references.flatMap(reference => [
+            reference.cell.sourceUrl,
+            ...(reference.cell.numericRequirements || []).map(
+              item => item.sourceUrl
+            ),
+            ...reference.guidance.sources.map(source => source.url),
+          ])
+        )
+        .filter(isMatrixNumericSourceUrl)
+    ).size,
+    pending: visibleSummaries.reduce(
+      (total, summary) =>
+        total +
+        summary.reviewPending +
+        summary.unresolved.length +
+        (summary.numericConstraints?.pending.length || 0),
+      0
+    ),
+    conflicts: visibleSummaries.reduce(
+      (total, summary) =>
+        total +
+        (summary.numericConstraints?.requirements.filter(
+          item => item.status === "conflict"
+        ).length || 0),
+      0
+    ),
+  };
   async function persistConfig() {
     if (!config || !workspace?.canConfigure) return;
     try {
@@ -372,6 +486,40 @@ export default function ProjectStandardsMatrix({
       ) : (
         workspace && (
           <>
+            <div className="psm-overview" aria-label={tx("overviewScope")}>
+              {[
+                {
+                  value: overview.checks,
+                  label: "requirementsCount" as const,
+                  Icon: ClipboardList,
+                },
+                {
+                  value: overview.sources,
+                  label: "sourcesCount" as const,
+                  Icon: FileText,
+                },
+                {
+                  value: overview.pending,
+                  label: "pendingCount" as const,
+                  Icon: AlertTriangle,
+                },
+                {
+                  value: overview.conflicts,
+                  label: "conflictsCount" as const,
+                  Icon: Layers3,
+                },
+              ].map(({ value, label, Icon }) => (
+                <div
+                  className={`psm-overview-card ${label === "conflictsCount" && value > 0 ? "psm-overview-conflict" : ""}`}
+                  key={label}
+                >
+                  <Icon size={21} aria-hidden="true" />
+                  <strong>{value}</strong>
+                  <span>{tx(label)}</span>
+                </div>
+              ))}
+            </div>
+            <p className="psm-note">{tx("overviewScope")}</p>
             <div className="psm-filter">
               <label>
                 <Search size={17} />
@@ -432,8 +580,8 @@ export default function ProjectStandardsMatrix({
                       </th>
                     ))}
                     <th scope="col" className="psm-needs-column">
-                      <span className="psm-kind">{tx("finalGoal")}</span>
-                      <strong>{tx("consolidatedNeeds")}</strong>
+                      <strong>{tx("finalGoal")}</strong>
+                      <span className="psm-kind">{tx("finalChecklist")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -441,16 +589,44 @@ export default function ProjectStandardsMatrix({
                   {Object.keys(MATRIX_AREAS).flatMap(areaId => {
                     const group = rows.filter(row => row.area === areaId);
                     if (!group.length) return [];
+                    const AreaIcon = areaIcon(areaId);
                     return [
                       <tr className="psm-group" key={`area-${areaId}`}>
                         <th scope="rowgroup" colSpan={columns.length + 2}>
+                          <AreaIcon size={19} aria-hidden="true" />
                           {MATRIX_AREAS[areaId][lang]}
                           <span>{group.length}</span>
                         </th>
                       </tr>,
                       ...group.map(row => (
-                        <tr key={row.id}>
-                          <th scope="row">{matrixRowLabel(row, lang)}</th>
+                        <tr
+                          key={row.id}
+                          className={
+                            expandedRows.has(row.id) ? "psm-expanded-row" : ""
+                          }
+                        >
+                          <th scope="row">
+                            <button
+                              type="button"
+                              className="psm-row-toggle"
+                              aria-expanded={expandedRows.has(row.id)}
+                              aria-label={`${tx(expandedRows.has(row.id) ? "collapseElement" : "expandElement")} · ${matrixRowLabel(row, lang)}`}
+                              onClick={() =>
+                                setExpandedRows(previous => {
+                                  const next = new Set(previous);
+                                  if (next.has(row.id)) next.delete(row.id);
+                                  else next.add(row.id);
+                                  return next;
+                                })
+                              }
+                            >
+                              <small>{tx("elementCaption")}</small>
+                              <span>
+                                {matrixRowLabel(row, lang)}
+                                <ChevronDown size={18} aria-hidden="true" />
+                              </span>
+                            </button>
+                          </th>
                           {columns.map(column => {
                             const cell = cellFor(row, column);
                             return (
@@ -466,6 +642,7 @@ export default function ProjectStandardsMatrix({
                                       item => item.column.id === column.id
                                     )}
                                   language={lang}
+                                  expanded={expandedRows.has(row.id)}
                                   onOpen={checkId =>
                                     openCell(row, column, checkId)
                                   }
@@ -478,7 +655,10 @@ export default function ProjectStandardsMatrix({
                               summary={summaries.get(row.id)!}
                               rowLabel={matrixRowLabel(row, lang)}
                               language={lang}
-                              onOpen={column => openCell(row, column)}
+                              expanded={expandedRows.has(row.id)}
+                              onOpen={(column, checkId) =>
+                                openCell(row, column, checkId)
+                              }
                             />
                           </td>
                         </tr>
@@ -563,6 +743,15 @@ export default function ProjectStandardsMatrix({
               </section>
               <section>
                 <h3>{tx("columns")}</h3>
+                {projectMatrixClient(projectCode) && (
+                  <p className="psm-note">
+                    {tx("projectClientHelp")}:{" "}
+                    {projectMatrixClient(projectCode) === "orange"
+                      ? "Orange"
+                      : "NSCALE"}{" "}
+                    · {tx("projectClientHelpScope")}
+                  </p>
+                )}
                 {config.columns
                   .filter(column => column.kind !== "iso")
                   .map(column => (
@@ -780,6 +969,7 @@ export default function ProjectStandardsMatrix({
                   canWrite={!!workspace?.canWrite}
                   focusCheckId={draft.focusCheckId}
                   onUseGuidance={input => {
+                    if (!workspace?.canWrite || busy) return;
                     setDraft(previous =>
                       previous
                         ? {
@@ -798,6 +988,15 @@ export default function ProjectStandardsMatrix({
                     );
                     setChanged(true);
                   }}
+                />
+                <MatrixNumericRequirements
+                  requirements={draft.value.numericRequirements || []}
+                  language={lang}
+                  canWrite={!!workspace?.canWrite}
+                  busy={busy}
+                  onChange={requirements =>
+                    patchCell("numericRequirements", requirements)
+                  }
                 />
                 <details className="psm-assessment-panel">
                   <summary>
@@ -902,6 +1101,9 @@ export default function ProjectStandardsMatrix({
                     disabled={
                       busy ||
                       !changed ||
+                      (draft.value.numericRequirements || []).some(
+                        requirement => !validNumericRequirement(requirement)
+                      ) ||
                       (draft.column.kind === "leed" && !draft.certificationId)
                     }
                     onClick={() => void persistCell()}

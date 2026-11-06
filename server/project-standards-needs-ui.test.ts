@@ -51,7 +51,11 @@ describe("specific X buttons and end-goal column", () => {
       screen.getByRole("button", { name: /Sequências e setpoints BMS/ })
     );
     expect(onOpen).toHaveBeenLastCalledWith("operational-controls-seus");
-    expect(screen.getByText("+1 requisitos")).toBeTruthy();
+    expect(
+      screen.getByLabelText(
+        /BMS · ISO 50001 · Ver requisitos e documentos · 3 verificações/
+      )
+    ).toBeTruthy();
   });
   it("does not display an unexplained X when the technical source is undefined", () => {
     render(
@@ -85,8 +89,11 @@ describe("specific X buttons and end-goal column", () => {
     const expand = screen.getByText("Ver compilado completo");
     fireEvent.click(expand);
     expand.closest("details")?.setAttribute("open", "");
+    const reference = screen.getByText("ISO 50001 · Por definir");
+    fireEvent.click(reference);
+    reference.closest("details")?.setAttribute("open", "");
     fireEvent.click(
-      screen.getByRole("button", { name: "ISO 50001 · Por definir" })
+      screen.getByRole("button", { name: "Requisito e evidências · ISO 50001" })
     );
     expect(onOpen).toHaveBeenCalledWith(column);
     expect(screen.getByText(/não atribui certificação/)).toBeTruthy();

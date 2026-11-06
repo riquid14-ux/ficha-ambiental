@@ -1,0 +1,339 @@
+{
+  "elements": [
+    {
+      "id": "concrete",
+      "area": "estrutura",
+      "label": {
+        "pt": "Betão estrutural: formulação, execução e durabilidade",
+        "en": "Structural concrete: mix design, execution and durability"
+      },
+      "checks": [
+        {
+          "id": "concrete-legal-specification-and-producer",
+          "kind": "directive",
+          "title": {
+            "pt": "Determinar o regime legal e qualificar a central produtora",
+            "en": "Determine the legal regime and qualify the production plant"
+          },
+          "detail": {
+            "pt": "Confirmar as datas de aprovação e execução para determinar a aplicação do Decreto-Lei n.º 90/2021 ou do regime transitório do artigo 13.º; no regime atual, registar as últimas edições publicadas pelo IPQ da NP EN 206 e NP EN 13670, incluindo os Anexos Nacionais e alterações aplicáveis. Obter a especificação e o termo de responsabilidade do projetista, com vida útil e classe de execução determinadas para a estrutura, sem presumir uma classe apenas por se tratar de um centro de dados. Quando se aplique a exigência de certificação do artigo 5.º, verificar certificado do controlo da produção ou do sistema de gestão da qualidade da produção segundo NP EN ISO 9001, organismo acreditado, validade e âmbito da central fornecedora.",
+            "en": "Confirm approval and construction dates to determine whether Decree-Law No 90/2021 or the transitional regime in Article 13 applies; under the current regime, record the latest IPQ-published editions of NP EN 206 and NP EN 13670, including their National Annexes and applicable amendments. Obtain the designer's specification and responsibility statement, with the intended service life and execution class determined for the structure, without assuming a class merely because it is a data centre. Where the certification requirement in Article 5 applies, verify the production-control certificate or the concrete-production quality-management certificate under NP EN ISO 9001, the accredited certification body, validity and coverage of the supplying plant."
+          },
+          "reference": "Decreto-Lei n.º 90/2021, de 5 de novembro, artigos 4.º–7.º e 13.º; NP EN 206, NP EN 13670 e NP EN ISO 9001: edições nacionais e alterações a confirmar no IPQ.",
+          "documents": [
+            {"pt": "Ficha de enquadramento legal com datas de aprovação e início da obra", "en": "Legal applicability record with approval and construction-start dates"},
+            {"pt": "Especificação de execução e termo de responsabilidade do projetista", "en": "Execution specification and designer's responsibility statement"},
+            {"pt": "Certificado da central e evidência do âmbito da acreditação do certificador", "en": "Plant certificate and evidence of the certification body's accreditation scope"},
+            {"pt": "Registo das edições NP e Anexos Nacionais aplicáveis", "en": "Register of applicable NP editions and National Annexes"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, de 5 de novembro", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-design-exposure-and-cover",
+          "kind": "standard",
+          "title": {
+            "pt": "Compatibilizar dimensionamento, exposição e recobrimento",
+            "en": "Coordinate structural design, exposure and concrete cover"
+          },
+          "detail": {
+            "pt": "Identificar por fundação, pilar, parede, viga e laje as ações de projeto, vida útil, condições de serviço e verificações de resistência, deformação e fissuração, com a base de Eurocódigos e Anexos Nacionais aprovada pelo projetista. Caracterizar solo, água subterrânea, humidade e eventual exposição a cloretos ou agentes químicos para definir classes de exposição, recobrimentos, limites de composição e medidas de durabilidade, consultando a NP EN 206 e a especificação LNEC E 464 quando aplicável. Os valores são resultados do projeto e das edições nacionais aplicáveis, não requisitos universais de centros de dados; documentar também o plano de observação e manutenção necessário à vida útil pretendida.",
+            "en": "Identify design actions, intended service life, service conditions and strength, deformation and cracking checks for each foundation, column, wall, beam and slab, using the Eurocode basis and National Annexes approved by the designer. Characterise soil, groundwater, moisture and any exposure to chlorides or chemical agents to determine exposure classes, concrete cover, composition limits and durability measures, consulting NP EN 206 and LNEC specification E 464 where applicable. Values follow from the project and applicable national editions rather than universal data-centre requirements; also document the inspection and maintenance plan needed for the intended service life."
+          },
+          "reference": "NP EN 1990; série NP EN 1992 — Eurocódigo 2; NP EN 206 e Anexo Nacional; especificação LNEC E 464: edições, partes e aplicabilidade a confirmar. Decreto-Lei n.º 90/2021, artigos 4.º e 7.º, para as obrigações de especificação.",
+          "documents": [
+            {"pt": "Memória de cálculo e base de projeto com Eurocódigos e Anexos Nacionais identificados", "en": "Structural calculations and design basis identifying Eurocodes and National Annexes"},
+            {"pt": "Relatórios de caracterização química de solos e águas e mapa de exposições por elemento", "en": "Soil and water chemical-characterisation reports and element-level exposure schedule"},
+            {"pt": "Mapa de recobrimentos, requisitos de fissuração e composição para durabilidade", "en": "Concrete-cover schedule, cracking requirements and durability composition requirements"},
+            {"pt": "Plano de observação e manutenção da estrutura", "en": "Structural inspection and maintenance plan"}
+          ],
+          "sources": [
+            {"title": "Ordem dos Engenheiros — Betão, Decreto-Lei 90/2021 e normas associadas, sessão de 2 de novembro de 2022", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"},
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, de 5 de novembro", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-mix-and-constituent-qualification",
+          "kind": "standard",
+          "title": {
+            "pt": "Aprovar a formulação e qualificar cada constituinte",
+            "en": "Approve the mix design and qualify each constituent"
+          },
+          "detail": {
+            "pt": "Aprovar uma ficha por código de mistura com resistência e idade de referência, exposição, consistência, teor de cloretos, dimensão do agregado e massa volúmica quando relevante, compatíveis com armadura, bombagem e condições reais de transporte e colocação. Identificar cimento, adições, agregados, água e adjuvantes pelas normas de produto aplicáveis, com dosagens, relação água/ligante e evidência de compatibilidade e ensaios iniciais; para agregados reciclados ou fibras, confirmar a via de utilização permitida e as propriedades adicionais a verificar. Qualquer alteração de ligante, adição, central ou receita que afete a especificação deve ser submetida ao projetista, não sendo uma alegação de baixo carbono ou uma DAP substituto da demonstração de desempenho.",
+            "en": "Approve a record for each mix code specifying strength and reference age, exposure, consistence, chloride content, aggregate size and density where relevant, compatible with reinforcement, pumping and actual transport and placement conditions. Identify cement, additions, aggregates, water and admixtures against applicable product standards, recording proportions, water/binder ratio and evidence of compatibility and initial testing; for recycled aggregates or fibres, confirm the permitted route of use and additional properties requiring verification. Any binder, addition, plant or recipe change affecting the specification must be submitted to the designer, and a low-carbon claim or EPD cannot replace performance evidence."
+          },
+          "reference": "NP EN 206 e Anexo Nacional; séries NP EN 197, NP EN 450, NP EN 13263, NP EN 15167 e NP EN 14889; NP EN 12620, NP EN 1008 e NP EN 934-1/-2: edições e partes a confirmar conforme os constituintes utilizados.",
+          "documents": [
+            {"pt": "Ficha de formulação aprovada por mistura, revisão e central", "en": "Approved mix-design record by mix, revision and plant"},
+            {"pt": "Fichas técnicas e relatórios de qualificação dos constituintes", "en": "Constituent technical data sheets and qualification reports"},
+            {"pt": "Relatório de ensaios iniciais e compatibilidade ligante–adjuvante", "en": "Initial-testing report and binder–admixture compatibility evidence"},
+            {"pt": "Registo de alterações e assentimento do projetista", "en": "Change register and designer's approval"}
+          ],
+          "sources": [
+            {"title": "Ordem dos Engenheiros — Betão, Decreto-Lei 90/2021 e normas associadas, sessão de 2 de novembro de 2022", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"},
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, artigo 4.º", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-execution-inspection-and-curing",
+          "kind": "standard",
+          "title": {
+            "pt": "Controlar betonagem, juntas, cura e tolerâncias",
+            "en": "Control placement, joints, curing and tolerances"
+          },
+          "detail": {
+            "pt": "Preparar o procedimento de betonagem com sequência, juntas, meios de colocação e compactação, condições meteorológicas, método de cura e critérios para descofragem e retirada de escoras, segundo a especificação de execução baseada na NP EN 13670. Antes de cada betonagem, verificar cofragem, armaduras, recobrimentos, embebidos e reservas, registando pontos de inspeção e tolerâncias aprovados, incluindo interfaces com pavimentos técnicos e equipamentos quando existentes. Manter registos de guias, localização e horários de betonagem, início e fim de cura e descofragem, com tratamento documentado de desvios; não aplicar uma duração de cura ou tolerância numérica única a todas as misturas.",
+            "en": "Prepare the concreting procedure with sequence, joints, placement and compaction methods, weather conditions, curing method and criteria for formwork and prop removal, following the execution specification based on NP EN 13670. Before each pour, inspect formwork, reinforcement, concrete cover, embedded items and openings, recording approved inspection points and tolerances, including interfaces with raised floors and equipment where present. Retain delivery, location and timing records for placement, curing start and finish and formwork removal, with documented disposition of deviations; do not apply one curing duration or numerical tolerance to every mix."
+          },
+          "reference": "NP EN 13670 e Anexo Nacional: edição e alterações a confirmar no IPQ; Decreto-Lei n.º 90/2021, artigos 6.º–8.º, para execução e registos obrigatórios.",
+          "documents": [
+            {"pt": "Procedimento de betonagem e plano de inspeção por elemento", "en": "Concreting procedure and element-specific inspection plan"},
+            {"pt": "Lista de verificação pré-betonagem e levantamento de tolerâncias", "en": "Pre-pour checklist and tolerance survey"},
+            {"pt": "Registos de betonagem, cura, descofragem e retirada de escoras", "en": "Placement, curing, formwork-removal and prop-removal records"},
+            {"pt": "Registo de não conformidades e decisões do projetista", "en": "Nonconformity register and designer's decisions"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, artigos 6.º–8.º", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-legal-reception-testing-and-records",
+          "kind": "directive",
+          "title": {
+            "pt": "Executar os ensaios de receção e fechar a aceitação dos lotes",
+            "en": "Perform reception testing and close batch acceptance"
+          },
+          "detail": {
+            "pt": "Executar o plano de amostragem definido pelo projetista para os ensaios de receção exigidos pelo artigo 8.º, identificando lotes, cargas, amostras, provetes, idade de ensaio e elemento onde o betão foi aplicado; verificar também propriedades adicionais de betão fresco ou endurecido quando especificadas. Selecionar métodos das séries NP EN 12350 e NP EN 12390 e confirmar a acreditação do laboratório para os ensaios abrangidos pela exigência legal, não prolongando a exceção transitória de acreditação das obras de classe de execução 2 para novas obras em 2026. Comparar os resultados com os critérios de receção da NP EN 13670 e do projeto, sem substituir esta avaliação pelo controlo de produção da central; perante resultados insuficientes, obter decisão do projetista sobre investigação pela série NP EN 12504 e NP EN 13791, aceitação fundamentada ou medidas corretivas, arquivando a declaração do construtor quando aplicável.",
+            "en": "Implement the designer's sampling plan for reception tests required by Article 8, identifying lots, loads, samples, specimens, test age and the element receiving the concrete; also verify additional fresh or hardened concrete properties where specified. Select methods from the NP EN 12350 and NP EN 12390 series and verify laboratory accreditation for tests covered by the legal requirement, without extending the temporary execution-class-2 accreditation exemption to new works in 2026. Compare results with NP EN 13670 and project reception criteria rather than replacing reception assessment with plant production control; for inadequate results, obtain the designer's decision on investigation under the NP EN 12504 series and NP EN 13791, justified acceptance or corrective measures, retaining the constructor's declaration where applicable."
+          },
+          "reference": "Decreto-Lei n.º 90/2021, artigos 7.º, 8.º e 13.º e anexo; NP EN 13670/NA; séries NP EN 12350, NP EN 12390 e NP EN 12504; NP EN 13791: partes e edições nacionais a confirmar.",
+          "documents": [
+            {"pt": "Plano de amostragem e mapa de rastreabilidade lote–amostra–elemento", "en": "Sampling plan and lot–sample–element traceability schedule"},
+            {"pt": "Certificado e âmbito de acreditação do laboratório", "en": "Laboratory accreditation certificate and scope"},
+            {"pt": "Boletins de ensaio e ficha de avaliação da conformidade de receção por lote", "en": "Test reports and lot-specific reception-conformity assessment"},
+            {"pt": "Declaração do construtor e relatório de investigação de não conformidades", "en": "Constructor's declaration and nonconformity investigation report"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, ensaios, registos e disposições transitórias", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"},
+            {"title": "Ordem dos Engenheiros — Relação das normas de ensaio e distinção entre produção e receção do betão", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"}
+          ]
+        },
+        {
+          "id": "concrete-construction-products-regime",
+          "kind": "directive",
+          "title": {
+            "pt": "Verificar o regime de produto e a documentação CE aplicável",
+            "en": "Verify the product regime and applicable CE documentation"
+          },
+          "detail": {
+            "pt": "Para cada cimento, agregado, adjuvante ou produto de betão fornecido, identificar uso previsto, especificação harmonizada ou avaliação técnica europeia aplicável e respetiva referência e data no Jornal Oficial da União Europeia antes de determinar a declaração e marcação exigíveis. O Regulamento (UE) 2024/3110 tem aplicação geral desde 8 de janeiro de 2026, mas mantém disposições e normas do Regulamento (UE) n.º 305/2011 em transição, pelo que o regime deve ser verificado por família e data de colocação no mercado. Não presumir que a conformidade com NP EN 206 impõe marcação CE ao betão pronto, nem que uma DAP substitui declaração de desempenho ou de desempenho e conformidade; documentar a conclusão e a evidência do fornecedor para cada produto.",
+            "en": "For each supplied cement, aggregate, admixture or concrete product, identify intended use, applicable harmonised specification or European Technical Assessment and the corresponding reference and date in the Official Journal of the European Union before determining the required declaration and marking. Regulation (EU) 2024/3110 generally applies from 8 January 2026 but preserves provisions and standards under Regulation (EU) No 305/2011 during transition, so the regime must be checked by product family and placing-on-the-market date. Do not assume that compliance with NP EN 206 requires CE marking of ready-mixed concrete or that an EPD replaces a declaration of performance or of performance and conformity; document the conclusion and supplier evidence for each product."
+          },
+          "reference": "Regulamento (UE) 2024/3110, de 27 de novembro de 2024, artigos 13.º e 94.º–96.º; disposições do Regulamento (UE) n.º 305/2011 preservadas pelo regime transitório; especificação harmonizada por produto a confirmar.",
+          "documents": [
+            {"pt": "Mapa de enquadramento CPR por produto, uso previsto e data de fornecimento", "en": "Product-level CPR applicability schedule with intended use and supply date"},
+            {"pt": "Referência publicada no JOUE da especificação harmonizada ou documento de avaliação aplicável", "en": "Official Journal reference for the applicable harmonised specification or assessment document"},
+            {"pt": "Declaração e informação de marcação CE quando exigíveis, com certificado aplicável", "en": "Declaration and CE-marking information where required, with the applicable certificate"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulamento (UE) 2024/3110, regras harmonizadas para produtos de construção e transição", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        },
+        {
+          "id": "concrete-environmental-declaration-and-comparison",
+          "kind": "standard",
+          "title": {
+            "pt": "Recolher DAP representativa e comparar misturas equivalentes",
+            "en": "Collect a representative EPD and compare equivalent mixes"
+          },
+          "detail": {
+            "pt": "Quando a avaliação ambiental ou o contrato o justificar, recolher DAP com identificação da mistura, central, validade, verificação, unidade declarada, módulos e versões das regras utilizadas, tendo como referência EN 15804:2012+A2:2019 e a regra complementar EN 16757:2022 para betão e elementos de betão dentro do seu âmbito. Ligar a declaração às quantidades por elemento e comparar apenas alternativas com função estrutural, resistência, idade, vida útil, durabilidade e fronteiras de avaliação compatíveis, mantendo módulos não declarados como dados em falta e módulo D separado. Esta verificação é orientação para documentação ambiental, não uma obrigação geral de fornecer DAP nem prova de baixo carbono, pontos LEED ou cumprimento de requisitos privados Orange/NSCALE; qualquer meta de carbono deve ter origem verificável no projeto.",
+            "en": "Where justified by the environmental assessment or contract, collect an EPD identifying the mix, plant, validity, verification, declared unit, modules and rule versions, using EN 15804:2012+A2:2019 and complementary EN 16757:2022 for concrete and concrete elements within its scope as references. Link the declaration to element-level quantities and compare only alternatives with compatible structural function, strength, age, service life, durability and assessment boundaries, treating undeclared modules as missing data and keeping module D separate. This is guidance for environmental documentation, not a general obligation to supply an EPD or proof of low carbon, LEED points or compliance with private Orange/NSCALE requirements; any carbon target needs a verifiable project source."
+          },
+          "reference": "EN 15804:2012+A2:2019; EN 16757:2022, edição confirmada através do catálogo ANSI/Danish Standards; adoção portuguesa, correções e regras do operador da DAP a confirmar.",
+          "documents": [
+            {"pt": "DAP integral, verificação e correspondência com a mistura e central fornecedoras", "en": "Complete EPD, verification and mapping to the supplied mix and plant"},
+            {"pt": "Mapa de quantidades por mistura, unidade e elemento", "en": "Quantity schedule by mix, unit and element"},
+            {"pt": "Nota de comparabilidade funcional, módulos e metodologia", "en": "Functional-comparability, module and methodology statement"},
+            {"pt": "Documento de origem de qualquer meta ambiental do projeto", "en": "Source document for any project environmental target"}
+          ],
+          "sources": [
+            {"title": "ANSI / Danish Standards — DS/EN 16757:2022, regras ambientais para betão e elementos de betão", "url": "https://webstore.ansi.org/standards/ds/dsen167572022"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-mass-concrete",
+      "area": "estrutura",
+      "label": {
+        "pt": "Betonagens maciças e controlo térmico de fundações",
+        "en": "Mass concrete pours and foundation thermal control"
+      },
+      "checks": [
+        {
+          "id": "concrete-mass-thermal-design-basis",
+          "kind": "standard",
+          "title": {"pt": "Avaliar o risco térmico e a fissuração inicial", "en": "Assess thermal risk and early-age cracking"},
+          "detail": {
+            "pt": "Como orientação técnica para fundações ou maciços em que o projetista identifique risco térmico, avaliar geometria, restrição à deformação, evolução térmica da mistura, condições ambiente e sequência de betonagem. Definir no projeto a necessidade de análise térmica, juntas, armadura de controlo de fissuração, instrumentação e critérios de intervenção, em coordenação com NP EN 1992, NP EN 206 e NP EN 13670. Não atribuir a todos os maciços uma temperatura máxima, diferença térmica ou abertura de fissura universal; justificar os critérios pela função, exposição e análise do elemento.",
+            "en": "As technical guidance for foundations or blocks where the designer identifies thermal risk, assess geometry, restraint, mix temperature development, ambient conditions and pour sequence. Define in the project the need for thermal analysis, joints, crack-control reinforcement, instrumentation and intervention criteria, coordinating NP EN 1992, NP EN 206 and NP EN 13670. Do not assign every block a universal maximum temperature, temperature difference or crack width; justify criteria through the element's function, exposure and analysis."
+          },
+          "reference": "Série NP EN 1992; NP EN 206/NA; NP EN 13670/NA: edições e partes a confirmar; plano térmico específico a definir pelo projetista, sem limiares normativos reproduzidos.",
+          "documents": [
+            {"pt": "Nota de avaliação do risco de fissuração térmica por maciço", "en": "Block-specific thermal-cracking risk assessment"},
+            {"pt": "Análise térmica quando requerida e critérios de intervenção aprovados", "en": "Thermal analysis where required and approved intervention criteria"},
+            {"pt": "Desenhos de juntas, armaduras e pontos de instrumentação", "en": "Joint, reinforcement and instrumentation drawings"}
+          ],
+          "sources": [
+            {"title": "Ordem dos Engenheiros — Articulação entre normas de projeto, produto e execução do betão", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"},
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, especificações de desempenho e execução", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-mass-binder-and-strength-development",
+          "kind": "standard",
+          "title": {"pt": "Validar o ligante e o desenvolvimento de resistência", "en": "Validate the binder and strength development"},
+          "detail": {
+            "pt": "Pedir ao produtor evidência da evolução de resistência e do comportamento térmico da formulação proposta quando necessária à avaliação do maciço, identificando cimento, adições, dosagens e condições dos ensaios. Confirmar com o projetista a idade de referência da resistência, desempenho inicial para a sequência construtiva e compatibilidade da composição com exposição e durabilidade. Aumentar adições ou reduzir clínquer não autoriza alterar unilateralmente a idade de aceitação, descofragem ou carregamento; submeter a formulação e qualquer revisão à aprovação técnica.",
+            "en": "Request evidence of strength development and the proposed mix's thermal behaviour where needed for block assessment, identifying cement, additions, proportions and test conditions. Confirm with the designer the strength reference age, early-age performance for the construction sequence and compatibility of the composition with exposure and durability. Increasing additions or reducing clinker does not authorise unilateral changes to acceptance age, formwork-removal or loading criteria; submit the mix and any revision for technical approval."
+          },
+          "reference": "NP EN 206/NA; séries NP EN 197 e NP EN 12390: edições e métodos aplicáveis a confirmar; Decreto-Lei n.º 90/2021, artigo 4.º, para alterações à especificação.",
+          "documents": [
+            {"pt": "Ficha de mistura e relatório de desenvolvimento de resistência", "en": "Mix record and strength-development report"},
+            {"pt": "Dados térmicos da mistura e descrição do método utilizado, quando requeridos", "en": "Mix thermal data and description of the method used, where required"},
+            {"pt": "Aprovação de idade de referência e critérios de sequência construtiva", "en": "Approval of reference age and construction-sequence criteria"}
+          ],
+          "sources": [
+            {"title": "Ordem dos Engenheiros — Normas dos constituintes e ensaios do betão", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"},
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, artigo 4.º", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-mass-pour-and-monitoring",
+          "kind": "standard",
+          "title": {"pt": "Planear a betonagem contínua e a monitorização térmica", "en": "Plan continuous placement and thermal monitoring"},
+          "detail": {
+            "pt": "Preparar um plano por maciço com capacidade de fornecimento, continuidade da descarga, colocação e compactação, juntas de interrupção previstas e meios de contingência, conforme a especificação de execução. Quando a análise térmica o exigir, definir posições e rastreabilidade dos sensores, frequência de leitura, proteção e cura, duração da monitorização e resposta a desvios, usando critérios aprovados em vez de valores genéricos. Registar horários, guias de entrega, condições ambiente e evolução térmica para permitir avaliar o comportamento real e autorizar as etapas seguintes.",
+            "en": "Prepare a block-specific plan covering supply capacity, discharge continuity, placement and compaction, planned interruption joints and contingency arrangements, following the execution specification. Where required by the thermal analysis, define sensor positions and traceability, reading frequency, protection and curing, monitoring duration and deviation response, using approved criteria rather than generic values. Record timings, delivery tickets, ambient conditions and temperature development to assess actual behaviour and authorise subsequent stages."
+          },
+          "reference": "NP EN 13670 e Anexo Nacional: edição a confirmar; Decreto-Lei n.º 90/2021, artigos 7.º–8.º; requisitos de monitorização térmica específicos do projeto.",
+          "documents": [
+            {"pt": "Plano de betonagem e contingência por maciço", "en": "Block-specific concreting and contingency plan"},
+            {"pt": "Plano de sensores e calibração ou verificação dos instrumentos", "en": "Sensor plan and instrument calibration or verification"},
+            {"pt": "Registos térmicos, de cura e ações corretivas", "en": "Temperature, curing and corrective-action records"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, especificação e registos de execução", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-mass-acceptance-and-crack-survey",
+          "kind": "standard",
+          "title": {"pt": "Aceitar o maciço com evidência de resistência e estado superficial", "en": "Accept the block using strength evidence and a surface-condition survey"},
+          "detail": {
+            "pt": "Relacionar os lotes e ensaios de receção com a betonagem efetiva do maciço e com a idade de resistência especificada, sem assumir que os registos térmicos substituem os ensaios. Efetuar inspeção e mapa de fissuras, juntas e defeitos antes de ocultar as superfícies, comparando-os com critérios aprovados para a função e exposição do elemento. Se houver desvios térmicos, resistência insuficiente ou fissuração relevante, obter avaliação do projetista e plano de investigação, reparação ou acompanhamento antes da aceitação.",
+            "en": "Link reception-test lots and results to the actual block pour and specified strength age, without assuming temperature records replace testing. Inspect and map cracks, joints and defects before concealing surfaces, comparing them against criteria approved for the element's function and exposure. If thermal deviations, inadequate strength or significant cracking occur, obtain the designer's assessment and an investigation, repair or monitoring plan before acceptance."
+          },
+          "reference": "NP EN 13670/NA; séries NP EN 12390 e NP EN 12504; NP EN 13791: edições e métodos a confirmar; critérios de fissuração e investigação definidos no projeto.",
+          "documents": [
+            {"pt": "Mapa de lotes e boletins de ensaio do maciço", "en": "Block lot schedule and test reports"},
+            {"pt": "Levantamento de fissuras e relatório de inspeção antes de ocultação", "en": "Crack survey and pre-concealment inspection report"},
+            {"pt": "Parecer de aceitação e plano de investigação ou acompanhamento quando necessário", "en": "Acceptance decision and investigation or monitoring plan where needed"}
+          ],
+          "sources": [
+            {"title": "Ordem dos Engenheiros — Normas de receção e de avaliação do betão nas estruturas", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"},
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, artigo 8.º", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-generator-concrete-bases",
+      "area": "geradores",
+      "label": {
+        "pt": "Bases e maciços de betão para grupos geradores",
+        "en": "Concrete bases and foundation blocks for generator sets"
+      },
+      "checks": [
+        {
+          "id": "concrete-generator-loads-and-interface",
+          "kind": "standard",
+          "title": {"pt": "Compatibilizar a base com as ações e apoios do gerador", "en": "Coordinate the base with generator actions and supports"},
+          "detail": {
+            "pt": "Como orientação técnica de interface, obter do fornecedor as massas, posições de apoio e ações estáticas e dinâmicas relevantes, bem como as condições de instalação e manutenção, e integrá-las no dimensionamento do maciço e da estrutura ou terreno de apoio. Confirmar com o projetista resistência, rigidez, deformação e necessidade de análise de vibração ou isolamento, considerando também as situações transitórias de montagem. A série NP EN 1992 enquadra o dimensionamento do betão, mas os limites de vibração e os dados da máquina têm de ser confirmados no projeto e no fornecimento, não derivados de um standard privado não verificável.",
+            "en": "As technical interface guidance, obtain masses, support positions and relevant static and dynamic actions from the supplier, together with installation and maintenance conditions, and incorporate them into the design of the block and supporting structure or ground. Confirm with the designer strength, stiffness, deformation and the need for vibration or isolation analysis, also considering temporary installation conditions. The NP EN 1992 series provides the concrete-design framework, but vibration limits and machine data must be confirmed for the project and supply rather than inferred from an unverifiable private standard."
+          },
+          "reference": "NP EN 1990 e série NP EN 1992: edições, partes e Anexos Nacionais a confirmar; ações e critérios de interface do equipamento a definir no projeto.",
+          "documents": [
+            {"pt": "Ficha de cargas, apoios e ações dinâmicas emitida pelo fornecedor", "en": "Supplier-issued load, support and dynamic-action data sheet"},
+            {"pt": "Memória de cálculo do maciço e da estrutura de apoio", "en": "Block and supporting-structure design calculations"},
+            {"pt": "Nota de vibração e isolamento quando requerida pelo projetista", "en": "Vibration and isolation assessment where required by the designer"}
+          ],
+          "sources": [
+            {"title": "Ordem dos Engenheiros — NP EN 1990 e Eurocódigo 2 na base normativa das estruturas de betão", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"}
+          ]
+        },
+        {
+          "id": "concrete-generator-geometry-and-embedded-items",
+          "kind": "standard",
+          "title": {"pt": "Verificar geometria, reservas e embebidos antes de betonar", "en": "Verify geometry, openings and embedded items before placement"},
+          "detail": {
+            "pt": "Compatibilizar os desenhos do maciço com a implantação real do gerador, níveis, apoios, reservas para redes e embebidos, identificando tolerâncias de posição e de superfície a acordar entre projetista e fornecedor. Verificar cofragem, armadura, recobrimento e interferências das reservas antes da betonagem, e medir a geometria executada antes da montagem. Esta verificação cobre o substrato e a execução do betão, não substitui o dimensionamento ou a qualificação específica de chumbadores, isoladores e grout, nem permite presumir um espaçamento de malha ou de fixações.",
+            "en": "Coordinate block drawings with the actual generator layout, elevations, supports, service openings and embedded items, identifying positional and surface tolerances to be agreed by the designer and supplier. Inspect formwork, reinforcement, concrete cover and opening clashes before placement, and survey the completed geometry before installation. This check covers the concrete substrate and execution, not the specific design or qualification of anchors, isolators or grout, and does not justify assuming a mesh or fixing spacing."
+          },
+          "reference": "NP EN 13670 e Anexo Nacional: edição e alterações a confirmar; desenhos de interface e tolerâncias específicas a aprovar pelo projeto.",
+          "documents": [
+            {"pt": "Desenho coordenado da base com reservas, apoios e embebidos", "en": "Coordinated base drawing with openings, supports and embedded items"},
+            {"pt": "Lista de inspeção pré-betonagem da base", "en": "Base pre-pour inspection checklist"},
+            {"pt": "Levantamento geométrico executado e aceitação da interface pelo fornecedor", "en": "As-built geometry survey and supplier interface acceptance"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, execução conforme NP EN 13670", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"}
+          ]
+        },
+        {
+          "id": "concrete-generator-loading-release",
+          "kind": "standard",
+          "title": {"pt": "Autorizar montagem e carregamento com resistência comprovada", "en": "Authorise installation and loading using verified strength"},
+          "detail": {
+            "pt": "Definir com o projetista a resistência e demais condições necessárias antes de transportar, montar, ancorar ou colocar o gerador em funcionamento sobre a base. Ligar a autorização de carregamento aos registos de betonagem e cura e aos ensaios que suportam a resistência na idade relevante, considerando a mistura efetivamente fornecida. Não usar uma idade fixa de calendário como prova automática de aptidão, nem a aprovação da máquina como aceitação estrutural do betão.",
+            "en": "Define with the designer the strength and other conditions required before transporting, installing, anchoring or operating the generator on its base. Link loading authorisation to placement and curing records and tests supporting strength at the relevant age, considering the mix actually supplied. Do not treat a fixed calendar age as automatic evidence of readiness or machine approval as structural acceptance of the concrete."
+          },
+          "reference": "NP EN 13670/NA e série NP EN 12390: edições e métodos a confirmar; resistência para carregamento e sequência de montagem definidas pelo projetista.",
+          "documents": [
+            {"pt": "Plano de montagem com condições de resistência para cada etapa", "en": "Installation plan with stage-specific strength conditions"},
+            {"pt": "Registos de cura e boletins de resistência associados à base", "en": "Curing records and strength reports linked to the base"},
+            {"pt": "Autorização documentada do projetista para montagem e carregamento", "en": "Documented designer authorisation for installation and loading"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, ensaios e registos de execução", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"},
+            {"title": "Ordem dos Engenheiros — Normas de ensaio do betão endurecido", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"}
+          ]
+        },
+        {
+          "id": "concrete-generator-exposure-and-handover",
+          "kind": "standard",
+          "title": {"pt": "Confirmar durabilidade da base e entregar o registo de condição", "en": "Confirm base durability and hand over its condition record"},
+          "detail": {
+            "pt": "Caracterizar a exposição efetiva da base a humidade, exterior, agentes químicos ou derrames associados ao combustível e à manutenção, sem presumir diesel ou necessidade de contenção apenas pelo nome do equipamento. Confirmar se o betão e os detalhes de juntas satisfazem a função prevista ou se é necessário um sistema de proteção complementar, documentando a compatibilidade e o respetivo âmbito sem declarar que betão estrutural é automaticamente estanque a combustível. Entregar mapa de fissuras e defeitos, registos de aceitação e instruções de inspeção e manutenção da base, mantendo os critérios de reparação e proteção associados ao projeto.",
+            "en": "Characterise the base's actual exposure to moisture, outdoor conditions, chemical agents or spills associated with fuel and maintenance, without assuming diesel or containment requirements solely from the equipment name. Confirm whether the concrete and joint details satisfy the intended function or require a supplementary protection system, documenting compatibility and scope without declaring structural concrete automatically fuel-tight. Hand over a crack and defect survey, acceptance records and base inspection and maintenance instructions, keeping repair and protection criteria tied to the project."
+          },
+          "reference": "NP EN 206/NA; série NP EN 1992; especificação LNEC E 464 quando aplicável: edições a confirmar; Decreto-Lei n.º 90/2021, artigo 7.º, para observação e manutenção previstas pelo projetista.",
+          "documents": [
+            {"pt": "Ficha de exposição e compatibilidade com agentes efetivamente presentes", "en": "Exposure and compatibility record for agents actually present"},
+            {"pt": "Detalhes de juntas e especificação de proteção complementar quando requerida", "en": "Joint details and supplementary protection specification where required"},
+            {"pt": "Relatório de condição inicial e plano de inspeção e manutenção da base", "en": "Initial-condition report and base inspection and maintenance plan"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Decreto-Lei n.º 90/2021, exposição, vida útil e manutenção", "url": "https://diariodarepublica.pt/dr/detalhe/decreto-lei/90-2021-173909855"},
+            {"title": "Ordem dos Engenheiros — Exposição ambiental e especificação da composição do betão", "url": "https://www.ordemdosengenheiros.pt/fotos/editor2/regioes/regiaocentro/sessoestecnicas/decretolei902021enormasassociadas.pdf"}
+          ]
+        }
+      ]
+    }
+  ]
+}

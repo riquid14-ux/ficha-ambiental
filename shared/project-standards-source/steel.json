@@ -1,0 +1,389 @@
+{
+  "elements": [
+    {
+      "id": "rebar",
+      "area": "estrutura",
+      "label": { "pt": "Aço de armadura: varões, redes e emendas", "en": "Reinforcing steel: bars, mesh and splices" },
+      "checks": [
+        {
+          "id": "steel-rebar-national-certification",
+          "kind": "directive",
+          "title": { "pt": "Verificar classificação e certificação obrigatórias em Portugal", "en": "Verify mandatory classification and certification in Portugal" },
+          "detail": {
+            "pt": "Para o produto efetivamente fornecido, pedir certificado válido de organismo acreditado e Documento de Classificação LNEC quando exigido, confrontando fabricante, unidade produtiva, forma do produto e gama abrangida. A fonte LNEC confirma a certificação obrigatória das armaduras abrangidas pelo Decreto-Lei n.º 390/2007; confirmar separadamente o âmbito da classificação, pois nem todas as redes têm o mesmo enquadramento. É uma verificação legal, não um requisito LEED: a lista LNEC consultada é de 3 de abril de 2025 e a validade dos documentos deve ser atualizada na aquisição.",
+            "en": "For the actual supplied product, request a valid certificate from an accredited body and an LNEC Classification Document where required, checking the manufacturer, production facility, product form and covered range. The LNEC source confirms mandatory certification of reinforcement covered by Decree-Law No 390/2007; verify classification scope separately because not all mesh has the same status. This is a legal check, not a LEED requirement: the consulted LNEC list dates from 3 April 2025 and document validity must be updated at procurement."
+          },
+          "reference": "Decreto-Lei n.º 390/2007, de 10 de dezembro; classificação nos termos do Anexo Nacional da NP EN 1992-1-1:2010, conforme enquadramento LNEC LDC 86-1/2025, de 03-04-2025",
+          "documents": [
+            { "pt": "Certificado de produto com validade, fabricante e gama fornecida", "en": "Product certificate showing validity, manufacturer and supplied range" },
+            { "pt": "Documento de Classificação LNEC aplicável ou justificação documentada de não aplicabilidade", "en": "Applicable LNEC Classification Document or documented justification of non-applicability" },
+            { "pt": "Identificação do organismo certificador e âmbito da sua acreditação", "en": "Certification body identification and accreditation scope" }
+          ],
+          "sources": [
+            { "title": "LNEC — LDC 86-1/2025: classificação, certificação e especificações de armaduras", "url": "https://www.lnec.pt/uploads/e543cbcc-d216-4c3f-9b15-b167459bf69a.pdf" }
+          ]
+        },
+        {
+          "id": "steel-rebar-design-detailing",
+          "kind": "standard",
+          "title": { "pt": "Fixar a base de projeto e conferir a pormenorização das armaduras", "en": "Establish the design basis and check reinforcement detailing" },
+          "detail": {
+            "pt": "Registar a edição NP dos Eurocódigos, anexos nacionais e alterações adotadas, incluindo o enquadramento sísmico aplicável, sem transportar automaticamente uma edição europeia nova para o projeto português. Confrontar os desenhos de fundações, lajes, paredes e bases de equipamento com o cálculo: classe e ductilidade do aço, diâmetros, espaçamentos, recobrimentos, ancoragens, sobreposições e confinamento são parâmetros do projeto. A NP EN 1992-1-1:2010 é a edição identificada na fonte LNEC, não uma confirmação de que continua a ser a edição aplicável a todo projeto; não existe aqui espaçamento de malha ou desempenho imposto por LEED ou por um cliente.",
+            "en": "Record the adopted NP Eurocode editions, national annexes and amendments, including the applicable seismic basis, without automatically transferring a new European edition to a Portuguese project. Reconcile foundation, slab, wall and equipment-base drawings with the calculations: steel grade and ductility, diameters, spacing, cover, anchorage, laps and confinement are project parameters. NP EN 1992-1-1:2010 is the edition identified in the LNEC source, not confirmation that it remains applicable to every project; no mesh spacing or performance requirement is imposed here by LEED or a customer."
+          },
+          "reference": "NP EN 1992-1-1:2010 e Anexo Nacional — edição identificada pelo LNEC; EN 1990, EN 1991 e EN 1998: partes, edições NP, anexos e transição a confirmar; Decreto-Lei n.º 95/2019 e Despacho Normativo n.º 21/2019: enquadramento nacional referido pelo LNEC",
+          "documents": [
+            { "pt": "Memória de cálculo com lista de normas, anexos nacionais e hipóteses sísmicas", "en": "Calculation report listing standards, national annexes and seismic assumptions" },
+            { "pt": "Desenhos aprovados de armaduras e mapa de corte e dobragem", "en": "Approved reinforcement drawings and bar bending schedule" },
+            { "pt": "Registo de compatibilização com aberturas, embebidos e cargas dos equipamentos", "en": "Coordination record for openings, embedded items and equipment loads" }
+          ],
+          "sources": [
+            { "title": "LNEC — enquadramento da NP EN 1992-1-1:2010 e transição nacional", "url": "https://www.lnec.pt/uploads/e543cbcc-d216-4c3f-9b15-b167459bf69a.pdf" }
+          ]
+        },
+        {
+          "id": "steel-rebar-product-specification",
+          "kind": "standard",
+          "title": { "pt": "Identificar a especificação correta para varão, rede ou treliça", "en": "Identify the correct specification for bars, mesh or lattice girders" },
+          "detail": {
+            "pt": "Associar cada fornecimento à especificação LNEC correspondente ao tipo e à classe efetivamente selecionados pelo projetista, verificando características mecânicas, ductilidade, soldabilidade, geometria e identificação documental. Para redes eletrossoldadas, conferir diâmetros e espaçamentos nas duas direções, dimensões dos painéis e características das interseções contra os desenhos e o certificado, sem deduzir uma malha padrão. As edições LNEC indicadas foram confirmadas na lista de 2025; a EN 10080 é uma referência técnica de produto cuja edição e situação de harmonização devem ser confirmadas, não uma prova automática de marcação CE.",
+            "en": "Link each supply to the LNEC specification corresponding to the product type and grade actually selected by the designer, checking mechanical properties, ductility, weldability, geometry and documentary identification. For welded mesh, check diameters and spacing in both directions, panel dimensions and intersection properties against the drawings and certificate without assuming a standard mesh. The stated LNEC editions were confirmed in the 2025 list; EN 10080 is a technical product reference whose edition and harmonisation status must be verified, not automatic evidence of CE marking."
+          },
+          "reference": "LNEC E 449:2017, E 450:2017, E 455:2017, E 460:2017 — varões laminados a quente conforme tipo; E 456:2020 — varões endurecidos a frio; E 458:2020 — redes; E 480:2020 — treliças; EN 10080: edição e aplicabilidade a confirmar",
+          "documents": [
+            { "pt": "Ficha do produto com classe, forma, diâmetros e especificação LNEC aplicável", "en": "Product data sheet showing grade, form, diameters and applicable LNEC specification" },
+            { "pt": "Mapa de redes com geometria longitudinal e transversal e identificação dos painéis", "en": "Mesh schedule showing longitudinal and transverse geometry and panel identification" },
+            { "pt": "Correspondência entre marcações, etiquetas, certificado e guias de entrega", "en": "Reconciliation of markings, labels, certificate and delivery records" }
+          ],
+          "sources": [
+            { "title": "LNEC — especificações de varões, redes e treliças e identificação dos produtos", "url": "https://www.lnec.pt/uploads/e543cbcc-d216-4c3f-9b15-b167459bf69a.pdf" }
+          ]
+        },
+        {
+          "id": "steel-rebar-site-execution",
+          "kind": "standard",
+          "title": { "pt": "Inspecionar corte, dobragem e posicionamento antes da betonagem", "en": "Inspect cutting, bending and positioning before concrete placement" },
+          "detail": {
+            "pt": "Preparar uma especificação de execução e pontos de paragem para inspecionar corte e dobragem, condições de armazenamento, limpeza, recobrimento, espaçadores, estabilidade das gaiolas e interferências com embebidos. Confirmar no projeto e nas normas adotadas as tolerâncias, condições para redobragem ou alteração em obra e responsabilidade pela libertação para betonagem; não aceitar aquecimento, corte ou deslocação de barras por conveniência sem aprovação. A EN 13670 é uma referência técnica de execução a confirmar na sua adoção portuguesa e edição, não uma declaração de obrigação legal autónoma ou de conformidade da obra.",
+            "en": "Prepare an execution specification and hold points to inspect cutting and bending, storage conditions, cleanliness, cover, spacers, cage stability and clashes with embedded items. Confirm tolerances, conditions for rebending or site modifications and responsibility for release to concrete placement in the project and adopted standards; do not accept heating, cutting or moving bars for convenience without approval. EN 13670 is a technical execution reference whose Portuguese adoption and edition must be confirmed, not a statement of a standalone legal obligation or site compliance."
+          },
+          "reference": "EN 13670 — execução de estruturas de betão: edição NP e alterações a confirmar; NP EN 1992-1-1:2010 e Anexo Nacional identificados pelo LNEC, com edição de projeto a confirmar",
+          "documents": [
+            { "pt": "Especificação de execução e plano de inspeção de armaduras", "en": "Execution specification and reinforcement inspection plan" },
+            { "pt": "Lista de verificação e autorização de betonagem por elemento", "en": "Element-specific inspection checklist and concrete-placement release" },
+            { "pt": "Registo de desvios e aprovação do projetista para alterações", "en": "Deviation record and designer approval for modifications" }
+          ],
+          "sources": [
+            { "title": "LNEC — características e enquadramento de projeto das armaduras; não confirma a edição da EN 13670", "url": "https://www.lnec.pt/uploads/e543cbcc-d216-4c3f-9b15-b167459bf69a.pdf" }
+          ]
+        },
+        {
+          "id": "steel-rebar-splice-qualification",
+          "kind": "standard",
+          "title": { "pt": "Aprovar emendas soldadas e acopladores mecânicos", "en": "Approve welded splices and mechanical couplers" },
+          "detail": {
+            "pt": "Distinguir soldaduras resistentes de soldaduras apenas de montagem e confirmar soldabilidade do aço, processo, qualificação do procedimento e dos operadores e inspeções previstas antes de autorizar soldadura em obra. Para acopladores, verificar compatibilidade com o aço e diâmetro fornecidos, preparação das extremidades, localização da emenda e desempenho requerido pelo cálculo, incluindo resposta cíclica quando relevante. As famílias EN ISO 17660 e ISO 15835 são referências técnicas a confirmar quanto a edição, parte e aceitação pelo projetista; o ensaio de um acoplador não autoriza automaticamente qualquer posição ou aplicação sísmica.",
+            "en": "Distinguish load-bearing welds from assembly-only welds and confirm steel weldability, process, procedure and operator qualification and planned inspections before authorising site welding. For couplers, verify compatibility with the supplied steel and diameter, end preparation, splice location and performance required by the calculations, including cyclic response where relevant. EN ISO 17660 and ISO 15835 are technical reference families requiring confirmation of edition, part and designer acceptance; testing a coupler does not automatically authorise every location or seismic application."
+          },
+          "reference": "EN ISO 17660-1 e -2 — soldadura de armaduras; ISO 15835-1 e -2 — acopladores e ensaios: edições e aplicabilidade a confirmar; especificação LNEC do aço fornecido",
+          "documents": [
+            { "pt": "Desenho de emendas e aprovação estrutural das localizações", "en": "Splice drawing and structural approval of locations" },
+            { "pt": "Procedimento de soldadura, qualificações e plano de inspeção", "en": "Welding procedure, qualifications and inspection plan" },
+            { "pt": "Relatório de desempenho do acoplador e instrução de montagem para o diâmetro fornecido", "en": "Coupler performance report and installation instructions for the supplied diameter" }
+          ],
+          "sources": [
+            { "title": "LNEC — soldabilidade e ductilidade dos aços; edições das normas de emendas não verificadas nesta fonte", "url": "https://www.lnec.pt/uploads/e543cbcc-d216-4c3f-9b15-b167459bf69a.pdf" }
+          ]
+        },
+        {
+          "id": "steel-rebar-testing-traceability",
+          "kind": "standard",
+          "title": { "pt": "Conferir ensaios e rastreabilidade por lote e elemento", "en": "Check tests and traceability by batch and structural element" },
+          "detail": {
+            "pt": "Ligar corridas e lotes dos varões ou redes aos certificados, marcas de identificação e elementos instalados, preservando essa ligação após corte, dobragem ou endireitamento de produto em rolo. Conferir relatórios de tração, dobragem e outros ensaios previstos na especificação aplicável, incluindo geometria de aderência, fadiga ou interseções soldadas quando pertinentes. Definir amostragem, necessidade de ensaios de receção e critérios de aceitação na especificação aprovada; as partes EN ISO 15630 são referências de métodos a confirmar, sem inventar frequências ou substituir a certificação obrigatória.",
+            "en": "Link bar or mesh heats and batches to certificates, identification markings and installed elements, retaining this link after cutting, bending or straightening coiled products. Check tensile, bend and other test reports specified by the applicable product specification, including bond geometry, fatigue or welded intersections where relevant. Define sampling, any receiving tests and acceptance criteria in the approved specification; EN ISO 15630 parts are method references to be confirmed, without inventing frequencies or replacing mandatory certification."
+          },
+          "reference": "Especificação LNEC aplicável: E 449/E 450/E 455/E 460:2017 ou E 456/E 458/E 480:2020; EN ISO 15630-1 e -2: edições e âmbito de ensaio a confirmar",
+          "documents": [
+            { "pt": "Certificados de ensaio de fábrica identificados por corrida e lote", "en": "Mill test certificates identified by heat and batch" },
+            { "pt": "Mapa lote–guia de entrega–elemento instalado", "en": "Batch–delivery record–installed element schedule" },
+            { "pt": "Plano de amostragem aprovado e relatórios de receção e não conformidades", "en": "Approved sampling plan and receiving-test and nonconformity reports" }
+          ],
+          "sources": [
+            { "title": "LNEC — identificação, características, ensaios e colheita de amostras das armaduras", "url": "https://www.lnec.pt/uploads/e543cbcc-d216-4c3f-9b15-b167459bf69a.pdf" }
+          ]
+        },
+        {
+          "id": "steel-rebar-environmental-data",
+          "kind": "standard",
+          "title": { "pt": "Documentar impactos da armadura realmente fornecida", "en": "Document impacts of the reinforcement actually supplied" },
+          "detail": {
+            "pt": "Se a avaliação ambiental do projeto pedir EPD, verificar produto, fábrica ou participantes cobertos, validade, unidade declarada, PCR e edição de EN 15804 e ISO 14025 declaradas pelo operador, distinguindo varão de armadura cortada e dobrada. Recolher massas compradas e instaladas, perdas, transporte e emendas, identificar processos incluídos e manter o módulo D separado, sem dupla contagem de aço já incluído no betão prefabricado. É orientação técnica para inventário e comparação, não um limiar de carbono nem obrigação universal de EPD; a eventual declaração ambiental legal no CPR depende do regime e da família de produto aplicáveis.",
+            "en": "If the project's environmental assessment requests an EPD, verify the covered product, facility or participants, validity, declared unit, PCR and EN 15804 and ISO 14025 editions stated by the operator, distinguishing bars from cut-and-bent reinforcement. Collect purchased and installed masses, losses, transport and splices, identify included processes and keep module D separate without double-counting steel already included in precast concrete. This is technical guidance for inventory and comparison, not a carbon threshold or universal EPD obligation; any statutory environmental declaration under the CPR depends on the applicable regime and product family."
+          },
+          "reference": "EN 15804 e ISO 14025: edição, alterações e PCR a confirmar na EPD; Regulamento (UE) 2024/3110, artigo 15 e artigos 94–96: não confundir declaração legal com EPD voluntária",
+          "documents": [
+            { "pt": "EPD completa e registo do operador com correspondência ao fornecimento, quando solicitada", "en": "Complete EPD and operator registration matched to the supply, when requested" },
+            { "pt": "Mapa de massas, perdas, transporte e corte e dobragem incluídos", "en": "Schedule of masses, losses, transport and included cutting and bending" },
+            { "pt": "Ficha de extração dos módulos ambientais e análise de comparabilidade", "en": "Environmental-module extraction sheet and comparability assessment" }
+          ],
+          "sources": [
+            { "title": "EUR-Lex — Regulamento (UE) 2024/3110: EN 15804, desempenho ambiental e transição por família", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "structural-steel",
+      "area": "estrutura",
+      "label": { "pt": "Aço estrutural: perfis, chapas e peças fabricadas", "en": "Structural steel: sections, plates and fabricated components" },
+      "checks": [
+        {
+          "id": "steel-structure-design-basis",
+          "kind": "standard",
+          "title": { "pt": "Verificar resistência, estabilidade e serviço para as cargas reais", "en": "Verify resistance, stability and serviceability for actual loads" },
+          "detail": {
+            "pt": "Registar normas NP, anexos nacionais, alterações e geração de Eurocódigos adotados, definindo o modelo resistente, contraventamento, imperfeições e ligações coerentemente. Conferir estados limite, encurvadura, deformações e vibrações com cargas reais de equipamentos, fases de montagem e eventuais ações dinâmicas ou sísmicas, avaliando fadiga e tenacidade quando relevantes. O JRC identifica edições europeias de primeira geração, incluindo EN 1993-1-1:2005, mas isso não confirma a edição portuguesa atual nem autoriza misturar gerações ou fixar limites de serviço sem a base do projeto.",
+            "en": "Record the adopted NP standards, national annexes, amendments and Eurocode generation, consistently defining the structural model, bracing, imperfections and joints. Check limit states, buckling, deflection and vibration against actual equipment loads, erection stages and any dynamic or seismic actions, assessing fatigue and toughness where relevant. The JRC identifies first-generation European editions including EN 1993-1-1:2005, but this does not establish the current Portuguese edition or authorise mixing generations or setting serviceability limits without the project basis."
+          },
+          "reference": "EN 1993-1-1:2005, EN 1993-1-9:2005 e EN 1993-1-10:2005 — edições europeias identificadas pelo JRC; EN 1990, EN 1991 e EN 1998 conforme âmbito; edições NP, alterações, anexos e transição a confirmar",
+          "documents": [
+            { "pt": "Base de projeto estrutural com normas adotadas e critérios de serviço", "en": "Structural design basis with adopted standards and serviceability criteria" },
+            { "pt": "Memória de cálculo e modelo com cargas de equipamentos e montagem", "en": "Calculation report and model with equipment and erection loads" },
+            { "pt": "Desenhos de contraventamento e interfaces com equipamentos", "en": "Bracing and equipment-interface drawings" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — Eurocódigo 3: âmbito e partes de projeto", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-structure-product-certificates",
+          "kind": "standard",
+          "title": { "pt": "Associar cada perfil e chapa à norma de produto e certificado", "en": "Match each section and plate to its product standard and certificate" },
+          "detail": {
+            "pt": "Identificar se o produto é laminado a quente, tubular acabado a quente ou conformado a frio, selecionando a parte aplicável de EN 10025, EN 10210 ou EN 10219 e confirmando edição e condições de entrega. Confrontar certificado de inspeção segundo EN 10204, do tipo definido no fornecimento, com classe do aço, dimensões, espessura, tenacidade, composição e eventual requisito de propriedades na direção da espessura estabelecidos pelo projetista. Preservar a ligação corrida–peça após corte e fabrico; a fonte JRC exige articulação com normas de produto mas não verifica as edições destas famílias nem impõe uma classe de aço ou tipo de certificado neste catálogo.",
+            "en": "Identify whether the product is hot-rolled, hot-finished hollow section or cold-formed hollow section, selecting the applicable part of EN 10025, EN 10210 or EN 10219 and confirming edition and delivery conditions. Reconcile the EN 10204 inspection document, of the type specified for the supply, with steel grade, dimensions, thickness, toughness, composition and any through-thickness property requirement established by the designer. Preserve heat-to-component traceability after cutting and fabrication; the JRC source requires coordination with product standards but does not verify these family editions or impose a steel grade or certificate type in this catalogue."
+          },
+          "reference": "EN 10025, EN 10210, EN 10219 — partes, edições e alterações a confirmar por produto; EN 10204 — edição e tipo de documento a confirmar; EN 1993-1-10:2005 — edição europeia identificada pelo JRC",
+          "documents": [
+            { "pt": "Mapa de materiais com norma de produto, classe e condição de entrega", "en": "Material schedule showing product standard, grade and delivery condition" },
+            { "pt": "Certificados de inspeção de fábrica ligados às corridas e peças", "en": "Mill inspection certificates linked to heats and components" },
+            { "pt": "Registo de receção e transferência de identificação após corte", "en": "Receiving record and identification-transfer record after cutting" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — articulação do Eurocódigo 3 com normas de produto e tenacidade", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-structure-execution-plan",
+          "kind": "standard",
+          "title": { "pt": "Definir execução, tolerâncias e libertação de fabrico e montagem", "en": "Define execution, tolerances and fabrication and erection release" },
+          "detail": {
+            "pt": "Emitir especificação de execução alinhada com a parte aplicável da EN 1090, identificando classe de execução atribuída pelo responsável de projeto, preparação e corte, furação, soldadura, aparafusamento, tolerâncias e inspeções. Exigir desenhos de fabrico aprovados, plano de montagem com estabilidade temporária e levantamentos geométricos antes da entrega, registando desvios e reparações autorizadas. Confirmar a edição e alterações da EN 1090-2 adotada e eventual âmbito de EN 1090-4 para elementos conformados a frio; EN 1090-1 trata a avaliação de conformidade do produto e não substitui as verificações de execução nem determina por si uma classe obrigatória para centros de dados.",
+            "en": "Issue an execution specification aligned with the applicable EN 1090 part, identifying the execution class assigned by the design authority, preparation and cutting, drilling, welding, bolting, tolerances and inspections. Require approved fabrication drawings, an erection plan addressing temporary stability and geometric surveys before handover, recording deviations and authorised repairs. Confirm the adopted EN 1090-2 edition and amendments and any EN 1090-4 scope for cold-formed elements; EN 1090-1 addresses product conformity assessment and does not replace execution checks or itself determine a mandatory class for data centres."
+          },
+          "reference": "EN 1090-1 — avaliação de conformidade; EN 1090-2 — execução de aço; EN 1090-4 quando aplicável: edições e alterações a confirmar, não verificadas na síntese BSI consultada",
+          "documents": [
+            { "pt": "Especificação de execução com classe atribuída e plano de inspeção e ensaio", "en": "Execution specification with assigned class and inspection and test plan" },
+            { "pt": "Desenhos de fabrico aprovados e plano de estabilidade temporária", "en": "Approved fabrication drawings and temporary-stability plan" },
+            { "pt": "Levantamento geométrico final e registo de reparações e desvios", "en": "Final geometric survey and repair and deviation records" }
+          ],
+          "sources": [
+            { "title": "BSI — EN 1090: avaliação de conformidade e controlos de produção", "url": "https://www.bsigroup.com/en-IE/products-and-services/standards/bs-en-1090-steel-structures-and-aluminum-structures/" },
+            { "title": "Comissão Europeia/JRC — EN 1090 como referência de execução associada ao Eurocódigo 3", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-structure-fire-design",
+          "kind": "standard",
+          "title": { "pt": "Compatibilizar resistência ao fogo e sistema de proteção", "en": "Coordinate fire resistance and the protection system" },
+          "detail": {
+            "pt": "Obter da estratégia de segurança contra incêndio o desempenho requerido por elemento e verificar o cálculo de aço em situação de incêndio, incluindo exposição, fator de secção e condições das ligações. Se houver proteção aplicada, exigir evidência de avaliação válida para o perfil, temperatura de dimensionamento e condições reais, com especificação de preparação do suporte, espessura e inspeção estabelecidas para o sistema selecionado. EN 1993-1-2:2005 é a edição europeia listada pelo JRC; confirmar edição NP, anexos e métodos de avaliação do sistema, sem atribuir neste catálogo duração de resistência ao fogo ou espessura universal de proteção.",
+            "en": "Obtain the required element-specific performance from the fire-safety strategy and verify the steel fire-design calculations, including exposure, section factor and joint conditions. Where applied protection is used, require assessment evidence valid for the section, design temperature and actual conditions, with substrate preparation, thickness and inspection specified for the selected system. EN 1993-1-2:2005 is the European edition listed by the JRC; confirm the NP edition, annexes and system assessment methods without assigning a universal fire-resistance duration or protection thickness in this catalogue."
+          },
+          "reference": "EN 1993-1-2:2005 — edição europeia identificada pelo JRC; edição NP e Anexo Nacional a confirmar; avaliação/ensaio da proteção e exigência regulamentar de incêndio a identificar no projeto",
+          "documents": [
+            { "pt": "Mapa de resistência ao fogo por elemento aprovado no projeto de segurança", "en": "Element-specific fire-resistance schedule approved in the fire-safety design" },
+            { "pt": "Memória de cálculo em situação de incêndio", "en": "Structural fire-design calculation report" },
+            { "pt": "Avaliação do sistema de proteção e relatório de preparação e espessura aplicada", "en": "Protection-system assessment and substrate-preparation and applied-thickness report" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — Eurocódigo 3 e projeto estrutural em situação de incêndio", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-structure-corrosion-protection",
+          "kind": "standard",
+          "title": { "pt": "Especificar proteção anticorrosiva para a exposição e manutenção", "en": "Specify corrosion protection for exposure and maintenance" },
+          "detail": {
+            "pt": "Caracterizar separadamente ambientes interiores, zonas húmidas e suportes exteriores, estabelecendo a corrosividade e durabilidade pretendida pelo projeto antes de selecionar pintura ou galvanização. Confirmar partes e edições da EN ISO 12944 para pintura e EN ISO 1461 para galvanização, quando aplicáveis, e especificar preparação superficial, sistema, espessuras, compatibilidade com proteção ao fogo e reparações após montagem. Registar inspeções e plano de manutenção, distinguindo durabilidade técnica de garantia comercial; não presumir categoria de corrosividade, espessura ou sistema padrão para Portugal ou para um operador privado.",
+            "en": "Characterise indoor environments, wet areas and outdoor supports separately, establishing the project corrosion exposure and intended durability before selecting paint or galvanising. Confirm applicable EN ISO 12944 parts and editions for painting and EN ISO 1461 for galvanising, specifying surface preparation, system, thicknesses, compatibility with fire protection and post-erection repairs. Record inspections and the maintenance plan, distinguishing technical durability from a commercial warranty; do not assume a corrosion category, thickness or standard system for Portugal or a private operator."
+          },
+          "reference": "EN ISO 12944 — partes e edições a confirmar; EN ISO 1461 — edição e âmbito a confirmar; EN 1993 e EN 1090: articulação de durabilidade e execução; fontes de síntese não confirmam edições nem valores de revestimento",
+          "documents": [
+            { "pt": "Estudo de exposição e especificação do sistema anticorrosivo", "en": "Exposure assessment and corrosion-protection specification" },
+            { "pt": "Fichas do sistema e registos de preparação superficial e espessura", "en": "System data sheets and surface-preparation and thickness records" },
+            { "pt": "Plano de reparação de danos de montagem e manutenção", "en": "Erection-damage repair and maintenance plan" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — durabilidade das estruturas de aço e ligação à execução", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-structure-environmental-inventory",
+          "kind": "standard",
+          "title": { "pt": "Separar impacto do aço, fabrico e tratamentos", "en": "Separate impacts of steel, fabrication and treatments" },
+          "detail": {
+            "pt": "Quando solicitado no projeto, pedir EPD correspondente aos perfis, chapas ou peças fornecidos e registar normas e PCR declaradas, validade, unidade, fábrica ou participantes, módulos e limites dos processos. Confirmar se fabrico, soldadura, perdas, pintura, galvanização e proteção ao fogo já estão incluídos, adicionando apenas dados não contabilizados e mantendo benefícios do módulo D separados. Comparar soluções apenas com função, massas, vida útil e métodos compatíveis; EN 15804 e ISO 14025 são referências técnicas com edição a verificar na declaração, sem criar limiar de baixo carbono, percentagem reciclada mínima ou exigência privada.",
+            "en": "When requested by the project, obtain an EPD matching the supplied sections, plates or fabricated components and record stated standards and PCR, validity, unit, facility or participants, modules and process boundaries. Confirm whether fabrication, welding, losses, paint, galvanising and fire protection are already included, adding only uncounted data and retaining module D benefits separately. Compare solutions only with compatible function, masses, service life and methods; EN 15804 and ISO 14025 are technical references whose editions must be checked in the declaration, without creating a low-carbon threshold, minimum recycled percentage or private requirement."
+          },
+          "reference": "EN 15804 e ISO 14025: edições e PCR a confirmar na declaração; Regulamento (UE) 2024/3110, artigo 15: desempenho ambiental legal distinto de EPD, condicionado pela transição dos artigos 94–96",
+          "documents": [
+            { "pt": "EPD completa e declaração de correspondência produto–fábrica–fornecimento, quando solicitadas", "en": "Complete EPD and product–facility–supply matching statement, when requested" },
+            { "pt": "Mapa de massas e operações de fabrico e tratamentos incluídos e excluídos", "en": "Mass schedule and included and excluded fabrication operations and treatments" },
+            { "pt": "Ficha de módulos ambientais e comparação de alternativas equivalentes", "en": "Environmental-module sheet and comparison of equivalent alternatives" }
+          ],
+          "sources": [
+            { "title": "EUR-Lex — Regulamento (UE) 2024/3110: método ambiental, EN 15804 e declaração de desempenho", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng" }
+          ]
+        },
+        {
+          "id": "steel-structure-cpr-and-substances",
+          "kind": "directive",
+          "title": { "pt": "Confirmar o regime CPR do produto e a informação sobre substâncias", "en": "Confirm the product's CPR regime and substance information" },
+          "detail": {
+            "pt": "Para componentes estruturais colocados no mercado, verificar uso previsto, referência harmonizada ou avaliação técnica aplicável, declaração e marcação CE exigíveis e certificado do controlo de produção conforme o sistema pertinente, sem confundir certificado de matéria-prima com conformidade da peça fabricada. O Regulamento (UE) 2024/3110 aplica-se em geral desde 8 de janeiro de 2026, mas mantém regimes do Regulamento (UE) n.º 305/2011 para normas e documentos de avaliação em transição: confirmar a referência publicada e o regime de cada família antes de exigir novas declarações ambientais ou passaportes. Recolher ainda a informação REACH dos artigos 31 ou 33 conforme produto ou tratamento, distinguindo ficha de segurança de misturas da informação sobre substâncias em artigos; marcação CE não aprova o cálculo nem a instalação.",
+            "en": "For structural components placed on the market, verify intended use, applicable harmonised reference or technical assessment, required declaration and CE marking and production-control certificate under the relevant system, without confusing a raw-material certificate with conformity of the fabricated component. Regulation (EU) 2024/3110 generally applies from 8 January 2026 but retains Regulation (EU) No 305/2011 regimes for standards and assessment documents in transition: check the published reference and each family's regime before requiring new environmental declarations or passports. Also collect REACH Article 31 or 33 information as appropriate to the product or treatment, distinguishing mixture safety data sheets from substance information for articles; CE marking does not approve calculations or installation."
+          },
+          "reference": "Regulamento (UE) 2024/3110, de 27-11-2024, artigos 15 e 94–96; Regulamento (UE) n.º 305/2011 nas disposições transitórias; Regulamento (CE) n.º 1907/2006, artigos 31 e 33, referido no artigo 15(6) do novo CPR; referência harmonizada EN 1090-1 a verificar no JOUE",
+          "documents": [
+            { "pt": "Declaração de desempenho ou de desempenho e conformidade segundo o regime aplicável e marcação CE", "en": "Declaration of performance or performance and conformity under the applicable regime and CE marking" },
+            { "pt": "Certificado do controlo de produção em fábrica e âmbito das peças fornecidas", "en": "Factory production-control certificate and scope of supplied components" },
+            { "pt": "Registo da referência JOUE e da análise de transição CPR por família", "en": "Record of the OJEU reference and family-specific CPR transition assessment" },
+            { "pt": "Fichas de segurança de tratamentos e informação REACH de artigos quando aplicável", "en": "Treatment safety data sheets and REACH article information where applicable" }
+          ],
+          "sources": [
+            { "title": "EUR-Lex — Regulamento (UE) 2024/3110: obrigações, REACH e transição", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng" },
+            { "title": "BSI — EN 1090 e avaliação de conformidade de componentes estruturais", "url": "https://www.bsigroup.com/en-IE/products-and-services/standards/bs-en-1090-steel-structures-and-aluminum-structures/" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-steel-connections",
+      "area": "estrutura",
+      "label": { "pt": "Ligações de aço: aparafusadas e soldadas", "en": "Steel connections: bolted and welded" },
+      "checks": [
+        {
+          "id": "steel-connections-design",
+          "kind": "standard",
+          "title": { "pt": "Conferir cálculo, rigidez e pormenores de cada ligação", "en": "Check calculations, stiffness and detailing of each joint" },
+          "detail": {
+            "pt": "Relacionar cada ligação com esforços de cálculo e comportamento assumido no modelo, verificando resistência, rigidez e capacidade de rotação quando necessárias. Confrontar desenhos com diâmetros e disposição de parafusos, furos, chapas, soldaduras, excentricidades e acesso para montagem e inspeção; nas bases de pilares, compatibilizar também a transmissão de esforços ao betão sem substituir o dimensionamento das ancoragens. EN 1993-1-8:2005 é a edição europeia confirmada pelo JRC, mas edição NP, anexos, alterações e eventual enquadramento sísmico têm de ser fixados pelo projeto, não por uma regra genérica de centro de dados.",
+            "en": "Link each joint to design forces and the behaviour assumed in the model, checking resistance, stiffness and rotation capacity where required. Reconcile drawings with bolt diameters and layout, holes, plates, welds, eccentricities and access for installation and inspection; at column bases also coordinate force transfer to concrete without replacing anchor design. EN 1993-1-8:2005 is the European edition confirmed by the JRC, but the NP edition, annexes, amendments and any seismic basis must be established by the project rather than a generic data-centre rule."
+          },
+          "reference": "EN 1993-1-8:2005 — edição europeia confirmada pelo JRC; EN 1993-1-1 e EN 1998 quando pertinentes: edição NP, anexos e alterações a confirmar",
+          "documents": [
+            { "pt": "Memória de cálculo de ligações e tabela de esforços de interface", "en": "Joint calculation report and interface force schedule" },
+            { "pt": "Desenhos aprovados de ligações, bases e soldaduras", "en": "Approved joint, base and weld drawings" },
+            { "pt": "Registo de compatibilidade da rigidez das ligações com o modelo estrutural", "en": "Record of joint-stiffness compatibility with the structural model" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — EN 1993-1-8 e âmbito das ligações aparafusadas e soldadas", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-connections-bolt-assemblies",
+          "kind": "standard",
+          "title": { "pt": "Selecionar conjuntos de aparafusamento compatíveis", "en": "Select compatible structural bolting assemblies" },
+          "detail": {
+            "pt": "Distinguir ligações sem pré-esforço de ligações com pré-esforço e selecionar a família EN 15048 ou EN 14399, respetivamente, confirmando parte, edição e uso previsto do conjunto. Verificar parafuso, porca e anilhas como conjunto fornecido e rastreável, com classe, dimensões, acabamento e condições de lubrificação especificadas, sem misturar componentes ou substituir revestimentos sem validação. A escolha de classe e sistema cabe ao cálculo e à especificação de execução; as fontes de âmbito consultadas não confirmam edições destas famílias nem valores de pré-esforço.",
+            "en": "Distinguish non-preloaded from preloaded joints and select the EN 15048 or EN 14399 family respectively, confirming part, edition and assembly intended use. Check bolts, nuts and washers as a supplied, traceable assembly with specified grade, dimensions, finish and lubrication conditions, without mixing components or changing coatings without validation. Grade and system selection belongs to the calculations and execution specification; the consulted scope sources do not confirm these family editions or preload values."
+          },
+          "reference": "EN 15048 — conjuntos de aparafusamento estrutural sem pré-esforço; EN 14399 — conjuntos de alta resistência para pré-esforço: partes e edições a confirmar; EN 1090-2: edição de execução a confirmar",
+          "documents": [
+            { "pt": "Ficha e certificado do conjunto parafuso–porca–anilhas por lote", "en": "Bolt–nut–washer assembly data sheet and batch certificate" },
+            { "pt": "Mapa de ligações com sistema e condição de pré-esforço definida", "en": "Joint schedule with specified system and preload condition" },
+            { "pt": "Registo de acabamento, lubrificação e armazenamento dos conjuntos", "en": "Assembly finish, lubrication and storage record" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — ligações e articulação com produtos e EN 1090; edições de aparafusamento a confirmar", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-connections-tightening",
+          "kind": "standard",
+          "title": { "pt": "Controlar superfícies de contacto, aperto e verificação", "en": "Control faying surfaces, tightening and verification" },
+          "detail": {
+            "pt": "Para cada sistema, aprovar método e sequência de aperto, identificação e verificação dos equipamentos e registo das condições dos conjuntos, distinguindo aperto de ligações sem pré-esforço do procedimento de pré-esforço. Quando o cálculo depender da resistência ao escorregamento, especificar e verificar preparação e revestimento das superfícies de contacto e a evidência do fator utilizado pelo projetista. Definir inspeções e aceitação na edição adotada da EN 1090-2 e nas instruções compatíveis do fabricante; não aplicar binário universal nem reutilizar conjuntos pré-esforçados sem avaliação e autorização documentadas.",
+            "en": "For each system, approve the tightening method and sequence, equipment identification and verification and assembly-condition records, distinguishing non-preloaded tightening from the preloading procedure. Where the design relies on slip resistance, specify and verify faying-surface preparation and coatings and evidence for the factor used by the designer. Define inspection and acceptance under the adopted EN 1090-2 edition and compatible manufacturer instructions; do not apply a universal torque or reuse preloaded assemblies without documented assessment and authorisation."
+          },
+          "reference": "EN 1090-2 e partes aplicáveis de EN 14399/EN 15048: edições e método de aperto a confirmar; EN 1993-1-8:2005 como edição europeia de projeto identificada pelo JRC",
+          "documents": [
+            { "pt": "Procedimento aprovado de aperto e inspeção por sistema", "en": "Approved tightening and inspection procedure for each system" },
+            { "pt": "Registo de verificação ou calibração das ferramentas conforme procedimento", "en": "Tool verification or calibration record under the procedure" },
+            { "pt": "Relatório de superfícies de contacto e registo de aperto por ligação", "en": "Faying-surface report and joint-specific tightening record" }
+          ],
+          "sources": [
+            { "title": "Comissão Europeia/JRC — articulação entre projeto de ligações e execução EN 1090", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-connections-welding-qualification",
+          "kind": "standard",
+          "title": { "pt": "Qualificar soldadura e coordenação antes do fabrico", "en": "Qualify welding and coordination before fabrication" },
+          "detail": {
+            "pt": "Aprovar mapa de soldaduras e procedimentos com material base, espessuras, processo, consumíveis e condições de preparação e temperatura adequadas à ligação, verificando que as qualificações cobrem o trabalho previsto. Confirmar requisitos de qualidade segundo a parte pertinente de EN ISO 3834, qualificação de procedimentos segundo a via aplicável de EN ISO 15614 ou outra aceite, soldadores segundo EN ISO 9606-1 e coordenação segundo EN ISO 14731. Estas são famílias técnicas cuja edição e via de qualificação devem ser confirmadas na EN 1090-2 adotada; um certificado genérico de empresa não comprova o procedimento, operador ou ligação concreta.",
+            "en": "Approve the weld map and procedures addressing parent material, thicknesses, process, consumables and preparation and temperature conditions appropriate to the joint, checking that qualifications cover the planned work. Confirm quality requirements under the relevant EN ISO 3834 part, procedure qualification under the applicable EN ISO 15614 route or another accepted route, welders under EN ISO 9606-1 and coordination under EN ISO 14731. These are technical families whose editions and qualification route must be confirmed under the adopted EN 1090-2; a generic company certificate does not substantiate the specific procedure, operator or joint."
+          },
+          "reference": "EN 1090-2; EN ISO 3834; EN ISO 15614; EN ISO 9606-1; EN ISO 14731: partes, edições e vias de qualificação a confirmar na especificação de execução; sínteses públicas consultadas não confirmam estas edições",
+          "documents": [
+            { "pt": "Mapa de soldaduras, WPS e registos de qualificação de procedimentos aplicáveis", "en": "Weld map, WPS and applicable procedure-qualification records" },
+            { "pt": "Qualificações válidas dos soldadores e identificação da coordenação de soldadura", "en": "Valid welder qualifications and welding-coordination identification" },
+            { "pt": "Certificados de consumíveis e registos de armazenamento e condições de soldadura", "en": "Consumable certificates and storage and welding-condition records" }
+          ],
+          "sources": [
+            { "title": "BSI — EN 1090: controlos de fabrico e avaliação de conformidade; normas de qualificação a confirmar", "url": "https://www.bsigroup.com/en-IE/products-and-services/standards/bs-en-1090-steel-structures-and-aluminum-structures/" },
+            { "title": "Comissão Europeia/JRC — âmbito das ligações soldadas e articulação com execução", "url": "https://eurocodes.jrc.ec.europa.eu/EN-Eurocodes/eurocode-3-design-steel-structures" }
+          ]
+        },
+        {
+          "id": "steel-connections-weld-inspection",
+          "kind": "standard",
+          "title": { "pt": "Definir inspeção de soldaduras e tratamento de reparações", "en": "Define weld inspection and repair disposition" },
+          "detail": {
+            "pt": "Aprovar um plano que relacione cada soldadura com inspeção visual, ensaios não destrutivos adicionais quando exigidos, momento da inspeção e critérios de aceitação, tendo em conta classe de execução, solicitação e acessibilidade. Confirmar aplicação de EN ISO 17635 para seleção e articulação dos ensaios, EN ISO 5817 quando pertinente aos níveis de qualidade e EN ISO 9712 para qualificação de pessoal de END, com partes, métodos e edições definidos no plano. Não escolher neste catálogo nível de qualidade, percentagem de END ou limiar de defeito; registar localização, resultado, decisão, procedimento de reparação e reinspeção antes da libertação.",
+            "en": "Approve a plan linking each weld to visual inspection, additional non-destructive testing where required, inspection timing and acceptance criteria, considering execution class, loading and accessibility. Confirm EN ISO 17635 applicability for test selection and coordination, EN ISO 5817 where relevant to quality levels and EN ISO 9712 for NDT personnel qualification, with parts, methods and editions defined in the plan. Do not select a quality level, NDT percentage or defect threshold in this catalogue; record location, result, disposition, repair procedure and reinspection before release."
+          },
+          "reference": "EN 1090-2; EN ISO 17635; EN ISO 5817; EN ISO 9712: edições, métodos e critérios a confirmar no plano aprovado; nenhuma percentagem ou classe de aceitação estabelecida neste catálogo",
+          "documents": [
+            { "pt": "Plano de inspeção de soldaduras com critérios e métodos por ligação", "en": "Weld inspection plan with joint-specific criteria and methods" },
+            { "pt": "Relatórios de inspeção visual e END com localização e pessoal identificado", "en": "Visual and NDT reports showing locations and identified personnel" },
+            { "pt": "Registo de reparações, reinspeções e libertação final", "en": "Repair, reinspection and final-release records" }
+          ],
+          "sources": [
+            { "title": "BSI — EN 1090: controlos em produção; edições e critérios de END a confirmar", "url": "https://www.bsigroup.com/en-IE/products-and-services/standards/bs-en-1090-steel-structures-and-aluminum-structures/" }
+          ]
+        },
+        {
+          "id": "steel-connections-product-legal-scope",
+          "kind": "directive",
+          "title": { "pt": "Verificar conformidade dos produtos de ligação sem presumir CE universal", "en": "Verify connection-product conformity without assuming universal CE marking" },
+          "detail": {
+            "pt": "Para conjuntos de aparafusamento e produtos incorporados nas ligações, identificar norma harmonizada ou avaliação técnica e uso efetivamente abrangidos antes de pedir declaração, marcação CE e certificado segundo o sistema aplicável, mantendo lotes ligados às ligações instaladas. Aplicar a análise de transição dos artigos 94–96 do Regulamento (UE) 2024/3110 a cada produto, pois conformidade do conjunto ou consumível não equivale a aprovação do cálculo, da soldadura ou da montagem. Quando existam resinas, lubrificantes ou revestimentos, pedir a informação REACH adequada ao artigo ou mistura e não tratar uma EPD como ficha de segurança ou prova de conformidade legal.",
+            "en": "For bolting assemblies and products incorporated into joints, identify the harmonised standard or technical assessment and actually covered intended use before requesting a declaration, CE marking and certificate under the applicable system, retaining batch-to-installed-joint links. Apply the Regulation (EU) 2024/3110 Articles 94–96 transition assessment to each product because conformity of an assembly or consumable does not approve calculations, welding or erection. Where resins, lubricants or coatings are present, request the REACH information appropriate to the article or mixture and do not treat an EPD as a safety data sheet or evidence of legal compliance."
+          },
+          "reference": "Regulamento (UE) 2024/3110, artigos 15(6) e 94–96; Regulamento (UE) n.º 305/2011 nas disposições transitórias; Regulamento (CE) n.º 1907/2006, artigos 31 e 33; referências JOUE ou avaliação técnica a confirmar por produto",
+          "documents": [
+            { "pt": "Declarações e certificados aplicáveis aos conjuntos e produtos de ligação", "en": "Applicable declarations and certificates for assemblies and connection products" },
+            { "pt": "Registo de âmbito harmonizado ou avaliação técnica e regime CPR de cada produto", "en": "Record of harmonised scope or technical assessment and each product's CPR regime" },
+            { "pt": "Mapa lote–ligação e informação REACH de artigos ou fichas de segurança pertinentes", "en": "Batch–joint schedule and relevant REACH article information or safety data sheets" }
+          ],
+          "sources": [
+            { "title": "EUR-Lex — Regulamento (UE) 2024/3110: transição, declarações e informação REACH", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng" }
+          ]
+        }
+      ]
+    }
+  ]
+}

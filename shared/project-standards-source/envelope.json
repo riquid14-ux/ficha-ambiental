@@ -1,0 +1,450 @@
+{
+  "elements": [
+    {
+      "id": "facade-panels",
+      "area": "fachada",
+      "label": {"pt": "Painéis e revestimentos opacos de fachada", "en": "Opaque façade panels and cladding"},
+      "checks": [
+        {
+          "id": "envelope-facade-cpr",
+          "kind": "directive",
+          "title": {"pt": "Identificar o regime legal de declaração e marcação CE", "en": "Identify the legal declaration and CE-marking regime"},
+          "detail": {
+            "pt": "Para cada painel ou kit, registar fabricante, produto-tipo, utilização prevista, especificação harmonizada ou ETA e data de colocação no mercado, e obter a declaração e marcação CE quando legalmente aplicáveis. O Regulamento (UE) 2024/3110 aplica-se em geral desde 8 de janeiro de 2026, mas mantém uma transição por família de produtos e normas antigas; confirmar se é devida a declaração de desempenho do regime anterior ou a declaração de desempenho e conformidade do novo regime. A marcação CE não aprova a fachada para o edifício nem substitui a verificação dos desempenhos declarados face ao projeto.",
+            "en": "For each panel or kit, record the manufacturer, product type, intended use, harmonised specification or ETA and placing-on-the-market date, and obtain the declaration and CE marking where legally applicable. Regulation (EU) 2024/3110 generally applies from 8 January 2026 but retains a transition by product family and legacy standards; establish whether the legacy declaration of performance or the new declaration of performance and conformity is required. CE marking does not approve the façade for the building or replace checking declared performance against the design."
+          },
+          "reference": "Regulamento (UE) 2024/3110, de 27 de novembro de 2024, artigos 13–18 e 94–96; Regulamento (UE) 305/2011, disposições mantidas pelo regime transitório; especificação aplicável a confirmar no JOUE.",
+          "documents": [
+            {"pt": "Registo de aplicabilidade CPR por produto e data de colocação no mercado", "en": "CPR applicability register by product and placing-on-the-market date"},
+            {"pt": "Declaração de desempenho ou de desempenho e conformidade e etiqueta CE correspondente", "en": "Matching declaration of performance or performance and conformity and CE label"},
+            {"pt": "ETA e certificado do organismo notificado, quando aplicáveis ao produto e sistema de avaliação", "en": "ETA and notified-body certificate where applicable to the product and assessment system"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, construction products and transition", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"},
+            {"title": "European Commission — Construction products harmonised standards", "url": "https://single-market-economy.ec.europa.eu/single-market/goods/european-standards/harmonised-standards/construction-products-cpdcpr_en"}
+          ]
+        },
+        {
+          "id": "envelope-facade-product-scope",
+          "kind": "standard",
+          "title": {"pt": "Escolher a norma de produto pela constituição e suporte", "en": "Select the product standard by construction and support"},
+          "detail": {
+            "pt": "Distinguir painéis isolantes autoportantes de dupla face metálica, chapa metálica autoportante e chapa totalmente apoiada, verificando respetivamente o âmbito de EN 14509:2013, EN 14782:2006 e EN 14783:2013. Confirmar espessuras das faces e núcleo, perfil, revestimento, orientação, apoios e características declaradas da configuração fornecida; não aplicar EN 14509 a qualquer painel compósito. Para fachada-cortina, ETICS ou outro kit fora destes âmbitos, documentar a rota técnica própria antes de aceitar a documentação; a edição técnica mais recente não é automaticamente a edição harmonizada para CE.",
+            "en": "Distinguish self-supporting double-skin metal-faced insulating panels, self-supporting metal sheets and fully supported sheets, checking the respective scopes of EN 14509:2013, EN 14782:2006 and EN 14783:2013. Confirm facing and core thicknesses, profile, coating, orientation, supports and declared characteristics of the supplied configuration; do not apply EN 14509 to every composite panel. For curtain walling, ETICS or another kit outside these scopes, document its own technical route before accepting evidence; the latest technical edition is not automatically the harmonised edition for CE marking."
+          },
+          "reference": "EN 14509:2013; EN 14782:2006; EN 14783:2013 — referências confirmadas na lista da Comissão gerada em 09-02-2026; âmbito e eventuais alterações posteriores a confirmar no JOUE.",
+          "documents": [
+            {"pt": "Ficha técnica e corte do painel com faces, núcleo, revestimento e apoios identificados", "en": "Technical data sheet and panel section identifying facings, core, coating and supports"},
+            {"pt": "Mapa de correspondência entre produto entregue, norma harmonizada ou ETA e declaração", "en": "Schedule matching delivered product, harmonised standard or ETA and declaration"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-facade-load-path",
+          "kind": "standard",
+          "title": {"pt": "Dimensionar painéis, subestrutura e fixações para o local", "en": "Design panels, subframe and fixings for the site"},
+          "detail": {
+            "pt": "Definir pressões e sucções de vento por zona de fachada, geometria, exposição, altura e aberturas, verificando o percurso de cargas até ao suporte e as deformações admissíveis definidas no projeto. Conferir vãos, resistência do painel, arrancamento das fixações, substrato real, distâncias aos bordos, movimentos térmicos e compatibilidade anticorrosiva, sem aceitar uma tabela genérica sem condições de utilização. Usar EN 14509 quando o painel esteja no seu âmbito e selecionar os Eurocódigos e Anexos Nacionais portugueses aplicáveis; as edições de projeto e os critérios de aceitação ficam por confirmar pelo projetista.",
+            "en": "Define wind pressure and suction by façade zone, geometry, exposure, height and openings, checking the load path to the supporting structure and the project-defined allowable deflections. Check spans, panel resistance, fixing pull-out, actual substrate, edge distances, thermal movement and corrosion compatibility rather than accepting a generic table without its conditions of use. Use EN 14509 where the panel is within its scope and select the applicable Eurocodes and Portuguese National Annexes; the designer must confirm design editions and acceptance criteria."
+          },
+          "reference": "EN 14509:2013; EN 1990 e EN 1991-1-4, com Anexos Nacionais portugueses — referências de projeto a validar, edições não confirmadas nesta pesquisa; Eurocódigos de material conforme subestrutura.",
+          "documents": [
+            {"pt": "Memória de cálculo com mapa de vento, vãos e reações nas fixações", "en": "Design calculation with wind zoning, spans and fixing reactions"},
+            {"pt": "Desenhos de subestrutura e fixações com substrato e proteção anticorrosiva", "en": "Subframe and fixing drawings with substrate and corrosion protection"},
+            {"pt": "Relatório de resistência ou ensaio de ancoragens no substrato previsto, quando especificado", "en": "Resistance assessment or anchor test report for the intended substrate where specified"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-facade-thermal-moisture",
+          "kind": "standard",
+          "title": {"pt": "Verificar transmitância, pontes térmicas e condensação", "en": "Check thermal transmittance, thermal bridges and condensation"},
+          "detail": {
+            "pt": "Calcular o desempenho da parede instalada com juntas, perfis, fixações, encontros com lajes e aberturas, em vez de usar apenas a resistência térmica do núcleo. Definir temperaturas, humidades e regimes de funcionamento das salas técnicas e de apoio, e verificar continuidade do isolamento, camada de controlo de ar e vapor e risco de condensação superficial ou intersticial. EN ISO 6946, EN ISO 10211 e EN ISO 13788 são métodos técnicos a selecionar e confirmar, incluindo adequação de um método simplificado ao regime real; não estabelecem aqui um U ou espessura obrigatórios.",
+            "en": "Calculate the performance of the installed wall including joints, profiles, fixings, slab interfaces and openings rather than relying only on core thermal resistance. Define temperatures, humidity and operating regimes for technical and support rooms, then check insulation continuity, air and vapour control layers and surface or interstitial condensation risk. EN ISO 6946, EN ISO 10211 and EN ISO 13788 are technical methods to select and confirm, including suitability of a simplified method for actual operation; no mandatory U-value or thickness is assigned here."
+          },
+          "reference": "EN 14509:2013 para painéis no âmbito; EN ISO 6946, EN ISO 10211 e EN ISO 13788 — métodos candidatos, edições e adoção NP a confirmar no IPQ; requisitos energéticos legais não determinados por este check.",
+          "documents": [
+            {"pt": "Cálculo térmico do conjunto e dos encontros com condições de fronteira", "en": "Assembly and junction thermal calculation with boundary conditions"},
+            {"pt": "Análise de condensação e cortes de continuidade das camadas de controlo", "en": "Condensation assessment and continuity details for control layers"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-facade-scie",
+          "kind": "directive",
+          "title": {"pt": "Determinar os requisitos legais de propagação pela fachada", "en": "Determine legal façade fire-spread requirements"},
+          "detail": {
+            "pt": "O projetista de SCIE deve confirmar utilização-tipo, categoria de risco, altura, pisos, compartimentos, geometria e distância a edifícios ou fachadas em confronto antes de escolher os requisitos dos artigos 7.º e 8.º. Distinguir revestimento aplicado diretamente, fachada ventilada, ETICS e fachada-cortina, documentando classes exigidas e disposições construtivas contra propagação vertical e horizontal para o caso real. A Portaria exige especificações de projeto para sistemas não tradicionais nas condições nela previstas; não presumir uma utilização-tipo ou uma classe universal apenas por se tratar de um centro de dados.",
+            "en": "The fire-safety designer must confirm use type, risk category, height, storeys, compartments, geometry and separation from neighbouring buildings or facing façades before selecting the requirements of Articles 7 and 8. Distinguish directly applied cladding, ventilated façades, ETICS and curtain walling, documenting required classes and construction measures against vertical and horizontal spread for the actual case. The Ordinance requires design specifications for non-traditional systems under its stated conditions; neither a use type nor a universal class should be assumed solely because the building is a data centre."
+          },
+          "reference": "Portaria n.º 1532/2008, de 29 de dezembro, RT-SCIE, artigos 7.º e 8.º, texto consolidado consultado em 06-11-2026; alterações pela Portaria n.º 135/2020 identificadas na fonte; enquadramento no Decreto-Lei n.º 220/2008 a confirmar na versão aplicável ao licenciamento.",
+          "documents": [
+            {"pt": "Matriz SCIE de fachada com artigos aplicáveis, classes requeridas e pressupostos", "en": "Façade fire-safety matrix with applicable articles, required classes and assumptions"},
+            {"pt": "Especificação de fachada e detalhes de encontros, caixas de ar e compartimentação aprovados", "en": "Approved façade specification and junction, cavity and compartmentation details"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Portaria 1532/2008, Regulamento Técnico de SCIE consolidado", "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2008-135056016"}
+          ]
+        },
+        {
+          "id": "envelope-facade-installation-tests",
+          "kind": "standard",
+          "title": {"pt": "Inspecionar montagem, juntas e estanquidade da fachada", "en": "Inspect façade installation, joints and weathertightness"},
+          "detail": {
+            "pt": "Aprovar um plano de inspeção com tolerâncias de apoios, sequência de montagem, fixações, compressão das juntas, sobreposições, remates e continuidade das barreiras, segundo a documentação técnica do sistema especificado. Registar lotes, produto efetivamente instalado e desvios antes de ocultar trabalhos, e executar ensaios de ar ou água nos pontos e condições definidos pelo projetista. Fixar método, amostragem, pressão ou exposição, critérios de aceitação, correção e reensaio no plano de ensaios; EN 14509 é uma norma de produto e não um caderno universal de receção em obra.",
+            "en": "Approve an inspection plan covering support tolerances, installation sequence, fixings, joint compression, overlaps, flashings and barrier continuity according to the specified system's technical documentation. Record batches, the actual installed product and deviations before concealing work, and perform air or water tests at locations and conditions defined by the designer. Set the method, sampling, pressure or exposure, acceptance criteria, remedial work and retesting in the test plan; EN 14509 is a product standard, not a universal site acceptance specification."
+          },
+          "reference": "EN 14509:2013 para evidência do produto no âmbito; instruções do fabricante, especificação de execução e norma de ensaio do sistema a identificar com edição no plano aprovado.",
+          "documents": [
+            {"pt": "Plano de inspeção e ensaios da fachada e instruções de montagem do sistema", "en": "Façade inspection and test plan and system installation instructions"},
+            {"pt": "Registos de fixações, juntas e remates com fotografias antes de ocultação", "en": "Fixing, joint and flashing records with photographs before concealment"},
+            {"pt": "Relatório de ensaios de estanquidade com localização, condições e reensaios", "en": "Weathertightness test report with locations, conditions and retests"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-facade-epd",
+          "kind": "standard",
+          "title": {"pt": "Comparar impactos ambientais de painéis equivalentes", "en": "Compare environmental impacts of equivalent panels"},
+          "detail": {
+            "pt": "Quando a avaliação ambiental do projeto o previr, recolher EPD verificável para o painel completo, confirmando faces, núcleo, acabamento, fábrica, espessura, unidade declarada, PCR, validade e edição de EN 15804 indicada no documento. Converter os quantitativos pela massa ou área da configuração real e manter módulos e cenários separados, incluindo o módulo D fora do limite do sistema e módulos ausentes como não declarados. Esta é uma orientação de comparação técnica, não uma obrigação universal de EPD nem prova de desempenho térmico, fogo ou pontos LEED; obrigações ambientais do novo CPR devem ser verificadas separadamente pelo regime efetivamente aplicável.",
+            "en": "Where the project's environmental assessment calls for it, obtain a verifiable EPD for the complete panel, checking facings, core, finish, plant, thickness, declared unit, PCR, validity and the EN 15804 edition stated in the document. Convert quantities using the actual configuration's mass or area and retain separate modules and scenarios, including module D beyond the system boundary and missing modules as not declared. This is technical comparison guidance, not a universal EPD duty or evidence of thermal performance, fire performance or LEED points; environmental duties under the new CPR require a separate check of the regime actually applicable."
+          },
+          "reference": "EN 15804 — edição e emendas da EPD a confirmar, sem assumir equivalência entre +A1 e +A2; enquadramento ambiental no Regulamento (UE) 2024/3110, artigo 15.º e anexo II, sujeito à transição do artigo 95.º.",
+          "documents": [
+            {"pt": "EPD completa com registo público, PCR, edição normativa e verificação", "en": "Complete EPD with public registration, PCR, standard edition and verification"},
+            {"pt": "Mapa de áreas, massas e impactos por módulo com hipóteses de manutenção", "en": "Area, mass and module-level impact schedule with maintenance assumptions"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, environmental performance and EN 15804", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roof-membrane",
+      "area": "cobertura",
+      "label": {"pt": "Membrana e sistema de impermeabilização de cobertura", "en": "Roof membrane and waterproofing system"},
+      "checks": [
+        {
+          "id": "envelope-roof-cpr",
+          "kind": "directive",
+          "title": {"pt": "Confirmar a documentação legal da membrana e do kit", "en": "Confirm legal documentation for the membrane and kit"},
+          "detail": {
+            "pt": "Identificar se o fornecimento é uma membrana em folha, uma camada de controlo de vapor ou um kit de impermeabilização distinto, e confirmar a norma harmonizada ou ETA para essa utilização antes de exigir a declaração e marcação CE aplicáveis. Registar formulação, reforço, espessura, fábrica e lotes e verificar o regime transitório do Regulamento (UE) 2024/3110, não substituindo automaticamente uma declaração válida do regime anterior. Confirmar também se informações de segurança ao abrigo dos artigos 31.º ou 33.º de REACH devem acompanhar a declaração, distinguindo misturas de artigos.",
+            "en": "Identify whether the supply is a sheet membrane, a vapour-control layer or a separate waterproofing kit, and confirm the harmonised standard or ETA for that use before requiring the applicable declaration and CE marking. Record formulation, reinforcement, thickness, plant and batches, and check Regulation (EU) 2024/3110's transitional regime rather than automatically replacing a valid legacy declaration. Also establish whether safety information under REACH Articles 31 or 33 must accompany the declaration, distinguishing mixtures from articles."
+          },
+          "reference": "Regulamento (UE) 2024/3110, artigos 15.º, n.º 6, e 94.º–96.º; Regulamento (UE) 305/2011 nas disposições transitórias aplicáveis; Regulamento (CE) 1907/2006, artigos 31.º e 33.º, conforme produto.",
+          "documents": [
+            {"pt": "Declaração e etiqueta CE da membrana ou documentação ETA do kit aplicável", "en": "Membrane declaration and CE label or applicable kit ETA documentation"},
+            {"pt": "Registo de lotes e decisão documentada sobre regime CPR e informação REACH devida", "en": "Batch record and documented decision on the CPR regime and required REACH information"},
+            {"pt": "Fichas de dados de segurança de adesivos, primários e misturas quando devidas", "en": "Safety data sheets for adhesives, primers and mixtures where required"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, construction products and transition", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        },
+        {
+          "id": "envelope-roof-product",
+          "kind": "standard",
+          "title": {"pt": "Verificar as características da membrana para a aplicação real", "en": "Check membrane characteristics for the actual application"},
+          "detail": {
+            "pt": "Para membranas plásticas ou de borracha verificar EN 13956:2012 e para folhas betuminosas armadas EN 13707:2004+A2:2009, confirmando que o produto e utilização estão no âmbito. Comparar espessura, armadura, estanquidade, tração, alongamento, rasgamento, resistência das juntas e durabilidade declarados com a solução escolhida, distinguindo sistema fixado, aderido e lastrado. Não aceitar uma membrana de controlo de vapor segundo EN 13984:2013 como impermeabilização superior nem extrapolar uma propriedade de outra espessura ou formulação.",
+            "en": "For plastic or rubber sheets check EN 13956:2012, and for reinforced bitumen sheets EN 13707:2004+A2:2009, confirming that the product and use fall within scope. Compare declared thickness, reinforcement, watertightness, tensile behaviour, elongation, tearing, joint resistance and durability with the selected solution, distinguishing mechanically fixed, bonded and ballasted systems. Do not accept an EN 13984:2013 vapour-control layer as the roof waterproofing membrane or extrapolate a property from another thickness or formulation."
+          },
+          "reference": "EN 13956:2012; EN 13707:2004+A2:2009; EN 13984:2013 para camadas plásticas ou de borracha de controlo de vapor — edições harmonizadas confirmadas na lista da Comissão de 09-02-2026; alterações posteriores a verificar.",
+          "documents": [
+            {"pt": "Ficha técnica e declaração com características da espessura e formulação fornecidas", "en": "Data sheet and declaration with characteristics for the supplied thickness and formulation"},
+            {"pt": "Corte de cobertura e mapa de compatibilidade entre membrana, isolamento e suportes", "en": "Roof section and compatibility schedule for membrane, insulation and substrates"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-roof-uplift",
+          "kind": "standard",
+          "title": {"pt": "Dimensionar a resistência ao levantamento pelo vento", "en": "Design resistance to wind uplift"},
+          "detail": {
+            "pt": "Calcular sucções por zona corrente, perímetro e canto, com altura, exposição, geometria e pressão interna do edifício, e verificar o conjunto membrana, fixações ou adesivo, isolamento e deck. Definir padrão de fixação, resistência no substrato real, condições de colagem ou quantidade de lastro a partir da avaliação do sistema e das cargas de projeto, não de uma malha universal. Para um sistema mecanicamente fixado, selecionar e confirmar a adequação e edição do método EN 16002; registar limitações do ensaio, margens de cálculo e controlo de instalação aprovado.",
+            "en": "Calculate suction for field, perimeter and corner zones using building height, exposure, geometry and internal pressure, and check the membrane, fixings or adhesive, insulation and deck assembly. Derive the fixing pattern, resistance in the actual substrate, bonding conditions or ballast quantity from system assessment and design loads, not a universal grid. For a mechanically fixed system, select and confirm the suitability and edition of the EN 16002 method; record test limitations, design margins and approved installation controls."
+          },
+          "reference": "EN 1991-1-4 com Anexo Nacional português e EN 16002 para sistemas no âmbito — referências técnicas candidatas, edições não confirmadas nesta pesquisa; EN 13956:2012 ou EN 13707:2004+A2:2009 para a membrana.",
+          "documents": [
+            {"pt": "Cálculo de sucções e planta de zonas com padrão de fixação, colagem ou lastro", "en": "Suction calculation and zoning plan with fixing, bonding or ballast layout"},
+            {"pt": "Relatório de avaliação ou ensaio do sistema de cobertura e resistência das fixações no deck", "en": "Roof-system assessment or test report and fixing resistance in the deck"},
+            {"pt": "Registo de aplicação do padrão aprovado por zona de cobertura", "en": "Record of the approved layout as installed by roof zone"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-roof-assembly-moisture",
+          "kind": "standard",
+          "title": {"pt": "Definir camadas, suporte e risco de humidade", "en": "Define layers, substrate and moisture risk"},
+          "detail": {
+            "pt": "Aprovar o corte completo de cobertura com suporte, isolamento, controlo de vapor, membrana, separadores e proteção para manutenção e bases de equipamentos, verificando compatibilidade química e resistência às cargas locais. Avaliar temperaturas e humidades interiores e exteriores, pontes térmicas em suportes e atravessamentos, água retida e capacidade de secagem, selecionando o método higrotérmico adequado ao funcionamento do centro de dados. EN ISO 6946 e EN ISO 13788 são métodos candidatos com edição a confirmar; espessuras, pendentes, desempenho térmico e critérios de suporte são parâmetros do projeto, não valores universais fornecidos por este catálogo.",
+            "en": "Approve the full roof section including deck, insulation, vapour control, membrane, separation layers and protection for maintenance and equipment bases, checking chemical compatibility and resistance to local loads. Assess indoor and outdoor temperatures and humidity, thermal bridges at supports and penetrations, retained water and drying capacity, selecting a hygrothermal method suitable for data-centre operation. EN ISO 6946 and EN ISO 13788 are candidate methods with editions to confirm; thicknesses, falls, thermal performance and substrate criteria are project parameters, not universal values supplied by this catalogue."
+          },
+          "reference": "EN 13984:2013 para camadas plásticas ou de borracha de controlo de vapor no âmbito; EN ISO 6946 e EN ISO 13788 — edições e adequação do método a confirmar no IPQ e pelo projetista; instruções do sistema com revisão a registar.",
+          "documents": [
+            {"pt": "Cortes e detalhes aprovados de cobertura, pendentes, remates e bases de equipamentos", "en": "Approved roof sections and details, falls, flashings and equipment bases"},
+            {"pt": "Análise térmica e de humidade e declaração de compatibilidade dos componentes", "en": "Thermal and moisture assessment and component compatibility statement"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-roof-scie",
+          "kind": "directive",
+          "title": {"pt": "Determinar os requisitos legais de fogo da cobertura", "en": "Determine legal roof fire requirements"},
+          "detail": {
+            "pt": "Aplicar o artigo 10.º do RT-SCIE ao caso concreto, confirmando altura, utilização-tipo, cobertura em terraço ou inclinada, acessibilidade, vãos sobranceiros, claraboias e função resistente ou de compartimentação. O projetista deve documentar as exigências para estrutura, revestimento e aberturas, incluindo as condições específicas quando aplicáveis à utilização-tipo XII, sem transpor uma classe de outra solução. Distinguir estas obrigações de uma eventual classificação de exposição a fogo exterior segundo EN 13501-5, cuja exigência, método e edição têm de ser justificados para o projeto e não se presumem universais em Portugal.",
+            "en": "Apply RT-SCIE Article 10 to the actual case, confirming height, use type, flat or pitched roof, access, overlooking openings, rooflights and load-bearing or compartmentation function. The designer must document requirements for structure, covering and openings, including use-type XII-specific provisions where applicable, without transferring a class from another solution. Distinguish these duties from any external-fire-exposure classification under EN 13501-5, whose requirement, method and edition must be justified for the project rather than presumed universal in Portugal."
+          },
+          "reference": "Portaria n.º 1532/2008, RT-SCIE, artigos 10.º e 15.º, texto consolidado consultado em 06-11-2026, com alterações pela Portaria n.º 135/2020 identificadas; EN 13501-5 apenas como referência técnica com edição e exigibilidade a confirmar.",
+          "documents": [
+            {"pt": "Matriz SCIE da cobertura com requisitos por componente, geometria e utilização-tipo", "en": "Roof fire-safety matrix with requirements by component, geometry and use type"},
+            {"pt": "Relatórios de classificação de fogo do conjunto exato e detalhes de remates corta-fogo", "en": "Fire classification reports for the exact assembly and fire-rated junction details"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Portaria 1532/2008, Regulamento Técnico de SCIE consolidado", "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2008-135056016"}
+          ]
+        },
+        {
+          "id": "envelope-roof-execution-integrity",
+          "kind": "standard",
+          "title": {"pt": "Controlar soldaduras, remates e integridade instalada", "en": "Control seams, flashings and installed integrity"},
+          "detail": {
+            "pt": "Registar aceitação do suporte, condições ambientais, lotes, equipamento, preparação, colagem ou soldadura e execução de remates, ralos e atravessamentos segundo as instruções específicas do sistema. Definir inspeção das juntas e ensaio de integridade compatível com membrana, deck e ocupação, com critérios, áreas, momento de execução e reensaio após correções; inundação não deve ser adotada sem verificar cargas, drenagem e risco para equipamentos. Os métodos e limites de receção são do plano aprovado, não uma largura de soldadura ou duração de ensaio universal inferida da norma de produto.",
+            "en": "Record substrate acceptance, environmental conditions, batches, equipment, preparation, bonding or welding and the execution of flashings, outlets and penetrations according to system-specific instructions. Define seam inspection and an integrity test compatible with the membrane, deck and occupancy, including criteria, areas, timing and retesting after repairs; do not adopt flood testing without checking loads, drainage and equipment risk. Acceptance methods and limits belong to the approved plan, not a universal seam width or test duration inferred from the product standard."
+          },
+          "reference": "EN 13956:2012 ou EN 13707:2004+A2:2009 para características da membrana; instruções do fabricante e método de ensaio de juntas/integridade a identificar com edição e critérios no plano de inspeção.",
+          "documents": [
+            {"pt": "Plano de inspeção com condições de suporte e procedimento de soldadura ou colagem", "en": "Inspection plan with substrate conditions and welding or bonding procedure"},
+            {"pt": "Registos de juntas e remates com localização e identificação do instalador", "en": "Seam and flashing records with location and installer identification"},
+            {"pt": "Relatório de integridade, reparações e reensaio antes da receção", "en": "Integrity, repair and retest report before handover"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-roof-environment",
+          "kind": "standard",
+          "title": {"pt": "Separar carbono, manutenção e propriedades solares", "en": "Separate carbon, maintenance and solar properties"},
+          "detail": {
+            "pt": "Quando especificado, obter EPD da membrana e quantificar espessura, área, adesivos, perdas de instalação, manutenção, substituições e fim de vida, conservando a edição de EN 15804 e os módulos efetivamente declarados. Se a estratégia de cobertura incluir controlo solar ou ilha de calor, exigir relatório de refletância, emissividade ou SRI da cor e acabamento fornecidos, com método, edição e condição inicial ou envelhecida, sem inferir estes dados da EPD ou da cor branca. Confirmar separadamente os critérios do projeto ou do sistema de certificação e a eventual obrigação de declaração ambiental sob o CPR aplicável; não são atribuídos aqui limiares de LEED nem requisitos de cliente.",
+            "en": "Where specified, obtain a membrane EPD and quantify thickness, area, adhesives, installation losses, maintenance, replacements and end of life, retaining the EN 15804 edition and the modules actually declared. If the roof strategy includes solar control or heat-island mitigation, require a reflectance, emittance or SRI report for the supplied colour and finish, with method, edition and initial or aged condition, rather than inferring these data from an EPD or white colour. Separately confirm project or certification criteria and any environmental declaration duty under the applicable CPR; no LEED thresholds or customer requirements are assigned here."
+          },
+          "reference": "EN 15804 — edição e emendas da EPD a confirmar; método de refletância/emissividade/SRI a identificar no relatório quando especificado; Regulamento (UE) 2024/3110, artigo 15.º e anexo II, com aplicabilidade sujeita ao artigo 95.º.",
+          "documents": [
+            {"pt": "EPD verificável e quantitativo de membrana, acessórios e cenários de substituição", "en": "Verifiable EPD and membrane/accessory quantities and replacement scenarios"},
+            {"pt": "Relatório solar da cor fornecida e planta de áreas, apenas se esta estratégia for especificada", "en": "Solar-property report for the supplied colour and area plan, only where this strategy is specified"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, environmental performance and EN 15804", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "insulation",
+      "area": "fachada",
+      "label": {"pt": "Isolamento térmico da parede e fachada", "en": "Wall and façade thermal insulation"},
+      "checks": [
+        {
+          "id": "envelope-insulation-product",
+          "kind": "standard",
+          "title": {"pt": "Confirmar a norma de isolamento e a configuração declarada", "en": "Confirm the insulation standard and declared configuration"},
+          "detail": {
+            "pt": "Identificar material, fabrico em placa ou outra forma, revestimentos, espessura e aplicação para selecionar a norma de produto, sem tratar todos os isolamentos como lã mineral. Para produtos fabricados em fábrica verificar, conforme o material, EN 13162 para lã mineral, EN 13163 para EPS, EN 13164 para XPS, EN 13165 para PU, EN 13167 para vidro celular ou EN 13170 para cortiça expandida nas edições harmonizadas identificadas. Produtos aplicados in situ ou kits como ETICS necessitam de avaliação do seu âmbito e rota próprios, não da simples transferência da norma de uma placa.",
+            "en": "Identify the material, board or other manufactured form, facings, thickness and application to select the product standard, without treating every insulation product as mineral wool. For factory-made products check, according to material, EN 13162 for mineral wool, EN 13163 for EPS, EN 13164 for XPS, EN 13165 for PU, EN 13167 for cellular glass or EN 13170 for expanded cork in the identified harmonised editions. In-situ products or kits such as ETICS require assessment of their own scope and route, not simply transferring a board standard."
+          },
+          "reference": "EN 13162:2012+A1:2015; EN 13163:2012+A1:2015; EN 13164:2012+A1:2015; EN 13165:2012+A2:2016; EN 13167:2012+A1:2015; EN 13170:2012+A1:2015 — confirmadas na lista da Comissão de 09-02-2026; selecionar apenas as aplicáveis.",
+          "documents": [
+            {"pt": "Ficha e declaração do isolamento com designação, espessura e revestimentos", "en": "Insulation data sheet and declaration identifying designation, thickness and facings"},
+            {"pt": "Mapa de aplicação e justificação da norma de produto ou ETA do kit", "en": "Application schedule and justification of the product standard or kit ETA"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-insulation-design-properties",
+          "kind": "standard",
+          "title": {"pt": "Selecionar propriedades térmicas e mecânicas para o uso", "en": "Select thermal and mechanical properties for the use"},
+          "detail": {
+            "pt": "Verificar condutividade e resistência térmica declaradas, espessura, condições de ensaio e envelhecimento relevante, identificando os valores de cálculo usados pelo projetista. Confirmar absorção de água, estabilidade dimensional e resistência mecânica pertinente à fixação ou apoio, sem confundir densidade com uma classe de desempenho. Compatibilizar as propriedades com parede ventilada, aplicação aderida ou sistema compósito e solicitar evidência da configuração com revestimentos realmente fornecida; espessuras e critérios de aceitação dependem do projeto.",
+            "en": "Check declared thermal conductivity and resistance, thickness, test conditions and relevant ageing, identifying the design values used by the designer. Confirm water absorption, dimensional stability and mechanical resistance relevant to fixing or support, without confusing density with a performance class. Match properties to ventilated walls, bonded applications or composite systems and request evidence for the actually supplied faced configuration; thicknesses and acceptance criteria depend on the design."
+          },
+          "reference": "Norma aplicável da família EN 13162–EN 13171, edição harmonizada conforme material e declaração; métodos de ensaio e conversão para valores de cálculo a identificar com edição no dossiê técnico.",
+          "documents": [
+            {"pt": "Tabela de propriedades declaradas e valores de cálculo com condições e unidades", "en": "Declared-property and design-value schedule with conditions and units"},
+            {"pt": "Relatórios pertinentes de água, estabilidade e resistência para a aplicação escolhida", "en": "Relevant water, stability and resistance reports for the selected application"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-insulation-fire-evidence",
+          "kind": "standard",
+          "title": {"pt": "Verificar reação ao fogo do produto e do sistema", "en": "Verify reaction to fire of the product and system"},
+          "detail": {
+            "pt": "Confrontar a classificação de reação ao fogo com os requisitos que o projeto SCIE determina para a aplicação, verificando espessura, ligantes, revestimentos, substrato, caixa de ar, fixações e campo de aplicação do relatório. EN 13501-1 é a referência de classificação a confirmar com a edição efetivamente usada; a classe de um núcleo sem revestimento não comprova a classe de um painel nem de um ETICS completo. Separar reação ao fogo de resistência ao fogo e não atribuir uma classe obrigatória apenas por ser lã mineral, espuma ou centro de dados.",
+            "en": "Compare the reaction-to-fire classification with the requirements determined by the fire-safety design for the application, checking thickness, binders, facings, substrate, cavity, fixings and the report's field of application. EN 13501-1 is the classification reference to confirm against the edition actually used; an unfaced core's class does not substantiate a panel or complete ETICS class. Separate reaction to fire from fire resistance, and do not assign a required class solely because the material is mineral wool or foam or the building is a data centre."
+          },
+          "reference": "EN 13501-1 — edição do relatório e adoção portuguesa a confirmar, não verificadas nesta pesquisa; norma EN de produto aplicável; RT-SCIE, artigo 7.º, como origem legal dos requisitos definidos separadamente.",
+          "documents": [
+            {"pt": "Relatório de classificação de reação ao fogo com campo de aplicação e configuração", "en": "Reaction-to-fire classification report with field of application and configuration"},
+            {"pt": "Comparação entre configuração ensaiada, fornecida e especificação SCIE", "en": "Comparison of tested and supplied configurations and fire-safety specification"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Portaria 1532/2008, Regulamento Técnico de SCIE consolidado", "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2008-135056016"},
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-insulation-installation",
+          "kind": "standard",
+          "title": {"pt": "Inspecionar continuidade, fixação e proteção do isolamento", "en": "Inspect insulation continuity, fixing and protection"},
+          "detail": {
+            "pt": "Inspecionar espessura, continuidade em encontros e aberturas, juntas entre placas, fixações e compatibilidade de adesivos e revestimentos antes de fechar a fachada. Registar armazenamento seco, peças danificadas, compressão indevida, vazios e continuidade das camadas de ar e vapor segundo os detalhes e instruções do sistema aprovado. Definir tolerâncias e critérios de reparação no plano de inspeção, sem inferir um número fixo de buchas ou uma dimensão de junta a partir da norma de produto.",
+            "en": "Inspect thickness, continuity at junctions and openings, board joints, fixings and adhesive/facing compatibility before closing the façade. Record dry storage, damaged units, unintended compression, gaps and air and vapour layer continuity according to approved system details and instructions. Define tolerances and repair criteria in the inspection plan, without inferring a fixed anchor count or joint dimension from the product standard."
+          },
+          "reference": "Norma EN de produto conforme material; instruções de instalação ou ETA do sistema e detalhes aprovados, com revisão a registar; a norma de produto não substitui os critérios de execução do projeto.",
+          "documents": [
+            {"pt": "Plano de inspeção do isolamento com detalhes e revisão das instruções", "en": "Insulation inspection plan with details and instruction revision"},
+            {"pt": "Registos fotográficos de espessuras, juntas, fixações e encontros antes de ocultação", "en": "Photographic records of thicknesses, joints, fixings and junctions before concealment"}
+          ],
+          "sources": [
+            {"title": "European Commission — CPR harmonised standards summary, generated 9 February 2026", "url": "https://single-market-economy.ec.europa.eu/document/download/b7ff8581-3a87-4d72-98d6-41301f56d888_en?filename=305_2011_CPR_Summary%20list%20of%20harmonised%20standards_Generated%20on%209.2.2026.pdf"}
+          ]
+        },
+        {
+          "id": "envelope-insulation-environment",
+          "kind": "standard",
+          "title": {"pt": "Comparar isolamento com função térmica equivalente", "en": "Compare insulation with equivalent thermal function"},
+          "detail": {
+            "pt": "Quando exigido pela avaliação ambiental, recolher EPD do produto, incluindo revestimentos e formulação representativa, e comparar soluções para função térmica e vida útil equivalentes, não apenas por quilograma de material. Registar unidade, espessura, massa, edição de EN 15804, PCR, módulos, agentes expansores quando presentes e cenários de manutenção e fim de vida. A EPD não prova emissões interiores nem ausência de substâncias perigosas; documentação adicional e qualquer obrigação legal devem ser determinadas para o produto e posição na envolvente, sem presumir elegibilidade LEED.",
+            "en": "Where required by the environmental assessment, obtain a product EPD including facings and representative formulation, and compare options with equivalent thermal function and service life rather than only per kilogram of material. Record unit, thickness, mass, EN 15804 edition, PCR, modules, blowing agents where present and maintenance/end-of-life scenarios. An EPD does not demonstrate indoor emissions or absence of hazardous substances; further documentation and any legal duty must be determined for the product and envelope location, without assuming LEED eligibility."
+          },
+          "reference": "EN 15804 — edição, emendas e PCR da declaração a confirmar; Regulamento (UE) 2024/3110, artigo 15.º e anexo II, com obrigações legais sujeitas à transição do artigo 95.º.",
+          "documents": [
+            {"pt": "EPD verificável com unidade, espessura, módulos e dados da formulação abrangida", "en": "Verifiable EPD with unit, thickness, modules and covered formulation data"},
+            {"pt": "Comparação ambiental com função térmica, quantidades e vida útil equivalentes", "en": "Environmental comparison with equivalent thermal function, quantities and service life"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, environmental performance and EN 15804", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-envelope-firestops",
+      "area": "fachada",
+      "label": {"pt": "Barreiras e selagens corta-fogo nos encontros da envolvente", "en": "Fire barriers and firestops at envelope interfaces"},
+      "checks": [
+        {
+          "id": "envelope-firestops-scie",
+          "kind": "directive",
+          "title": {"pt": "Preservar a compartimentação nos encontros e atravessamentos", "en": "Preserve compartmentation at junctions and penetrations"},
+          "detail": {
+            "pt": "Mapear encontros de fachada e cobertura com compartimentos corta-fogo e todos os negativos técnicos nesses elementos, identificando a função e exigência de resistência ao fogo do elemento atravessado. Aplicar as disposições pertinentes dos artigos 7.º, 8.º, 14.º e 31.º do RT-SCIE, documentando selagens e eventuais condições ou exceções aplicáveis, em vez de tratar uma espuma genérica como sistema corta-fogo. O projetista de SCIE deve confirmar classes, tempos, continuidade e interfaces com instalações para cada posição; não é atribuída aqui uma exigência única ao edifício.",
+            "en": "Map façade and roof junctions with fire compartments and every service opening in those elements, identifying the penetrated element's function and required fire resistance. Apply the relevant provisions of RT-SCIE Articles 7, 8, 14 and 31, documenting firestops and any applicable conditions or exceptions instead of treating generic foam as a firestop system. The fire-safety designer must confirm classes, durations, continuity and service interfaces for each location; no single building-wide requirement is assigned here."
+          },
+          "reference": "Portaria n.º 1532/2008, RT-SCIE, artigos 7.º, 8.º, 14.º e 31.º, texto consolidado consultado em 06-11-2026; alterações pela Portaria n.º 135/2020 identificadas na fonte.",
+          "documents": [
+            {"pt": "Mapa de compartimentação e registo de encontros, juntas e atravessamentos da envolvente", "en": "Compartmentation plan and register of envelope junctions, joints and penetrations"},
+            {"pt": "Especificação SCIE por posição com requisitos e condições de aplicabilidade", "en": "Location-specific fire-safety specification with requirements and applicability conditions"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Portaria 1532/2008, Regulamento Técnico de SCIE consolidado", "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2008-135056016"}
+          ]
+        },
+        {
+          "id": "envelope-firestops-test-scope",
+          "kind": "standard",
+          "title": {"pt": "Validar o ensaio e campo de aplicação da selagem", "en": "Validate firestop testing and field of application"},
+          "detail": {
+            "pt": "Para selagens de atravessamentos selecionar EN 1366-3, para juntas lineares EN 1366-4 e para classificação EN 13501-2, confirmando a edição dos relatórios e se o sistema real está no âmbito do método. Comparar suporte, espessura, orientação, dimensão da abertura ou junta, movimento, profundidade de selagem e serviços atravessantes com o campo de aplicação direto ou estendido documentado. Não extrapolar um ensaio de junta fechada para uma barreira ventilada aberta, nem de parede rígida para outro suporte sem evidência própria; os métodos citados são referências técnicas cuja edição não foi confirmada nesta pesquisa.",
+            "en": "For penetration seals select EN 1366-3, for linear joints EN 1366-4 and for classification EN 13501-2, confirming report editions and whether the actual system falls within the method's scope. Compare substrate, thickness, orientation, opening or joint dimensions, movement, seal depth and penetrating services with the documented direct or extended field of application. Do not extrapolate a closed-joint test to an open ventilated cavity barrier or a rigid-wall test to another substrate without specific evidence; the cited methods are technical references whose editions were not confirmed in this research."
+          },
+          "reference": "EN 1366-3, EN 1366-4 e EN 13501-2 — métodos/classificação candidatos, edições e adoções NP a confirmar no IPQ e nos relatórios; método específico de barreira de cavidade aberta a justificar separadamente.",
+          "documents": [
+            {"pt": "Relatórios de ensaio e classificação e campo de aplicação direto ou estendido", "en": "Test and classification reports and direct or extended field of application"},
+            {"pt": "Tabela de correspondência entre configuração ensaiada e cada detalhe de obra", "en": "Schedule matching tested configuration to each site detail"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Portaria 1532/2008, Regulamento Técnico de SCIE consolidado", "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2008-135056016"}
+          ]
+        },
+        {
+          "id": "envelope-firestops-product-route",
+          "kind": "directive",
+          "title": {"pt": "Verificar a rota legal do produto ou kit corta-fogo", "en": "Check the legal route for the firestop product or kit"},
+          "detail": {
+            "pt": "Confirmar se a barreira ou selagem está abrangida por especificação harmonizada ou é fornecida com ETA, relacionando a declaração e eventual marcação CE com o kit e utilização previstos. Registar EAD, ETA, revisão e certificados exigíveis pelo sistema de avaliação, verificando a transição dos documentos antigos nos artigos 94.º e 95.º do novo CPR. A existência de ETA ou CE não comprova que a instalação particular cumpre o requisito de compartimentação, e não se deve exigir CE como regra indiferenciada a qualquer produto vendido como corta-fogo.",
+            "en": "Establish whether the barrier or seal is covered by a harmonised specification or supplied with an ETA, linking the declaration and any CE marking to the intended kit and use. Record the EAD, ETA, revision and certificates required by the assessment system, checking the transition for legacy documents under the new CPR's Articles 94 and 95. An ETA or CE marking does not establish that the particular installation satisfies compartmentation requirements, and CE marking should not be demanded indiscriminately for every product marketed as fire-rated."
+          },
+          "reference": "Regulamento (UE) 2024/3110, artigos 94.º e 95.º, incluindo transição de EAD/ETA; Regulamento (UE) 305/2011 nas disposições mantidas; EAD/ETA e sistema de avaliação específicos do produto a confirmar.",
+          "documents": [
+            {"pt": "ETA e EAD identificados por número e revisão, quando esta for a rota utilizada", "en": "ETA and EAD identified by number and revision where this is the route used"},
+            {"pt": "Declaração, marcação e certificado aplicáveis ao kit e utilização previstos", "en": "Declaration, marking and certificate applicable to the intended kit and use"},
+            {"pt": "Registo de validade e aplicabilidade dos documentos no regime transitório", "en": "Validity and applicability record for documents under the transitional regime"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, construction products and transition", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        },
+        {
+          "id": "envelope-firestops-installation",
+          "kind": "standard",
+          "title": {"pt": "Inspecionar selagens antes de ocultação e entregar o registo", "en": "Inspect firestops before concealment and hand over the register"},
+          "detail": {
+            "pt": "Atribuir identificador e localização a cada selagem ou barreira, verificando limpeza, suporte, componentes, profundidade, enchimento, fixações e dimensões contra o detalhe aprovado e as instruções com revisão identificada. Fotografar e inspecionar antes de ocultar, registar instalador, lotes, desvios e correções e impedir substituições ou novos atravessamentos sem reavaliação da configuração. Entregar desenhos finais e registo de selagens para manutenção e futuras alterações; a frequência de inspeção e os critérios de aceitação devem ser definidos no projeto, não inventados a partir do nome da norma de ensaio.",
+            "en": "Assign an identifier and location to each seal or barrier and check cleanliness, substrate, components, depth, backing, fixings and dimensions against the approved detail and revision-controlled instructions. Photograph and inspect before concealment, record the installer, batches, deviations and corrections, and prevent substitutions or new penetrations without reassessing the configuration. Hand over as-built drawings and the firestop register for maintenance and future alterations; inspection frequency and acceptance criteria must be project-defined, not invented from a test standard's name."
+          },
+          "reference": "Instruções e detalhe do sistema ensaiado/avaliado com revisão; EN 1366-3 ou EN 1366-4 e EN 13501-2 apenas como base da evidência quando aplicáveis, com edição a confirmar; plano de inspeção do projeto.",
+          "documents": [
+            {"pt": "Registo de selagens por identificador, localização, detalhe, produto e lote", "en": "Firestop register by identifier, location, detail, product and batch"},
+            {"pt": "Fotografias antes de ocultação e fichas de inspeção, correção e aceitação", "en": "Pre-concealment photographs and inspection, remediation and acceptance sheets"},
+            {"pt": "Desenhos finais e procedimento de controlo de alterações de atravessamentos", "en": "As-built drawings and penetration alteration-control procedure"}
+          ],
+          "sources": [
+            {"title": "Diário da República — Portaria 1532/2008, Regulamento Técnico de SCIE consolidado", "url": "https://diariodarepublica.pt/dr/legislacao-consolidada/portaria/2008-135056016"}
+          ]
+        },
+        {
+          "id": "envelope-firestops-environment",
+          "kind": "standard",
+          "title": {"pt": "Documentar composição e manutenção sem substituir prova de fogo", "en": "Document composition and maintenance without replacing fire evidence"},
+          "detail": {
+            "pt": "Identificar componentes do kit, revestimentos, selantes e aplicação interior ou exterior, recolhendo informação de composição e EPD quando o âmbito ambiental do projeto a justificar. Relacionar dados ambientais com o sistema efetivamente ensaiado e avaliar acessibilidade, durabilidade e necessidade de substituição sem admitir uma troca de formulação que invalide a classificação. EPD, ficha de segurança e ensaio de emissões têm funções diferentes e nenhum deles substitui o relatório de fogo; obrigações químicas ou ambientais devem ser confirmadas separadamente para o produto.",
+            "en": "Identify kit components, coatings, sealants and indoor or outdoor application, obtaining composition information and an EPD where justified by the project's environmental scope. Link environmental data to the actually tested system and assess accessibility, durability and replacement needs without allowing a formulation substitution that invalidates classification. EPDs, safety data sheets and emission tests serve different purposes and none replaces the fire report; chemical or environmental duties must be confirmed separately for the product."
+          },
+          "reference": "EN 15804 para EPD quando solicitada, com edição e PCR a confirmar; instruções de manutenção do sistema avaliado com revisão; enquadramento ambiental no Regulamento (UE) 2024/3110 sujeito à aplicabilidade do artigo 95.º.",
+          "documents": [
+            {"pt": "Lista de componentes e formulações do kit com documentos ambientais associados", "en": "Kit component and formulation list with associated environmental documents"},
+            {"pt": "Manual de inspeção e manutenção e controlo de substituição de componentes", "en": "Inspection and maintenance manual and component-substitution control"}
+          ],
+          "sources": [
+            {"title": "EUR-Lex — Regulation (EU) 2024/3110, environmental performance and EN 15804", "url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj/eng"}
+          ]
+        }
+      ]
+    }
+  ]
+}

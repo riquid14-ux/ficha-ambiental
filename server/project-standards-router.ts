@@ -21,6 +21,7 @@ import {
   matrixLeedColumnKey,
   matrixCellSchema,
   matrixConfigSchema,
+  scopeMatrixClientConfig,
   type MatrixCell,
   type MatrixConfig,
   type MatrixWorkspace,
@@ -104,6 +105,10 @@ export function validateMatrixCell(cell: z.infer<typeof matrixCellSchema>) {
   const sourceUrl = cell.sourceUrl
     ? validateStandardsSourceUrl(cell.sourceUrl)
     : "";
+  const numericRequirements = cell.numericRequirements?.map(requirement => ({
+    ...requirement,
+    sourceUrl: validateStandardsSourceUrl(requirement.sourceUrl),
+  }));
   if (
     cell.status === "verified" &&
     (!cell.humanReviewed ||
@@ -125,18 +130,25 @@ export function validateMatrixCell(cell: z.infer<typeof matrixCellSchema>) {
   return {
     ...cell,
     sourceUrl,
+    ...(numericRequirements !== undefined ? { numericRequirements } : {}),
     humanReviewed: cell.status === "verified" && cell.humanReviewed,
   };
 }
-export function storedMatrix(row?: { configJson: string; cellsJson: string }) {
+export function storedMatrix(
+  row?: { configJson: string; cellsJson: string },
+  projectCode?: string
+) {
   if (!row)
     return {
-      config: defaultMatrixConfig(),
+      config: defaultMatrixConfig(projectCode),
       cells: {} as Record<string, MatrixCell>,
     };
   try {
     const config = validateMatrixConfig(
-      matrixConfigSchema.parse(JSON.parse(row.configJson))
+      scopeMatrixClientConfig(
+        matrixConfigSchema.parse(JSON.parse(row.configJson)),
+        projectCode
+      )
     );
     const raw = z
       .record(
@@ -147,6 +159,15 @@ export function storedMatrix(row?: { configJson: string; cellsJson: string }) {
         })
       )
       .parse(JSON.parse(row.cellsJson));
+    for (const cell of Object.values(raw)) {
+      if (cell.numericRequirements !== undefined)
+        cell.numericRequirements = cell.numericRequirements.map(
+          requirement => ({
+            ...requirement,
+            sourceUrl: validateStandardsSourceUrl(requirement.sourceUrl),
+          })
+        );
+    }
     return { config, cells: raw };
   } catch {
     throw new TRPCError({
@@ -261,7 +282,8 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
     actorId: number,
     change: (
       current: ReturnType<typeof storedMatrix>,
-      tx: Pick<Awaited<ReturnType<typeof database>>, "select">
+      tx: Pick<Awaited<ReturnType<typeof database>>, "select">,
+      projectCode: string
     ) => Promise<{
       current: ReturnType<typeof storedMatrix>;
       before: unknown;
@@ -272,7 +294,7 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
     const db = await database();
     return db.transaction(async tx => {
       const locked = await tx
-        .select({ id: projects.id })
+        .select({ id: projects.id, code: projects.code })
         .from(projects)
         .where(eq(projects.id, projectId))
         .for("update");
@@ -288,7 +310,11 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
           message:
             "A matriz foi alterada. Atualize antes de guardar / Matrix changed. Refresh before saving.",
         });
-      const result = await change(storedMatrix(previous), tx);
+      const result = await change(
+        storedMatrix(previous, locked[0].code),
+        tx,
+        locked[0].code
+      );
       const values = {
         configJson: JSON.stringify(result.current.config),
         cellsJson: JSON.stringify(result.current.cells),
@@ -326,13 +352,16 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
     workspace: read
       .input(z.strictObject({ projectId: id }))
       .query(async ({ ctx, input }): Promise<MatrixWorkspace> => {
-        const { db } = await authorisedProject(ctx.user, input.projectId);
+        const { db, project } = await authorisedProject(
+          ctx.user,
+          input.projectId
+        );
         const [row] = await db
           .select()
           .from(projectStandardsMatrices)
           .where(eq(projectStandardsMatrices.projectId, input.projectId));
         return {
-          ...storedMatrix(row),
+          ...storedMatrix(row, project.code),
           revision: row?.revision ?? 0,
           canConfigure: ctx.user.role === "admin",
           canWrite: writeRoles.has(ctx.user.role),
@@ -354,12 +383,15 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
       )
       .query(async ({ ctx, input }): Promise<ElementDocumentsResult> => {
         // The injected grant also checks the documentacao module, as in workspace.
-        const { db } = await authorisedProject(ctx.user, input.projectId);
+        const { db, project } = await authorisedProject(
+          ctx.user,
+          input.projectId
+        );
         const [saved] = await db
           .select()
           .from(projectStandardsMatrices)
           .where(eq(projectStandardsMatrices.projectId, input.projectId));
-        const current = storedMatrix(saved);
+        const current = storedMatrix(saved, project.code);
         const row = current.config.rows.find(item => item.id === input.rowId);
         if (!row) throw new TRPCError({ code: "NOT_FOUND" });
         const result: ElementDocumentsResult = {
@@ -497,23 +529,27 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
       .input(input.extend({ config: matrixConfigSchema }))
       .mutation(async ({ ctx, input }) => {
         await authorisedProject(ctx.user, input.projectId);
-        const config = validateMatrixConfig(input.config);
         return saveChange(
           input.projectId,
           input.expectedRevision,
           ctx.user.id,
-          async current => ({
-            current: {
-              config,
-              cells: reconcileMatrixCells(
-                current.config,
+          async (current, _tx, projectCode) => {
+            const config = validateMatrixConfig(
+              scopeMatrixClientConfig(input.config, projectCode)
+            );
+            return {
+              current: {
                 config,
-                current.cells
-              ),
-            },
-            before: current.config,
-            after: config,
-          }),
+                cells: reconcileMatrixCells(
+                  current.config,
+                  config,
+                  current.cells
+                ),
+              },
+              before: current.config,
+              after: config,
+            };
+          },
           "project_standards_configured"
         );
       }),
@@ -529,7 +565,6 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
       )
       .mutation(async ({ ctx, input }) => {
         await authorisedProject(ctx.user, input.projectId);
-        const cell = validateMatrixCell(input.cell);
         return saveChange(
           input.projectId,
           input.expectedRevision,
@@ -544,6 +579,9 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
                   ))
             )
               throw new TRPCError({ code: "NOT_FOUND" });
+            // Scope is already corrected using the locked DB project's code.
+            // In particular legacy Orange cells cannot be saved outside SIN04.
+            const cell = validateMatrixCell(input.cell);
             const currentLeed =
               input.columnId === "leed"
                 ? await certification(tx, input.projectId)
@@ -584,6 +622,11 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
             const before = current.cells[cellKey] || emptyMatrixCell();
             const after: MatrixCell = {
               ...cell,
+              // Legacy/text-only editors may omit the optional structured field.
+              ...(cell.numericRequirements === undefined &&
+              before.numericRequirements !== undefined
+                ? { numericRequirements: before.numericRequirements }
+                : {}),
               updatedBy: ctx.user.id,
               updatedAt: Date.now(),
             };
@@ -641,6 +684,13 @@ export function reconcileMatrixCells(
           ? {
               ...cell,
               humanReviewed: false,
+              ...(cell.numericRequirements !== undefined
+                ? {
+                    numericRequirements: cell.numericRequirements.map(
+                      requirement => ({ ...requirement, confirmed: false })
+                    ),
+                  }
+                : {}),
               status:
                 cell.status === "verified"
                   ? ("under_review" as const)

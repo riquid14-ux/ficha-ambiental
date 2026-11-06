@@ -123,11 +123,14 @@ describe("consolidated matrix needs", () => {
   it("keeps unauthenticated client/directive sources pending, not as satisfied obligations", () => {
     const r = compileMatrixRowNeeds(
       args("bms", [
-        { id: "orange", kind: "client", label: "Orange" },
+        { id: "nscale", kind: "client", label: "NSCALE" },
         { id: "directives", kind: "directive", label: "Diretivas" },
       ])
     );
-    expect(r.unresolved).toEqual(["Orange", "Diretivas"]);
+    expect(r.unresolved).toContain("NSCALE");
+    expect(
+      r.references.some(reference => reference.column.id === "orange")
+    ).toBe(false);
     expect(r.humanReviewed).toBe(0);
   });
   it("verification cannot be inferred from uploaded-reference text or a stale status", () => {

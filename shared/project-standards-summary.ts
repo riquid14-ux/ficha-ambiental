@@ -3,6 +3,8 @@ import {
   matrixCellKey,
   matrixHasMatch,
   matrixLeedColumnKey,
+  knownMatrixColumnClients,
+  projectMatrixClient,
   type MatrixCell,
   type MatrixCellInput,
   type MatrixColumn,
@@ -13,6 +15,12 @@ import {
   matrixGuidanceDraft,
   type MatrixGuidance,
 } from "./project-standards-guidance";
+import {
+  consolidateNumericRequirements,
+  matrixNumericConstraintsText,
+  type MatrixNumericRequirementEntry,
+  type MatrixNumericConstraintsResult,
+} from "./project-standards-constraints";
 
 export type SummaryItem = { text: string; columns: string[] };
 export type SummaryReference = {
@@ -33,6 +41,7 @@ export type MatrixRowSummary = {
   reviewPending: number;
   humanReviewed: number;
   checkCount: number;
+  numericConstraints: MatrixNumericConstraintsResult;
 };
 function collect(items: SummaryItem[], text: string, label: string) {
   const value = text.trim();
@@ -71,8 +80,27 @@ export function compileMatrixRowNeeds(input: {
     reviewPending: 0,
     humanReviewed: 0,
     checkCount: 0,
+    numericConstraints: { requirements: [], pending: [] },
   };
+  const numericEntries: MatrixNumericRequirementEntry[] = [];
   for (const column of columns) {
+    if (column.kind !== "leed") {
+      const clients = knownMatrixColumnClients(column);
+      if (
+        clients.length &&
+        (clients.length !== 1 ||
+          clients[0] !== projectMatrixClient(projectCode))
+      ) {
+        result.excluded.push({
+          column,
+          reason:
+            language === "en"
+              ? "Client does not belong to this project; legacy evidence retained separately."
+              : "Cliente não pertence a este projeto; evidência legada preservada separadamente.",
+        });
+        continue;
+      }
+    }
     const key =
       column.kind === "leed"
         ? matrixLeedColumnKey(leed?.id ?? null, leed?.leedSystem ?? null)
@@ -81,6 +109,15 @@ export function compileMatrixRowNeeds(input: {
     if (cell.status === "not_applicable" && cell.gap.trim()) {
       result.excluded.push({ column, reason: cell.gap });
       continue;
+    }
+    // Never collect an excluded cell or a LEED source from an absent certification.
+    if (cell.status !== "not_applicable" && (column.kind !== "leed" || leed)) {
+      numericEntries.push(
+        ...(cell.numericRequirements || []).map(requirement => ({
+          ...requirement,
+          column: column.label,
+        }))
+      );
     }
     const guidance = matrixGuidance(
       row,
@@ -97,13 +134,18 @@ export function compileMatrixRowNeeds(input: {
       !matched &&
       cell.status !== "not_applicable" &&
       !cell.requirement.trim() &&
-      !cell.gap.trim()
+      !cell.gap.trim() &&
+      !cell.numericRequirements?.length
     )
       continue;
     const recorded =
-      !!cell.requirement.trim() &&
-      !!cell.reference.trim() &&
-      safeSource(cell.sourceUrl);
+      (!!cell.requirement.trim() &&
+        !!cell.reference.trim() &&
+        safeSource(cell.sourceUrl)) ||
+      !!cell.numericRequirements?.some(
+        requirement =>
+          requirement.confirmed && safeSource(requirement.sourceUrl)
+      );
     // Customer/technical/legal scopes need a project source; ISO/LEED guides remain preparation guidance.
     const unresolved =
       cell.status === "not_applicable" ||
@@ -125,7 +167,9 @@ export function compileMatrixRowNeeds(input: {
     const reviewed =
       cell.status === "verified" &&
       cell.humanReviewed &&
-      recorded &&
+      !!cell.requirement.trim() &&
+      !!cell.reference.trim() &&
+      safeSource(cell.sourceUrl) &&
       !!cell.evidence.trim() &&
       !cell.gap.trim() &&
       !unresolved;
@@ -146,6 +190,7 @@ export function compileMatrixRowNeeds(input: {
     collect(result.gaps, cell.gap, column.label);
     collect(result.evidence, cell.evidence, column.label);
   }
+  result.numericConstraints = consolidateNumericRequirements(numericEntries);
   return result;
 }
 export function matrixRequirementLabel(
@@ -209,6 +254,7 @@ export function matrixRowNeedsText(
       ? `${title}:\n${items.map(item => `- ${item.text} [${item.columns.join("; ")}]`).join("\n")}`
       : "";
   return [
+    matrixNumericConstraintsText(summary.numericConstraints, language),
     section(
       en ? "Objectives / requirements" : "Objetivos / requisitos",
       summary.goals

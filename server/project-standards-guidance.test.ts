@@ -133,8 +133,20 @@ describe("concrete project matrix guidance", () => {
       expect(g.scope).toContain("Não existe guia");
     }
   );
-  it("keeps Orange internal and SIN04 applicability unconfirmed on SIN02", () => {
+  it("keeps Orange internal and scoped exclusively to SIN04", () => {
     const g = matrixGuidance(
+      row("rainwater"),
+      { id: "orange", kind: "client", label: "Orange" },
+      emptyMatrixCell(),
+      "SIN04",
+      null,
+      "pt"
+    );
+    expect(g.scope).toContain("Resumo interno");
+    expect(g.checks[0].detail).toContain("SIN04");
+    expect(g.sources).toEqual([]);
+    expect(g.checks[0].documents[0]).toContain("original do cliente");
+    const elsewhere = matrixGuidance(
       row("rainwater"),
       { id: "orange", kind: "client", label: "Orange" },
       emptyMatrixCell(),
@@ -142,12 +154,9 @@ describe("concrete project matrix guidance", () => {
       null,
       "pt"
     );
-    expect(g.scope).toContain("Resumo interno");
-    expect(g.checks[0].detail).toContain("especificamente SIN04");
-    expect(g.sources).toEqual([]);
-    expect(g.checks[0].documents[0]).toContain("original do cliente");
+    expect(elsewhere.checks).toEqual([]);
   });
-  it("source-less technical/directive columns have prep documents, not invented provisions", () => {
+  it("technical columns show sourced BMS checks but never an approved project specification", () => {
     const g = matrixGuidance(
       row("bms"),
       { id: "standards", kind: "standard", label: "Standards" },
@@ -156,9 +165,10 @@ describe("concrete project matrix guidance", () => {
       null,
       "pt"
     );
-    expect(g.checks).toEqual([]);
-    expect(g.scope).toContain("referência exata");
-    expect(g.documents.join(" ")).toContain("lista de pontos");
+    expect(g.checks.length).toBeGreaterThan(0);
+    expect(g.scope).toContain("não é uma especificação aprovada");
+    expect(g.sources.length).toBeGreaterThan(0);
+    expect(g.documents.length).toBeGreaterThan(0);
   });
   it("using guidance produces only a draft, with no evidence, review or approval", () => {
     const draft = matrixGuidanceDraft(

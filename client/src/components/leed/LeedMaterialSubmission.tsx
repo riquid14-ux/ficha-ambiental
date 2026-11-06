@@ -5,7 +5,7 @@ import { submissionText as text } from "./leed-material-submission-text";
 import { parseRecordJson, workbenchAreas, workbenchText, type WorkbenchLanguage } from "./leed-material-workbench-text";
 
 export function MaterialSubmissionSteps({ language, current }: { language: WorkbenchLanguage; current: number }) {
-  return <ol className="lmw-submission-steps" aria-label={text.steps[language]}>{(["stepChoose", "stepIdentify", "stepAttach", "stepVerify"] as const).map((key, index) => <li key={key} aria-current={current === index + 1 ? "step" : undefined}><span aria-hidden="true">{index + 1}</span>{text[key][language]}</li>)}</ol>;
+  return <ol className="lmw-submission-steps" aria-label={text.steps[language]}>{(["stepChoose", "stepIdentify", "stepAttach", "stepVerify", "stepDecide"] as const).map((key, index) => <li key={key} aria-current={current === index + 1 ? "step" : undefined}><span aria-hidden="true">{index + 1}</span>{text[key][language]}</li>)}</ol>;
 }
 
 export function MaterialIdentityCard({ material, certificationId, leedSystem, language, association = false }: {

@@ -17,6 +17,7 @@ vi.mock("@/lib/trpc", () => ({ trpc: {
   },
 } }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+import { materialAnalysisContext } from "../shared/leed-as-built";
 import { LeedMaterialWorkbench } from "../client/src/components/leed/LeedMaterialWorkbench";
 import { LeedMaterialRecordForm } from "../client/src/components/leed/LeedMaterialRecordForm";
 import { LeedMaterialEvidence, validatedAnalysisChecks } from "../client/src/components/leed/LeedMaterialEvidence";
@@ -64,8 +65,9 @@ describe("LEED material workbench", () => {
   });
   it("requires explicit decision, note, reference and human confirmation even after AI supports a requirement", async () => {
     const user = userEvent.setup();
-    const doc = { id: 33, filename: "epd.pdf", fileKey: "leed/materials/epd.pdf", documentType: "epd", analysisStatus: "completed", analysisJson: JSON.stringify({ documentSummary: "Source claim only", version: "LEED v4.1", gaps: ["Batch missing"], checks: [{ checkId: "credit:1:1", creditId: 1, requirement: "Exact product declaration", status: "supports", rationale: "Exact model shown", citations: [{ page: 4, quote: "Mix C35" }], gaps: [] }] }) };
-    render(createElement(LeedMaterialEvidence, { material: materials[0], documents: [doc], guides: [], language: "en" }));
+    const actualMaterial = { ...materials[0], manufacturer: "Acme", certificationId: 2, creditIdsJson: "[1]", metadataJson: JSON.stringify({ identityConfirmed: true }), requirementsSnapshot: JSON.stringify([{ creditId: 1, requirements: "Exact product declaration" }]) };
+    const doc = { id: 33, filename: "epd.pdf", fileKey: "leed/materials/epd.pdf", documentType: "epd", analysisStatus: "completed", analysisJson: JSON.stringify({ context: materialAnalysisContext(actualMaterial, "LEED v4.1"), documentSummary: "Source claim only", version: "LEED v4.1", gaps: ["Batch missing"], checks: [{ checkId: "credit:1:1", creditId: 1, requirement: "Exact product declaration", status: "supports", rationale: "Exact model shown", citations: [{ page: 4, quote: "Mix C35" }], gaps: [] }] }) };
+    render(createElement(LeedMaterialEvidence, { material: actualMaterial, documents: [doc], guides: [], language: "en", leedSystem: "LEED v4.1" }));
     expect(screen.getByText("AI: supporting evidence — verify")).toBeTruthy();
     expect(screen.getByText("epd.pdf · p. 4")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Record human decision" }) as HTMLButtonElement).disabled).toBe(true);
@@ -73,8 +75,10 @@ describe("LEED material workbench", () => {
     await user.type(screen.getByLabelText(/Human conclusion/), "Verified exact product and version");
     await user.type(screen.getByLabelText("Decision document / page / reference"), "epd.pdf page 4");
     expect((screen.getByRole("button", { name: "Record human decision" }) as HTMLButtonElement).disabled).toBe(true);
-    await user.click(screen.getByRole("checkbox")); await user.click(screen.getByRole("button", { name: "Record human decision" }));
-    expect(mocks.review).toHaveBeenCalledWith(expect.objectContaining({ materialId: 12, technicalStatus: "conform", conclusion: expect.stringContaining("epd.pdf page 4") }));
+    await user.click(screen.getByRole("checkbox", { name: /epd.pdf.*Current analysis/ }));
+    expect(screen.getByRole("button", { name: "Record human decision" })).toHaveProperty("disabled", true);
+    await user.click(screen.getByRole("checkbox", { name: /I verified the source/ })); await user.click(screen.getByRole("button", { name: "Record human decision" }));
+    expect(mocks.review).toHaveBeenCalledWith(expect.objectContaining({ materialId: 12, technicalStatus: "conform", documentIds: [33], evidenceReference: "epd.pdf page 4", confirmed: true, conclusion: expect.stringContaining("epd.pdf page 4") }));
   });
   it("uploads a selected EPD type instead of assuming datasheet and requests the active analysis language", async () => {
     const user = userEvent.setup();

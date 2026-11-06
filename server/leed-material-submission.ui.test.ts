@@ -59,7 +59,8 @@ describe("visible technical-sheet submission entry", () => {
     expect(mocks.analyse).toHaveBeenCalledWith({ documentId: 33, language: "en" });
     expect(screen.getByRole("button", { name: "Analyzing…" })).toHaveProperty("disabled", true);
     await act(async () => mocks.options.analyse.onSuccess({ review }, { documentId: 33, language: "en" }));
-    expect(dossier.getByText("Documentary verdict: Documentarily compatible")).toBeTruthy();
+    expect(dossier.getByText("Documentary verdict: Insufficient evidence")).toBeTruthy();
+    expect(dossier.getAllByText(/Outdated analysis/).length).toBeGreaterThan(0);
     expect(dossier.getAllByText("sheet.pdf · p. 4").length).toBeGreaterThan(0);
     expect(dossier.getAllByText("“Acme Mix C35 EPD-2026”").length).toBeGreaterThan(0);
     expect(dossier.getByText("Missing batch reference")).toBeTruthy();
@@ -159,11 +160,11 @@ describe("documentary verdict safeguards", () => {
     expect(documentaryVerdict({ ...document, analysisJson: JSON.stringify({ ...review, checks: [{ ...check, status: "does_not_support" }] }) }, material, "LEED v4.1")).toBe("mismatch");
     expect(documentaryVerdict({ ...document, analysisJson: JSON.stringify({ ...review, checks: [{ ...check, status: "not_applicable", citations: [], rationale: "Product excluded by registered scope" }] }) }, material, "LEED v4.1")).toBe("outside");
   });
-  it("separates identity, EPD edition and VOC declarations from analysis fields and shows precise saved pages", () => {
+  it("separates identity and VOC declarations without inventing an EPD edition from analysis fields and shows precise saved pages", () => {
     const metadataJson = JSON.stringify({ vocContentGL: 0, emissionsTestReference: "Certificate E4", epdNumber: "EPD-2026" });
     render(createElement(LeedMaterialAnalysisMatrix, { document, material: { ...material, metadataJson }, guides: [], language: "en", leedSystem: "LEED v5" }));
     expect(screen.getByText(/saved analysis uses a different LEED version/)).toBeTruthy();
-    expect(screen.getByText("EPD edition / version")).toBeTruthy();
+    expect(screen.queryByText("EPD edition / version")).toBeNull();
     expect(screen.getByText("Certificate E4")).toBeTruthy();
     expect(screen.getByText(/Recorded values are user declarations, not AI results/)).toBeTruthy();
     expect(screen.getAllByText("sheet.pdf · p. 4").length).toBeGreaterThan(0);

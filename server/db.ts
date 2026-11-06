@@ -2473,9 +2473,10 @@ export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert
   });
 }
 
+export type LeedLockedReviewSnapshot = { version: string; credits: typeof leedCredits.$inferSelect[]; documents: typeof leedMaterialDocuments.$inferSelect[] };
 export async function updateLeedMaterial(
   materialId: number,
-  update: Partial<typeof leedMaterials.$inferInsert> | ((current: typeof leedMaterials.$inferSelect) => Partial<typeof leedMaterials.$inferInsert>),
+  update: Partial<typeof leedMaterials.$inferInsert> | ((current: typeof leedMaterials.$inferSelect, review?: LeedLockedReviewSnapshot) => Partial<typeof leedMaterials.$inferInsert>),
   actor: LeedMaterialActor,
   eventType: "updated" | "human_reviewed" = "updated",
   details: Record<string, unknown> = {},
@@ -2483,9 +2484,23 @@ export async function updateLeedMaterial(
   const database = await getDb();
   if (!database) throw new Error("DB not available");
   return database.transaction(async tx => {
+    let version: string | undefined;
+    if (eventType === "human_reviewed") {
+      const [ref] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1);
+      if (!ref) throw new Error("Material not found");
+      const [certification] = await tx.select().from(leedCertifications).where(eq(leedCertifications.id, ref.certificationId)).limit(1).for("update");
+      if (!certification) throw new Error("Certification not found");
+      version = certification.leedSystem;
+    }
     const [before] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1).for("update");
     if (!before) throw new Error("Material not found");
-    const patch = typeof update === "function" ? update(before) : update;
+    let review: LeedLockedReviewSnapshot | undefined;
+    if (eventType === "human_reviewed") {
+      const credits = await tx.select().from(leedCredits).where(eq(leedCredits.certificationId, before.certificationId)).for("update");
+      const documents = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.materialId, materialId)).for("update");
+      review = { version: version!, credits, documents };
+    }
+    const patch = typeof update === "function" ? update(before, review) : update;
     // Identity and certification are immutable; only the authorized row changes.
     const { id: ignoredId, certificationId: ignoredCertification, createdBy: ignoredCreator, createdAt: ignoredCreated, ...safePatch } = patch;
     await tx.update(leedMaterials).set(safePatch).where(eq(leedMaterials.id, materialId));
@@ -2529,7 +2544,7 @@ export async function createLeedMaterialDocument(data: typeof leedMaterialDocume
     await tx.update(leedMaterials).set({ technicalStatus: "under_review" }).where(eq(leedMaterials.id, data.materialId));
     const [after] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, data.materialId)).limit(1);
     const [document] = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, id)).limit(1);
-    await tx.insert(leedMaterialEvents).values({ materialId: data.materialId, certificationId: before.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType: "document_uploaded", snapshotJson: JSON.stringify({ before, after, document }) });
+    await tx.insert(leedMaterialEvents).values({ materialId: data.materialId, certificationId: before.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType: "document_uploaded", snapshotJson: JSON.stringify({ before, after, document, previousDecisionInvalidated: true }) });
     return id;
   });
 }
@@ -2557,6 +2572,9 @@ export async function recordLeedMaterialDocumentAnalysis(
       delete safeUpdate.analysisJson;
       delete safeUpdate.analysedAt;
     }
+    // MySQL TEXT is byte-limited. Reject the final server-enriched JSON before
+    // writing, preserving old analysis and history if the transaction fails.
+    if (safeUpdate.analysisJson && Buffer.byteLength(safeUpdate.analysisJson, "utf8") > 60000) throw new Error("Analysis including context exceeds 60 KB");
     await tx.update(leedMaterialDocuments).set(safeUpdate).where(eq(leedMaterialDocuments.id, documentId));
     const [afterDocument] = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.id, documentId)).limit(1);
     await tx.insert(leedMaterialEvents).values({ materialId: material.id, certificationId: material.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType, snapshotJson: JSON.stringify({ material, beforeDocument, afterDocument, ...details }) });

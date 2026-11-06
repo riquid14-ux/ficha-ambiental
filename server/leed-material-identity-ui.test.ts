@@ -32,13 +32,13 @@ beforeEach(() => { vi.stubGlobal("React", React); mocks.language = "pt"; vi.clea
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("material identity before PDF association", () => {
-  it("defaults to saved material registry with reference guides separate and four plain-language steps", () => {
+  it("defaults to saved material registry with reference guides separate and five plain-language steps", () => {
     render(createElement(LeedMaterialWorkbench, props));
     expect(screen.getByRole("button", { name: /Inventário real/ }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("searchbox", { name: /biblioteca de referência/ })).toBeNull();
     expect(screen.getByRole("button", { name: "Ajuda e guias de referência" })).toBeTruthy();
     const steps = screen.getByRole("list", { name: /1 Escolher material/ });
-    expect(within(steps).getAllByRole("listitem").map(item => item.textContent)).toEqual(["1Escolher material", "2Identificar produto", "3Anexar PDF", "4Verificar"]);
+    expect(within(steps).getAllByRole("listitem").map(item => item.textContent)).toEqual(["1Escolher material", "2Identificar produto", "3Anexar PDF", "4Scan e comparar", "5Decisão humana"]);
     expect(screen.getByText("Estrutura · dossiê #12")).toBeTruthy();
     expect(mocks.create).not.toHaveBeenCalled();
   });

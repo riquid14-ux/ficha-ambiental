@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { asBuiltRequirementSchema } from "./leed-as-built";
 
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const date = new Date(`${value}T00:00:00Z`);
@@ -28,6 +29,11 @@ export const leedMaterialMetadataSchema = z.strictObject({
   reference: z.string().trim().max(1000).optional(),
   module: z.literal("A1-A3").optional(),
   source: z.string().trim().max(1000).optional(),
+  installationReference: z.string().trim().max(1000).optional(),
+  installationResponsible: shortText.optional(),
+  identityConfirmed: z.boolean().optional(),
+  documentRevision: z.string().trim().max(120).optional(),
+  asBuiltRequirements: z.array(asBuiltRequirementSchema).max(20).refine(items => new Set(items.map(item => item.id)).size === items.length, "IDs de requisitos duplicados / Duplicate requirement IDs.").optional(),
 }).refine(value => value.gwpA1A3 === undefined || !!value.declaredUnit, "GWP A1–A3 (kgCO2e) exige a unidade declarada / GWP A1–A3 (kgCO2e) needs its declared unit.");
 export type LeedMaterialMetadata = z.infer<typeof leedMaterialMetadataSchema>;
 
@@ -68,6 +74,10 @@ export const leedMaterialCheckSchema = z.strictObject({
   rationale: z.string().min(1).max(1800),
   citations: z.array(z.strictObject({ page: z.number().int().positive().max(150), quote: z.string().min(1).max(1200) })).max(5),
   gaps: z.array(z.string().min(1).max(1000)).max(12),
+  extractedValue: z.number().finite().min(-1e12).max(1e12).nullable().optional(),
+  extractedUnit: z.string().max(100).nullable().optional(),
+  source: z.string().max(1200).optional(),
+  comparison: z.string().max(1500).optional(),
 });
 export type LeedMaterialCheck = z.infer<typeof leedMaterialCheckSchema>;
 

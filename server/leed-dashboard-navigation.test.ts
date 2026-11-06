@@ -6,6 +6,11 @@ describe("LEED control-room entry", () => {
     expect(initialLeedTab("?tab=reports")).toBe("reports");
     expect(initialLeedTab("?year=2026&tab=reports")).toBe("reports");
   });
+  it("opens the allowlisted material workbench and review queue", () => {
+    expect(initialLeedTab("?tab=building")).toBe("building");
+    expect(initialLeedTab("?tab=evidence")).toBe("evidence");
+    expect(initialLeedTab("?tab=evidence%2Fadmin")).toBe("overview");
+  });
   it("keeps the certification overview for absent or unknown targets", () => {
     for (const search of [
       "",

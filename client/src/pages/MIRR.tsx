@@ -29,6 +29,31 @@ import {
 import { WasteEgarScan } from "@/components/waste-egar/WasteEgarScan";
 import { WasteDecisionDashboard } from "@/components/waste-decision/WasteDecisionDashboard";
 import {
+  WasteTreatmentFields,
+  WasteTreatmentEditor,
+  wasteTreatmentDraft,
+  validateWasteTreatmentDraft,
+  TREATMENT_LABELS,
+} from "@/components/waste-decision/WasteTreatmentEditor";
+import {
+  WasteTreatmentSummary,
+  WasteTreatmentRecordSummary,
+} from "@/components/waste-decision/WasteTreatmentSummary";
+import { wasteTreatmentTrpc } from "@/components/waste-decision/waste-treatment-trpc";
+import { appendWasteTreatmentSheet } from "@/components/waste-decision/waste-treatment-export";
+import {
+  readWasteTreatment,
+  canWriteWasteTreatmentRecord,
+  hasWasteTreatmentValues,
+} from "@shared/waste-treatment";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   WasteRecordDetail,
   WasteRecordQuantity,
 } from "@/components/waste-decision/WasteRecordDetail";
@@ -180,6 +205,27 @@ export default function MIRR() {
   const scanPdf = trpc.wasteEgars.scanPdf.useMutation();
   const [scannedDraft, setScannedDraft] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [treatmentDraft, setTreatmentDraft] = useState(() =>
+    wasteTreatmentDraft()
+  );
+  const [editingTreatmentId, setEditingTreatmentId] = useState<number | null>(
+    null
+  );
+  const [editingTreatmentRevision, setEditingTreatmentRevision] = useState(0);
+  const treatmentCopy = TREATMENT_LABELS[language === "en" ? "en" : "pt"];
+  useEffect(() => {
+    setTreatmentDraft(wasteTreatmentDraft());
+    setEditingTreatmentId(null);
+  }, [projectId, selectedYear, subProject]);
+  const treatmentCapability =
+    wasteTreatmentTrpc.wasteEgars.treatmentCapability.useQuery(
+      { projectId: projectId || 0 },
+      { enabled: !!projectId, retry: false }
+    );
+  const treatmentAvailable =
+    treatmentCapability.data?.available === true && !treatmentCapability.error;
+  const setTreatmentMutation =
+    wasteTreatmentTrpc.wasteEgars.setTreatmentBreakdown.useMutation();
   const [showSettings, setShowSettings] = useState(false);
   const [egarPendingDelete, setEgarPendingDelete] = useState<{
     id: number;
@@ -245,6 +291,13 @@ export default function MIRR() {
     { enabled: !!projectId }
   );
   const { data: egars, refetch } = egarQuery;
+  const editingTreatmentRecord = (egars || []).find(
+    row => row.id === editingTreatmentId
+  );
+  const editingTreatmentStored = readWasteTreatment(
+    (editingTreatmentRecord as { treatmentBreakdown?: unknown } | undefined)
+      ?.treatmentBreakdown
+  );
   const decisionEgars = useMemo(
     () => filterWasteRecords(egars || [], decisionFilters, DEFAULT_LER_CODES),
     [egars, decisionFilters]
@@ -281,6 +334,7 @@ export default function MIRR() {
         year: new Date().getFullYear(),
       });
       setScannedDraft(false);
+      setTreatmentDraft(wasteTreatmentDraft());
       toast.success("e-GAR registada com sucesso");
     },
     onError: (e: any) => toast.error(e.message),
@@ -468,6 +522,7 @@ export default function MIRR() {
       "Filtros de exportação",
       "Projeto, ano e subprojecto selecionados. Os filtros de exploração do dashboard não alteram este export anual.",
     ]);
+    appendWasteTreatmentSheet(wb, egars, language);
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -592,6 +647,7 @@ export default function MIRR() {
     ]);
     notes.addRow(["Célula vazia", "Sem quantidade registada, não zero medido"]);
     notes.columns = [{ width: 26 }, { width: 110 }];
+    appendWasteTreatmentSheet(wb, rows, language);
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -622,6 +678,22 @@ export default function MIRR() {
       );
       return;
     }
+    const treatmentValidation = validateWasteTreatmentDraft(treatmentDraft);
+    if (!treatmentValidation.success) {
+      toast.error(treatmentCopy.invalid);
+      return;
+    }
+    const treatmentProvided =
+      hasWasteTreatmentValues(treatmentValidation.data) ||
+      !!treatmentValidation.data.evidenceReference;
+    if (treatmentProvided && !treatmentAvailable) {
+      toast.error(
+        language === "en"
+          ? "Treatment storage is not available. No breakdown was saved."
+          : "A persistência da repartição não está disponível. Não foi guardada repartição."
+      );
+      return;
+    }
     const ler = lerCodes.find(l => l.code === newEgar.lerCode);
     createMutation.mutate({
       projectId,
@@ -637,6 +709,9 @@ export default function MIRR() {
         | "recycled"
         | "incinerated"
         | "landfill",
+      ...(treatmentProvided
+        ? { treatmentBreakdown: treatmentValidation.data }
+        : {}),
       month: newEgar.month,
       year: newEgar.year,
     });
@@ -1203,6 +1278,7 @@ export default function MIRR() {
                   contextKey={`${projectId}-${subProject}`}
                   onScan={input => scanPdf.mutateAsync({ ...input, projectId })}
                   onApply={draft => {
+                    setTreatmentDraft(wasteTreatmentDraft());
                     setNewEgar(current => ({
                       ...current,
                       ...draft,
@@ -1416,6 +1492,22 @@ export default function MIRR() {
                   </Select>
                 </div>
               </div>
+              {treatmentAvailable ? (
+                <WasteTreatmentFields
+                  draft={treatmentDraft}
+                  onChange={setTreatmentDraft}
+                  disabled={createMutation.isPending}
+                />
+              ) : (
+                <p
+                  role="status"
+                  className="rounded-lg border border-border bg-muted p-3 text-xs text-muted-foreground"
+                >
+                  {language === "en"
+                    ? "Treatment percentages are unavailable until the database migration and API integration are applied. This e-GAR can be registered with an unknown breakdown."
+                    : "As percentagens de tratamento estão indisponíveis até aplicar a migração da BD e a integração da API. A e-GAR pode ser registada com repartição desconhecida."}
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
                 <Button
                   type="button"
@@ -1433,6 +1525,12 @@ export default function MIRR() {
             </div>
           </section>
         )}
+
+        <WasteTreatmentSummary
+          records={decisionEgars}
+          loading={!!projectId && egarQuery.isLoading}
+          error={egarQuery.error?.message}
+        />
 
         <section
           className="wd-registry rounded-xl border border-border bg-card shadow-sm"
@@ -1534,6 +1632,12 @@ export default function MIRR() {
                     >
                       {t("Destino")}
                     </th>
+                    <th
+                      scope="col"
+                      className="min-w-56 px-4 py-3 font-semibold uppercase tracking-wide text-muted-foreground"
+                    >
+                      {treatmentCopy.title}
+                    </th>
                     {canContribute && (
                       <th scope="col" className="w-12 px-4 py-3">
                         <span className="sr-only">Ações</span>
@@ -1612,6 +1716,29 @@ export default function MIRR() {
                             }
                             tone={destinationTone}
                           />
+                        </td>
+                        <td className="px-4 py-3">
+                          <WasteTreatmentRecordSummary record={e} />
+                          {treatmentAvailable &&
+                            user &&
+                            canWriteWasteTreatmentRecord(user, e) && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="mt-2 h-8 text-xs"
+                                onClick={() => {
+                                  setEditingTreatmentRevision(
+                                    readWasteTreatment(e.treatmentBreakdown)
+                                      ?.revision ?? 0
+                                  );
+                                  setEditingTreatmentId(e.id);
+                                }}
+                                aria-label={`${treatmentCopy.edit} · ${e.egarId || `e-GAR #${e.id}`}`}
+                              >
+                                {treatmentCopy.edit}
+                              </Button>
+                            )}
                         </td>
                         {canContribute && (
                           <td className="px-4 py-3 text-right">
@@ -1692,6 +1819,50 @@ export default function MIRR() {
             )}
           </div>
         )}
+        <Dialog
+          open={!!editingTreatmentRecord}
+          onOpenChange={open => !open && setEditingTreatmentId(null)}
+        >
+          <DialogContent
+            className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"
+            showCloseButton={false}
+          >
+            <DialogHeader>
+              <DialogTitle>
+                {treatmentCopy.edit} ·{" "}
+                {editingTreatmentRecord?.egarId ||
+                  `e-GAR #${editingTreatmentId}`}
+              </DialogTitle>
+              <DialogDescription>
+                {treatmentCopy.finalWeight}:{" "}
+                {editingTreatmentRecord &&
+                wasteQuantity(editingTreatmentRecord).value !== null
+                  ? `${wasteQuantity(editingTreatmentRecord).value} t`
+                  : "—"}
+              </DialogDescription>
+            </DialogHeader>
+            {editingTreatmentRecord && (
+              <WasteTreatmentEditor
+                key={`${projectId}-${editingTreatmentRecord.id}`}
+                values={editingTreatmentStored?.values ?? null}
+                onCancel={() => setEditingTreatmentId(null)}
+                onSave={async values => {
+                  if (!projectId || !treatmentAvailable)
+                    throw new Error("Unavailable treatment storage");
+                  await setTreatmentMutation.mutateAsync({
+                    projectId,
+                    id: editingTreatmentRecord.id,
+                    expectedRevision: editingTreatmentRevision,
+                    values,
+                  });
+                  await refetch();
+                  setEditingTreatmentId(null);
+                  toast.success(treatmentCopy.saved);
+                }}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
         <AlertDialog
           open={!!egarPendingDelete}
           onOpenChange={open => !open && setEgarPendingDelete(null)}

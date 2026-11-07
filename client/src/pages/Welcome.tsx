@@ -111,7 +111,6 @@ export default function Welcome() {
   return (
     <AppLayout>
       <div className="stand-command-shell northstart-welcome space-y-6 pb-8">
-        <NorthStartWelcomeFilm poster={welcomeHeaderImage.url} />
         <section className="stand-os-hero" aria-label={t("Centro de comando NorthStart")}>
           <img className="stand-os-hero-image" src={welcomeHeaderImage.url} alt="" style={{ objectPosition: welcomeHeaderImage.position }} />
           <div className="stand-os-hero-wash" />
@@ -164,8 +163,10 @@ export default function Welcome() {
           <div className="stand-os-trust-panel"><NorthStartBrand variant="by" className="northstart-trust-mark" /><p>{t("Uma plataforma de conformidade que se comporta como um sistema de missão crítica.")}</p><div><Shield className="size-4 text-primary" /><span>{t("Permissões, histórico e fontes visíveis")}</span></div></div>
         </section>
 
-        <div>
-          <Card className="stand-access-rack">
+        {/* Original post-login video slot, below the hero and quick commands. */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <NorthStartWelcomeFilm poster={welcomeHeaderImage.url} className="stand-welcome-video lg:col-span-2" />
+          <Card className="stand-access-rack lg:col-span-3">
             <CardHeader className="stand-rack-header">
               <div>
                 <p className="stand-kicker text-primary">{t("ACESSO POR PERFIL")}</p>

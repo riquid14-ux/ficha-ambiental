@@ -2,6 +2,7 @@ import { and, desc, eq, sql, or, isNull, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   companies,
+  auditLog,
   evidenceImages,
   InsertCompany,
   InsertEvidenceImage,
@@ -2242,6 +2243,7 @@ export async function getWasteEgars(projectId: number, year?: number, filters?: 
     designation: wasteEgars.designation,
     quantity: wasteEgars.quantity,
     correctedQuantity: wasteEgars.correctedQuantity,
+    treatmentBreakdown: wasteEgars.treatmentBreakdown,
     destination: wasteEgars.destination,
     month: wasteEgars.month,
     year: wasteEgars.year,
@@ -2264,11 +2266,21 @@ export async function getWasteEgarById(id: number) {
   return result[0];
 }
 
-export async function createWasteEgar(data: Omit<InsertWasteEgar, "id" | "createdAt" | "updatedAt">) {
+export async function createWasteEgar(data: Omit<InsertWasteEgar, "id" | "createdAt" | "updatedAt">, actor?: { id: number; name: string }) {
   const db = await getDb();
   if (!db) throw new Error("DB not available");
-  const [result] = await db.insert(wasteEgars).values(data as any).$returningId();
-  return result;
+  return db.transaction(async tx => {
+    const [result] = await tx.insert(wasteEgars).values(data).$returningId();
+    if (data.treatmentBreakdown && actor) {
+      await tx.insert(auditLog).values({
+        userId: actor.id, userName: actor.name,
+        action: "waste_treatment_created", entity: "waste_egars", entityId: result.id,
+        oldValue: null,
+        newValue: JSON.stringify({ projectId: data.projectId, companyId: data.companyId, treatmentBreakdown: data.treatmentBreakdown }),
+      });
+    }
+    return result;
+  });
 }
 
 export async function deleteWasteEgar(id: number) {

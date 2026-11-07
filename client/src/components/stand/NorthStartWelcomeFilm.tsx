@@ -9,7 +9,7 @@ const copy = {
   en: { title: "NorthStart · a vision of Sines", subtitle: "Ocean, biodiversity and infrastructure, connected in a cinematic vision of the campus.", view: "Watch film", image: "Return to image", replay: "Replay film", hint: "Starts muted. You can enable sound in the video controls.", failed: "The film could not be played. The page remains available; you can try again.", concept: "Cinematic vision · not a measurement or an as-built record" },
 };
 
-export function NorthStartWelcomeFilm({ poster }: { poster: string }) {
+export function NorthStartWelcomeFilm({ poster, className = "" }: { poster: string; className?: string }) {
   const { language } = useLanguage();
   const text = copy[language];
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,18 +42,16 @@ export function NorthStartWelcomeFilm({ poster }: { poster: string }) {
     }
   };
 
-  return <section className="northstart-film" aria-label={text.title}>
-    <div className="northstart-film-heading"><div><span className="northstart-film-eyebrow">START CAMPUS / SINES</span><h2>{text.title}</h2><p>{text.subtitle}</p></div>
-      <button type="button" onClick={visible ? () => { setVisible(false); setPlaying(false); } : restart}>{visible ? <ImageIcon size={16} /> : <Play size={16} />}{visible ? text.image : text.view}</button>
-    </div>
+  return <section className={`northstart-film ${className}`} aria-label={text.title}>
     <div className="northstart-film-screen">
       {(visible && !failed) ? <video ref={videoRef} src={NORTHSTART_WELCOME_FILM_URL} poster={poster} controls autoPlay={!reducedMotion} muted playsInline preload="metadata" aria-label={text.title}
         onLoadedMetadata={() => { if (pendingManualPlay.current) { pendingManualPlay.current = false; void videoRef.current?.play().catch(() => {}); } }}
         onPlaying={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setEnded(true); }}
         onError={() => { setFailed(true); setPlaying(false); }} /> : <button className="northstart-film-poster" type="button" onClick={restart}><img src={poster} alt="" /><span><Play size={30} />{text.view}</span></button>}
+      <button className="northstart-film-toggle" type="button" onClick={visible ? () => { setVisible(false); setPlaying(false); } : restart}>{visible ? <ImageIcon size={16} /> : <Play size={16} />}{visible ? text.image : text.view}</button>
       {ended && visible && <button className="northstart-film-replay" type="button" onClick={restart}><RotateCcw size={16} />{text.replay}</button>}
     </div>
-    <footer><span role={failed ? "status" : undefined}>{failed ? text.failed : text.hint}</span><small>{text.concept}</small></footer>
+    <footer><h2>{text.title}</h2><span role={failed ? "status" : undefined}>{failed ? text.failed : text.hint}</span><small>{text.concept}</small></footer>
     <span className="sr-only" aria-live="polite">{playing ? text.title : ""}</span>
   </section>;
 }

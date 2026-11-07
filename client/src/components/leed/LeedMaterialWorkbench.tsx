@@ -20,6 +20,8 @@ import "./leed-material-workbench.css";
 import "./leed-material-submission.css";
 import { LeedMaterialProcurement } from "./LeedMaterialProcurement";
 import { procurementDocumentLabel, procurementText } from "./leed-material-procurement-text";
+import { resolveLeedProcurement } from "@shared/leed-material-procurement";
+import { procurementReviewScope } from "./leed-material-analysis-view";
 
 export type LeedMaterialWorkbenchProps = {
   certificationId: number; leedSystem: string; credits: any[]; materials: any[]; documentsByMaterial: Record<number, any[]>;
@@ -43,11 +45,13 @@ function GuideCard({ guide, language }: { guide: MaterialGuide; language: Workbe
     <footer><details><summary>{t("sources")}</summary><ul>{guide.sources.map((source, index) => <li key={index}>{safeHttps(source.url) ? <a className="lmw-link" href={safeHttps(source.url)} target="_blank" rel="noopener noreferrer">{source.title}</a> : source.title}</li>)}</ul></details><p className="lmw-muted">{t("checkedAt")}: {guide.checkedAt}</p></footer>
   </article>;
 }
-function RequirementPanel({ material, credits, language }: { material: any; credits: any[]; language: WorkbenchLanguage }) {
+function RequirementPanel({ material, credits, language, version }: { material: any; credits: any[]; language: WorkbenchLanguage; version: string }) {
   const t = (key: TextKey) => text[key][language];
-  const linked = credits.filter(credit => materialCreditIds(material).includes(credit.id));
+  const scope = procurementReviewScope(material, version, credits);
+  const linked = credits.filter(credit => scope.linkedIds.includes(credit.id));
   return <section className="lmw-panel"><h3>{t("requirements")}</h3>{!linked.length && <p className="lmw-muted">{t("requirementsMissing")}</p>}
-    {linked.map(credit => <details key={credit.id} open><summary>{credit.itemCode} {credit.title}</summary><p className="lmw-preserve">{credit.requirements || credit.deliverables || t("requirementsMissing")}</p></details>)}
+    {linked.map(credit => <details key={credit.id}><summary>{credit.itemCode} {credit.title}</summary><p className="lmw-preserve">{credit.requirements || t("requirementsMissing")}</p></details>)}
+    {!!scope.excludedIds.length && <details><summary>{procurementText.outsideLinks[language]}</summary><p className="lmw-warning">{procurementText.outsideLinksHelp[language]}</p><p>{scope.excludedIds.map(id => `#${id}`).join(" · ")}</p></details>}
     {material.requirementsSnapshot && <details><summary>{t("snapshot")}</summary><p className="lmw-preserve">{material.requirementsSnapshot}</p></details>}
   </section>;
 }
@@ -90,8 +94,9 @@ export function LeedMaterialWorkbench({ certificationId, leedSystem, credits, ma
   }, [focusMaterialId, materials, onFocusConsumed]);
   const rows = useMemo(() => filterMaterialInventory(materials, areaFilter, statusFilter, query), [materials, areaFilter, statusFilter, query]);
   const selected = materials.find(material => material.id === selectedId);
-  const selectedGuides = selected ? getMaterialGuides(selected) : [];
-  const guides = guideTemplate ? getMaterialGuides({ ...guideTemplate, buildingArea: guideTemplate.area }) : LEED_MATERIAL_GUIDES.filter(guide => guide.id === guideId);
+  const selectedCategory = readLeedMaterialMetadata(selected?.metadataJson)?.procurementCategoryId;
+  const selectedGuides = selectedCategory ? resolveLeedProcurement(selectedCategory, leedSystem, [], certificationId).guides : selected ? getMaterialGuides(selected) : [];
+  const guides = guideTemplate ? resolveLeedProcurement(guideTemplate.id, leedSystem, [], certificationId).guides : LEED_MATERIAL_GUIDES.filter(guide => guide.id === guideId);
   const areas = Array.from(new Set([...Object.keys(workbenchAreas), ...materials.map(material => String(material.buildingArea))]));
   const library = LEED_MATERIAL_LIBRARY.filter(template => !libraryQuery.trim() || [templateLabel(template, lang), template.elementName, template.elementNameEn, template.materialFamily, template.materialFamilyEn, template.descriptionEn].join(" ").toLocaleLowerCase().includes(libraryQuery.trim().toLocaleLowerCase()));
   const areaLabel = (area: string) => workbenchAreas[area]?.[lang] ?? area;
@@ -122,7 +127,7 @@ export function LeedMaterialWorkbench({ certificationId, leedSystem, credits, ma
     <Dialog open={!!selected && !form} onOpenChange={open => { if (!open) setSelectedId(null); }}><DialogContent className="lmw lmw-detail-dialog max-h-[92vh] overflow-y-auto sm:max-w-6xl"><DialogHeader><DialogTitle>{selected?.elementName}</DialogTitle><DialogDescription>{selected?.productName || t("unset")} · {leedSystem} · {submissionText.dossier[lang]} #{selected?.id} · {submissionText.destination[lang]} #{certificationId}</DialogDescription></DialogHeader>{selected && <div className="lmw"><div className="lmw-actions"><div className="lmw-row-state"><Badge variant="outline">{statusLabel(selected.recordStatus, lang)}</Badge><Badge variant="secondary">{statusLabel(selected.technicalStatus, lang)}</Badge></div><Button variant="outline" onClick={() => setForm({ material: selected, submission: true })}>{t("edit")}</Button></div>
       <div className="lmw-record-facts"><p><strong>{t("manufacturer")}: </strong>{selected.manufacturer || t("unset")}</p><p><strong>{t("supplier")}: </strong>{selected.supplier || t("unset")}</p><p><strong>{t("quantity")}: </strong>{selected.quantity ?? t("unset")} {selected.quantityUnit || ""}</p>{safeHttps(selected.sourceReferenceUrl) && <a className="lmw-link" href={safeHttps(selected.sourceReferenceUrl)} target="_blank" rel="noopener noreferrer">{t("sourceReferenceUrl")}</a>}</div>
       <div className="lmw-used-action"><p>{procurementText.usedHelp[lang]}</p><Button type="button" variant="outline" onClick={() => setForm({ material: selected, submission: true, saveUsed: true })}>{procurementText.saveUsed[lang]}</Button></div>
-      <div className="lmw-dossier-layout"><LeedMaterialEvidence key={`${certificationId}:${selected.id}`} material={selected} certificationId={certificationId} onEditIdentity={() => setForm({ material: selected, submission: true })} documents={documentsByMaterial[selected.id] || []} credits={credits} guides={selectedGuides} language={lang} leedSystem={leedSystem} /><aside className="lmw-detail-stack"><RequirementPanel material={selected} credits={credits} language={lang} />{selectedGuides.map(guide => <details key={guide.id}><summary>{guide.title[lang]}</summary><GuideCard guide={guide} language={lang} /></details>)}</aside></div>
+      <div className="lmw-dossier-layout"><LeedMaterialEvidence key={`${certificationId}:${selected.id}`} material={selected} certificationId={certificationId} onEditIdentity={() => setForm({ material: selected, submission: true })} documents={documentsByMaterial[selected.id] || []} credits={credits} guides={selectedGuides} language={lang} leedSystem={leedSystem} /><aside className="lmw-detail-stack"><RequirementPanel material={selected} credits={credits} language={lang} version={leedSystem} />{selectedGuides.map(guide => <details key={guide.id}><summary>{guide.title[lang]}</summary><GuideCard guide={guide} language={lang} /></details>)}</aside></div>
     </div>}</DialogContent></Dialog>
     {form && <LeedMaterialRecordForm key={`${certificationId}:${form.material?.id ?? form.seed?.id ?? "new"}`} certificationId={certificationId} leedSystem={leedSystem} saveUsed={form.saveUsed} activeArea={form.area ?? activeArea} material={form.material} seed={form.seed} requireProductIdentity={form.submission} credits={credits} language={lang} onClose={() => setForm(null)} onSaved={id => { setForm(null); setSelectedId(id); setTab("inventory"); }} />}
     {!selected && <p className="lmw-muted lmw-advisory-footnote">{submissionText.advisory[lang]}</p>}

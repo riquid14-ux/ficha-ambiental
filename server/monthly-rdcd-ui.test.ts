@@ -19,12 +19,13 @@ const ui = vi.hoisted(() => ({
   saveAs: vi.fn(),
   toast: vi.fn(),
   word: undefined as any,
+  language: "pt" as "pt" | "en",
 }));
 vi.mock("@/_core/hooks/useAuth", () => ({
   useAuth: () => ({ user: { id: 1, role: "admin" } }),
 }));
 vi.mock("@/contexts/LanguageContext", () => ({
-  useLanguage: () => ({ language: "pt", t: (text: string) => text }),
+  useLanguage: () => ({ language: ui.language, t: (text: string) => text }),
 }));
 vi.mock("@/contexts/ProjectContext", () => ({
   useProject: () => ({
@@ -142,6 +143,10 @@ const fixture = () => {
             month: r.month,
             status: r.id === 2 ? "NC" : "C",
             comment: `Decisão RAA ${r.id}`,
+            number: "A.2",
+            description:
+              r.id === 2 ? "Snapshot de novembro" : "Medida mensal snapshot",
+            sectionName: "Água",
           })),
         evidence: [],
       },
@@ -153,6 +158,7 @@ beforeEach(() => {
   vi.stubGlobal("React", React);
   fixture();
   ui.drafts = [];
+  ui.language = "pt";
   ui.save.mockResolvedValue({ id: 44, created: true });
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
 });
@@ -341,5 +347,161 @@ describe("RDCD mensal — percurso funcional", () => {
       content: { introduction: "Texto legacy preservado" },
     });
     expect(ui.save.mock.lastCall?.[0].id).toBeUndefined();
+  });
+  it("torna a escolha explícita, guarda o modo individual e exporta cada snapshot mensal uma única vez", async () => {
+    await enterSources();
+    expect(
+      (
+        screen.getByRole("radio", {
+          name: /Compilação mensal por medida/,
+        }) as HTMLInputElement
+      ).checked
+    ).toBe(true);
+    fireEvent.click(
+      screen.getByRole("radio", { name: /Relatórios mensais individuais/ })
+    );
+    const annex = screen.getByTestId("monthly-rdcd-annex");
+    expect(annex.getAttribute("data-presentation")).toBe("individual_reports");
+    expect(
+      within(annex).getByTestId("monthly-rdcd-group-report-2").textContent
+    ).toContain("Snapshot de novembro");
+    fireEvent.click(screen.getByRole("button", { name: "Guardar rascunho" }));
+    await waitFor(() => expect(ui.save).toHaveBeenCalled());
+    expect(ui.save.mock.lastCall?.[0].content.monthlyPresentation).toBe(
+      "individual_reports"
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /Completar capítulos/ })
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Rever emissão/ }));
+    const original = Packer.toBlob.bind(Packer);
+    vi.spyOn(Packer, "toBlob").mockImplementation(async doc => {
+      ui.word = doc;
+      return original(doc);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Gerar RDCD (.docx)" }));
+    await waitFor(() => expect(ui.saveAs).toHaveBeenCalled(), {
+      timeout: 10000,
+    });
+    const xml = await Packer.compiler
+      .compile(ui.word, false)
+      .file("word/document.xml")!
+      .async("string");
+    expect(xml).toContain("5. Relatórios mensais individuais");
+    expect(xml).toContain("2025-11 · Relatório #2 · Revisão 7");
+    expect(xml).toContain(
+      "Anexo I — Relatórios Mensais Individuais de Fiscalização"
+    );
+    expect(xml.match(/Snapshot de novembro/g)).toHaveLength(1);
+    expect(xml).not.toContain("Ficha Semanal");
+  });
+  it("restaura a escolha individual do draft sem alterar os IDs selecionados", async () => {
+    ui.drafts = [
+      {
+        id: 22,
+        projectId: 2,
+        sourceType: "monthly_inspection",
+        startMonth: "2025-10",
+        endMonth: "2026-03",
+        monthlyReportIds: [1, 4],
+        reportNumber: "Individual",
+        reportYear: 2025,
+        startWeek: 1,
+        endWeek: 53,
+        selections: {},
+        content: { monthlyPresentation: "individual_reports" },
+      },
+    ];
+    await enterSources();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Completar capítulos/ })
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Individual ·/ }));
+    expect(
+      (
+        screen.getByRole("radio", {
+          name: /Relatórios mensais individuais/,
+        }) as HTMLInputElement
+      ).checked
+    ).toBe(true);
+    expect(ui.query.mock.lastCall?.[0].reportIds).toEqual([1, 4]);
+    expect(
+      screen.getByTestId("monthly-rdcd-annex").getAttribute("data-presentation")
+    ).toBe("individual_reports");
+  });
+  it("substitui a seleção no mesmo mês sem duplicar IDs e não escolhe arbitrariamente fontes ambíguas", async () => {
+    ui.reports.push({ ...ui.reports[0], id: 25 });
+    await enterSources();
+    expect(ui.query.mock.lastCall?.[0].reportIds).toEqual([2, 3, 4, 5, 6]);
+    expect(
+      screen.getByTestId("monthly-rdcd-source-counts").textContent
+    ).toContain("Finalizados elegíveis: 7");
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "2025-10 · Relatório #1" })
+    );
+    expect(ui.query.mock.lastCall?.[0].reportIds).toContain(1);
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "2025-10 · Relatório #25" })
+    );
+    expect(ui.query.mock.lastCall?.[0].reportIds).not.toContain(1);
+    expect(ui.query.mock.lastCall?.[0].reportIds).toContain(25);
+    expect(ui.query.mock.lastCall?.[0].reportIds).toHaveLength(6);
+  });
+  it("guarda fileKey da fotografia em vez de um URL assinado temporário e mostra proveniência", async () => {
+    const photo = {
+      fileKey: "monthly/2/private.jpg",
+      url: "/private-photo?signature=temporary",
+      caption: "Foto original",
+      sourceReportId: 2,
+      year: 2025,
+      month: 11,
+      mimeType: "image/jpeg",
+    };
+    ui.compilation.measures[0].evidence = [photo];
+    await enterSources();
+    fireEvent.click(
+      screen.getByRole("button", { name: "2025-11 · #2 · Foto original" })
+    );
+    expect(screen.getByTestId("monthly-rdcd-annex").textContent).toContain(
+      "2025-11 · Relatório #2 · Foto original"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Guardar rascunho" }));
+    await waitFor(() => expect(ui.save).toHaveBeenCalled());
+    expect(
+      ui.save.mock.lastCall?.[0].selections[101].selectedImageUrls
+    ).toEqual([photo.fileKey]);
+    expect(
+      ui.save.mock.lastCall?.[0].selections[101].selectedImageUrls
+    ).not.toContain(photo.url);
+  });
+  it("apresenta escolhas e estados em EN mesmo com tema escuro, preservando os textos da fonte", async () => {
+    document.documentElement.classList.add("dark");
+    ui.language = "en";
+    render(React.createElement(RDCD));
+    await waitFor(() => expect(screen.getByText("Projeto dois")).toBeTruthy());
+    next();
+    fireEvent.change(screen.getByLabelText("Start month"), {
+      target: { value: "2025-10" },
+    });
+    fireEvent.change(screen.getByLabelText("End month"), {
+      target: { value: "2026-03" },
+    });
+    next();
+    fireEvent.click(
+      screen.getByRole("radio", { name: /Individual monthly reports/ })
+    );
+    const annex = screen.getByTestId("monthly-rdcd-annex");
+    expect(annex.textContent).toContain("Non-compliant");
+    expect(annex.textContent).toContain("Snapshot de novembro");
+    expect(annex.textContent).not.toContain("Finalizado");
+    expect(
+      screen.getByTestId("monthly-rdcd-source-counts").textContent
+    ).toContain("Eligible finalized reports: 6");
+    expect(
+      screen
+        .getByRole("checkbox", { name: "2025-10 · Report #90" })
+        .getAttribute("data-disabled")
+    ).not.toBeNull();
+    document.documentElement.classList.remove("dark");
   });
 });

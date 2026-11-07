@@ -43,6 +43,9 @@ export type MonthlyInspectionCompilation = {
       month: number;
       status: string | null;
       comment: string | null;
+      number?: string | number;
+      description?: string;
+      sectionName?: string;
     }>;
     evidence: Array<{
       fileKey: string;
@@ -64,6 +67,35 @@ export type MonthlyRdcdSelections = Record<number, MonthlyRdcdSelection>;
 export const MONTHLY_RDCD_PHOTO_LIMIT = 120;
 export const LEGACY_RDCD_BANNER =
   "Rascunho do fluxo anterior — rever origem antes de emitir";
+export function monthlyRdcdPhotoSelected(
+  selection: MonthlyRdcdSelection | undefined,
+  image: { fileKey: string; url: string }
+) {
+  return !!selection?.selectedImageUrls.some(
+    key => key === image.fileKey || key === image.url
+  );
+}
+export type MonthlyRdcdPresentation =
+  | "compiled_by_measure"
+  | "individual_reports";
+export function restoreMonthlyRdcdPresentation(draft: {
+  content?: unknown;
+}): MonthlyRdcdPresentation {
+  const content = draft.content as
+    | { monthlyPresentation?: unknown }
+    | null
+    | undefined;
+  return content?.monthlyPresentation === "individual_reports"
+    ? "individual_reports"
+    : "compiled_by_measure";
+}
+export function monthlyRdcdPresentationLabel(
+  presentation: MonthlyRdcdPresentation
+) {
+  return presentation === "individual_reports"
+    ? "Relatórios mensais individuais"
+    : "Compilação mensal por medida";
+}
 export const monthKey = (year: number, month: number) =>
   `${year}-${String(month).padStart(2, "0")}`;
 export function monthOrdinal(value: string) {
@@ -133,12 +165,33 @@ export function finalizedReportsInPeriod(
   endMonth: string
 ) {
   const months = new Set(monthRange(startMonth, endMonth));
-  return reports.filter(
-    report =>
-      report.projectId === projectId &&
-      report.status === "finalized" &&
-      months.has(monthKey(report.year, report.month))
-  );
+  const seen = new Set<number>();
+  return reports
+    .filter(report => {
+      if (seen.has(report.id)) return false;
+      const eligible =
+        report.projectId === projectId &&
+        report.status === "finalized" &&
+        months.has(monthKey(report.year, report.month));
+      if (eligible) seen.add(report.id);
+      return eligible;
+    })
+    .sort((a, b) => a.year - b.year || a.month - b.month || a.id - b.id);
+}
+/** Never choose arbitrarily if multiple finalized sources exist for a month. */
+export function monthlyRdcdDefaultReportIds(
+  reports: MonthlyInspectionReport[]
+) {
+  return reports
+    .filter(
+      report =>
+        reports.filter(
+          other =>
+            monthKey(other.year, other.month) ===
+            monthKey(report.year, report.month)
+        ).length === 1
+    )
+    .map(report => report.id);
 }
 export function restoreMonthlyRdcdSource(draft: {
   sourceType?: string | null;
@@ -218,7 +271,8 @@ export function buildMonthlyRdcdDocument(
   startMonth: string,
   endMonth: string,
   reportIds: number[],
-  selections: MonthlyRdcdSelections
+  selections: MonthlyRdcdSelections,
+  presentation: MonthlyRdcdPresentation = "compiled_by_measure"
 ) {
   const periodMonths = monthRange(startMonth, endMonth);
   const allowedIds = new Set(
@@ -232,18 +286,29 @@ export function buildMonthlyRdcdDocument(
     compilation.period.endMonth === endMonth
       ? compilation
       : undefined;
+  const seenReports = new Set<number>();
+  const seenMonths = new Set<string>();
   const months = (validCompilation?.months || [])
-    .filter(
-      month =>
+    .filter(month => {
+      const key = monthKey(month.year, month.month);
+      if (seenReports.has(month.id) || seenMonths.has(key)) return false;
+      const valid =
         allowedIds.has(month.id) &&
         reports.some(
           report =>
             report.id === month.id &&
+            report.year === month.year &&
+            report.month === month.month &&
             String(report.revision) === String(month.revision)
         ) &&
         !!month.finalizedAt &&
-        periodMonths.includes(monthKey(month.year, month.month))
-    )
+        periodMonths.includes(key);
+      if (valid) {
+        seenReports.add(month.id);
+        seenMonths.add(key);
+      }
+      return valid;
+    })
     .sort((a, b) =>
       monthKey(a.year, a.month).localeCompare(monthKey(b.year, b.month))
     );
@@ -258,31 +323,65 @@ export function buildMonthlyRdcdDocument(
   );
   const seenPhotos = new Set<string>();
   const requestedPhotoKeys = new Set<string>();
-  const measures = (validCompilation?.measures || []).flatMap(measure => {
+  const sourceMeasures = new Map<
+    number,
+    MonthlyInspectionCompilation["measures"][number]
+  >();
+  for (const measure of validCompilation?.measures || []) {
+    const existing = sourceMeasures.get(measure.id);
+    sourceMeasures.set(
+      measure.id,
+      existing
+        ? {
+            ...existing,
+            monthly: [...existing.monthly, ...measure.monthly],
+            evidence: [...existing.evidence, ...measure.evidence],
+          }
+        : measure
+    );
+  }
+  const measures = Array.from(sourceMeasures.values()).flatMap(measure => {
+    const seenItems = new Set<number>();
     const monthly = measure.monthly
-      .filter(
-        item =>
+      .filter(item => {
+        if (seenItems.has(item.reportId)) return false;
+        const valid =
           includedIds.has(item.reportId) &&
-          periodMonths.includes(monthKey(item.year, item.month))
-      )
+          months.some(
+            month =>
+              month.id === item.reportId &&
+              month.year === item.year &&
+              month.month === item.month
+          );
+        if (valid) seenItems.add(item.reportId);
+        return valid;
+      })
       .sort((a, b) =>
         monthKey(a.year, a.month).localeCompare(monthKey(b.year, b.month))
       );
     if (!monthly.length) return [];
     const selection = selections[measure.id];
-    const availableEvidence = measure.evidence.filter(
-      image =>
-        includedIds.has(image.sourceReportId) &&
-        periodMonths.includes(monthKey(image.year, image.month))
-    );
+    const seenEvidence = new Set<string>();
+    const availableEvidence = measure.evidence.filter(image => {
+      const key = `${image.sourceReportId}:${image.fileKey || image.url}`;
+      const valid =
+        monthly.some(
+          item =>
+            item.reportId === image.sourceReportId &&
+            item.year === image.year &&
+            item.month === image.month
+        ) && !seenEvidence.has(key);
+      if (valid) seenEvidence.add(key);
+      return valid;
+    });
     for (const image of availableEvidence) {
-      if (selection?.selectedImageUrls.includes(image.url))
+      if (monthlyRdcdPhotoSelected(selection, image))
         requestedPhotoKeys.add(image.fileKey || image.url);
     }
     const images = availableEvidence
       .filter(image => {
         if (
-          !selection?.selectedImageUrls.includes(image.url) ||
+          !monthlyRdcdPhotoSelected(selection, image) ||
           seenPhotos.has(image.fileKey || image.url) ||
           seenPhotos.size >= MONTHLY_RDCD_PHOTO_LIMIT
         )
@@ -322,6 +421,7 @@ export function buildMonthlyRdcdDocument(
     projectId,
     startMonth,
     endMonth,
+    presentation,
     periodMonths,
     months,
     missingMonths,
@@ -332,6 +432,49 @@ export function buildMonthlyRdcdDocument(
   };
 }
 export type MonthlyRdcdDocument = ReturnType<typeof buildMonthlyRdcdDocument>;
+/** Both preview and Word use these groups; individual reports preserve monthly snapshots. */
+export function monthlyRdcdGroups(document: MonthlyRdcdDocument) {
+  if (document.presentation === "compiled_by_measure")
+    return [
+      {
+        key: "compiled",
+        report: null,
+        measures: document.measures,
+      },
+    ];
+  return document.months.map(report => ({
+    key: `report-${report.id}`,
+    report,
+    measures: document.measures.flatMap(measure => {
+      const monthly = measure.monthly.filter(
+        item => item.reportId === report.id
+      );
+      if (!monthly.length) return [];
+      const snapshot = monthly[0];
+      return [
+        {
+          ...measure,
+          monthly,
+          number: snapshot.number ?? measure.number,
+          description: snapshot.description ?? measure.description,
+          sectionName: snapshot.sectionName ?? measure.sectionName,
+          images: measure.images.filter(
+            image => image.sourceReportId === report.id
+          ),
+          availableEvidence: measure.availableEvidence.filter(
+            image => image.sourceReportId === report.id
+          ),
+        },
+      ];
+    }),
+  }));
+}
+export function monthlyRdcdPhotoLabel(
+  image: MonthlyRdcdDocument["measures"][number]["images"][number],
+  t = (value: string) => value
+) {
+  return `${monthKey(image.year, image.month)} · ${t("Relatório")} #${image.sourceReportId} · ${image.caption || t("Evidência mensal")}`;
+}
 export function monthlyRdcdEmissionBlockers(
   sourceType: string,
   document: MonthlyRdcdDocument,
@@ -369,30 +512,49 @@ export function monthlyRdcdEmissionBlockers(
     );
   return blockers;
 }
-export function monthlyRdcdOverviewRows(document: MonthlyRdcdDocument) {
+export function monthlyRdcdOverviewRows(
+  document: MonthlyRdcdDocument,
+  t = (value: string) => value
+) {
   return document.months.map(month => [
     monthKey(month.year, month.month),
     `#${month.id}`,
     String(month.revision),
-    "Finalizado",
-    month.conclusion || "Sem conclusão registada",
+    t("Finalizado"),
+    month.conclusion || t("Sem conclusão registada"),
   ]);
 }
-export function monthlyRdcdMeasureRows(document: MonthlyRdcdDocument) {
-  return document.measures.map(measure => [
+export function monthlyRdcdMeasureRows(
+  document: MonthlyRdcdDocument,
+  t = (value: string) => value
+) {
+  return monthlyRdcdGroups(document).flatMap(group =>
+    monthlyRdcdGroupMeasureRows(group, t)
+  );
+}
+export function monthlyRdcdGroupMeasureRows(
+  group: ReturnType<typeof monthlyRdcdGroups>[number],
+  t = (value: string) => value
+) {
+  return group.measures.map(measure => [
     String(measure.number),
     measure.sectionName,
     measure.description,
     measure.monthly
       .map(
         item =>
-          `${monthKey(item.year, item.month)} · #${item.reportId}: ${monthlyStatusLabel(item.status)} — ${item.comment || "Sem comentário"}`
+          `${monthKey(item.year, item.month)} · #${item.reportId}: ${t(monthlyStatusLabel(item.status))} — ${item.comment || t("Sem comentário")}${item.description && item.description !== measure.description ? `\n${item.number ?? measure.number} · ${item.sectionName ?? measure.sectionName} · ${item.description}` : ""}`
       )
       .join("\n"),
     measure.notes || "—",
   ]);
 }
-export function monthlyRdcdSummary(document: MonthlyRdcdDocument) {
+export function monthlyRdcdSummary(
+  document: MonthlyRdcdDocument,
+  language: "pt" | "en" = "pt"
+) {
+  if (language === "en")
+    return `For ${document.startMonth} to ${document.endMonth}, ${document.months.length} finalized monthly inspection report(s) are included, covering ${document.measures.length} measure(s), ${document.totals.i} implementation record(s), ${document.totals.c} compliance record(s), ${document.totals.nc} non-compliance record(s) and ${document.totals.na} not-applicable record(s).${document.missingMonths.length ? ` Missing months: ${document.missingMonths.join(", ")}.` : ""} This compilation does not constitute a compliance decision or automatic approval. Human technical review is mandatory.`;
   return `No período ${document.startMonth} a ${document.endMonth}, foram compilados ${document.months.length} relatório(s) mensal(is) de fiscalização finalizado(s), com ${document.measures.length} medida(s), ${document.totals.i} registo(s) de implementação, ${document.totals.c} registo(s) de conformidade, ${document.totals.nc} registo(s) de não conformidade e ${document.totals.na} registo(s) não aplicáveis.${document.missingMonths.length ? ` Meses em falta: ${document.missingMonths.join(", ")}.` : ""} A compilação não constitui decisão de conformidade nem aprovação automática. Revisão técnica humana obrigatória.`;
 }
 

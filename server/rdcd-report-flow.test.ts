@@ -156,7 +156,7 @@ describe("RDCD — relatório estruturado e rastreável", () => {
     expect(pageSource).toContain("uploadLogoMutation");
     expect(pageSource).toContain("reportLogos");
     expect(pageSource).toContain("/api/rdcd/media/logo?projectId=");
-    expect(pageSource).toContain("monthlyRdcdMeasureRows(monthlyDocument)");
+    expect(pageSource).toContain("monthlyRdcdMeasureRows(monthlyDocument, mt)");
     expect(pageSource).toContain("monthlyApi.compile.useQuery");
     expect(pageSource).toContain("emissionBlockers.length > 0");
     expect(pageSource).not.toContain("trpc.responses.getBySubmissions");

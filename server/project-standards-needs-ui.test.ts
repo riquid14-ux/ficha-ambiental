@@ -17,45 +17,39 @@ const column: MatrixColumn = {
   label: "ISO 50001",
   kind: "iso",
 };
-const summary = (columns = [column]) =>
+const summary = () =>
   compileMatrixRowNeeds({
     row,
-    columns,
+    columns: [column],
     cells: {},
     projectCode: "SIN02",
     leed: null,
     language: "pt",
   });
 afterEach(cleanup);
-describe("specific X buttons and end-goal column", () => {
-  it("opens the named BMS requirement ID rather than the whole generic standard", () => {
+describe("compact intersections and contextual end goal", () => {
+  it("opens only the clicked intersection directly, without mounting any requirement list in the cell", () => {
     const onOpen = vi.fn();
-    const s = summary();
-    render(
+    const { container } = render(
       React.createElement(MatrixRequirementLinks, {
         rowId: "bms",
         rowLabel: "BMS",
         column,
         cell: emptyMatrixCell(),
-        reference: s.references[0],
+        reference: summary().references[0],
         language: "pt",
         onOpen,
+        expanded: true,
       })
     );
-    const points = screen.getByRole("button", {
-      name: /Contadores BMS e linha de base/,
+    const trigger = screen.getByRole("button", {
+      name: /BMS · ISO 50001 · Ver requisitos e documentos · 3 verificações/,
     });
-    fireEvent.click(points);
-    expect(onOpen).toHaveBeenCalledWith("energy-baseline-enpis");
-    fireEvent.click(
-      screen.getByRole("button", { name: /Sequências e setpoints BMS/ })
-    );
-    expect(onOpen).toHaveBeenLastCalledWith("operational-controls-seus");
-    expect(
-      screen.getByLabelText(
-        /BMS · ISO 50001 · Ver requisitos e documentos · 3 verificações/
-      )
-    ).toBeTruthy();
+    expect(container.querySelector("details")).toBeNull();
+    expect(container.querySelectorAll("button")).toHaveLength(1);
+    expect(container.textContent).not.toContain("Contadores BMS");
+    fireEvent.click(trigger);
+    expect(onOpen).toHaveBeenCalledWith();
   });
   it("does not display an unexplained X when the technical source is undefined", () => {
     render(
@@ -70,36 +64,49 @@ describe("specific X buttons and end-goal column", () => {
     );
     expect(screen.queryByText("×")).toBeNull();
     expect(
-      screen.getByRole("button", { name: /Definir requisito/ })
+      screen.getByRole("button", { name: /Sem correspondência mapeada/ })
     ).toBeTruthy();
   });
-  it("shows the consolidated deliverables, a full-compilation control and the exact selected reference", () => {
+  it("shows no made-up end goal and moves the complete compilation out of the table", () => {
+    const onDetails = vi.fn();
     const onOpen = vi.fn();
     const s = summary();
-    render(
+    const view = render(
       React.createElement(MatrixNeedsSummary, {
         summary: s,
         rowLabel: "BMS",
         language: "pt",
         onOpen,
+        onDetails,
       })
     );
-    expect(screen.getAllByText("O que entregar").length).toBeGreaterThan(0);
+    expect(screen.queryByText("O que entregar")).toBeNull();
+    expect(view.container.querySelector("details")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Sem limiar comparável/ })
+    );
+    expect(onDetails).toHaveBeenCalledOnce();
+    view.rerender(
+      React.createElement(MatrixNeedsSummary, {
+        summary: s,
+        rowLabel: "BMS",
+        language: "pt",
+        onOpen,
+        detail: true,
+      })
+    );
+    expect(screen.getByText("O que entregar")).toBeTruthy();
     expect(screen.getAllByText(/lista de pontos/).length).toBeGreaterThan(0);
-    const expand = screen.getByText("Ver compilado completo");
-    fireEvent.click(expand);
-    expand.closest("details")?.setAttribute("open", "");
-    const reference = screen.getByText("ISO 50001 · Por definir");
-    fireEvent.click(reference);
-    reference.closest("details")?.setAttribute("open", "");
+    expect(view.container.querySelectorAll("details[open]")).toHaveLength(0);
+    fireEvent.click(screen.getByText("ISO 50001 · Por definir"));
     fireEvent.click(
       screen.getByRole("button", { name: "Requisito e evidências · ISO 50001" })
     );
     expect(onOpen).toHaveBeenCalledWith(column);
     expect(screen.getByText(/não atribui certificação/)).toBeTruthy();
   });
-  it("supports English summaries and precise labels", () => {
-    render(
+  it("supports English compact labels without rendering saved Portuguese prose", () => {
+    const { container } = render(
       React.createElement(MatrixRequirementLinks, {
         rowId: "bms",
         rowLabel: "BMS",
@@ -111,7 +118,10 @@ describe("specific X buttons and end-goal column", () => {
       })
     );
     expect(
-      screen.getByRole("button", { name: /BMS meters and energy baseline/ })
+      screen.getByRole("button", {
+        name: /View requirements and documents · 3 checks/,
+      })
     ).toBeTruthy();
+    expect(container.textContent).not.toContain("Contadores");
   });
 });

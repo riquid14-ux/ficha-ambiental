@@ -2,7 +2,6 @@ import React, { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Blocks,
-  ChevronDown,
   ClipboardList,
   Download,
   Droplets,
@@ -11,7 +10,7 @@ import {
   Loader2,
   Plus,
   Search,
-  Settings2,
+  Settings,
   X,
   Zap,
 } from "lucide-react";
@@ -49,6 +48,8 @@ import MatrixRequirementLinks from "./MatrixRequirementLinks";
 import ProjectStandardsConsolidated from "./ProjectStandardsConsolidated";
 import ProjectStandardsReferenceEditor from "./ProjectStandardsReferenceEditor";
 import { projectDefinitionText } from "@shared/project-standards-definitions";
+import MatrixNeedsSummary from "./MatrixNeedsSummary";
+import { compactMatrixText } from "./compact-matrix-text";
 import MatrixNumericRequirements, {
   validNumericRequirement,
 } from "./MatrixNumericRequirements";
@@ -115,6 +116,8 @@ export default function ProjectStandardsMatrix({
   const { language } = useLanguage();
   const lang = language === "en" ? "en" : "pt";
   const tx = (key: ProjectStandardsTextKey) => projectStandardsText(lang, key);
+  const cx = (key: Parameters<typeof compactMatrixText>[1]) =>
+    compactMatrixText(lang, key);
   const definitionText = (key: Parameters<typeof projectDefinitionText>[1]) =>
     projectDefinitionText(lang, key);
   const query = trpc.projectStandards.workspace.useQuery(
@@ -125,9 +128,7 @@ export default function ProjectStandardsMatrix({
   const [search, setSearch] = useState("");
   const [area, setArea] = useState("all");
   const [config, setConfig] = useState<MatrixConfig | null>(null);
-  const [expandedRows, setExpandedRows] = useState<Set<string>>(
-    () => new Set()
-  );
+  const [summaryRow, setSummaryRow] = useState<MatrixRow | null>(null);
   const [configRevision, setConfigRevision] = useState(0);
   const [draft, setDraft] = useState<CellDraft | null>(null);
   const [changed, setChanged] = useState(false);
@@ -219,6 +220,8 @@ export default function ProjectStandardsMatrix({
     focusCheckId?: string
   ) {
     if (!workspace) return;
+    setSummaryRow(null);
+    setConfig(null);
     const saved = cellFor(row, column);
     setDraft({
       row,
@@ -236,6 +239,7 @@ export default function ProjectStandardsMatrix({
     if (busy || (changed && !window.confirm(tx("dirtyConfirm")))) return;
     setDraft(null);
     setConfig(null);
+    setSummaryRow(null);
     setError("");
     setChanged(false);
   }
@@ -439,7 +443,28 @@ export default function ProjectStandardsMatrix({
       <header className="psm-header">
         <div>
           <p className="psm-context">{context}</p>
-          <h1>{tx("title")}</h1>
+          <div className="psm-title-row">
+            <h1>{tx("title")}</h1>
+            {workspace?.canConfigure && (
+              <Button
+                type="button"
+                variant="outline"
+                className="psm-settings-trigger"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setDraft(null);
+                  setSummaryRow(null);
+                  setConfig(structuredClone(workspace.config));
+                  setConfigRevision(workspace.revision);
+                  setChanged(false);
+                  setError("");
+                }}
+              >
+                <Settings size={18} aria-hidden="true" />
+                {cx("settings")}
+              </Button>
+            )}
+          </div>
           <p>{tx("subtitle")}</p>
         </div>
         <div className="psm-actions">
@@ -464,19 +489,6 @@ export default function ProjectStandardsMatrix({
             <Download size={16} />
             {tx("export")}
           </Button>
-          {workspace?.canConfigure && (
-            <Button
-              onClick={() => {
-                setConfig(structuredClone(workspace.config));
-                setConfigRevision(workspace.revision);
-                setChanged(false);
-                setError("");
-              }}
-            >
-              <Settings2 size={17} />
-              {definitionText("settings")}
-            </Button>
-          )}
         </div>
       </header>
       {query.isLoading ? (
@@ -567,7 +579,7 @@ export default function ProjectStandardsMatrix({
               <p className="psm-note">{tx("readOnly")}</p>
             )}
             <div
-              className="psm-table-wrap"
+              className="psm-table-wrap psm-compact-matrix"
               ref={tableRef}
               tabIndex={0}
               aria-label={tx("scroll")}
@@ -589,8 +601,8 @@ export default function ProjectStandardsMatrix({
                       </th>
                     ))}
                     <th scope="col" className="psm-needs-column">
-                      <strong>{definitionText("consolidated")}</strong>
-                      <span className="psm-kind">{tx("finalChecklist")}</span>
+                      <strong>{cx("endGoal")}</strong>
+                      <span className="psm-kind">{cx("comparable")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -608,32 +620,16 @@ export default function ProjectStandardsMatrix({
                         </th>
                       </tr>,
                       ...group.map(row => (
-                        <tr
-                          key={row.id}
-                          className={
-                            expandedRows.has(row.id) ? "psm-expanded-row" : ""
-                          }
-                        >
+                        <tr key={row.id}>
                           <th scope="row">
                             <button
                               type="button"
-                              className="psm-row-toggle"
-                              aria-expanded={expandedRows.has(row.id)}
-                              aria-label={`${tx(expandedRows.has(row.id) ? "collapseElement" : "expandElement")} · ${matrixRowLabel(row, lang)}`}
-                              onClick={() =>
-                                setExpandedRows(previous => {
-                                  const next = new Set(previous);
-                                  if (next.has(row.id)) next.delete(row.id);
-                                  else next.add(row.id);
-                                  return next;
-                                })
-                              }
+                              className="psm-element-trigger"
+                              aria-haspopup="dialog"
+                              aria-label={`${cx("openElement")} · ${matrixRowLabel(row, lang)}`}
+                              onClick={() => setSummaryRow(row)}
                             >
-                              <small>{tx("elementCaption")}</small>
-                              <span>
-                                {matrixRowLabel(row, lang)}
-                                <ChevronDown size={18} aria-hidden="true" />
-                              </span>
+                              {matrixRowLabel(row, lang)}
                             </button>
                           </th>
                           {columns.map(column => {
@@ -651,7 +647,13 @@ export default function ProjectStandardsMatrix({
                                       item => item.column.id === column.id
                                     )}
                                   language={lang}
-                                  expanded={expandedRows.has(row.id)}
+                                  excludedReason={
+                                    summaries
+                                      .get(row.id)
+                                      ?.excluded.find(
+                                        item => item.column.id === column.id
+                                      )?.reason
+                                  }
                                   onOpen={checkId =>
                                     openCell(row, column, checkId)
                                   }
@@ -665,7 +667,7 @@ export default function ProjectStandardsMatrix({
                               rowId={row.templateId || row.id}
                               rowLabel={matrixRowLabel(row, lang)}
                               language={lang}
-                              expanded={expandedRows.has(row.id)}
+                              onDetails={() => setSummaryRow(row)}
                               onOpen={(column, checkId) =>
                                 openCell(row, column, checkId)
                               }
@@ -683,7 +685,8 @@ export default function ProjectStandardsMatrix({
                 </tbody>
               </table>
             </div>
-            <p className="psm-cross-legend">{tx("crossLegend")}</p>
+            <p className="psm-cross-legend">{cx("legend")}</p>
+            <p className="psm-note">{cx("endGoalHelp")}</p>
             <p className="psm-boundary">{tx("boundary")}</p>
           </>
         )
@@ -696,7 +699,7 @@ export default function ProjectStandardsMatrix({
       >
         <DialogContent className="psm-dialog">
           <DialogHeader>
-            <DialogTitle>{definitionText("settings")}</DialogTitle>
+            <DialogTitle>{cx("settings")}</DialogTitle>
             <DialogDescription>
               {definitionText("settingsHelp")}
             </DialogDescription>
@@ -956,6 +959,11 @@ export default function ProjectStandardsMatrix({
               <section>
                 <h3>{definitionText("referenceEditor")}</h3>
                 <p className="psm-note">{definitionText("referenceHelp")}</p>
+                {changed && (
+                  <p className="psm-source-pending">
+                    {cx("saveStructureFirst")}
+                  </p>
+                )}
                 <div className="psm-add">
                   <select
                     aria-label={tx("rowName")}
@@ -1032,6 +1040,34 @@ export default function ProjectStandardsMatrix({
         </DialogContent>
       </Dialog>
       <Dialog
+        open={!!summaryRow}
+        onOpenChange={open => {
+          if (!open) setSummaryRow(null);
+        }}
+      >
+        <DialogContent className="psm-dialog psm-element-dialog">
+          <DialogHeader>
+            <DialogTitle>
+              {summaryRow &&
+                `${matrixRowLabel(summaryRow, lang)} · ${cx("endGoal")}`}
+            </DialogTitle>
+            <DialogDescription>{tx("summaryScope")}</DialogDescription>
+          </DialogHeader>
+          {summaryRow && summaries.get(summaryRow.id) && (
+            <MatrixNeedsSummary
+              key={summaryRow.id}
+              summary={summaries.get(summaryRow.id)!}
+              rowLabel={matrixRowLabel(summaryRow, lang)}
+              language={lang}
+              detail
+              onOpen={(column, checkId) =>
+                openCell(summaryRow, column, checkId)
+              }
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
         open={!!draft}
         onOpenChange={open => {
           if (!open) close();
@@ -1064,6 +1100,7 @@ export default function ProjectStandardsMatrix({
                   />
                 )}
                 <ProjectStandardsRequirementDetail
+                  key={`${draft.row.id}:${draft.column.id}:${draft.focusCheckId || ""}`}
                   projectId={projectId}
                   projectCode={projectCode}
                   row={draft.row}

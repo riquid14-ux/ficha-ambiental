@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import type { MaterialGuide } from "@shared/leed-material-guides";
 import { WorkbenchField } from "./LeedMaterialRecordForm";
 import { LeedMaterialAnalysisMatrix } from "./LeedMaterialAnalysisMatrix";
-import { privateDocumentUrl } from "./leed-material-analysis-view";
+import { privateDocumentUrl, procurementReviewScope } from "./leed-material-analysis-view";
 import { submissionText } from "./leed-material-submission-text";
 import { csvRows, parseRecordJson, workbenchText as text, type WorkbenchLanguage } from "./leed-material-workbench-text";
 import { MaterialIdentityCard, MaterialSubmissionSteps } from "./LeedMaterialSubmission";
@@ -151,7 +151,8 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
   });
   const visibleDocuments = Array.from(merged.values());
   const conclusionWithEvidence = `${conclusion.trim()}\n\n${t("evidenceRef")}: ${reference.trim()}`;
-  const currentDocuments = currentReviewDocuments(material, visibleDocuments, leedSystem ?? "", credits);
+  const applicability = procurementReviewScope(material, leedSystem ?? "", credits);
+  const currentDocuments = applicability.excludedIds.length ? [] : currentReviewDocuments(material, visibleDocuments, leedSystem ?? "", credits);
   const selectedCurrentIds = decisionDocumentIds.filter(id => currentDocuments.some(d => d.id === id));
   const canConform = installationTraceabilityComplete(material) && selectedCurrentIds.length > 0 && analysisBusyId === null && !visibleDocuments.some(d => d.analysisStatus === "queued");
   const canReview = !!decision && conclusion.trim().length >= 15 && !!reference.trim() && confirmed && (decision !== "conform" || canConform);
@@ -182,13 +183,13 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
         <p className="lmw-muted">{s("privateSaved")}</p><details><summary>{s("privatePath")}</summary><code className="lmw-private-path">{document.fileKey || t("unset")}</code></details>
         {url && <a href={url} target="_blank" rel="noopener noreferrer" className="lmw-link lmw-download"><Download size={14} aria-hidden="true" />{s("download")}</a>}
         {busy && <p role="status">{s("processing")}</p>}
-        {categoryId && analysis && <LeedMaterialExtractionConfirmation key={`${document.id}:${document.analysisJson}:${scope}`} document={busy ? { ...document, analysisStatus: "queued" } : document} material={material} version={leedSystem ?? ""} credits={credits} language={language} />}
-        <details open={document.analysisStatus === "completed" || document.analysisStatus === "failed"}><summary>4 · {s("stepVerify")} — {t("matrix")}</summary><LeedMaterialAnalysisMatrix document={busy ? { ...document, analysisStatus: "queued" } : document} material={material} guides={guides} language={language} leedSystem={leedSystem} credits={credits} /></details>
+        {categoryId && analysis && <details key={`${document.id}:${scope}:identity`}><summary>{language === "en" ? "Review and confirm extracted identity" : "Rever e confirmar identidade extraída"}</summary><LeedMaterialExtractionConfirmation key={`${document.id}:${document.analysisJson}:${scope}`} document={busy ? { ...document, analysisStatus: "queued" } : document} material={material} version={leedSystem ?? ""} credits={credits} language={language} /></details>}
+        <details><summary>4 · {s("stepVerify")} — {t("matrix")}</summary><LeedMaterialAnalysisMatrix document={busy ? { ...document, analysisStatus: "queued" } : document} material={material} guides={guides} language={language} leedSystem={leedSystem} credits={credits} /></details>
       </article>;
     })}
-    {!visibleDocuments.length && <LeedMaterialAnalysisMatrix document={{ analysisStatus: "not_requested", filename: "" }} material={material} guides={guides} language={language} leedSystem={leedSystem} credits={credits} />}
+    {!visibleDocuments.length && <details><summary>{t("matrix")}</summary><LeedMaterialAnalysisMatrix document={{ analysisStatus: "not_requested", filename: "" }} material={material} guides={guides} language={language} leedSystem={leedSystem} credits={credits} /></details>}
     <p className="lmw-muted lmw-advisory-footnote">{s("advisory")}</p>
-  </section><section className="lmw-panel lmw-human-decision"><h3>{a("decision")}</h3><p className="lmw-muted">{t("humanHelp")}</p><p className="lmw-muted">{a("decisionHelp")}</p><fieldset><legend>{a("decisionDocument")}</legend>{!currentDocuments.length && <p className="lmw-muted">{a("noCurrent")}</p>}{currentDocuments.map(d => <label className="lmw-confirm" key={d.id}><input type="checkbox" checked={selectedCurrentIds.includes(d.id)} onChange={e => setDecisionDocumentIds(current => e.target.checked ? [...current, d.id] : current.filter(id => id !== d.id))} /><span>{d.filename} · {a("fresh")}</span></label>)}</fieldset>
+  </section><details className="lmw-panel lmw-human-decision"><summary>{a("decision")}</summary><p className="lmw-muted">{t("humanHelp")}</p><p className="lmw-muted">{a("decisionHelp")}</p><fieldset><legend>{a("decisionDocument")}</legend>{!currentDocuments.length && <p className="lmw-muted">{a("noCurrent")}</p>}{currentDocuments.map(d => <label className="lmw-confirm" key={d.id}><input type="checkbox" checked={selectedCurrentIds.includes(d.id)} onChange={e => setDecisionDocumentIds(current => e.target.checked ? [...current, d.id] : current.filter(id => id !== d.id))} /><span>{d.filename} · {a("fresh")}</span></label>)}</fieldset>
     {material.assessorConclusion && <div className="lmw-prior-note"><strong>{t("humanNote")}</strong><p>{material.assessorConclusion}</p></div>}
     <WorkbenchField label={t("technicalStatus")}><select value={decision} onChange={event => setDecision(event.target.value as HumanStatus | "")}><option value="">{t("chooseDecision")}</option>{humanStatuses.map(status => <option key={status} value={status}>{t(status)}</option>)}</select></WorkbenchField>
     <WorkbenchField label={t("conclusion")}><Textarea maxLength={8500} value={conclusion} onChange={event => setConclusion(event.target.value)} /></WorkbenchField>
@@ -196,7 +197,7 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
     <label className="lmw-confirm"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /><span>{t("evidenceConfirm")}</span></label>
     {decision === "conform" && !canConform && <p role="status" className="lmw-warning">{a("blocked")}</p>}
     <Button type="button" disabled={!canReview || review.isPending} onClick={() => decision && review.mutate({ materialId: material.id, technicalStatus: decision, conclusion: conclusionWithEvidence, documentIds: selectedCurrentIds, evidenceReference: reference.trim(), confirmed })}>{t("recordDecision")}</Button>
-  </section><MaterialHistory materialId={material.id} language={language} /></div>;
+  </details><MaterialHistory materialId={material.id} language={language} /></div>;
 }
 function MaterialHistory({ materialId, language }: { materialId: number; language: WorkbenchLanguage }) {
   const t = (key: keyof typeof text) => text[key][language];

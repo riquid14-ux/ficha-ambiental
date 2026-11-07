@@ -135,7 +135,7 @@ describe("project definitions interactive UI", () => {
     );
     expect(mocks.save).not.toHaveBeenCalled();
   });
-  it("renders the concrete final requirement and routes clicks to the originating intersection", () => {
+  it("routes a nonnumeric goal to its source detail without inventing a stricter requirement", () => {
     const ws = workspace();
     const onOpen = vi.fn();
     const summary = compileMatrixRowNeeds({
@@ -156,15 +156,15 @@ describe("project definitions interactive UI", () => {
       })
     );
     const requirement = screen.getByRole("button", {
-      name: /Requisito concreto.*Caderno de ensaio/,
+      name: /Sistema de ensaio · Ver detalhe do elemento · Sem limiar comparável/,
     });
     expect(requirement.textContent).not.toContain(
       "Demonstrar o ensaio integral"
     );
     fireEvent.click(requirement);
-    expect(onOpen).toHaveBeenCalledWith(ws.config.columns[0], "fixture-check");
+    expect(onOpen).toHaveBeenCalledWith(ws.config.columns[0]);
   });
-  it("never expands old Portuguese prose into the automatic English summary and limits preview to two linked titles", () => {
+  it("never renders old Portuguese prose or title lists in the compact English end goal", () => {
     const ws = workspace();
     const summary = compileMatrixRowNeeds({
       row: ws.config.rows[0],
@@ -199,13 +199,12 @@ describe("project definitions interactive UI", () => {
     );
     expect(
       container.querySelectorAll(".psm-compact-requirements button")
-    ).toHaveLength(2);
-    expect(
-      container.querySelector(".psm-needs-details")?.hasAttribute("open")
-    ).toBe(false);
+    ).toHaveLength(0);
+    expect(container.querySelector("details")).toBeNull();
     expect(
       screen.queryByRole("button", { name: /Relacionar este elemento/ })
     ).toBeNull();
+    expect(screen.getByText("No comparable limit")).toBeTruthy();
   });
   it("renders English editor chrome and language-specific metadata", () => {
     render(

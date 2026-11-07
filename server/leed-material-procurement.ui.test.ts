@@ -9,6 +9,8 @@ vi.mock("@/lib/trpc", () => ({ trpc: { useUtils: () => ({ leed: { workspace: { i
   uploadMaterialDocument: { useMutation: () => ({ mutateAsync: mocks.upload, isPending: false }) },
   analyseMaterialDocument: { useMutation: () => ({ mutateAsync: mocks.analyse, isPending: false }) },
   updateMaterial: { useMutation: (options?: unknown) => { mocks.options.update = options; return { mutate: mocks.update, isPending: false }; } },
+  reviewMaterial: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+  materialHistory: { useQuery: () => ({ data: [], isLoading: false, refetch: vi.fn() }) },
 } } }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { LeedMaterialProcurement } from "../client/src/components/leed/LeedMaterialProcurement";
@@ -17,6 +19,8 @@ import { LeedMaterialRecordForm } from "../client/src/components/leed/LeedMateri
 import { materialAnalysisContext } from "../shared/leed-as-built";
 import { procurementDocumentLabel, procurementText } from "../client/src/components/leed/leed-material-procurement-text";
 import { documentaryVerdict } from "../client/src/components/leed/leed-material-analysis-view";
+import { LeedMaterialAnalysisMatrix } from "../client/src/components/leed/LeedMaterialAnalysisMatrix";
+import { LeedMaterialEvidence } from "../client/src/components/leed/LeedMaterialEvidence";
 const version = "LEED v4.1 BD+C: Data Centers";
 const credit = { id: 3, certificationId: 2, itemCode: "MRc2", title: "Environmental Product Declarations", requirements: "Supply the exact verified product EPD" };
 const material = { id: 11, certificationId: 2, buildingArea: "estrutura", elementName: "Concrete category", materialFamily: "Concrete", productName: null, manufacturer: null, recordStatus: "to_verify", creditIdsJson: "[3]", metadataJson: JSON.stringify({ procurementCategoryId: "concrete", identityConfirmed: false }) };
@@ -27,11 +31,80 @@ const document = { id: 31, filename: "private.pdf", fileKey: "leed/materials/1/1
 beforeEach(() => { vi.stubGlobal("React", React); vi.clearAllMocks(); mocks.options = {}; mocks.create.mockResolvedValue({ id: 11 }); mocks.upload.mockResolvedValue({ id: 31 }); mocks.analyse.mockResolvedValue({ review: analysis }); });
 afterEach(cleanup);
 describe("procurement category plus private PDF", () => {
+  it.each(["pt", "en"] as const)("progresses category to PDF to scan/review with closed details in %s", async language => {
+    const user = userEvent.setup();
+    render(createElement(LeedMaterialProcurement, { certificationId: 2, version, credits: [credit], language, onOpen: vi.fn() }));
+    const p = (key: keyof typeof procurementText) => procurementText[key][language];
+    expect(screen.queryByLabelText(p("file"))).toBeNull();
+    expect(screen.queryByRole("button", { name: p("start") })).toBeNull();
+    await user.selectOptions(screen.getByLabelText(p("category")), "concrete");
+    expect(screen.getByLabelText(p("file"))).toBeTruthy();
+    expect(screen.queryByLabelText(p("consent"))).toBeNull();
+    expect(screen.getByText(p("library")).closest("details")?.open).toBe(false);
+    expect(screen.getByText(new RegExp(p("viewRequirements"))).closest("details")?.open).toBe(false);
+    await user.upload(screen.getByLabelText(p("file")), new File(["%PDF-1.4"], "supplier.pdf", { type: "application/pdf" }));
+    expect(screen.getByRole("button", { name: p("start") })).toHaveProperty("disabled", true);
+    await user.click(screen.getByLabelText(p("consent")));
+    expect(screen.getByRole("button", { name: p("start") })).toHaveProperty("disabled", false);
+    await user.selectOptions(screen.getByLabelText(p("category")), "evse");
+    expect(screen.queryByLabelText(p("consent"))).toBeNull();
+    expect(screen.getByLabelText(p("file"))).toHaveProperty("value", "");
+    expect(mocks.create).not.toHaveBeenCalled();
+  });
+  it("EVSE never renders water/lighting/bicycle credits and separates closed optional material context", async () => {
+    const user = userEvent.setup();
+    const scorecard = [
+      { id: 6, certificationId: 2, title: "Electric Vehicles", requirements: "Install EVSE for parking spaces" },
+      ...["Indoor Water Use Reduction", "Outdoor Water Use Reduction", "Interior Lighting", "Light Pollution Reduction", "Heat Island Reduction", "Bicycle Facilities", "Environmental Product Declarations"].map((title, i) => ({ id: 10 + i, certificationId: 2, title, requirements: `Requirement ${i}` })),
+    ];
+    render(createElement(LeedMaterialProcurement, { certificationId: 2, version, credits: scorecard, language: "en", onOpen: vi.fn() }));
+    await user.selectOptions(screen.getByLabelText("Material category"), "evse");
+    expect(screen.getByText("Electric Vehicles")).toBeTruthy();
+    for (const title of scorecard.slice(1).map(row => row.title)) expect(screen.queryByText(title)).toBeNull();
+    expect(screen.getByText(procurementText.contextual.en).closest("details")?.open).toBe(false);
+    expect(screen.getByText(procurementText.library.en).closest("details")?.open).toBe(false);
+    expect(screen.queryByText(/Size and locate bicycle storage/)).toBeNull();
+  });
+  it("old wrong-category links remain explicit historical gaps and cannot inflate current matrix support", () => {
+    const evCredit = { id: 6, certificationId: 2, title: "Electric Vehicles", requirements: "Install EVSE for parking spaces" };
+    const water = { id: 7, certificationId: 2, title: "Indoor Water Use Reduction", requirements: "Water requirement" };
+    const evse = { ...material, buildingArea: "exterior", elementName: "EVSE", creditIdsJson: "[6,7]", metadataJson: '{"procurementCategoryId":"evse"}' };
+    const result = { version, context: materialAnalysisContext(evse, version, [evCredit, water]), checks: [evCredit, water].map(row => ({ checkId: `credit:${row.id}:1`, creditId: row.id, requirement: row.requirements, status: "supports", rationale: "Supplier claim", citations: [citation], gaps: [] })) };
+    render(createElement(LeedMaterialAnalysisMatrix, { document: { ...document, analysisJson: JSON.stringify(result) }, material: evse, guides: [], language: "en", leedSystem: version, credits: [evCredit, water] }));
+    const summary = within(screen.getByRole("region", { name: "Documentary summary" }));
+    expect(summary.getByText("supported").previousElementSibling?.textContent).toBe("0");
+    expect(summary.getByText("gaps").previousElementSibling?.textContent).toBe("1");
+    expect(screen.getByText(/Previous links outside current applicability/).closest("details")?.open).toBe(false);
+    expect(screen.getByText(/Reference guide · separate/).closest("details")?.open).toBe(false);
+    expect(screen.getByText("Water requirement").closest(".lab-archived")).toBeTruthy();
+    expect(evse.creditIdsJson).toBe("[6,7]");
+  });
+  it("editing a procurement dossier starts optional forms closed without deleting identity or quantities", () => {
+    const existing = { ...material, productName: "Mix C35", manufacturer: "Maker Alpha", metadataJson: JSON.stringify({ procurementCategoryId: "concrete", identityConfirmed: true, usedQuantities: { weight: 2.5, weightUnit: "t", areaM2: 22 }, location: "Level 1 slab" }) };
+    render(createElement(LeedMaterialRecordForm, { certificationId: 2, leedSystem: version, activeArea: "estrutura", material: existing, credits: [credit], language: "en", onClose: vi.fn(), onSaved: vi.fn() }));
+    expect(screen.getByLabelText("Exact product / model")).toHaveProperty("value", "Mix C35");
+    expect(screen.queryByLabelText("Weight used")).toBeNull();
+    for (const details of screen.getByRole("dialog").querySelectorAll("details")) expect(details.open).toBe(false);
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("opening a saved procurement material keeps identity, matrix and human decision details closed until requested", async () => {
+    const user = userEvent.setup();
+    const view = render(createElement(LeedMaterialEvidence, { material, documents: [document], guides: [], language: "en", leedSystem: version, certificationId: 2, credits: [credit] }));
+    for (const details of view.container.querySelectorAll("details")) expect(details.open).toBe(false);
+    const identity = screen.getByText("Review and confirm extracted identity");
+    expect(identity.closest("details")?.open).toBe(false);
+    await user.click(identity);
+    expect(identity.closest("details")?.open).toBe(true);
+    expect(screen.getByRole("button", { name: "Save confirmed identity" })).toHaveProperty("disabled", true);
+    expect(mocks.update).not.toHaveBeenCalled(); expect(mocks.upload).not.toHaveBeenCalled(); expect(mocks.analyse).not.toHaveBeenCalled();
+  });
   it("shows internal/current requirements and saves a category-only pending dossier before upload/analysis, once", async () => {
     const user = userEvent.setup(); const onOpen = vi.fn();
     render(createElement(LeedMaterialProcurement, { certificationId: 2, version, credits: [credit], language: "en", onOpen }));
     await user.selectOptions(screen.getByLabelText("Material category"), "concrete");
     expect(screen.getByText(/Internal library.*not installed material/)).toBeTruthy();
+    expect(screen.getByText(/Internal library.*not installed material/).closest("details")?.open).toBe(false);
+    await user.click(screen.getByText(/View registered requirements/));
     await user.click(screen.getByText("MRc2 Environmental Product Declarations"));
     expect(screen.getByText(credit.requirements)).toBeTruthy();
     await user.upload(screen.getByLabelText("Private technical sheet (PDF)"), new File(["%PDF-1.4\n%%EOF"], "private.pdf", { type: "application/pdf" }));
@@ -50,7 +123,7 @@ describe("procurement category plus private PDF", () => {
     const user = userEvent.setup(); mocks.analyse.mockRejectedValue(new Error("AI analysis is not enabled in this environment."));
     render(createElement(LeedMaterialProcurement, { certificationId: 2, version, credits: [], language: "en", onOpen: vi.fn() }));
     await user.selectOptions(screen.getByLabelText("Material category"), "concrete");
-    expect(screen.getByText(/procurement does not need to invent rules/)).toBeTruthy();
+    expect(screen.getByText(/No concrete applicable requirement identified/)).toBeTruthy();
     await user.upload(screen.getByLabelText("Private technical sheet (PDF)"), new File(["%PDF-1.4\n%%EOF"], "private.pdf", { type: "application/pdf" }));
     await user.click(screen.getByLabelText(/I confirm the destination/));
     await user.click(screen.getByRole("button", { name: "Save sheet and extract for confirmation" }));

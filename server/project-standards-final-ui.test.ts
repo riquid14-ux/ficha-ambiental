@@ -262,7 +262,7 @@ describe("project standards final visual UI", () => {
       /more demanding|stricter|mais exigente/i
     );
   });
-  it("renders short exact deduplicated checklist titles, with full objectives and specific IDs only in details", () => {
+  it("keeps full objectives and specific IDs only in the element detail, closed by default", () => {
     const onOpen = vi.fn();
     const { container } = render(
       createElement(MatrixNeedsSummary, {
@@ -270,22 +270,11 @@ describe("project standards final visual UI", () => {
         rowLabel: "Elemento",
         language: "pt",
         onOpen,
+        detail: true,
       })
     );
-    const main = container.querySelector(".psm-final-checklist")!;
-    expect(main.querySelectorAll("li").length).toBe(0);
-    expect(main.textContent).toContain("1 requisitos");
-    expect(main.textContent).not.toContain("ressalvas");
-    expect(main.textContent).not.toContain("REF-A");
-    const details = container.querySelector(
-      ".psm-needs-details"
-    ) as HTMLDetailsElement;
-    expect(details.open).toBe(false);
-    fireEvent.click(within(details).getByText("Ver compilado completo"));
-    expect(details.open).toBe(true);
-    expect(details.querySelector("ul")?.textContent).toContain(
-      "Verificar desempenho"
-    );
+    expect(container.querySelectorAll("details[open]")).toHaveLength(0);
+    expect(container.querySelector(".psm-final-checklist")).toBeNull();
     const original = container.querySelector(
       ".psm-original-goals"
     ) as HTMLDetailsElement;
@@ -303,7 +292,7 @@ describe("project standards final visual UI", () => {
     );
     expect(onOpen).toHaveBeenCalledWith(reference().column, "unique-second");
   });
-  it("shows a compact central X and real check count, expands documents and preserves onOpen(checkId)", () => {
+  it("shows only a compact X/count and opens one intersection instead of expanding cell content", () => {
     const ref = reference();
     const onOpen = vi.fn();
     const { container } = render(
@@ -317,19 +306,16 @@ describe("project standards final visual UI", () => {
         onOpen,
       })
     );
-    const details = container.querySelector("details") as HTMLDetailsElement;
-    const trigger = container.querySelector(".psm-cross-summary")!;
+    const trigger = container.querySelector(".psm-cell-indicator")!;
     expect(trigger.textContent).toContain("×");
     expect(trigger.textContent).toContain("2");
-    expect(trigger.textContent).toContain("Por definir");
+    expect(trigger.getAttribute("aria-label")).toContain("Por definir");
     expect(trigger.textContent).not.toContain("Verificar desempenho");
     expect(trigger.textContent).not.toContain("REF-A");
-    expect(details.open).toBe(false);
+    expect(container.querySelector("details")).toBeNull();
     fireEvent.click(trigger);
-    expect(details.open).toBe(true);
-    expect(within(details).getAllByText("Documento de ensaio").length).toBe(1);
-    fireEvent.click(within(details).getByRole("button", { name: /REF-B/ }));
-    expect(onOpen).toHaveBeenCalledWith("unique-second");
+    expect(screen.queryByText("Documento de ensaio")).toBeNull();
+    expect(onOpen).toHaveBeenCalledWith();
   });
   it("clones legacy arrays explicitly, preserving all numeric provenance without sharing mutable objects", () => {
     expect(cloneMatrixCellDraft(emptyMatrixCell()).numericRequirements).toEqual(
@@ -354,13 +340,10 @@ describe("project standards final visual UI", () => {
         context: "Projeto de ensaio",
       })
     );
-    const rowToggle = screen.getByRole("button", {
-      name: /Expandir elemento · Elemento de ensaio/,
-    });
-    fireEvent.click(rowToggle);
-    expect(rowToggle.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(
-      screen.getByRole("button", { name: /Requisito guardado neste projeto/ })
+      screen.getByRole("button", {
+        name: /Elemento de ensaio · Referencial de ensaio · Ver requisitos e documentos/,
+      })
     );
     const dialog = screen.getByRole("dialog");
     const editor = dialog.querySelector(
@@ -404,11 +387,8 @@ describe("project standards final visual UI", () => {
     );
     fireEvent.click(
       screen.getByRole("button", {
-        name: /Expandir elemento · Elemento de ensaio/,
+        name: /Elemento de ensaio · Referencial de ensaio · Ver requisitos e documentos/,
       })
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: /Requisito guardado neste projeto/ })
     );
     const dialog = screen.getByRole("dialog");
     const editor = dialog.querySelector(".psm-numeric-editor")!;
@@ -498,11 +478,8 @@ describe("project standards final visual UI", () => {
     );
     fireEvent.click(
       screen.getByRole("button", {
-        name: /Expandir elemento · Elemento de ensaio/,
+        name: /Elemento de ensaio · Referencial de ensaio · Ver requisitos e documentos/,
       })
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: /Requisito guardado neste projeto/ })
     );
     const dialog = screen.getByRole("dialog");
     const editor = dialog.querySelector(".psm-numeric-editor")!;
@@ -529,15 +506,12 @@ describe("project standards final visual UI", () => {
       })
     );
     expect(
-      screen.queryByRole("button", { name: "Escolher colunas e áreas" })
+      screen.queryByRole("button", { name: "Definições da matriz" })
     ).toBeNull();
     fireEvent.click(
       screen.getByRole("button", {
-        name: /Expandir elemento · Elemento de ensaio/,
+        name: /Elemento de ensaio · Referencial de ensaio · Ver requisitos e documentos/,
       })
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: /Requisito guardado neste projeto/ })
     );
     const dialog = screen.getByRole("dialog");
     const editor = dialog.querySelector(".psm-numeric-editor")!;

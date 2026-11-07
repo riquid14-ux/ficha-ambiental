@@ -104,13 +104,21 @@ import {
   monthlyPeriodBounds,
   monthlyRdcdEmissionBlockers,
   monthlyRdcdMeasureRows,
+  monthlyRdcdDefaultReportIds,
+  monthlyRdcdGroups,
+  monthlyRdcdGroupMeasureRows,
+  monthlyRdcdPhotoLabel,
+  monthlyRdcdPhotoSelected,
+  monthlyRdcdPresentationLabel,
   monthlyRdcdOverviewRows,
   monthlyRdcdSummary,
   monthlyReportSummary,
   monthlyStatusKind,
   monthlyStatusLabel,
+  restoreMonthlyRdcdPresentation,
   restoreMonthlyRdcdSource,
   type MonthlyInspectionReport,
+  type MonthlyRdcdPresentation,
 } from "@/lib/monthly-rdcd";
 import {
   NORTHSTART_IMAGES,
@@ -417,6 +425,8 @@ export default function RDCD() {
   );
   const [monthlyReportIds, setMonthlyReportIds] = useState<number[]>([]);
   const [sourceSelectionExplicit, setSourceSelectionExplicit] = useState(false);
+  const [monthlyPresentation, setMonthlyPresentation] =
+    useState<MonthlyRdcdPresentation>("compiled_by_measure");
   const [includePlans, setIncludePlans] = useState(true);
   const [includeWaste, setIncludeWaste] = useState(true);
   const [selectedPlanIds, setSelectedPlanIds] = useState<number[]>([]);
@@ -488,7 +498,7 @@ export default function RDCD() {
     () =>
       sourceSelectionExplicit
         ? monthlyReportIds
-        : eligibleMonthlyReports.map(report => report.id),
+        : monthlyRdcdDefaultReportIds(eligibleMonthlyReports),
     [sourceSelectionExplicit, monthlyReportIds, eligibleMonthlyReports]
   );
   const compileInput = useMemo(
@@ -529,7 +539,8 @@ export default function RDCD() {
         startMonth,
         endMonth,
         sourceType === "monthly_inspection" ? selectedMonthlyReportIds : [],
-        measureSelections
+        measureSelections,
+        monthlyPresentation
       ),
     [
       monthlyCompilation,
@@ -540,6 +551,7 @@ export default function RDCD() {
       selectedMonthlyReportIds,
       sourceType,
       measureSelections,
+      monthlyPresentation,
     ]
   );
   const emissionBlockers = monthlyRdcdEmissionBlockers(
@@ -703,6 +715,7 @@ export default function RDCD() {
     setSourceSelectionExplicit(false);
     setMeasureSelections({});
     setSourceType("monthly_inspection");
+    setMonthlyPresentation("compiled_by_measure");
     if (!wasSelected && selected)
       setReportPhase(getRdcdProjectModel(selected.code).defaultPhase);
   }
@@ -841,6 +854,9 @@ export default function RDCD() {
           };
     setIsSavingDraft(true);
     try {
+      // Integration: rdcdContentInput must accept monthlyPresentation.
+      // Persist in existing contentJson; no schema/database migration required.
+      const draftContent = { ...content, chapterBlocks, reportLogos, monthlyPresentation };
       const result = await saveDraftMutation.mutateAsync({
         id: draftId || undefined,
         projectId: selectedProject.id,
@@ -860,7 +876,7 @@ export default function RDCD() {
         includePlans,
         includeWaste,
         planIds: selectedPlanIds,
-        content: { ...content, chapterBlocks, reportLogos },
+        content: draftContent,
         selections: serialiseSelections(),
       });
       setDraftId(result.id);
@@ -886,6 +902,7 @@ export default function RDCD() {
     setEndMonth(restoredSource.endMonth);
     setMonthlyReportIds(restoredSource.monthlyReportIds);
     setSourceSelectionExplicit(true);
+    setMonthlyPresentation(restoreMonthlyRdcdPresentation(draft));
     setDraftId(draft.id);
     setSelectedProjects([draft.projectId]);
     setProjectWasChosen(true);
@@ -1071,7 +1088,18 @@ export default function RDCD() {
       }
       const projNames = `${selectedProject.code} — ${selectedProject.name}`;
       const monthlyOverviewRows = monthlyRdcdOverviewRows(monthlyDocument);
-      const monthlyMeasureRows = monthlyRdcdMeasureRows(monthlyDocument);
+      const monthlyMeasureRows = monthlyRdcdMeasureRows(monthlyDocument, mt);
+      const monthlySourceBlocks = monthlyRdcdGroups(monthlyDocument).flatMap(group => {
+        const rows = group.report ? monthlyRdcdGroupMeasureRows(group, mt) : monthlyMeasureRows;
+        return [
+          ...(group.report ? [new Paragraph({
+            text: `${monthKey(group.report.year, group.report.month)} · ${mt("Relatório")} #${group.report.id} · ${mt("Revisão")} ${group.report.revision}`,
+            heading: HeadingLevel.HEADING_2,
+          }), new Paragraph({ text: group.report.conclusion || mt("Sem conclusão registada") })] : []),
+          rdcdTable(["N.º", "Secção", "Medida", "Estados e comentários mensais", "Nota editorial"].map(mt),
+            rows.length ? rows : [["—", "—", mt("Sem medidas mensais compiladas"), "—", "—"]]),
+        ];
+      });
       const nonConformityRows = monthlyDocument.measures.flatMap(measure =>
         measure.monthly
           .filter(
@@ -1435,6 +1463,7 @@ export default function RDCD() {
         ["Fase da obra reportada", reportPhase],
         ["N.º do relatório", resolvedReportNumber],
         ["Período de reporte", periodLabel],
+        [mt("Forma de apresentação dos mensais"), mt(monthlyRdcdPresentationLabel(monthlyPresentation))],
         [
           "Relatórios mensais incluídos",
           monthlyDocument.months
@@ -1470,7 +1499,7 @@ export default function RDCD() {
           if (!asset) {
             selectedPhotoAnnex.push(
               new Paragraph({
-                text: `[Fotografia não incorporada: ${image.filename}]`,
+                text: `[${mt("Fotografia não incorporada")}: ${monthlyRdcdPhotoLabel(image, mt)}]`,
               })
             );
             continue;
@@ -1490,7 +1519,7 @@ export default function RDCD() {
               alignment: AlignmentType.CENTER,
               children: [
                 new TextRun({
-                  text: image.filename,
+                  text: monthlyRdcdPhotoLabel(image, mt),
                   size: 16,
                   italics: true,
                   color: "666666",
@@ -1867,24 +1896,13 @@ export default function RDCD() {
               ),
               new Paragraph({ text: "" }),
               new Paragraph({
-                text: "5. Compilação dos Relatórios Mensais de Fiscalização",
+                text: `5. ${mt(monthlyRdcdPresentationLabel(monthlyPresentation))}`,
                 heading: HeadingLevel.HEADING_1,
               }),
               new Paragraph({
-                text: "Inclui as medidas, decisões e comentários dos relatórios mensais finalizados selecionados. As notas editoriais não substituem os comentários nem alteram a decisão da fiscalização. As evidências de GC permanecem apenas como evidência através da fiscalização mensal.",
+                text: mt("Inclui as medidas, decisões e comentários dos relatórios mensais finalizados selecionados. As notas editoriais não substituem os comentários nem alteram a decisão da fiscalização. As evidências de GC permanecem apenas como evidência através da fiscalização mensal."),
               }),
-              rdcdTable(
-                [
-                  "N.º",
-                  "Secção",
-                  "Medida",
-                  "Estados e comentários mensais",
-                  "Nota editorial",
-                ],
-                monthlyMeasureRows.length
-                  ? monthlyMeasureRows
-                  : [["—", "—", "Sem medidas mensais compiladas", "—", "—"]]
-              ),
+              ...monthlySourceBlocks,
               new Paragraph({ text: "" }),
               new Paragraph({
                 text: "6. Ações Corretivas e Seguimento",
@@ -2003,16 +2021,17 @@ export default function RDCD() {
                   content.conclusions,
                   isOperationsReport
                     ? `No período ${periodLabel}, foram avaliadas ${compiledMeasures.length} medidas OPS DCAPE: ${opsCompletedCount} reportadas e ${opsPendingCount} em acompanhamento. O conteúdo, indicadores e evidências devem ser revistos e aprovados pelo responsável técnico antes da emissão.`
-                    : monthlyRdcdSummary(monthlyDocument)
+                    : monthlyRdcdSummary(monthlyDocument, language)
                 ),
               }),
               ...chapterDetails("conclusions"),
               new Paragraph({ text: "" }),
               new Paragraph({
-                text: "Anexo I — Ficha Semestral Compilada da Fiscalização Mensal",
+                text: mt(monthlyPresentation === "compiled_by_measure" ? "Anexo I — Ficha Semestral Compilada da Fiscalização Mensal" : "Anexo I — Relatórios Mensais Individuais de Fiscalização"),
                 heading: HeadingLevel.HEADING_1,
               }),
-              new Paragraph({ text: monthlyRdcdSummary(monthlyDocument) }),
+              new Paragraph({ text: monthlyRdcdSummary(monthlyDocument, language) }),
+              new Paragraph({ text: mt("Medidas e comentários apresentados no capítulo 5, sem duplicação neste anexo.") }),
               rdcdTable(
                 [
                   "Mês",
@@ -2020,20 +2039,8 @@ export default function RDCD() {
                   "Revisão",
                   "Estado",
                   "Conclusão da fiscalização",
-                ],
-                monthlyOverviewRows
-              ),
-              rdcdTable(
-                [
-                  "N.º",
-                  "Secção",
-                  "Medida",
-                  "Estados e comentários mensais",
-                  "Nota editorial",
-                ],
-                monthlyMeasureRows.length
-                  ? monthlyMeasureRows
-                  : [["—", "—", "Sem medidas mensais compiladas", "—", "—"]]
+                ].map(mt),
+                monthlyRdcdOverviewRows(monthlyDocument, mt)
               ),
               ...(selectedPhotoAnnex.length > 0
                 ? [
@@ -2782,7 +2789,7 @@ export default function RDCD() {
                   <tr>
                     <td>{t("Medidas selecionadas")}</td>
                     <td>{selectedDocumentMeasures.length}</td>
-                    <td>{mt("Compilação mensal por medida")}</td>
+                    <td>{mt(monthlyRdcdPresentationLabel(monthlyPresentation))}</td>
                   </tr>
                   <tr>
                     <td>{t("Não conformidades")}</td>
@@ -2818,7 +2825,7 @@ export default function RDCD() {
             <h4 className="rdcd-document-sheet-title">
               {isOperationsReport
                 ? presentedReportModel.chapterFiveLabel
-                : mt("Compilação dos relatórios mensais de fiscalização")}
+                : mt(monthlyRdcdPresentationLabel(monthlyPresentation))}
             </h4>
             <MonthlyRdcdAnnex
               document={monthlyDocument}
@@ -2899,7 +2906,7 @@ export default function RDCD() {
             </h4>
             <div className="rdcd-document-annex-list">
               <div>
-                <strong>{mt("Anexo I · Ficha semestral compilada")}</strong>
+                <strong>{mt(monthlyPresentation === "compiled_by_measure" ? "Anexo I · Ficha semestral compilada" : "Anexo I · Relatórios mensais individuais")}</strong>
                 <span>
                   {monthlyDocument.months.length}{" "}
                   {mt("relatórios mensais finalizados")}
@@ -2920,7 +2927,8 @@ export default function RDCD() {
                 </span>
               </div>
             </div>
-            <MonthlyRdcdAnnex document={monthlyDocument} t={t} />
+            <p className="rdcd-document-paragraph">{mt("Medidas e comentários apresentados no capítulo 5, sem duplicação neste anexo.")}</p>
+            <MonthlyRdcdAnnex document={monthlyDocument} t={t} includeMeasures={false} />
             <p className="rdcd-document-empty mt-4">
               {t(
                 "A pré-visualização organiza fontes e composição. A emissão Word e a validação de conteúdo continuam sujeitas a revisão humana."
@@ -2996,6 +3004,7 @@ export default function RDCD() {
                 setDraftId(null);
                 setMeasureSelections({});
                 setSourceType("monthly_inspection");
+                setMonthlyPresentation("compiled_by_measure");
                 const period = defaultMonthlyRdcdPeriod();
                 setStartMonth(period.startMonth);
                 setEndMonth(period.endMonth);
@@ -3315,6 +3324,21 @@ export default function RDCD() {
                   )}
                 </p>
               </div>
+              <fieldset className="rounded-xl border border-border bg-background text-foreground p-4 space-y-3" disabled={sourceType !== "monthly_inspection"}>
+                <legend className="px-1 text-sm font-semibold">{mt("Forma de apresentação dos mensais")}</legend>
+                <p className="text-xs text-muted-foreground">{mt("Os relatórios de origem são privados e só de leitura. Esta escolha altera apenas a organização do RDCD, não as decisões mensais.")}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(["compiled_by_measure", "individual_reports"] as const).map(mode => (
+                    <label key={mode} className={`flex items-start gap-3 rounded-lg border p-3 cursor-pointer ${monthlyPresentation === mode ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <input type="radio" name="rdcd-monthly-presentation" value={mode} checked={monthlyPresentation === mode} onChange={() => setMonthlyPresentation(mode)} className="mt-1 accent-primary" />
+                      <span className="text-sm">
+                        <span className="block font-medium">{mt(monthlyRdcdPresentationLabel(mode))}</span>
+                        <span className="block text-xs text-muted-foreground">{mt(mode === "compiled_by_measure" ? "Uma medida com todos os meses selecionados, comentários e referências de origem." : "Um bloco por relatório mensal selecionado, com as medidas e textos desse mês.")}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               {loadingMonthlyReports ? (
                 <p>
                   <Loader2 className="inline size-4 animate-spin" />{" "}
@@ -3326,6 +3350,12 @@ export default function RDCD() {
                 </p>
               ) : (
                 <>
+                  <p className="text-sm flex flex-wrap gap-x-4 gap-y-1" aria-live="polite" data-testid="monthly-rdcd-source-counts">
+                    <span>{mt("Finalizados elegíveis")}: {eligibleMonthlyReports.length}</span>
+                    <span>{mt("Selecionados")}: {selectedMonthlyReportIds.filter(id => eligibleMonthlyReports.some(report => report.id === id)).length}</span>
+                    <span>{mt("Meses sem finalizado elegível")}: {monthRange(startMonth, endMonth).filter(key => !eligibleMonthlyReports.some(report => monthKey(report.year, report.month) === key)).length}</span>
+                    <span>{mt("Rascunhos visíveis — não elegíveis")}: {monthlyReports.filter(report => report.projectId === catalogueProjectId && report.status === "draft" && monthRange(startMonth, endMonth).includes(monthKey(report.year, report.month))).length}</span>
+                  </p>
                   <Button
                     variant="outline"
                     size="sm"
@@ -3333,7 +3363,7 @@ export default function RDCD() {
                     onClick={() => {
                       setSourceSelectionExplicit(true);
                       setMonthlyReportIds(
-                        eligibleMonthlyReports.map(report => report.id)
+                        monthlyRdcdDefaultReportIds(eligibleMonthlyReports)
                       );
                     }}
                   >
@@ -3360,7 +3390,7 @@ export default function RDCD() {
                               className="flex gap-3 items-start py-2"
                             >
                               <Checkbox
-                                aria-label={`${month} · Relatório #${report.id}`}
+                                aria-label={`${month} · ${mt("Relatório")} #${report.id}`}
                                 disabled={
                                   report.status !== "finalized" ||
                                   sourceType !== "monthly_inspection"
@@ -3373,7 +3403,7 @@ export default function RDCD() {
                                   setSourceSelectionExplicit(true);
                                   setMonthlyReportIds(
                                     checked
-                                      ? [...selectedMonthlyReportIds, report.id]
+                                      ? Array.from(new Set([...selectedMonthlyReportIds.filter(id => !monthlyReports.some(other => other.id === id && monthKey(other.year, other.month) === month)), report.id]))
                                       : selectedMonthlyReportIds.filter(
                                           id => id !== report.id
                                         )
@@ -3402,6 +3432,9 @@ export default function RDCD() {
                               </span>
                             </label>
                           ))}
+                          {reports.filter(report => report.status === "finalized").length > 1 && (
+                            <p className="text-xs text-muted-foreground">{mt("Existem vários finalizados neste mês. Escolha um; não será selecionado automaticamente.")}</p>
+                          )}
                         </section>
                       );
                     })}
@@ -3456,21 +3489,19 @@ export default function RDCD() {
                       {measure.monthly
                         .map(
                           item =>
-                            `${monthKey(item.year, item.month)}: ${monthlyStatusLabel(item.status)} — ${item.comment || "—"}`
+                            `${monthKey(item.year, item.month)} · #${item.reportId}: ${mt(monthlyStatusLabel(item.status))} — ${item.comment || "—"}`
                         )
                         .join(" | ")}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {measure.availableEvidence.map(image => {
-                        const checked = selection.selectedImageUrls.includes(
-                          image.url
-                        );
+                        const checked = monthlyRdcdPhotoSelected(selection, image);
                         return (
                           <button
                             type="button"
                             aria-pressed={checked}
-                            aria-label={image.caption || mt("Evidência mensal")}
-                            key={image.fileKey || image.url}
+                            aria-label={`${monthKey(image.year, image.month)} · #${image.sourceReportId} · ${image.caption || mt("Evidência mensal")}`}
+                            key={`${image.sourceReportId}:${image.fileKey || image.url}`}
                             className={`w-28 rounded-lg border overflow-hidden ${checked ? "ring-2 ring-primary" : ""}`}
                             onClick={() => {
                               if (
@@ -3491,11 +3522,11 @@ export default function RDCD() {
                                   ...selection,
                                   selectedImageUrls: checked
                                     ? selection.selectedImageUrls.filter(
-                                        url => url !== image.url
+                                        key => key !== image.url && key !== image.fileKey
                                       )
                                     : [
                                         ...selection.selectedImageUrls,
-                                        image.url,
+                                        image.fileKey || image.url,
                                       ],
                                 },
                               }));
@@ -3534,7 +3565,7 @@ export default function RDCD() {
                   </section>
                 );
               })}
-              <div className="rounded-xl border bg-background p-4">
+              <div className="rounded-xl border bg-background text-foreground p-4">
                 <MonthlyRdcdAnnex document={monthlyDocument} t={t} />
               </div>
               <div className="flex flex-wrap justify-between gap-2">

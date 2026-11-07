@@ -1,7 +1,22 @@
 .lmw-procurement { border-top: 3px solid var(--primary); margin: 1rem 0; }
-.lmw-procurement-requirements { padding: 1rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--muted); color: var(--foreground); margin: .8rem 0; }
-.lmw-procurement-requirements > details { border-top: 1px solid var(--border); }
+.lmw-procurement-requirements { padding: .75rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--muted); color: var(--foreground); margin: .75rem 0; min-width: 0; overflow-wrap: anywhere; }
+.lmw-procurement-requirements h4, .lmw-procurement-requirements p { margin: .35rem 0; }
+.lmw-procurement-requirements > details { border-top: 1px solid var(--border); padding: .45rem 0; }
+.lmw-procurement-requirements summary, .lmw-procurement-privacy summary { cursor: pointer; padding: .25rem 0; }
+.lmw-procurement summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: .25rem; }
+.lmw-procurement-guide { margin: .5rem 0; padding-left: .5rem; border-left: 2px solid var(--border); }
+.lmw-procurement-steps { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: .75rem 0; }
+.lmw-procurement-steps li { display: flex; align-items: center; gap: .4rem; color: var(--muted-foreground); padding: .35rem .55rem; font-size: .85rem; border: 1px solid var(--border); border-radius: .5rem; }
+.lmw-procurement-steps li[aria-current="step"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--primary); }
+.lmw-procurement-steps li > span { font-weight: 700; }
+.lmw-procurement-privacy { margin: .5rem 0; }
+.lmw-procurement .lmw-field select, .lmw-procurement .lmw-field input { width: 100%; min-width: 0; }
 .lmw-procurement-literal { display: grid; gap: .75rem; margin: 1rem 0; }
 .lmw-procurement-literal article { border: 1px solid var(--border); border-radius: .75rem; padding: .8rem; }
 .lmw-used-action { border-left: 3px solid var(--primary); padding: 1rem; margin: 1rem 0; background: var(--muted); color: var(--foreground); border-radius: .75rem; }
-@media (max-width: 639px) { .lmw-procurement .lmw-actions > button { width: 100%; white-space: normal; height: auto; min-height: 2.75rem; } }
+@media (max-width: 639px) {
+  .lmw-procurement .lmw-actions > button, .lmw-procurement > button { width: 100%; white-space: normal; height: auto; min-height: 2.75rem; }
+  .lmw-procurement-requirements { padding: .6rem; }
+  .lmw-procurement-steps { gap: .35rem; }
+  .lmw-procurement-steps li { flex: 1 1 6rem; padding: .35rem; }
+}

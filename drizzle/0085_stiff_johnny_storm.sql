@@ -1,0 +1,1 @@
+ALTER TABLE `waste_egars` ADD `treatmentBreakdown` json;

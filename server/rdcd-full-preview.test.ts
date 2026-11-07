@@ -30,7 +30,7 @@ describe("RDCD — pré-visualização documental integral", () => {
   it("apresenta uma síntese por medida e mês da fiscalização, nunca uma linha por GC", () => {
     expect(source).toContain("buildMonthlyRdcdDocument");
     expect(source).toContain("monthlyRdcdOverviewRows(monthlyDocument)");
-    expect(source).toContain("monthlyRdcdMeasureRows(monthlyDocument)");
+    expect(source).toContain("monthlyRdcdMeasureRows(monthlyDocument, mt)");
     expect(source).not.toContain("summarizeWeeklyRdcdResponses");
   });
 });

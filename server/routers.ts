@@ -11,6 +11,9 @@ import * as db from "./db";
 import { toSafeUser } from "./user-projection";
 import { parseWasteEgarPdf } from "./waste-egar-parser";
 import { wasteEgarPrefill } from "../shared/waste-egar";
+import { wasteTreatmentInputSchema, buildWasteTreatmentStored } from "../shared/waste-treatment";
+import { createWasteTreatmentProcedures } from "./waste-treatment-router";
+import { assertCurrentProcurementLinks } from "./leed-procurement-policy";
 import { assertGenericSettingAllowed, isDedicatedStandardsSetting } from "./standards-settings-policy";
 import { getApprovedAiConfig } from "./ai-gateway";
 import { assertWeeklyEvidenceEditable, assertWeeklyEvidenceRemovalAvailable } from "./evidence-policy";
@@ -37,7 +40,7 @@ import { createStandardsRegisterRouter } from "./standards-register-router";
 import { createProjectStandardsRouter } from "./project-standards-router";
 import { createLeedSiteReportsRouter } from "./leed-site-reports-router";
 import { standardsTrainingRouter } from "./standards-training-router";
-import { rdcdMonthInput, rdcdSourceInput, validateRdcdMonthPeriod, validateRdcdMonthlySources, readRdcdMonthlySources } from "./rdcd-monthly-source";
+import { rdcdMonthInput, rdcdSourceInput, rdcdMonthlyPresentationInput, validateRdcdMonthPeriod, validateRdcdMonthlySources, readRdcdMonthlySources } from "./rdcd-monthly-source";
 import { createMonthlyInspectionRouter } from "./monthly-inspection-router";
 import { createReportingControlRouter } from "./reporting-control-router";
 import { createKpiForecastRouter } from "./kpi-forecast-router";
@@ -140,6 +143,7 @@ const rdcdContentInput = z.object({
   worksProgramme: z.string().trim().max(12_000).optional(),
   publicContacts: z.string().trim().max(12_000).optional(),
   conclusions: z.string().trim().max(12_000).optional(),
+  monthlyPresentation: rdcdMonthlyPresentationInput.optional(),
   chapterBlocks: z.object({
     introduction: rdcdChapterBlockInput.optional(),
     projectStatus: rdcdChapterBlockInput.optional(),
@@ -2240,9 +2244,12 @@ export const appRouter = router({
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
         const actor = { id: ctx.user.id, name: getUserDisplayName(ctx.user) };
+        const procurementCredits = await db.getLeedCredits(certification.id);
+        assertCurrentProcurementLinks(material, certification.leedSystem, procurementCredits);
         getApprovedAiConfig(); // Authorized; before storage IO or queued history.
         return withLeedAnalysisGuard(actor.id, document.id, async () => {
           const credits = await db.getLeedCredits(certification.id);
+          assertCurrentProcurementLinks(material, certification.leedSystem, credits);
           const ids = parseJsonSafely<number[]>(material.creditIdsJson, []);
           const linked = credits.filter(credit => ids.includes(credit.id));
           const analysisContext = materialAnalysisContext(material, certification.leedSystem, credits);
@@ -2278,6 +2285,7 @@ export const appRouter = router({
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
         const credits = await db.getLeedCredits(certification.id);
+        if (input.technicalStatus === "conform") assertCurrentProcurementLinks(material, certification.leedSystem, credits);
         const documents = input.technicalStatus === "conform" || input.documentIds.length ? await db.getLeedMaterialDocuments(material.id) : [];
         if (input.documentIds.some(id => !documents.some(document => document.id === id && document.materialId === material.id))) throw new TRPCError({ code: "BAD_REQUEST", message: "Documento não pertence a este material / Document does not belong to this material." });
         if (input.technicalStatus === "conform") assertLeedMaterialConformEvidence(material, documents, credits, certification.leedSystem, input);
@@ -2286,6 +2294,7 @@ export const appRouter = router({
           assertLeedMaterialReviewSnapshot(current, material, certification.leedSystem, credits);
           if (locked && (locked.version !== certification.leedSystem || JSON.stringify(materialAnalysisContext(current, locked.version, locked.credits)) !== JSON.stringify(details.context))) throw new TRPCError({ code: "CONFLICT", message: "A versão ou requisitos mudaram; releia o dossiê / Version or requirements changed; reload the dossier." });
           if (input.technicalStatus === "conform") {
+            assertCurrentProcurementLinks(current, locked?.version || certification.leedSystem, locked?.credits || credits);
             // Detect uploads/reanalysis after the initial read, even if material
             // status and second-resolution updatedAt happen to be unchanged.
             if (locked && JSON.stringify(locked.documents.map(document => [document.id, document.analysisStatus, document.analysisJson, document.fileKey]).sort()) !== JSON.stringify(documents.map(document => [document.id, document.analysisStatus, document.analysisJson, document.fileKey]).sort())) throw new TRPCError({ code: "CONFLICT", message: "Os documentos mudaram durante a revisão / Documents changed during review." });
@@ -5404,6 +5413,7 @@ export const appRouter = router({
   }),
 
   wasteEgars: router({
+    ...createWasteTreatmentProcedures({ assertPartnerProjectModuleAccess }),
     scanPdf: partnerAllowedProcedure
       .input(z.strictObject({
         projectId: z.number().int().positive(),
@@ -5486,6 +5496,7 @@ export const appRouter = router({
         designation: z.string().min(1),
         quantity: z.string().min(1),
         correctedQuantity: z.string().optional(),
+        treatmentBreakdown: wasteTreatmentInputSchema.nullable().optional(),
         destination: z.enum(["recycled", "incinerated", "landfill"]).optional(),
         month: z.number(),
         year: z.number(),
@@ -5519,9 +5530,10 @@ export const appRouter = router({
           egarLink: input.egarLink ?? null,
           operator: input.operator ?? null,
           correctedQuantity: input.correctedQuantity || null,
+          treatmentBreakdown: input.treatmentBreakdown ? buildWasteTreatmentStored(input.treatmentBreakdown, ctx.user.id) : null,
           destination: input.destination ?? "recycled",
           createdBy: ctx.user.id,
-        });
+        }, { id: ctx.user.id, name: getUserDisplayName(ctx.user) });
         // Registos QA existem apenas para validação transitória e não podem sair do
         // âmbito transacional da aplicação. Os restantes resíduos são arquivados.
         const archivedExternally = await archiveWasteEgarIfRequired(input.egarId, async () => {
@@ -6658,6 +6670,7 @@ export const appRouter = router({
           startMonth: input.startMonth,
           endMonth: input.endMonth,
           monthlyReportIds: monthlyIds,
+          monthlyPresentation: input.sourceType === "monthly_inspection" ? input.content.monthlyPresentation || "compiled_by_measure" : null,
           reportNumber: input.reportNumber?.trim() || null,
           selectedPlans: input.planIds.length,
           selectedMeasures: Object.keys(input.selections).length,

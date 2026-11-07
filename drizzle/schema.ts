@@ -1,5 +1,5 @@
-import { int, mysqlEnum, mysqlTable, text, longtext, mediumtext, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex } from "drizzle-orm/mysql-core";
-
+import { int, mysqlEnum, mysqlTable, text, longtext, mediumtext, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex, json } from "drizzle-orm/mysql-core";
+import type { WasteTreatmentStored } from "../shared/waste-treatment";
 /**
  * Core user table backing auth flow.
  */
@@ -804,6 +804,7 @@ export const wasteEgars = mysqlTable("waste_egars", {
   quantity: varchar("quantity", { length: 50 }).notNull(), // tonnes as string for precision
   destination: mysqlEnum("destination", ["recycled", "incinerated", "landfill"]).default("recycled"),
   correctedQuantity: varchar("correctedQuantity", { length: 50 }), // dados corrigidos prevalece sobre quantity
+  treatmentBreakdown: json("treatmentBreakdown").$type<WasteTreatmentStored>(),
   month: int("month").notNull(), // 1-12
   year: int("year").notNull(),
   createdBy: int("createdBy"),

@@ -1,6 +1,6 @@
 import { leedMaterialCheckSchema, type LeedMaterialCheck } from "@shared/leed-material-record";
-import { parseRecordJson } from "./leed-material-workbench-text";
-import { leedMaterialExtractionSchema } from "@shared/leed-material-procurement";
+import { materialCreditIds, parseRecordJson } from "./leed-material-workbench-text";
+import { leedMaterialExtractionSchema, resolveLeedProcurement, type ProcurementCredit } from "@shared/leed-material-procurement";
 export type DocumentaryVerdict = "compatible" | "mismatch" | "insufficient" | "outside";
 export function validatedAnalysisChecks(analysis: Record<string, any> | null): LeedMaterialCheck[] {
   if (!Array.isArray(analysis?.checks)) return [];
@@ -51,4 +51,21 @@ export function documentaryVerdict(document: any, material: any, leedSystem?: st
 export function privateDocumentUrl(fileKey: unknown): string | undefined {
   if (typeof fileKey !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,499}$/.test(fileKey) || fileKey.split("/").some(segment => !segment || segment === "." || segment === "..")) return undefined;
   return `/api/storage/object/${fileKey.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/** Preserve historical links; do not present wrong-category legacy checks as
+ * current support. The reviewer must correct links through the audited API.
+ */
+export function procurementReviewScope(material: any, version: string, credits?: ProcurementCredit[]) {
+  const metadata = parseRecordJson(material?.metadataJson) ?? material?.metadata;
+  const categoryId = typeof metadata?.procurementCategoryId === "string" ? metadata.procurementCategoryId : "";
+  const linkedIds = materialCreditIds(material);
+  if (!categoryId) return { plan: null, linkedIds, excludedIds: [] as number[] };
+  let snapshots: unknown = null;
+  try { snapshots = typeof material?.requirementsSnapshot === "string" ? JSON.parse(material.requirementsSnapshot) : material?.requirementsSnapshot; } catch { /* Invalid snapshots never establish applicability. */ }
+  const source = credits ?? (Array.isArray(snapshots) ? snapshots.filter(credit => credit && typeof credit === "object").map(credit => ({ ...credit, id: credit.id ?? credit.creditId, certificationId: material.certificationId })) : []);
+  const plan = resolveLeedProcurement(categoryId, version, source, material.certificationId);
+  // Missing scorecard text may be displayed as a gap, never as support.
+  const applicableIds = plan.suggestedCredits.map(credit => credit.id);
+  return { plan, linkedIds: linkedIds.filter(id => applicableIds.includes(id)), excludedIds: linkedIds.filter(id => !applicableIds.includes(id)) };
 }

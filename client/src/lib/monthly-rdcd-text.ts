@@ -81,6 +81,40 @@ const MONTHLY_RDCD_TEXT: Record<string, string> = {
   Conforme: "Compliant",
   Implementada: "Implemented",
   "Não Aplicável": "Not applicable",
+  "Relatórios mensais individuais": "Individual monthly reports",
+  "Forma de apresentação dos mensais": "Monthly report presentation",
+  "Os relatórios de origem são privados e só de leitura. Esta escolha altera apenas a organização do RDCD, não as decisões mensais.":
+    "Source reports are private and read-only. This choice only changes the RDCD layout, not monthly decisions.",
+  "Uma medida com todos os meses selecionados, comentários e referências de origem.":
+    "One measure with all selected months, comments and source references.",
+  "Um bloco por relatório mensal selecionado, com as medidas e textos desse mês.":
+    "One block per selected monthly report, with that month's measures and texts.",
+  "Finalizados elegíveis": "Eligible finalized reports",
+  Selecionados: "Selected",
+  "Meses sem finalizado elegível":
+    "Months without an eligible finalized report",
+  "Rascunhos visíveis — não elegíveis": "Visible drafts — ineligible",
+  "Existem vários finalizados neste mês. Escolha um; não será selecionado automaticamente.":
+    "Several finalized reports exist for this month. Choose one; none will be selected automatically.",
+  "Anexo I · Relatórios mensais individuais":
+    "Annex I · Individual monthly reports",
+  "Anexo I — Relatórios Mensais Individuais de Fiscalização":
+    "Annex I — Individual Monthly Inspection Reports",
+  "Anexo I — Ficha Semestral Compilada da Fiscalização Mensal":
+    "Annex I — Compiled Six-Month Inspection Form",
+  "Medidas e comentários apresentados no capítulo 5, sem duplicação neste anexo.":
+    "Measures and comments are presented in chapter 5, without duplication in this annex.",
+  "Inclui as medidas, decisões e comentários dos relatórios mensais finalizados selecionados. As notas editoriais não substituem os comentários nem alteram a decisão da fiscalização. As evidências de GC permanecem apenas como evidência através da fiscalização mensal.":
+    "Includes measures, decisions and comments from the selected finalized monthly reports. Editorial notes neither replace comments nor change inspection decisions. GC evidence remains evidence only, through monthly inspection reports.",
+  "Estados e comentários mensais": "Monthly statuses and comments",
+  "Nota editorial": "Editorial note",
+  "Sem comentário": "No comment",
+  "Sem medidas mensais compiladas": "No compiled monthly measures",
+  Revisão: "Revision",
+  Medida: "Measure",
+  Secção: "Section",
+  "N.º": "No.",
+  "Fotografia não incorporada": "Photograph not embedded",
 };
 export function monthlyRdcdTranslator(
   language: "pt" | "en",

@@ -14,6 +14,10 @@ import type {
 import { projectStandardsText } from "@/lib/project-standards-text";
 import { LEED_MATERIAL_LIBRARY } from "@shared/leed-material-library";
 import { matrixRowLabel } from "@shared/project-standards-matrix";
+import {
+  projectDefinitionText,
+  type ProjectReferenceDefinition,
+} from "@shared/project-standards-definitions";
 
 const safeSource = (url: string) => {
   try {
@@ -33,6 +37,7 @@ export default function MatrixRequirementDetail({
   canWrite,
   onUseGuidance,
   focusCheckId,
+  definition,
 }: {
   projectId: number;
   projectCode: string;
@@ -43,6 +48,7 @@ export default function MatrixRequirementDetail({
   language: "pt" | "en";
   canWrite: boolean;
   focusCheckId?: string;
+  definition?: ProjectReferenceDefinition;
   onUseGuidance: (input: {
     requirement: string;
     reference: string;
@@ -53,8 +59,17 @@ export default function MatrixRequirementDetail({
   const tx = (key: Parameters<typeof projectStandardsText>[1]) =>
     projectStandardsText(language, key);
   const guidance = useMemo(
-    () => matrixGuidance(row, column, value, projectCode, leedSystem, language),
-    [row, column, value, projectCode, leedSystem, language]
+    () =>
+      matrixGuidance(
+        row,
+        column,
+        value,
+        projectCode,
+        leedSystem,
+        language,
+        definition
+      ),
+    [row, column, value, projectCode, leedSystem, language, definition]
   );
   const focused = guidance.checks.find(check => check.id === focusCheckId);
   const checks = focused
@@ -134,12 +149,20 @@ export default function MatrixRequirementDetail({
           {tx("concreteRequirements")}
         </h3>
         <p className="psm-note">{guidance.scope}</p>
+        {definition?.[language] && (
+          <p className="psm-note">
+            {projectDefinitionText(language, "projectOverride")}
+          </p>
+        )}
+        {guidance.reference && (
+          <p className="psm-preserve-lines">{guidance.reference}</p>
+        )}
         {guidance.checks.length ? (
           checks.map((check, index) => (
             <details
               key={check.id}
-              open={focused ? check.id === focused.id : index === 0}
               data-requirement-id={check.id}
+              data-focused={focused?.id === check.id || undefined}
               className="psm-requirement-check"
             >
               <summary>

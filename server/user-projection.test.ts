@@ -29,6 +29,7 @@ const isolated = vi.hoisted(() => {
     getAllUserProjectAssignments: vi.fn(),
     getAllProjects: vi.fn(),
     getProjectUsers: vi.fn(),
+    insertAuditLog: vi.fn(),
   };
   const unexpectedDb = new Map<string, ReturnType<typeof vi.fn>>();
   const blockedFetch = vi.fn(() => {
@@ -587,6 +588,58 @@ describe("e-GAR scan — caller real sem transportes nem DB", () => {
       expect(isolated.db.getDb).not.toHaveBeenCalled();
       expect(isolated.db.getProjectById).not.toHaveBeenCalled();
       assertNoUnexpectedIO();
+    }
+  );
+});
+
+describe("RDCD monthly presentation — real caller round trip", () => {
+  it.each(["compiled_by_measure", "individual_reports"] as const)(
+    "retains %s in saved content and restores it from list",
+    async mode => {
+      let saved: Record<string, unknown> | undefined;
+      const insertValues = vi.fn((value: Record<string, unknown>) => {
+        saved = { ...value, id: 990901 };
+        return { $returningId: async () => [{ id: 990901 }] };
+      });
+      const select = vi.fn(() => ({
+        from: () => ({ where: () => ({ orderBy: async () => [saved] }) }),
+      }));
+      isolated.db.getProjectById.mockResolvedValue({
+        id: 990301,
+        code: "SIN02",
+      });
+      isolated.db.getDb.mockResolvedValue({
+        insert: () => ({ values: insertValues }),
+        select,
+      });
+      const audit = vi.fn().mockResolvedValue(undefined);
+      isolated.db.insertAuditLog.mockImplementation(audit);
+      const caller = appRouter.createCaller(context());
+      await caller.rdcd.save({
+        projectId: 990301,
+        reportYear: 2026,
+        startWeek: 1,
+        endWeek: 26,
+        sourceType: "monthly_inspection",
+        startMonth: "2026-01",
+        endMonth: "2026-06",
+        monthlyReportIds: [],
+        reportPhase: "Construção",
+        revision: "R00",
+        brandProfile: "startcampus",
+        includePlans: false,
+        includeWaste: false,
+        planIds: [],
+        content: { monthlyPresentation: mode },
+        selections: {},
+      });
+      expect(JSON.parse(saved!.contentJson as string).monthlyPresentation).toBe(
+        mode
+      );
+      const restored = await caller.rdcd.list({ projectId: 990301 });
+      expect(restored[0].content.monthlyPresentation).toBe(mode);
+      expect(JSON.parse(audit.mock.calls[0][6]).monthlyPresentation).toBe(mode);
+      expect(isolated.blockedFetch).not.toHaveBeenCalled();
     }
   );
 });

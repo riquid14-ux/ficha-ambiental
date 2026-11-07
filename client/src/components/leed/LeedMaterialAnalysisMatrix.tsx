@@ -5,8 +5,8 @@ import { asBuiltRequirementSchema, compareAsBuiltValue, isMaterialAnalysisCurren
 import type { MaterialGuide } from "@shared/leed-material-guides";
 import { materialCreditIds, parseRecordJson, workbenchText as text, type WorkbenchLanguage } from "./leed-material-workbench-text";
 import { submissionText } from "./leed-material-submission-text";
-import { checkVerdict, documentaryVerdict, literalIdentityEvidence, privateDocumentUrl, savedCitations, textFieldVerdict, validatedAnalysisChecks } from "./leed-material-analysis-view";
-import { procurementDocumentLabel } from "./leed-material-procurement-text";
+import { checkVerdict, documentaryVerdict, literalIdentityEvidence, privateDocumentUrl, procurementReviewScope, savedCitations, textFieldVerdict, validatedAnalysisChecks } from "./leed-material-analysis-view";
+import { procurementDocumentLabel, procurementText } from "./leed-material-procurement-text";
 import "./leed-as-built-review.css";
 
 const copy = {
@@ -71,14 +71,16 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
     return parsed.success ? [parsed.data] : [];
   });
   const version = leedSystem ?? (typeof analysis?.context?.version === "string" ? analysis.context.version : "");
+  const scope = procurementReviewScope(material, version, credits);
+  const scopedGuides = scope.plan ? scope.plan.guides : guides;
   // The server owns the saved context. Never synthesize a context for legacy results.
-  const current = document?.analysisStatus === "completed" && !!version && isMaterialAnalysisCurrent(analysis, material, version, credits);
+  const current = !scope.excludedIds.length && document?.analysisStatus === "completed" && !!version && isMaterialAnalysisCurrent(analysis, material, version, credits);
   const versionMismatch = !!leedSystem && !!analysis && analysis.version !== leedSystem;
   const privateUrl = privateDocumentUrl(document?.fileKey);
-  const creditIds = materialCreditIds(material);
+  const creditIds = scope.plan ? scope.linkedIds : materialCreditIds(material);
   let snapshotCredits: any[] = [];
   try { const value = JSON.parse(material.requirementsSnapshot || "[]"); if (Array.isArray(value)) snapshotCredits = value; } catch { /* Missing snapshots remain explicit gaps. */ }
-  const linkedCredits = credits !== undefined ? credits.filter(credit => creditIds.includes(credit.id)) : snapshotCredits;
+  const linkedCredits = credits !== undefined ? credits.filter(credit => creditIds.includes(credit.id)) : snapshotCredits.filter(credit => creditIds.includes(credit.id ?? credit.creditId));
   const items: ReviewItem[] = [];
   for (const credit of linkedCredits) {
     const id = credit.id ?? credit.creditId;
@@ -96,7 +98,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
   }
   // Without a live scorecard or snapshot, preserve saved requirements as historical evidence.
   if (credits === undefined && !snapshotCredits.length) {
-    for (const check of checks.filter(check => check.creditId !== null && /^credit:\d+:\d+$/.test(check.checkId))) {
+    for (const check of checks.filter(check => check.creditId !== null && (!scope.plan || creditIds.includes(check.creditId)) && /^credit:\d+:\d+$/.test(check.checkId))) {
       items.push({ id: check.checkId, kind: "leed", requirement: check.requirement, source: check.source, check });
     }
   }
@@ -109,7 +111,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
     const id = `asbuilt:${requirement.id}`;
     items.push({ id, kind: "asbuilt", requirement: requirement.requirement, source: requirement.source, revision: requirement.revision, asBuilt: requirement, check: checks.find(check => check.checkId === id && check.creditId === null) });
   }
-  const guideItems: ReviewItem[] = guides.flatMap(guide => guide.checks.map(check => ({ id: check.id, kind: "guide" as const, requirement: check.title[language], source: guide.title[language], deliverables: check.documents.map(label => procurementDocumentLabel(label, language)).join(" · "), check: checks.find(result => result.checkId === check.id) })));
+  const guideItems: ReviewItem[] = scopedGuides.flatMap(guide => guide.checks.map(check => ({ id: check.id, kind: "guide" as const, requirement: check.title[language], source: guide.title[language], deliverables: check.documents.map(label => procurementDocumentLabel(label, language)).join(" · "), check: checks.find(result => result.checkId === check.id) })));
   const usedIds = new Set([...items, ...guideItems].map(item => item.id));
   const otherChecks = checks.filter(check => !usedIds.has(check.checkId));
   const legacy = !checks.length && Array.isArray(analysis?.findings) ? analysis.findings.filter((value: any) => typeof value?.claim === "string") : [];
@@ -208,6 +210,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
       <div className="lab-summary-footer"><strong>{s("verdict")}: {s(verdict)}</strong><span>{current ? c("current") : c("pending")}</span></div>
     </section>
     <p className="lmw-warning">{s("advisory")}</p>
+    {!!scope.excludedIds.length && <details className="lab-details"><summary>{procurementText.outsideLinks[language]} · {scope.excludedIds.length}</summary><p className="lmw-warning">{procurementText.outsideLinksHelp[language]}</p><p>{scope.excludedIds.map(id => `#${id}`).join(" · ")}</p></details>}
     {document?.analysisStatus === "queued" && <p role="status" className="lab-notice">{s("processing")}</p>}
     {document?.analysisStatus === "failed" && <p role="alert" className="lab-notice">{t("failed")}</p>}
     {analysis && !current && <p role="status" className="lab-notice"><AlertTriangle size={20} aria-hidden="true" />{c("stale")}</p>}
@@ -253,7 +256,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
         {(["vocContentGL", "vocCategory", "vocStandard", "emissionsTestReference"] as const).map(key => <div key={key}><dt>{t(key)}</dt><dd>{metadata[key] ?? t("unset")}</dd></div>)}
       </dl>{vocChecks.length ? <ul>{vocChecks.map(check => <li key={check.checkId}><a href={`#${anchorId(check.checkId)}`}>{check.requirement}</a> — {s(current ? checkVerdict(check) : "insufficient")}</li>)}</ul> : <p className="lab-muted">{s("noVocChecks")}</p>}</section>
     </details>
-    {(guideItems.length > 0 || otherChecks.length > 0 || legacy.length > 0) && <details className="lab-details lab-guide" open={!!metadata.procurementCategoryId}><summary>{c("guide")} · {guideItems.length}</summary><p className="lab-muted">{c("guideHelp")}</p>
+    {(guideItems.length > 0 || otherChecks.length > 0 || legacy.length > 0) && <details className="lab-details lab-guide"><summary>{c("guide")} · {guideItems.length}</summary><p className="lab-muted">{c("guideHelp")}</p>
       <div className="lab-card-grid">{guideItems.map(renderCard)}</div>
       {(otherChecks.length > 0 || legacy.length > 0) && <details><summary>{c("archived")}</summary><p className="lab-history-note">{c("historical")}</p>
         {otherChecks.map(check => <section className="lab-archived" key={check.checkId}><h5>{check.requirement}</h5><p>{check.rationale}</p><p>{t(check.status === "not_applicable" ? "aiNotApplicable" : check.status)}</p>{check.citations.map((citation, i) => quote(citation.page, citation.quote, i))}{check.gaps.length > 0 && <ul>{check.gaps.map((gap, i) => <li key={i}>{gap}</li>)}</ul>}</section>)}

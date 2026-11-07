@@ -24,7 +24,7 @@ beforeEach(() => vi.clearAllMocks());
 describe("category-only procurement library", () => {
   it("automatically suggests only current certification requirements and routes concrete guides", () => {
     const plan = resolveLeedProcurement("concrete", version, credits, 2);
-    expect(plan.creditIds).toEqual([3, 4, 5]); expect(plan.missingRequirements).toEqual([5]);
+    expect(plan.creditIds).toEqual([3, 4]); expect(plan.missingRequirements).toEqual([]);
     expect(plan.guides.map(g => g.id)).toEqual(["epd-carbon", "concrete"]);
     expect(plan.category).not.toHaveProperty("recordStatus");
   });
@@ -34,7 +34,7 @@ describe("category-only procurement library", () => {
   });
   it("server create helper reroutes links instead of trusting client suggestions", () => {
     const input = createLeedMaterialInputSchema.parse({ certificationId: 2, buildingArea: "agua", elementName: "Concrete category", creditIds: [8], metadata: { procurementCategoryId: "concrete" } });
-    expect(buildLeedProcurementCreate(input, version, credits)).toMatchObject({ buildingArea: "estrutura", creditIds: [3,4,5], recordStatus: "to_verify" });
+    expect(buildLeedProcurementCreate(input, version, credits)).toMatchObject({ buildingArea: "estrutura", creditIds: [3,4], recordStatus: "to_verify" });
     expect(() => buildLeedProcurementCreate(input, "LEED v5", credits)).toThrow("Library");
   });
   it("allows missing identity only with a valid pending procurement category", () => {

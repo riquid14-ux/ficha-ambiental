@@ -9,10 +9,11 @@ import { getVisibleNavigationPaths } from "@/lib/role-navigation";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { StandStatusBadge } from "@/components/stand/StandStatusBadge";
 import { useBrandImage } from "@/hooks/useBrandImage";
+import { NorthStartWelcomeFilm } from "@/components/stand/NorthStartWelcomeFilm";
 import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
 import "@/components/stand/northstart-shell.css";
 import { useLocation } from "wouter";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ClipboardList, BarChart3, CalendarDays, Recycle, FileBarChart,
   Shield, BookOpen, GitBranch, Layers, Heart, Play, Info, CheckCircle2,
@@ -75,34 +76,11 @@ export default function Welcome() {
   const operationsImage = useBrandImage("operacao");
   const timelineImage = useBrandImage("timeline");
   const [, setLocation] = useLocation();
-  // Autoplay é permitido de forma fiável em browsers quando o vídeo inicia sem som.
-  // A fotografia institucional permanece disponível no controlo "Voltar à imagem".
-  const [videoPlaying, setVideoPlaying] = useState(true);
-  const [videoReady, setVideoReady] = useState(false);
   const [selectedRackPath, setSelectedRackPath] = useState<string>("");
-  const videoFrameRef = useRef<HTMLIFrameElement | null>(null);
   const userRole = (user as any)?.role || "user";
   const projectCode = activeProject?.code || "";
   const isNest = projectCode === "SIN01";
   const { data: partnerAccess } = trpc.partners.myAccess.useQuery(undefined, { enabled: userRole === "ee_partner" });
-
-  const settingsQuery = trpc.appSettings.getAll.useQuery(undefined, {
-    enabled: userRole !== "ee_partner",
-  });
-  // Mantém o vídeo institucional ligado por defeito. A Administração pode
-  // substituí-lo por URL configurada, mas uma configuração vazia nunca troca o
-  // conteúdo existente por um bloco de placeholder.
-  const videoUrl = String((settingsQuery.data as any)?.welcomeVideoUrl || "https://www.youtube.com/embed/IsjSfMUIWzE").trim();
-  const normalizedVideoUrl = (videoUrl.includes("watch?v=")
-    ? videoUrl.replace("watch?v=", "embed/")
-    : videoUrl.includes("youtu.be/")
-    ? videoUrl.replace("youtu.be/", "www.youtube.com/embed/")
-    : videoUrl).replace("www.youtube.com/embed/", "www.youtube-nocookie.com/embed/");
-  const embedUrl = `${normalizedVideoUrl}${normalizedVideoUrl.includes("?") ? "&" : "?"}autoplay=1&mute=1&controls=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`;
-  // A mesma resolução usada no cabeçalho é também o poster do vídeo.  Assim uma
-  // alteração feita na Administração não deixa um URL antigo/quebrado apenas na
-  // página Bem-vindo.
-  const welcomeImage = welcomeHeaderImage.url;
 
   const visiblePaths = getVisibleNavigationPaths({
     role: userRole,
@@ -125,26 +103,6 @@ export default function Welcome() {
   const selectedRackFeature = quickCommands.find((feature) => feature.path === selectedRackPath) || quickCommands[0];
 
   useEffect(() => {
-    if (!videoPlaying) return;
-    setVideoReady(false);
-    const handlePlayerMessage = (event: MessageEvent) => {
-      if (!/youtube(?:-nocookie)?\.com$/.test(new URL(event.origin).hostname)) return;
-      try {
-        const payload = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-        // Apenas o estado 1 significa reprodução. O estado 3 é *buffering* e
-        // também pode ser emitido pelo YouTube antes de apresentar uma barreira
-        // de autenticação; nesse caso a fotografia institucional deve continuar
-        // a ser o fallback visível, nunca um painel vazio do fornecedor.
-        if (payload?.event === "onStateChange" && payload?.info === 1) setVideoReady(true);
-      } catch {
-        // Mensagens não estruturadas do fornecedor são ignoradas.
-      }
-    };
-    window.addEventListener("message", handlePlayerMessage);
-    return () => window.removeEventListener("message", handlePlayerMessage);
-  }, [videoPlaying, embedUrl]);
-
-  useEffect(() => {
     if (!quickCommands.some((feature) => feature.path === selectedRackPath) && quickCommands[0]?.path) {
       setSelectedRackPath(quickCommands[0].path);
     }
@@ -153,6 +111,7 @@ export default function Welcome() {
   return (
     <AppLayout>
       <div className="stand-command-shell northstart-welcome space-y-6 pb-8">
+        <NorthStartWelcomeFilm poster={welcomeHeaderImage.url} />
         <section className="stand-os-hero" aria-label={t("Centro de comando NorthStart")}>
           <img className="stand-os-hero-image" src={welcomeHeaderImage.url} alt="" style={{ objectPosition: welcomeHeaderImage.position }} />
           <div className="stand-os-hero-wash" />
@@ -205,65 +164,8 @@ export default function Welcome() {
           <div className="stand-os-trust-panel"><NorthStartBrand variant="by" className="northstart-trust-mark" /><p>{t("Uma plataforma de conformidade que se comporta como um sistema de missão crítica.")}</p><div><Shield className="size-4 text-primary" /><span>{t("Permissões, histórico e fontes visíveis")}</span></div></div>
         </section>
 
-        {/* Video + Features side by side */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          {/* Vídeo institucional — preservado com poster fotográfico quando o fornecedor externo não responde. */}
-          <Card className="stand-surface stand-welcome-video lg:col-span-2 overflow-hidden">
-            <CardContent className="p-0">
-              {videoPlaying ? (
-                <div className="photo-grade-frame relative aspect-video w-full bg-surface-contrast">
-                  <img src={welcomeImage} alt="" aria-hidden="true" className="photo-grade absolute inset-0 size-full object-cover" />
-                  <span className={`absolute inset-0 bg-[linear-gradient(120deg,rgba(10,54,56,.7),rgba(10,54,56,.12)_65%,rgba(10,54,56,.55))] transition-opacity duration-300 ${videoReady ? "opacity-0" : "opacity-100"}`} />
-                  <iframe
-                    ref={videoFrameRef}
-                    className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${videoReady ? "opacity-100" : "opacity-0"}`}
-                    src={embedUrl}
-                    title="Start Campus"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    onLoad={() => {
-                      // O browser pode bloquear autoplay até receber o comando do
-                      // próprio player. O poster só desaparece quando há estado
-                      // de reprodução real, nunca apenas ao carregar o iframe.
-                      const player = videoFrameRef.current?.contentWindow;
-                      const target = new URL(embedUrl).origin;
-                      const send = (payload: unknown) => player?.postMessage(JSON.stringify(payload), target);
-                      // O host do iframe é youtube-nocookie.com (e não a URL
-                      // pública normalizada do vídeo); usar o mesmo host é
-                      // necessário para o browser aceitar postMessage.
-                      send({ event: "listening" });
-                      send({ event: "command", func: "addEventListener", args: ["onStateChange"] });
-                      const startPlayback = () => {
-                        send({ event: "command", func: "mute", args: [] });
-                        send({ event: "command", func: "playVideo", args: [] });
-                      };
-                      // O player pode ainda estar a inicializar quando o iframe
-                      // termina de carregar. Repetimos o comando em janelas
-                      // curtas, sem revelar um frame vazio se o fornecedor não
-                      // confirmar reprodução.
-                      [180, 700, 1400].forEach((delay) => window.setTimeout(startPlayback, delay));
-                    }}
-                  />
-                  <button type="button" onClick={() => setVideoPlaying(false)} className="absolute right-3 top-3 z-10 rounded-lg border border-white/20 bg-surface-contrast/85 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-surface-contrast">{t("Voltar à imagem")}</button>
-                </div>
-              ) : (
-                <button type="button" onClick={() => setVideoPlaying(true)} className="group relative block aspect-video w-full overflow-hidden bg-surface-contrast text-left">
-                  <img src={welcomeImage} alt={t("Vista institucional do campus Start Campus")} className="photo-grade absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-[1.025]" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-                  <span className="absolute inset-0 bg-[linear-gradient(120deg,rgba(10,54,56,.82),rgba(10,54,56,.2)_65%,rgba(10,54,56,.55))]" />
-                  <span className="absolute inset-0 flex items-end justify-between gap-4 p-5 text-white sm:p-6">
-                    <span><span className="stand-kicker text-primary">{t("A Start Campus em movimento")}</span><span className="mt-2 block max-w-xs text-lg font-semibold tracking-[-0.03em]">{t("Conheça a visão que liga campus, operação e sustentabilidade.")}</span></span>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/30 bg-card/12 backdrop-blur transition group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground"><Play className="ml-0.5 size-5 fill-current" /></span>
-                  </span>
-                </button>
-              )}
-              <div className="flex items-center justify-between gap-3 border-t border-border/70 bg-surface-dashboard/70 px-4 py-3 text-xs text-muted-foreground">
-                <span className="flex items-center gap-2"><Play className="size-3.5 text-primary" />{t("Vídeo institucional da Start Campus")}</span>
-                <a href={videoUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">{t("Abrir no fornecedor")}</a>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="stand-access-rack lg:col-span-3">
+        <div>
+          <Card className="stand-access-rack">
             <CardHeader className="stand-rack-header">
               <div>
                 <p className="stand-kicker text-primary">{t("ACESSO POR PERFIL")}</p>

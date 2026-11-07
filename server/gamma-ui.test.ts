@@ -379,4 +379,90 @@ describe("GAMMA UI contracts", () => {
     ).toBeTruthy();
     expect(screen.getByText("Excel preparation template")).toBeTruthy();
   });
+  it("shows all 21 coverage chapters and moves through adjacent chapters", () => {
+    render(createElement(Gamma));
+    const chapters = screen.getByRole("region", {
+      name: "Capítulos do workbook",
+    });
+    expect(within(chapters).getAllByRole("button")).toHaveLength(23);
+    expect(within(chapters).getAllByText("Sem registos criados")).toHaveLength(
+      1
+    );
+    fireEvent.click(
+      within(chapters).getByRole("button", { name: "Capítulo seguinte" })
+    );
+    expect(
+      (document.getElementById("gamma-module") as HTMLSelectElement).value
+    ).toBe("programme");
+    fireEvent.click(
+      within(chapters).getByRole("button", { name: "Capítulo anterior" })
+    );
+    expect(
+      (document.getElementById("gamma-module") as HTMLSelectElement).value
+    ).toBe("dashboard");
+  });
+  it("localizes statuses/filter labels, searches translated catalogues and preserves English free text", () => {
+    render(createElement(Gamma));
+    viewTimeline();
+    const section = document.querySelector(
+      '[data-section="timeline"]'
+    ) as HTMLElement;
+    expect(within(section).getAllByText("Por iniciar")).toHaveLength(2);
+    expect(
+      within(section).getByText("Validate both municipalities")
+    ).toBeTruthy();
+    fireEvent.change(
+      within(section).getByLabelText("Pesquisar em todos os campos…"),
+      { target: { value: "por iniciar" } }
+    );
+    expect(
+      within(section).getByText("Validate both municipalities")
+    ).toBeTruthy();
+    expect(within(section).queryByText("Launch")).toBeNull();
+    fireEvent.click(
+      within(section).getByRole("button", { name: "Editar task-1" })
+    );
+    const status = screen.getByLabelText("Status") as HTMLSelectElement;
+    expect(status.value).toBe("Not started");
+    expect(status.options[1].textContent).toBe("Por iniciar");
+    fireEvent.change(status, { target: { value: "Completed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar alterações" }));
+    expect(ui.save).toHaveBeenCalledWith(
+      expect.objectContaining({ values: { status: "Completed" } })
+    );
+  });
+  it("filters only records with empty inputs and jumps to the first missing field without marking it required", () => {
+    render(createElement(Gamma));
+    viewTimeline();
+    fireEvent.change(screen.getByLabelText("Filtrar por preenchimento"), {
+      target: { value: "missing" },
+    });
+    const section = document.querySelector(
+      '[data-section="timeline"]'
+    ) as HTMLElement;
+    expect(
+      within(section).queryByText("Validate both municipalities")
+    ).toBeNull();
+    fireEvent.click(
+      within(section).getByRole("button", { name: "Editar task-2" })
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ir ao primeiro campo sem valor" })
+    );
+    expect(screen.getByLabelText("Notes")).toBeTruthy();
+    expect(screen.queryByLabelText("Task")).toBeNull();
+    expect(screen.getByLabelText("Notes").hasAttribute("required")).toBe(false);
+  });
+  it("does not expose a previous corporate record drawer after switching to an individual project", () => {
+    const view = render(createElement(Gamma));
+    viewTimeline();
+    fireEvent.click(screen.getByRole("button", { name: "Editar task-1" }));
+    ui.all = false;
+    view.rerender(createElement(Gamma));
+    expect(screen.queryByLabelText("Task")).toBeNull();
+    expect(ui.query.mock.calls.at(-1)?.[1].enabled).toBe(false);
+    expect(
+      screen.getByRole("button", { name: "Abrir GAMMA em Todos os Projetos" })
+    ).toBeTruthy();
+  });
 });

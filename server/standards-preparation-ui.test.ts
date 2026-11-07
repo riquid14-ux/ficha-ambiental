@@ -59,6 +59,9 @@ vi.mock("@/lib/trpc", () => ({
           refetch: ui.refetch,
         }),
       },
+      saveRecommendation: {
+        useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+      },
       savePlan: {
         useMutation: () => {
           ui.mutation();
@@ -142,27 +145,32 @@ afterEach(() => {
 });
 
 describe("preparation hierarchy and honest timeline", () => {
-  it("keeps empty selection visible with four undated stages and CTA, all other options below", async () => {
+  it("keeps all three groups visible with explicit empty preparation and available options", async () => {
     const user = userEvent.setup();
     const { container } = render(createElement(Standards));
-    const chosen = screen.getByRole("region", { name: "Normas a preparar" });
+    const chosen = screen.getByRole("region", {
+      name: "Standards em preparação",
+    });
     expect(
-      within(chosen).getByText("Ainda não há normas escolhidas para preparar.")
+      within(chosen).getByText(
+        "Ainda não há standards com plano e início definidos."
+      )
     ).toBeTruthy();
-    expect(within(chosen).getAllByRole("listitem")).toHaveLength(4);
+    expect(within(chosen).queryAllByRole("listitem")).toHaveLength(0);
     expect(chosen.textContent).not.toMatch(/202[0-9]/);
     expect(container.querySelector(".std-simple-catalog-grid")).toBeNull();
     expect(
       within(
-        screen.getByRole("region", { name: "Outras normas disponíveis" })
+        screen.getByRole("region", { name: "Standards possíveis" })
       ).getAllByRole("article")
     ).toHaveLength(3);
-    await user.click(
-      within(chosen).getByRole("button", { name: "Preparar uma norma" })
+    await user.selectOptions(
+      screen.getByLabelText("Escolher ISO a preparar"),
+      standard.id
     );
-    expect(document.activeElement).toBe(
-      screen.getByLabelText("Escolher ISO a preparar")
-    );
+    expect(
+      screen.getByRole("button", { name: "Preparar", exact: true })
+    ).toBeTruthy();
     expect(ui.save).not.toHaveBeenCalled();
     expect(ui.mutation).not.toHaveBeenCalled();
   });
@@ -221,16 +229,24 @@ describe("preparation hierarchy and honest timeline", () => {
   it("orders chosen standards by upcoming real milestones, annual-only and undated last; options remain separate", () => {
     ui.data = workspace({
       plans: [
-        plan({ mode: "year", targetYear: 2030 }),
+        plan({
+          mode: "year",
+          targetYear: 2100,
+          plannedStartAt: Date.UTC(2024, 0, 1),
+          preparationAt: Date.UTC(2099, 0, 1),
+        }),
         plan({
           id: 2,
           standardId: other.id,
+          plannedStartAt: Date.UTC(2024, 0, 1),
           preparationAt: Date.UTC(2098, 0, 1),
         }),
       ],
     });
     render(createElement(Standards));
-    const chosen = screen.getByRole("region", { name: "Normas a preparar" });
+    const chosen = screen.getByRole("region", {
+      name: "Standards em preparação",
+    });
     expect(
       within(chosen)
         .getAllByRole("article")
@@ -238,7 +254,7 @@ describe("preparation hierarchy and honest timeline", () => {
     ).toEqual([other.code, standard.code]);
     expect(
       within(
-        screen.getByRole("region", { name: "Outras normas disponíveis" })
+        screen.getByRole("region", { name: "Standards possíveis" })
       ).getAllByRole("article")
     ).toHaveLength(1);
     expect(

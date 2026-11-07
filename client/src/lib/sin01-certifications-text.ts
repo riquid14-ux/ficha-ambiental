@@ -333,6 +333,146 @@ export const sin01Text = {
   ],
   revision: ["Revisão", "Revision"],
   updated: ["Última gravação", "Last saved"],
+  readiness: ["Estado de preparação calculado", "Calculated readiness status"],
+  readinessHelp: [
+    "Calculado a partir das leituras, ações e documentos deste ano. Não confirma certificação, validade oficial, submissão nem aprovação externa.",
+    "Calculated from this year's readings, actions and documents. It does not confirm certification, official validity, submission or external approval.",
+  ],
+  readyForReview: [
+    "Preparação completa — rever externamente",
+    "Preparation complete — external review needed",
+  ],
+  unsupportedVersion: [
+    "Versão sem grelha de cálculo",
+    "Version without a scoring grid",
+  ],
+  scopePending: ["Enquadramento por confirmar", "Scope pending confirmation"],
+  expiredPermit: [
+    "Validade TEGEE registada ultrapassada",
+    "Recorded TEGEE expiry has passed",
+  ],
+  detailsAction: ["Ver detalhe", "View details"],
+  actions: ["Ações", "Actions"],
+  documents: ["Documentos associados", "Linked documents"],
+  nextAction: ["Próxima ação pendente", "Next pending action"],
+  reviewActions: ["Rever / editar ações", "Review / edit actions"],
+  noPendingActions: [
+    "Ações registadas validadas pela equipa",
+    "Recorded actions validated by the team",
+  ],
+  noLinkedDocuments: [
+    "Sem documentos associados a este regime.",
+    "No documents linked to this regime.",
+  ],
+  linkedDocumentsHelp: [
+    "Documentos já associados a ações, certificado LEED ou lotes CELE. A presença de um ficheiro não valida o conteúdo nem a validade.",
+    "Documents already linked to checks, the LEED certificate or CELE batches. A file's presence does not validate its content or validity.",
+  ],
+  dataGaps: ["Dados em falta / por confirmar", "Missing / unconfirmed data"],
+  noDataGaps: [
+    "Sem lacunas nos campos avaliados. Rever documentos e ações antes de qualquer envio.",
+    "No gaps in the assessed fields. Review documents and actions before any submission.",
+  ],
+  energyMonthsMissing: [
+    "Meses sem energia total e TI válidas e emparelhadas",
+    "Months without valid paired total and IT energy",
+  ],
+  freshwaterMonthsMissing: [
+    "Meses sem água doce e TI válidas e emparelhadas",
+    "Months without valid paired freshwater and IT energy",
+  ],
+  scoreCategoriesMissing: [
+    "Categorias sem pontos registados",
+    "Categories without recorded points",
+  ],
+  scopeNotRecorded: [
+    "Decisão de enquadramento não registada",
+    "Scope decision not recorded",
+  ],
+  thermalDataMissing: [
+    "Inventário / potência térmica incompletos",
+    "Incomplete inventory / thermal input",
+  ],
+  fuelDataMissing: [
+    "Sem lotes de combustível registados",
+    "No recorded fuel batches",
+  ],
+  fuelFactorMissing: [
+    "Combustível sem fator aprovado para quantificação",
+    "Fuel without an approved quantification factor",
+  ],
+  hvoProofMissing: [
+    "HVO sem prova e tratamento a zero confirmados",
+    "HVO without evidence and confirmed zero-rating",
+  ],
+  permitMissing: ["Número TEGEE não registado", "TEGEE number not recorded"],
+  permitValidityMissing: [
+    "Validade TEGEE ausente ou data inválida",
+    "TEGEE expiry missing or invalid date",
+  ],
+  permitExpired: [
+    "Data de validade TEGEE ultrapassada",
+    "TEGEE expiry date has passed",
+  ],
+  versionNotSupported: [
+    "Grelha v4.1 não aplicável à versão selecionada",
+    "v4.1 grid does not apply to the selected version",
+  ],
+  documentLinksMissing: [
+    "Referências documentais sem ficheiro na biblioteca",
+    "Document references without a file in the library",
+  ],
+  overdueActions: ["Ações em atraso", "Overdue actions"],
+  annualDueDate: ["Prazo do ciclo anual", "Annual cycle deadline"],
+  deadlineNotRecorded: [
+    "Sem prazo interno registado",
+    "No internal deadline recorded",
+  ],
+  ownerNotRecorded: ["Sem responsável registado", "No owner recorded"],
+  evidenceMissing: [
+    "Sem evidência associada — validação por rever",
+    "No linked evidence — validation needs review",
+  ],
+  certificateLinked: [
+    "Certificado associado — conteúdo e validade por verificar",
+    "Certificate linked — content and validity require verification",
+  ],
+  certificateNotLinked: [
+    "Sem certificado oficial associado",
+    "No official certificate linked",
+  ],
+  leedValidityUnknown: [
+    "Validade oficial não registada neste modelo; confirmar no documento e na entidade certificadora.",
+    "Official validity is not recorded in this model; confirm with the document and certifier.",
+  ],
+  permitDateRecorded: [
+    "Data registada — não confirma validade oficial",
+    "Recorded date — does not confirm official validity",
+  ],
+  guideBar: ["Etiquetas da escala do guia", "Guide-scale labels"],
+  guideClass: ["Classe indicativa", "Indicative class"],
+  guideThresholds: ["Limiares existentes no guia", "Existing guide thresholds"],
+  guideMissing: [
+    "Sem etiqueta anual: faltam 12 meses válidos e emparelhados.",
+    "No annual label: 12 valid paired months are required.",
+  ],
+  guideMonthGaps: [
+    "Meses a completar / corrigir",
+    "Months to complete / correct",
+  ],
+  guideFormulaPue: [
+    "PUE = Σ energia total / Σ energia TI (kWh/kWh).",
+    "PUE = Σ total energy / Σ IT energy (kWh/kWh).",
+  ],
+  guideFormulaWue: [
+    "WUE água doce = Σ água doce (m³) × 1000 / Σ energia TI (kWh). Água do mar não implica água doce nula.",
+    "Freshwater WUE = Σ freshwater (m³) × 1000 / Σ IT energy (kWh). Seawater does not imply zero freshwater.",
+  ],
+  guideBarHelp: [
+    "A–G são intervalos discretos do helper existente, não uma escala linear nem um rótulo europeu oficial.",
+    "A–G are discrete bands from the existing helper, not a linear scale or an official European label.",
+  ],
+  guideSelected: ["Etiqueta indicativa atual", "Current indicative label"],
 } as const;
 export type Sin01TextKey = keyof typeof sin01Text;
 export function sin01T(language: Sin01Language) {

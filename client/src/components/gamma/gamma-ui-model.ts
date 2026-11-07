@@ -11,6 +11,93 @@ import {
   type GammaLanguage,
   type GammaTextKey,
 } from "@/lib/gamma-text";
+import { gammaCatalogueLabel, gammaDisplayValue } from "@shared/gamma-catalog";
+
+export type GammaCoverageFilter = "all" | "missing" | "filled";
+export const gammaHasValue = (value: GammaScalar | undefined) =>
+  value !== null &&
+  value !== undefined &&
+  (typeof value !== "string" || value.trim().length > 0);
+export function recordCoverage(
+  section: GammaSection,
+  row: GammaRecord,
+  values = row.values
+) {
+  const inputs = section.columns
+    .map(column => editorColumn(section, row, column))
+    .filter(column => column.editable && !isFormula(row, column));
+  const missingKeys = inputs
+    .filter(column => !gammaHasValue(values[column.key]))
+    .map(column => column.key);
+  return {
+    total: inputs.length,
+    filled: inputs.length - missingKeys.length,
+    missing: missingKeys.length,
+    missingKeys,
+    unconfirmed: inputs.filter(column =>
+      ["To be confirmed", "PENDING CONFIRMATION"].includes(
+        String(values[column.key])
+      )
+    ).length,
+    pending: section.columns.filter(
+      column => isFormula(row, column) && !gammaHasValue(values[column.key])
+    ).length,
+  };
+}
+export function sectionCoverage(section: GammaSection) {
+  return section.rows.reduce(
+    (total, row) => {
+      const coverage = recordCoverage(section, row);
+      return {
+        records: total.records + 1,
+        total: total.total + coverage.total,
+        filled: total.filled + coverage.filled,
+        missing: total.missing + coverage.missing,
+        unconfirmed: total.unconfirmed + coverage.unconfirmed,
+        pending: total.pending + coverage.pending,
+      };
+    },
+    { records: 0, total: 0, filled: 0, missing: 0, unconfirmed: 0, pending: 0 }
+  );
+}
+export function chapterCoverage(workbook: GammaWorkbook, id: string) {
+  const sections = moduleSections(workbook, id);
+  return sections.reduce(
+    (total, section) => {
+      const coverage = sectionCoverage(section);
+      return {
+        available: true,
+        records: total.records + coverage.records,
+        total: total.total + coverage.total,
+        filled: total.filled + coverage.filled,
+        missing: total.missing + coverage.missing,
+        unconfirmed: total.unconfirmed + coverage.unconfirmed,
+        pending: total.pending + coverage.pending,
+      };
+    },
+    {
+      available: sections.length > 0,
+      records: 0,
+      total: 0,
+      filled: 0,
+      missing: 0,
+      unconfirmed: 0,
+      pending: 0,
+    }
+  );
+}
+export function displayCell(
+  row: GammaRecord,
+  column: GammaColumn,
+  language: GammaLanguage,
+  value = cellValue(row, column.key)
+) {
+  const display = gammaDisplayValue(row, column.key, language, value);
+  return typeof display === "string" &&
+    (column.options?.includes(display) || column.computed)
+    ? gammaCatalogueLabel(display, language)
+    : display;
+}
 
 export type GammaGroup = "overview" | "programme" | "selection" | "monitoring";
 export const gammaGroups: GammaGroup[] = [
@@ -123,20 +210,32 @@ export function filterRows(
   section: GammaSection,
   query: string,
   filterKey: string,
-  filterValue: string
+  filterValue: string,
+  language?: GammaLanguage,
+  coverage: GammaCoverageFilter = "all"
 ): GammaRecord[] {
   const needle = query.toLocaleLowerCase().trim();
   return section.rows.filter(
     row =>
       (!needle ||
-        Object.values(row.values).some(value =>
+        [
+          ...Object.values(row.values),
+          ...(language
+            ? section.columns.map(column => displayCell(row, column, language))
+            : []),
+        ].some(value =>
           String(value ?? "")
             .toLocaleLowerCase()
             .includes(needle)
         )) &&
       (!filterKey ||
         !filterValue ||
-        String(row.values[filterKey] ?? "") === filterValue)
+        String(row.values[filterKey] ?? "") === filterValue) &&
+      (coverage === "all" ||
+        (coverage === "missing"
+          ? recordCoverage(section, row).missing > 0
+          : recordCoverage(section, row).total > 0 &&
+            recordCoverage(section, row).missing === 0))
   );
 }
 export function dateValue(value: GammaScalar | undefined): number | null {
@@ -202,6 +301,25 @@ export function timelineItems(workbook: GammaWorkbook): GammaTimelineItem[] {
       }));
   });
 }
+export function timelineLabel(
+  item: GammaTimelineItem,
+  language: GammaLanguage,
+  phase = false
+): string {
+  const column = item.section.columns.find(
+    column =>
+      /^(Phase|Task)$/.test(column.label.en) &&
+      (phase ? column.label.en === "Phase" : column.label.en === "Task")
+  );
+  return column && (!phase || item.phase)
+    ? String(
+        displayCell(item.row, column, language) ??
+          (phase ? item.phase : item.title)
+      )
+    : phase
+      ? item.phase || item.title
+      : item.title;
+}
 export function upcomingMilestones(
   workbook: GammaWorkbook,
   asOf: number,
@@ -260,7 +378,7 @@ export function programmeParameter(
 }
 export function dashboardMetrics(workbook: GammaWorkbook) {
   const decisions = moduleSections(workbook, "decisions").flatMap(section => {
-    const status = columnKey(section, ["status"], /status|state/i);
+    const status = columnKey(section, ["status", "H"], /^status$|state/i);
     return section.rows
       .filter(
         row => row.recordKind !== "template" && row.recordKind !== "historical"

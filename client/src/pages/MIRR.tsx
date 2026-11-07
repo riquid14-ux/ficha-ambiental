@@ -26,10 +26,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { WasteEgarScan } from "@/components/waste-egar/WasteEgarScan";
 import { WasteDecisionDashboard } from "@/components/waste-decision/WasteDecisionDashboard";
-import { WasteRecordDetail, WasteRecordQuantity } from "@/components/waste-decision/WasteRecordDetail";
-import { aggregateWasteMap, WasteMapPreview, wasteMapRows } from "@/components/waste-decision/WasteMapPreview";
-import { EMPTY_WASTE_FILTERS, filterWasteRecords, safeEgarUrl, summarizeWaste, wasteDate, wasteQuantity, type WasteFilters } from "@/components/waste-decision/waste-model";
+import {
+  WasteRecordDetail,
+  WasteRecordQuantity,
+} from "@/components/waste-decision/WasteRecordDetail";
+import {
+  aggregateWasteMap,
+  WasteMapPreview,
+  wasteMapRows,
+} from "@/components/waste-decision/WasteMapPreview";
+import {
+  EMPTY_WASTE_FILTERS,
+  filterWasteRecords,
+  safeEgarUrl,
+  summarizeWaste,
+  wasteDate,
+  wasteQuantity,
+  type WasteFilters,
+} from "@/components/waste-decision/waste-model";
 import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { StandStatusBadge } from "@/components/stand/StandStatusBadge";
 import { toast } from "sonner";
@@ -134,7 +150,7 @@ const MONTHS_PT = [
 ];
 
 export default function MIRR() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const { activeProject } = useProject();
   const mirrImage = useBrandImage("mirr");
@@ -148,7 +164,9 @@ export default function MIRR() {
   const [newSubProject, setNewSubProject] = useState("");
   const projectId = activeProject?.id;
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [decisionFilters, setDecisionFilters] = useState<WasteFilters>({ ...EMPTY_WASTE_FILTERS });
+  const [decisionFilters, setDecisionFilters] = useState<WasteFilters>({
+    ...EMPTY_WASTE_FILTERS,
+  });
   const [selectedWasteMapCompanies, setSelectedWasteMapCompanies] = useState<
     number[]
   >([]);
@@ -156,7 +174,11 @@ export default function MIRR() {
     setDecisionFilters({ ...EMPTY_WASTE_FILTERS });
     setSelectedWasteMapCompanies([]);
   }, [projectId, selectedYear, subProject]);
-  useEffect(() => { setSubProject("all"); }, [projectId]);
+  useEffect(() => {
+    setSubProject("all");
+  }, [projectId]);
+  const scanPdf = trpc.wasteEgars.scanPdf.useMutation();
+  const [scannedDraft, setScannedDraft] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [egarPendingDelete, setEgarPendingDelete] = useState<{
@@ -182,12 +204,29 @@ export default function MIRR() {
     lerCode: "",
     designation: "",
     quantity: "",
-    correctedQuantity: "",
     destination: "recycled",
     month: new Date().getMonth() + 1,
     year: new Date().getFullYear(),
   });
 
+  useEffect(() => {
+    setShowAddForm(false);
+    setScannedDraft(false);
+    setNewEgar(current => ({
+      ...current,
+      date: "",
+      egarId: "",
+      egarLink: "",
+      operatorTransport: "",
+      operatorTransportAPA: "",
+      operatorReception: "",
+      operatorReceptionAPA: "",
+      lerCode: "",
+      designation: "",
+      quantity: "",
+      destination: "recycled",
+    }));
+  }, [projectId]);
   const isPartner = user?.role === "ee_partner";
   const partnerAccessQuery = trpc.partners.myAccess.useQuery(undefined, {
     enabled: isPartner,
@@ -206,7 +245,10 @@ export default function MIRR() {
     { enabled: !!projectId }
   );
   const { data: egars, refetch } = egarQuery;
-  const decisionEgars = useMemo(() => filterWasteRecords(egars || [], decisionFilters, DEFAULT_LER_CODES), [egars, decisionFilters]);
+  const decisionEgars = useMemo(
+    () => filterWasteRecords(egars || [], decisionFilters, DEFAULT_LER_CODES),
+    [egars, decisionFilters]
+  );
   const wasteMapQuery = trpc.wasteEgars.wasteMap.useQuery(
     {
       projectId: projectId || 0,
@@ -234,11 +276,11 @@ export default function MIRR() {
         lerCode: "",
         designation: "",
         quantity: "",
-        correctedQuantity: "",
         destination: "recycled",
         month: new Date().getMonth() + 1,
         year: new Date().getFullYear(),
       });
+      setScannedDraft(false);
       toast.success("e-GAR registada com sucesso");
     },
     onError: (e: any) => toast.error(e.message),
@@ -283,15 +325,26 @@ export default function MIRR() {
     () => (egars || []).some(row => !row.companyId),
     [egars]
   );
-  const selectedWasteMapRecords = useMemo(() => wasteMapRows(egars || [], selectedWasteMapCompanies), [egars, selectedWasteMapCompanies]);
+  const selectedWasteMapRecords = useMemo(
+    () => wasteMapRows(egars || [], selectedWasteMapCompanies),
+    [egars, selectedWasteMapCompanies]
+  );
 
-  const exportSummary = useMemo(() => summarizeWaste(egars || [], DEFAULT_LER_CODES), [egars]);
+  const exportSummary = useMemo(
+    () => summarizeWaste(egars || [], DEFAULT_LER_CODES),
+    [egars]
+  );
   const monthlySummary = exportSummary.monthly;
   const totalWaste = exportSummary.total;
-  const totalRecycled = exportSummary.destinations.find(item => item.key === "recycled")?.total || 0;
+  const totalRecycled =
+    exportSummary.destinations.find(item => item.key === "recycled")?.total ||
+    0;
 
   async function handleExportExcel() {
-    if (egarQuery.error || egarQuery.isFetching) { toast.error("Atualize os registos antes de exportar."); return; }
+    if (egarQuery.error || egarQuery.isFetching) {
+      toast.error("Atualize os registos antes de exportar.");
+      return;
+    }
     if (!egars || egars.length === 0) return;
     const wb = new ExcelJS.Workbook();
     const ws1 = wb.addWorksheet("Página Principal");
@@ -299,11 +352,39 @@ export default function MIRR() {
     ws1.addRow(["Projeto:", activeProject?.name || ""]);
     ws1.addRow(["Ano:", selectedYear]);
     ws1.addRow([]);
-    ws1.addRow(["Código LER", "Designação", "Perigosidade de referência", "Quantidade registada (t)", "e-GARs", "Destino"]);
+    ws1.addRow([
+      "Código LER",
+      "Designação",
+      "Perigosidade de referência",
+      "Quantidade registada (t)",
+      "e-GARs",
+      "Destino",
+    ]);
     exportSummary.ler.forEach(row => {
-      const sourceRows = (egars || []).filter(item => item.lerCode.replace(/[\s*]/g, "").padStart(6, "0") === row.code);
-      const destinationLabels = Array.from(new Set(sourceRows.map(item => destinations.find(dest => dest.key === item.destination)?.label || "Não indicado")));
-      ws1.addRow([row.code, row.label, row.hazard === "hazardous" ? "Perigoso (catálogo)" : row.hazard === "nonhazardous" ? "Não perigoso (catálogo)" : "Sem classificação", row.quantified ? row.total.toFixed(3) : "Não interpretável", row.records, destinationLabels.join("; ")]);
+      const sourceRows = (egars || []).filter(
+        item => item.lerCode.replace(/[\s*]/g, "").padStart(6, "0") === row.code
+      );
+      const destinationLabels = Array.from(
+        new Set(
+          sourceRows.map(
+            item =>
+              destinations.find(dest => dest.key === item.destination)?.label ||
+              "Não indicado"
+          )
+        )
+      );
+      ws1.addRow([
+        row.code,
+        row.label,
+        row.hazard === "hazardous"
+          ? "Perigoso (catálogo)"
+          : row.hazard === "nonhazardous"
+            ? "Não perigoso (catálogo)"
+            : "Sem classificação",
+        row.quantified ? row.total.toFixed(3) : "Não interpretável",
+        row.records,
+        destinationLabels.join("; "),
+      ]);
     });
     const ws2 = wb.addWorksheet("e-GARs");
     ws2.addRow([
@@ -313,8 +394,7 @@ export default function MIRR() {
       "e-GAR ID",
       "Código LER",
       "Designação",
-      "Quantidade (t)",
-      "Qtd Corrigida (t)",
+      "Quantidade final / corrigida (t)",
       "Destino",
       "Operadores (campo registado)",
       "Cód. APA Transporte (não disponível)",
@@ -331,8 +411,11 @@ export default function MIRR() {
         e.egarId || "",
         e.lerCode,
         e.designation || "",
-        e.quantity || "",
-        e.correctedQuantity || "",
+        e.correctedQuantity !== null &&
+        e.correctedQuantity !== undefined &&
+        e.correctedQuantity !== ""
+          ? e.correctedQuantity
+          : (e.quantity ?? ""),
         dest?.label || e.destination,
         e.operator || "",
         "",
@@ -365,11 +448,26 @@ export default function MIRR() {
     ws4.addRow(["Ano", selectedYear]);
     ws4.addRow(["Total Resíduos (t)", totalWaste.toFixed(3)]);
     ws4.addRow(["Total Reciclado (t)", totalRecycled.toFixed(3)]);
-    ws4.addRow(["Quantidades não interpretáveis (excluídas dos totais)", exportSummary.invalid]);
-    ws4.addRow(["Registos com mês inválido (excluídos da evolução)", exportSummary.invalidPeriod]);
-    ws4.addRow(["Ligação documental em falta ou inválida", exportSummary.documentsMissing]);
-    ws4.addRow(["Base dos totais", "Toneladas declaradas; quantidade corrigida prevalece. Não comprova pesagem, tratamento ou taxa de valorização."]);
-    ws4.addRow(["Filtros de exportação", "Projeto, ano e subprojecto selecionados. Os filtros de exploração do dashboard não alteram este export anual."]);
+    ws4.addRow([
+      "Quantidades não interpretáveis (excluídas dos totais)",
+      exportSummary.invalid,
+    ]);
+    ws4.addRow([
+      "Registos com mês inválido (excluídos da evolução)",
+      exportSummary.invalidPeriod,
+    ]);
+    ws4.addRow([
+      "Ligação documental em falta ou inválida",
+      exportSummary.documentsMissing,
+    ]);
+    ws4.addRow([
+      "Base dos totais",
+      "Toneladas declaradas; quantidade corrigida prevalece. Não comprova pesagem, tratamento ou taxa de valorização.",
+    ]);
+    ws4.addRow([
+      "Filtros de exportação",
+      "Projeto, ano e subprojecto selecionados. Os filtros de exploração do dashboard não alteram este export anual.",
+    ]);
     const buffer = await wb.xlsx.writeBuffer();
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -385,8 +483,14 @@ export default function MIRR() {
 
   async function handleExportWasteMap() {
     const rows = selectedWasteMapRecords;
-    if (egarQuery.error || egarQuery.isFetching) { toast.error("Atualize os registos antes de exportar."); return; }
-    if (!rows.length) { toast.error("Não existem dados de resíduos para o âmbito selecionado."); return; }
+    if (egarQuery.error || egarQuery.isFetching) {
+      toast.error("Atualize os registos antes de exportar.");
+      return;
+    }
+    if (!rows.length) {
+      toast.error("Não existem dados de resíduos para o âmbito selecionado.");
+      return;
+    }
     const byLer = aggregateWasteMap(rows);
     const wb = new ExcelJS.Workbook();
     wb.creator = "Plataforma de Gestão Ambiental — Start Campus";
@@ -421,8 +525,13 @@ export default function MIRR() {
       style: { theme: "TableStyleMedium4", showRowStripes: true },
       columns: headers.map(name => ({ name })),
       rows: byLer.map(row => [
-        row.code, row.designation,
-        ...Array.from({ length: 12 }, (_, index) => row.months[index + 1] !== undefined ? Number(row.months[index + 1].toFixed(3)) : ""),
+        row.code,
+        row.designation,
+        ...Array.from({ length: 12 }, (_, index) =>
+          row.months[index + 1] !== undefined
+            ? Number(row.months[index + 1].toFixed(3))
+            : ""
+        ),
         Number(row.total.toFixed(3)),
       ]),
     });
@@ -450,7 +559,9 @@ export default function MIRR() {
         row.lerCode,
         row.designation || "—",
         MONTHS_PT[Number(row.month) - 1] || "Mês inválido",
-        wasteQuantity(row).value !== null ? Number(wasteQuantity(row).value!.toFixed(3)) : "Não interpretável — excluída da matriz",
+        wasteQuantity(row).value !== null
+          ? Number(wasteQuantity(row).value!.toFixed(3))
+          : "Não interpretável — excluída da matriz",
       ]),
     });
     detail.columns = [
@@ -461,9 +572,24 @@ export default function MIRR() {
       { width: 18 },
     ];
     const notes = wb.addWorksheet("Base e qualidade");
-    notes.addRow(["Fonte", "e-GARs guardadas do projeto, ano, subprojecto e entidades selecionados"]);
-    notes.addRow(["Quantidades", "Toneladas declaradas; corrigida prevalece, incluindo zero; não equivale a pesagem confirmada"]);
-    notes.addRow(["Excluídos da matriz", rows.filter(row => wasteQuantity(row).value === null || row.month < 1 || row.month > 12 || !Number.isInteger(row.month)).length]);
+    notes.addRow([
+      "Fonte",
+      "e-GARs guardadas do projeto, ano, subprojecto e entidades selecionados",
+    ]);
+    notes.addRow([
+      "Quantidades",
+      "Toneladas declaradas; corrigida prevalece, incluindo zero; não equivale a pesagem confirmada",
+    ]);
+    notes.addRow([
+      "Excluídos da matriz",
+      rows.filter(
+        row =>
+          wasteQuantity(row).value === null ||
+          row.month < 1 ||
+          row.month > 12 ||
+          !Number.isInteger(row.month)
+      ).length,
+    ]);
     notes.addRow(["Célula vazia", "Sem quantidade registada, não zero medido"]);
     notes.columns = [{ width: 26 }, { width: 110 }];
     const buffer = await wb.xlsx.writeBuffer();
@@ -488,6 +614,14 @@ export default function MIRR() {
       toast.error("Seleccione o subprojecto desta e-GAR.");
       return;
     }
+    if (scannedDraft && !newEgar.destination) {
+      toast.error(
+        language === "en"
+          ? "Choose the actual treatment destination. R13 storage does not prove recycling."
+          : "Escolha o destino efetivo de tratamento. R13 é armazenamento e não comprova reciclagem."
+      );
+      return;
+    }
     const ler = lerCodes.find(l => l.code === newEgar.lerCode);
     createMutation.mutate({
       projectId,
@@ -499,7 +633,6 @@ export default function MIRR() {
       lerCode: newEgar.lerCode,
       designation: newEgar.designation || ler?.name || newEgar.lerCode,
       quantity: newEgar.quantity,
-      correctedQuantity: newEgar.correctedQuantity || undefined,
       destination: newEgar.destination as
         | "recycled"
         | "incinerated"
@@ -609,7 +742,12 @@ export default function MIRR() {
                 size="sm"
                 className="h-9 border-white/20 bg-transparent text-white hover:bg-card/15 hover:text-white"
                 onClick={handleExportExcel}
-                disabled={egarQuery.isFetching || !!egarQuery.error || !egars || egars.length === 0}
+                disabled={
+                  egarQuery.isFetching ||
+                  !!egarQuery.error ||
+                  !egars ||
+                  egars.length === 0
+                }
               >
                 <FileSpreadsheet className="mr-1.5 h-4 w-4" />{" "}
                 {t("Exportar Excel MIRR")}
@@ -663,13 +801,26 @@ export default function MIRR() {
           onFilters={setDecisionFilters}
           year={selectedYear}
           projectName={activeProject?.name}
-          subProjectName={subProjects?.find(item => String(item.id) === subProject)?.name}
-          scopeLabel={isPartner ? "Parceiro · apenas a sua entidade" : user?.role === "ee" ? "EE · sua entidade e rede de parceiros autorizados" : "Âmbito do projeto autorizado"}
+          subProjectName={
+            subProjects?.find(item => String(item.id) === subProject)?.name
+          }
+          scopeLabel={
+            isPartner
+              ? "Parceiro · apenas a sua entidade"
+              : user?.role === "ee"
+                ? "EE · sua entidade e rede de parceiros autorizados"
+                : "Âmbito do projeto autorizado"
+          }
           loading={!!projectId && egarQuery.isLoading}
           refreshing={egarQuery.isFetching}
           error={egarQuery.error?.message}
           updatedAt={egarQuery.dataUpdatedAt}
-          onRetry={() => { if (projectId) { void refetch(); void wasteMapQuery.refetch(); } }}
+          onRetry={() => {
+            if (projectId) {
+              void refetch();
+              void wasteMapQuery.refetch();
+            }
+          }}
         />
 
         <section
@@ -690,7 +841,12 @@ export default function MIRR() {
                     Waste Map por código LER e mês
                   </p>
                 </div>
-                <p className="mt-2 max-w-3xl text-xs leading-5 text-muted-foreground"> {t("Escolha uma, várias ou todas as entidades autorizadas. A matriz e exportação apresentam as toneladas declaradas por código LER em cada mês.")} </p>
+                <p className="mt-2 max-w-3xl text-xs leading-5 text-muted-foreground">
+                  {" "}
+                  {t(
+                    "Escolha uma, várias ou todas as entidades autorizadas. A matriz e exportação apresentam as toneladas declaradas por código LER em cada mês."
+                  )}{" "}
+                </p>
               </div>
               {selectedWasteMapCompanies.length > 0 && (
                 <Button
@@ -745,7 +901,15 @@ export default function MIRR() {
                 Sem entidades com e-GAR no período selecionado.
               </p>
             )}
-            <WasteMapPreview records={selectedWasteMapRecords} year={selectedYear} loading={!!projectId && egarQuery.isLoading} error={egarQuery.error?.message} subProjectName={subProjects?.find(item => String(item.id) === subProject)?.name} />
+            <WasteMapPreview
+              records={selectedWasteMapRecords}
+              year={selectedYear}
+              loading={!!projectId && egarQuery.isLoading}
+              error={egarQuery.error?.message}
+              subProjectName={
+                subProjects?.find(item => String(item.id) === subProject)?.name
+              }
+            />
           </div>
           <Button
             type="button"
@@ -754,7 +918,9 @@ export default function MIRR() {
             className="h-10 justify-start px-4 text-sm xl:mt-5"
             onClick={handleExportWasteMap}
             disabled={
-              egarQuery.isFetching || !!egarQuery.error || !selectedWasteMapRecords.length
+              egarQuery.isFetching ||
+              !!egarQuery.error ||
+              !selectedWasteMapRecords.length
             }
           >
             <Download className="mr-2 h-4 w-4" /> Exportar Waste Map
@@ -1032,6 +1198,27 @@ export default function MIRR() {
               </Button>
             </div>
             <div className="space-y-5 p-5">
+              {projectId && canContribute && (
+                <WasteEgarScan
+                  contextKey={`${projectId}-${subProject}`}
+                  onScan={input => scanPdf.mutateAsync({ ...input, projectId })}
+                  onApply={draft => {
+                    setNewEgar(current => ({
+                      ...current,
+                      ...draft,
+                      destination: "",
+                    }));
+                    setScannedDraft(true);
+                  }}
+                />
+              )}
+              {scannedDraft && (
+                <p className="rounded-lg border border-border bg-muted p-3 text-sm text-foreground">
+                  {language === "en"
+                    ? "Values prefilled from the PDF, not saved. Confirm the subproject and actual treatment destination; R13 storage does not prove recycling."
+                    : "Valores pré-preenchidos do PDF, ainda não guardados. Confirme o subprojecto e o destino efetivo de tratamento; R13 é armazenamento e não comprova reciclagem."}
+                </p>
+              )}
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
@@ -1191,7 +1378,9 @@ export default function MIRR() {
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    {t("Quantidade Original (t)")}
+                    {language === "en"
+                      ? "Final / corrected quantity (t)"
+                      : "Quantidade final / corrigida (t)"}
                   </label>
                   <Input
                     type="number"
@@ -1202,24 +1391,6 @@ export default function MIRR() {
                       setNewEgar(p => ({ ...p, quantity: e.target.value }))
                     }
                     placeholder="0.000"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    {t("Quantidade Corrigida (t)")}
-                  </label>
-                  <Input
-                    type="number"
-                    step="0.001"
-                    className="h-9 text-sm"
-                    value={newEgar.correctedQuantity}
-                    onChange={e =>
-                      setNewEgar(p => ({
-                        ...p,
-                        correctedQuantity: e.target.value,
-                      }))
-                    }
-                    placeholder="Opcional"
                   />
                 </div>
                 <div>
@@ -1282,16 +1453,24 @@ export default function MIRR() {
               tone="neutral"
             />
           </div>
-          {egarQuery.isLoading || egarQuery.error || decisionEgars.length === 0 ? (
+          {egarQuery.isLoading ||
+          egarQuery.error ||
+          decisionEgars.length === 0 ? (
             <div className="px-5 py-14 text-center">
               <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
                 <FileCheck2 className="h-5 w-5" />
               </div>
               <p className="mt-3 text-sm font-medium">
-                {egarQuery.isLoading ? "A consultar registos…" : egarQuery.error ? "Não foi possível consultar as e-GARs." : `Sem e-GARs para os filtros selecionados em ${selectedYear}.`}
+                {egarQuery.isLoading
+                  ? "A consultar registos…"
+                  : egarQuery.error
+                    ? "Não foi possível consultar as e-GARs."
+                    : `Sem e-GARs para os filtros selecionados em ${selectedYear}.`}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {egarQuery.error ? "Utilize Atualizar dados para tentar novamente." : "Alargue o período, limpe os filtros ou registe uma e-GAR, se tiver permissão."}
+                {egarQuery.error
+                  ? "Utilize Atualizar dados para tentar novamente."
+                  : "Alargue o período, limpe os filtros ou registe uma e-GAR, se tiver permissão."}
               </p>
             </div>
           ) : (
@@ -1379,7 +1558,8 @@ export default function MIRR() {
                         className="border-b border-border/80 last:border-0 hover:bg-muted/25"
                       >
                         <td className="whitespace-nowrap px-4 py-3 tabular-nums text-foreground">
-                          {wasteDate(e.date)?.toLocaleDateString("pt-PT") || "—"}
+                          {wasteDate(e.date)?.toLocaleDateString("pt-PT") ||
+                            "—"}
                         </td>
                         {!isMIRRPage && (
                           <td className="px-4 py-3">
@@ -1411,7 +1591,11 @@ export default function MIRR() {
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">
                           {e.designation || "—"}
-                          <WasteRecordDetail record={e} catalog={DEFAULT_LER_CODES} projectName={activeProject?.name} />
+                          <WasteRecordDetail
+                            record={e}
+                            catalog={DEFAULT_LER_CODES}
+                            projectName={activeProject?.name}
+                          />
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 font-semibold tabular-nums">
                           <WasteRecordQuantity record={e} />
@@ -1421,7 +1605,11 @@ export default function MIRR() {
                         </td>
                         <td className="px-4 py-3">
                           <StandStatusBadge
-                            label={dest ? `${dest.label} · declarado` : "Destino não indicado"}
+                            label={
+                              dest
+                                ? `${dest.label} · declarado`
+                                : "Destino não indicado"
+                            }
                             tone={destinationTone}
                           />
                         </td>
@@ -1481,17 +1669,12 @@ export default function MIRR() {
               size="sm"
               className="h-8 text-xs text-muted-foreground"
               onClick={() => {
-                const input = document.createElement("input");
-                input.type = "file";
-                input.accept = ".pdf,.xlsx,.csv";
-                input.onchange = (e: any) => {
-                  const file = e.target.files?.[0];
-                  if (file)
-                    toast.info(
-                      t("Importação de e-GAR via ficheiro em desenvolvimento.")
-                    );
-                };
-                input.click();
+                setShowAddForm(true);
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("new-egar-title")
+                    ?.scrollIntoView({ block: "start", behavior: "smooth" })
+                );
               }}
             >
               <Upload className="mr-1.5 h-3.5 w-3.5" /> {t("Importar e-GAR")}

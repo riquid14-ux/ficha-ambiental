@@ -9,6 +9,9 @@ import { systemRouter } from "./_core/systemRouter";
 import { adminProcedure, partnerAllowedProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import * as db from "./db";
 import { toSafeUser } from "./user-projection";
+import { parseWasteEgarPdf } from "./waste-egar-parser";
+import { wasteEgarPrefill } from "../shared/waste-egar";
+import { assertGenericSettingAllowed, isDedicatedStandardsSetting } from "./standards-settings-policy";
 import { getApprovedAiConfig } from "./ai-gateway";
 import { assertWeeklyEvidenceEditable, assertWeeklyEvidenceRemovalAvailable } from "./evidence-policy";
 import { insertWeeklyEvidenceFileSafely } from "./weekly-evidence-data";
@@ -28,7 +31,7 @@ import { addCivilMonths, reportingOccurrencesForYear } from "@shared/reporting-c
 import { getLeedTaskTemplates } from "@shared/leed-planning";
 import { createLeedMaterialInputSchema, updateLeedMaterialInputSchema } from "@shared/leed-material-record";
 import { materialAnalysisContext } from "@shared/leed-as-built";
-import { analyseLeedMaterialPdf, assertLeedMaterialConformEvidence, assertLeedMaterialReviewSnapshot, buildLeedMaterialUpdate, currentLeedRequirements, extractLeedPdf, LEED_PDF_LIMITS, readLeedStoredPdf, withLeedAnalysisGuard } from "./leed-material-analysis";
+import { buildLeedProcurementCreate, assertLeedMaterialUploadContext, analyseLeedMaterialPdf, assertLeedMaterialConformEvidence, assertLeedMaterialReviewSnapshot, buildLeedMaterialUpdate, currentLeedRequirements, extractLeedPdf, LEED_PDF_LIMITS, readLeedStoredPdf, withLeedAnalysisGuard } from "./leed-material-analysis";
 import { createStandardsRouter } from "./standards-router";
 import { createStandardsRegisterRouter } from "./standards-register-router";
 import { createProjectStandardsRouter } from "./project-standards-router";
@@ -1504,6 +1507,7 @@ export const appRouter = router({
     get: protectedProcedure
       .input(z.object({ key: z.string() }))
       .query(async ({ input }) => {
+        assertGenericSettingAllowed(input.key);
         const database = await db.getDb();
         if (!database) return null;
         const rows = await database.execute(sql`SELECT value FROM app_settings WHERE \`key\` = ${input.key}`);
@@ -1516,13 +1520,14 @@ export const appRouter = router({
         const rows = await database.execute(sql`SELECT \`key\`, value FROM app_settings`);
         const result: Record<string, string> = {};
         for (const r of (rows as any)?.[0] || []) {
-          result[r.key] = r.value;
+          if (!isDedicatedStandardsSetting(r.key)) result[r.key] = r.value;
         }
         return result;
       }),
     update: protectedProcedure
       .input(z.object({ key: z.string(), value: z.string() }))
       .mutation(async ({ ctx, input }) => {
+        assertGenericSettingAllowed(input.key);
         if (!isAdminOrDono(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
@@ -1539,6 +1544,7 @@ export const appRouter = router({
         data: z.string().min(4),
       }))
       .mutation(async ({ ctx, input }) => {
+        assertGenericSettingAllowed(input.key);
         if (!isAdminOrDono(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         if (/[/\\\r\n\0]/.test(input.filename) || !/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "A imagem selecionada é inválida." });
@@ -1563,6 +1569,7 @@ export const appRouter = router({
     delete: protectedProcedure
       .input(z.object({ key: z.string() }))
       .mutation(async ({ ctx, input }) => {
+        assertGenericSettingAllowed(input.key);
         if (!isAdminOrDono(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
@@ -2144,9 +2151,10 @@ export const appRouter = router({
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
         const credits = await db.getLeedCredits(input.certificationId);
-        const linked = credits.filter(credit => input.creditIds.includes(credit.id));
-        if (linked.length !== input.creditIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Um dos créditos escolhidos não pertence a esta certificação." });
-        const { metadata, creditIds, ...fields } = input;
+        const resolved = buildLeedProcurementCreate(input, certification.leedSystem, credits);
+        const linked = credits.filter(credit => resolved.creditIds.includes(credit.id));
+        if (linked.length !== resolved.creditIds.length) throw new TRPCError({ code: "BAD_REQUEST", message: "Um dos créditos escolhidos não pertence a esta certificação." });
+        const { metadata, creditIds, ...fields } = resolved;
         const id = await db.createLeedMaterial({
           ...fields,
           quantity: fields.quantity === undefined || fields.quantity === null ? null : String(fields.quantity),
@@ -2204,6 +2212,7 @@ export const appRouter = router({
         const certification = await db.getLeedCertificationById(material.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        assertLeedMaterialUploadContext(material, certification.leedSystem);
         if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) throw new TRPCError({ code: "BAD_REQUEST", message: "O conteúdo do PDF é inválido." });
         const buffer = Buffer.from(input.data, "base64");
         const hasPdfHeader = buffer.subarray(0, 1024).includes(Buffer.from("%PDF-"));
@@ -5395,6 +5404,34 @@ export const appRouter = router({
   }),
 
   wasteEgars: router({
+    scanPdf: partnerAllowedProcedure
+      .input(z.strictObject({
+        projectId: z.number().int().positive(),
+        filename: z.string().min(1).max(180).regex(/^[^/\\\r\n\0]+\.pdf$/i),
+        data: z.string().min(4).max(14 * 1024 * 1024),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && !["ee", "ee_partner"].includes(ctx.user.role)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Sem permissão para analisar e-GAR / e-GAR scan forbidden." });
+        }
+        await assertPartnerProjectModuleAccess(ctx.user, input.projectId, "waste");
+        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "PDF inválido / Invalid PDF." });
+        }
+        const buffer = Buffer.from(input.data, "base64");
+        if (!buffer.length || buffer.length > 10 * 1024 * 1024 || !buffer.subarray(0, 1024).includes(Buffer.from("%PDF-"))) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Selecione um PDF até 10 MB / Select a PDF up to 10 MB." });
+        }
+        const safe = await sanitizeFile(buffer, "application/pdf", input.filename);
+        await logFileUpload(ctx.user.id, input.filename, "application/pdf", safe.safe, safe.threats, "waste-egar-scan");
+        if (!safe.safe) throw new TRPCError({ code: "BAD_REQUEST", message: "PDF rejeitado pela verificação de segurança / PDF rejected by security checks." });
+        try {
+          const extraction = await parseWasteEgarPdf(buffer);
+          return { extraction, prefill: wasteEgarPrefill(extraction), sourceMode: "pdf_text" as const, requiresReview: true as const };
+        } catch {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Não foi possível ler este PDF. Pode preencher manualmente / Could not read this PDF. You may fill the form manually." });
+        }
+      }),
     subprojects: partnerAllowedProcedure
       .input(z.object({ projectId: z.number().int().positive() }))
       .query(async ({ ctx, input }) => {

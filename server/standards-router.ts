@@ -7,7 +7,12 @@ import {
   STANDARD_FAMILIES,
   STANDARD_STATUSES,
 } from "../shared/standards-types";
-import type { StandardWorkspace } from "../shared/standards-types";
+import type { CorporateStandardsWorkspace } from "./standards-corporate-types";
+import {
+  loadCorporateRecommendations,
+  persistCorporateRecommendation,
+  corporateRecommendationInputSchema,
+} from "./standards-corporate-data";
 import {
   loadStandardsWorkspace,
   persistStandardsAssessment,
@@ -198,7 +203,7 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
   return router({
     workspace: readProcedure
       .input(z.strictObject({ projectId: projectId.optional() }))
-      .query(async ({ ctx, input }): Promise<StandardWorkspace> => {
+      .query(async ({ ctx, input }): Promise<CorporateStandardsWorkspace> => {
         if (input.projectId !== undefined)
           throw new TRPCError({
             code: "BAD_REQUEST",
@@ -208,9 +213,13 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
         const canRead = corporateRoles.has(ctx.user.role);
         // PM/RAA retain the public catalogue for their separately authorized
         // project regulatory register, never confidential corporate ISO metadata.
-        const [data, plans] = canRead
-          ? await Promise.all([loadStandardsWorkspace(), loadStandardsPlans()])
-          : [{ assessments: [], evidence: [] }, []];
+        const [data, plans, recommendations] = canRead
+          ? await Promise.all([
+              loadStandardsWorkspace(),
+              loadStandardsPlans(),
+              loadCorporateRecommendations(),
+            ])
+          : [{ assessments: [], evidence: [] }, [], []];
         const isCorporate = (row: {
           projectId: number | null;
           scopeKey?: string;
@@ -223,10 +232,17 @@ export function createStandardsRouter(_legacyAccess?: StandardsAccess) {
           assessments: data.assessments.filter(isCorporate),
           evidence: data.evidence.filter(isCorporate),
           plans: plans.filter(row => row.scopeKey === "corporate"),
+          recommendations,
           canPlan: ctx.user.role === "admin",
           canWrite: canRead,
         };
       }),
+    saveRecommendation: planProcedure
+      .input(corporateRecommendationInputSchema)
+      .mutation(async ({ ctx, input }) => ({
+        success: true as const,
+        recommendation: await persistCorporateRecommendation(ctx.user, input),
+      })),
     savePlan: planProcedure
       .input(standardPlanInputSchema)
       .mutation(async ({ ctx, input }) => {

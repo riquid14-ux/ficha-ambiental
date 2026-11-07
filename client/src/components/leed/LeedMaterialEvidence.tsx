@@ -15,6 +15,9 @@ import { MaterialIdentityCard, MaterialSubmissionSteps } from "./LeedMaterialSub
 import { LeedAsBuiltReviewHeader } from "./LeedAsBuiltReviewHeader";
 import { asBuiltText } from "./leed-as-built-text";
 import { currentReviewDocuments, installationTraceabilityComplete } from "./leed-as-built-view";
+import { readLeedMaterialMetadata } from "@shared/leed-material-record";
+import { LeedMaterialExtractionConfirmation } from "./LeedMaterialExtractionConfirmation";
+import { LeedMaterialProcurementRequirements } from "./LeedMaterialProcurement";
 export { validatedAnalysisChecks } from "./leed-material-analysis-view";
 
 type DocType = "datasheet" | "epd" | "hpd" | "sds" | "declaration" | "test_report" | "other";
@@ -41,7 +44,9 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
   const destinationId = certificationId ?? material.certificationId;
   const identityComplete = typeof material.productName === "string" && !!material.productName.trim() && typeof material.manufacturer === "string" && !!material.manufacturer.trim();
   const savedDestination = Number.isInteger(material.id) && material.id > 0 && Number.isInteger(destinationId) && destinationId > 0 && (material.certificationId == null || material.certificationId === destinationId);
-  const canAttach = identityComplete && savedDestination;
+  const categoryId = readLeedMaterialMetadata(material.metadataJson)?.procurementCategoryId;
+  // A procurement category is not product identity or installation evidence.
+  const canAttach = (identityComplete || !!categoryId) && savedDestination;
   const scope = JSON.stringify([material.id, destinationId, material.productName, material.manufacturer, material.sourceReferenceUrl, material.metadataJson, material.creditIdsJson, leedSystem, credits?.map(c => [c.id, c.requirements])]);
   const currentScope = useRef(scope);
   const selectionRevision = useRef(0);
@@ -151,6 +156,7 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
   const canConform = installationTraceabilityComplete(material) && selectedCurrentIds.length > 0 && analysisBusyId === null && !visibleDocuments.some(d => d.analysisStatus === "queued");
   const canReview = !!decision && conclusion.trim().length >= 15 && !!reference.trim() && confirmed && (decision !== "conform" || canConform);
   return <div className="lmw lmw-detail-stack"><LeedAsBuiltReviewHeader material={material} documents={visibleDocuments} version={leedSystem ?? ""} credits={credits} language={language} onEdit={onEditIdentity} /><section className="lmw-panel lmw-documents-panel" aria-busy={readingFile || upload.isPending || analysisBusyId !== null}><h3>{t("documents")}</h3>
+    {categoryId && <LeedMaterialProcurementRequirements categoryId={categoryId} certificationId={destinationId} version={leedSystem ?? ""} credits={credits ?? []} language={language} />}
     <div className="lmw-upload-context"><MaterialSubmissionSteps language={language} current={canAttach ? 3 : 2} /><MaterialIdentityCard material={material} certificationId={destinationId} leedSystem={leedSystem} language={language} association />
     {!canAttach && <div className="lmw-identity-required"><p>{s(identityComplete ? "destinationMissing" : "identityMissing")}</p>{onEditIdentity && <Button type="button" variant="outline" onClick={onEditIdentity}>{s("editIdentity")}</Button>}</div>}
     <div className="lmw-upload"><WorkbenchField label={t("docType")}><select value={documentType} onChange={event => setDocumentType(event.target.value as DocType)} disabled={!canAttach || upload.isPending || readingFile}>{documentTypes.map(type => <option key={type} value={type}>{t(type)}</option>)}</select></WorkbenchField>
@@ -176,6 +182,7 @@ export function LeedMaterialEvidence({ material, documents, guides, language, le
         <p className="lmw-muted">{s("privateSaved")}</p><details><summary>{s("privatePath")}</summary><code className="lmw-private-path">{document.fileKey || t("unset")}</code></details>
         {url && <a href={url} target="_blank" rel="noopener noreferrer" className="lmw-link lmw-download"><Download size={14} aria-hidden="true" />{s("download")}</a>}
         {busy && <p role="status">{s("processing")}</p>}
+        {categoryId && analysis && <LeedMaterialExtractionConfirmation key={`${document.id}:${document.analysisJson}:${scope}`} document={busy ? { ...document, analysisStatus: "queued" } : document} material={material} version={leedSystem ?? ""} credits={credits} language={language} />}
         <details open={document.analysisStatus === "completed" || document.analysisStatus === "failed"}><summary>4 · {s("stepVerify")} — {t("matrix")}</summary><LeedMaterialAnalysisMatrix document={busy ? { ...document, analysisStatus: "queued" } : document} material={material} guides={guides} language={language} leedSystem={leedSystem} credits={credits} /></details>
       </article>;
     })}

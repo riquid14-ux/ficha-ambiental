@@ -71,11 +71,9 @@ import ProjectStandardsMatrix from "@/components/standards/ProjectStandardsMatri
 import StandardsMatrixEntry from "@/components/standards/StandardsMatrixEntry";
 import { StandardsPlan } from "@/components/standards/StandardsPlan";
 import { StandardsRoadmap } from "@/components/standards/StandardsRoadmap";
-import {
-  StandardsPreparationTimeline,
-  orderPreparationStandards,
-  preparationText,
-} from "@/components/standards/StandardsPreparationTimeline";
+import { CorporateStandardsCatalog } from "@/components/standards/CorporateStandardsCatalog";
+import { isCorporateStandardInPreparation } from "@/components/standards/standards-corporate-model";
+import type { CorporateStandardsWorkspace } from "../../../server/standards-corporate-types";
 import { StandardsTraining } from "@/components/standards/StandardsTraining";
 import { StandardsSteps } from "@/components/standards/StandardsSteps";
 import {
@@ -103,26 +101,6 @@ type ReviewTarget = {
   reuseEvidenceIds?: number[];
 };
 const priorityRank = { high: 0, medium: 1, low: 2 };
-const shortStandardTitles: Record<string, { pt: string; en: string }> = {
-  "iso-9001": { pt: "Qualidade", en: "Quality" },
-  "iso-14001": { pt: "Ambiente", en: "Environment" },
-  "iso-27001": { pt: "Segurança da informação", en: "Information security" },
-  "iso-42001": { pt: "Governação de IA", en: "AI governance" },
-  "iso-45001": { pt: "Saúde e segurança", en: "Health and safety" },
-  "iso-50001": { pt: "Energia", en: "Energy" },
-  "iso-14064": { pt: "Inventário GEE", en: "GHG inventory" },
-  "iso-22237": {
-    pt: "Infraestrutura de data center",
-    en: "Data centre infrastructure",
-  },
-  "iso-22301": { pt: "Continuidade do negócio", en: "Business continuity" },
-  "iso-14090": { pt: "Adaptação climática", en: "Climate adaptation" },
-  "iso-31000": { pt: "Gestão do risco", en: "Risk management" },
-  "iso-37001": { pt: "Antissuborno", en: "Anti-bribery" },
-  "iso-20400": { pt: "Compras sustentáveis", en: "Sustainable procurement" },
-  "iso-14040": { pt: "Ciclo de vida", en: "Life cycle assessment" },
-  "iso-14060": { pt: "Gestão de carbono", en: "Carbon management" },
-};
 
 function RequirementList({
   rows,
@@ -323,242 +301,6 @@ function RequirementList({
         </div>
       )}
     </div>
-  );
-}
-
-function StandardsCatalog({
-  workspace,
-  projectId,
-  onSelect,
-  onPrepare,
-  canPlan,
-}: {
-  workspace: StandardWorkspace;
-  projectId: number | null;
-  onSelect: (standard: StandardDefinition) => void;
-  onPrepare: (standard: StandardDefinition) => void;
-  canPlan: boolean;
-}) {
-  const { language } = useLanguage();
-  const text = standardsText(language);
-  const preparation = preparationText(language);
-  const [search, setSearch] = useState("");
-  // Browsing never selects a programme or writes a plan.
-  const [filter, setFilter] = useState("all");
-  const [draftStandardId, setDraftStandardId] = useState("");
-  const isChosen = (standard: StandardDefinition) =>
-    workspace.plans?.some(
-      plan =>
-        plan.scopeKey === "corporate" &&
-        plan.standardId === standard.id &&
-        plan.selected === true
-    );
-  const matches = (standard: StandardDefinition) =>
-    `${standard.code} ${standard.title[language]} ${standard.domain[language]}`
-      .toLocaleLowerCase(language)
-      .includes(search.trim().toLocaleLowerCase(language));
-  const chosen = orderPreparationStandards(
-    workspace.catalog.filter(
-      standard => isChosen(standard) && matches(standard)
-    ),
-    workspace.plans
-  );
-  const options = workspace.catalog.filter(
-    standard => !isChosen(standard) && matches(standard)
-  );
-  const chosenCount = workspace.catalog.filter(isChosen).length;
-  const catalog = filter === "selected" ? chosen : [...chosen, ...options];
-  const chooseStandardLabel =
-    language === "en"
-      ? "Choose an ISO standard to prepare"
-      : "Escolher ISO a preparar";
-  function prepareDraft() {
-    const standard = workspace.catalog.find(
-      standard => standard.id === draftStandardId
-    );
-    if (canPlan && standard) onPrepare(standard);
-  }
-  return (
-    <section
-      className="std-simple-catalog std-preparation-catalog"
-      aria-label={text("catalogHeading")}
-    >
-      {canPlan && (
-        <div className="std-preparation-admin">
-          <label htmlFor="standards-prepare-selector">
-            {chooseStandardLabel}
-          </label>
-          <select
-            id="standards-prepare-selector"
-            className="standards-select"
-            value={draftStandardId}
-            onChange={event => setDraftStandardId(event.target.value)}
-          >
-            <option value="">{preparation("choosePlaceholder")}</option>
-            {workspace.catalog.map(standard => (
-              <option key={standard.id} value={standard.id}>
-                {standard.code} · {standard.domain[language]}
-              </option>
-            ))}
-          </select>
-          <Button disabled={!draftStandardId} onClick={prepareDraft}>
-            {preparation("prepare")}
-          </Button>
-        </div>
-      )}
-      <div className="std-simple-catalog-toolbar">
-        <label className="std-simple-search">
-          <span className="sr-only">{text("searchStandards")}</span>
-          <Search aria-hidden className="size-4" />
-          <Input
-            className="h-10 bg-background pl-10"
-            placeholder={text("searchStandards")}
-            value={search}
-            onChange={event => setSearch(event.target.value)}
-          />
-        </label>
-        <label className="std-simple-catalog-filter">
-          <span className="sr-only">
-            {language === "en" ? "Catalogue filter" : "Filtrar catálogo"}
-          </span>
-          <select
-            className="standards-select"
-            value={filter}
-            onChange={event => setFilter(event.target.value)}
-          >
-            <option value="all">
-              {language === "en" ? "All standards" : "Todas as normas"}
-            </option>
-            <option value="selected">
-              {language === "en" ? "Selected standards" : "Normas selecionadas"}
-            </option>
-          </select>
-        </label>
-        <span className="std-simple-catalog-count">
-          {catalog.length} / {workspace.catalog.length}
-        </span>
-      </div>
-      <section aria-label={preparation("chosen")}>
-        <div className="std-preparation-section-heading">
-          <h2>
-            {preparation("chosen")}{" "}
-            <span className="text-muted-foreground">({chosenCount})</span>
-          </h2>
-          <p>{preparation("chosenHint")}</p>
-        </div>
-        <div className="std-preparation-selected">
-          {chosen.map(standard => (
-            <StandardsPreparationTimeline
-              key={standard.id}
-              standard={standard}
-              workspace={workspace}
-              canPlan={canPlan}
-              onRequirements={() => onSelect(standard)}
-              onConfigure={() => onPrepare(standard)}
-            />
-          ))}
-          {!chosenCount && (
-            <div className="std-preparation-empty">
-              <p>{preparation("empty")}</p>
-              <ol
-                className="std-preparation-stages"
-                aria-label={preparation("timeline")}
-              >
-                {(
-                  ["start", "preparation", "internal", "external"] as const
-                ).map(stage => (
-                  <li key={stage}>
-                    <strong>{preparation(stage)}</strong>
-                    <p>— · {preparation("noDate")}</p>
-                  </li>
-                ))}
-              </ol>
-              {canPlan && (
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    document
-                      .getElementById("standards-prepare-selector")
-                      ?.focus()
-                  }
-                >
-                  {preparation("choose")}
-                </Button>
-              )}
-            </div>
-          )}
-          {chosenCount > 0 && !chosen.length && (
-            <EmptyState title={text("noStandards")} />
-          )}
-        </div>
-      </section>
-      <p className="std-preparation-boundary">{preparation("boundary")}</p>
-      {filter === "all" && (
-        <section
-          className="std-preparation-options"
-          aria-label={preparation("options")}
-        >
-          <div className="std-preparation-section-heading">
-            <h2>{preparation("options")}</h2>
-            <p>{preparation("optionsHint")}</p>
-          </div>
-          <div className="std-preparation-options-list">
-            {options.map(standard => (
-              <article key={standard.id} className="std-preparation-option">
-                <div>
-                  <h3>{standard.code}</h3>
-                  <p title={standard.title[language]}>
-                    {shortStandardTitles[standard.id]?.[language] ||
-                      standard.domain[language]}
-                  </p>
-                  <span className="std-preparation-kind">
-                    {preparation(standard.kind)}
-                  </span>
-                </div>
-                <div className="std-preparation-option-actions">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    aria-label={`${text("continue")}: ${standard.code}`}
-                    onClick={() => onSelect(standard)}
-                  >
-                    {preparation("requirements")}
-                  </Button>
-                  {canPlan && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      aria-label={`${preparation("prepare")}: ${standard.code}`}
-                      onClick={() => onPrepare(standard)}
-                    >
-                      {preparation("prepare")}
-                    </Button>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-          {!options.length && (
-            <EmptyState
-              title={text(
-                workspace.catalog.length ? "noStandards" : "noCatalog"
-              )}
-            />
-          )}
-        </section>
-      )}
-      {(search || filter !== "all") && (
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setSearch("");
-            setFilter("all");
-          }}
-        >
-          {text("clearFilters")}
-        </Button>
-      )}
-    </section>
   );
 }
 
@@ -802,7 +544,7 @@ function CorporateStandardsWorkspace() {
       retry: 1,
     }
   );
-  const workspace: StandardWorkspace | undefined = query.data;
+  const workspace: CorporateStandardsWorkspace | undefined = query.data;
   const canRead =
     authorised && !!workspace && workspace.canRead !== false && !query.error;
   const canWrite = canRead && !!workspace?.canWrite;
@@ -821,12 +563,7 @@ function CorporateStandardsWorkspace() {
     if (!canRead || !workspace) return total;
     // Corporate checkpoints count once, never once per building.
     for (const standard of workspace.catalog) {
-      if (
-        !workspace.plans?.some(
-          plan => plan.standardId === standard.id && plan.selected
-        )
-      )
-        continue;
+      if (!isCorporateStandardInPreparation(workspace, standard)) continue;
       const ready = readinessForStandard(
         standard,
         workspace.assessments,
@@ -855,9 +592,7 @@ function CorporateStandardsWorkspace() {
       : [];
   const openRows = rows
     .filter(({ standard }) =>
-      workspace?.plans?.some(
-        plan => plan.standardId === standard.id && plan.selected
-      )
+      workspace ? isCorporateStandardInPreparation(workspace, standard) : false
     )
     .filter(
       ({ requirement, assessment }) =>
@@ -1096,10 +831,10 @@ function CorporateStandardsWorkspace() {
                     onReuseSource={reuseSource}
                   />
                 ) : (
-                  <StandardsCatalog
+                  <CorporateStandardsCatalog
                     workspace={workspace}
-                    projectId={null}
                     canPlan={canPlan}
+                    onSaved={refresh}
                     onSelect={standard => {
                       setInitialPlanEdit(false);
                       setSelectedId(standard.id);
@@ -1126,7 +861,7 @@ function CorporateStandardsWorkspace() {
                   workspace={workspace}
                   onOpen={onOpen}
                   onSelect={standard => {
-                    setInitialPlanEdit(false);
+                    setInitialPlanEdit(canPlan);
                     setSelectedId(standard.id);
                     setTab("standards");
                   }}

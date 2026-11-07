@@ -33,6 +33,7 @@ describe("inventário sustentável do SIN01", () => {
     expect(client).toContain('TabsTrigger value="sustentabilidade"');
     expect(client).toContain('<SustainabilityInventory');
     expect(client).toContain("O conector BMS não é inferido por esta aba");
-    expect(client).toContain("WUE versus PUE");
+    expect(client).toContain("<OperationPueWueChart");
+    expect(read("client/src/lib/operation-performance-copy.ts")).toContain("WUE versus PUE");
   });
 });

@@ -134,6 +134,9 @@ vi.mock("@/lib/trpc", () => ({
           };
         },
       },
+      saveRecommendation: {
+        useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+      },
       savePlan: {
         useMutation: () => ({ mutateAsync: ui.savePlan, isPending: false }),
       },
@@ -172,6 +175,7 @@ const plan: StandardPlan = {
   targetYear: 2030,
   targetAt: null,
   selected: true,
+  plannedStartAt: Date.UTC(2024, 0, 1),
   mandatory: false,
   responsible: "QA",
   notes: null,
@@ -243,8 +247,10 @@ describe("entrada corporativa ISO simplificada", () => {
       screen.queryByRole("button", { name: `Continuar: ${other.code}` })
     ).toBeTruthy();
     expect(
-      (screen.getByLabelText("Filtrar catálogo") as HTMLSelectElement).value
-    ).toBe("all");
+      screen.getByRole("navigation", {
+        name: "Organização dos standards corporativos",
+      })
+    ).toBeTruthy();
     expect(
       container.querySelector(
         "img, .standards-stat-grid, .register-section-nav"
@@ -253,7 +259,7 @@ describe("entrada corporativa ISO simplificada", () => {
     expect(screen.queryByTestId("project-header")).toBeNull();
     expect(
       within(
-        screen.getByRole("region", { name: "Normas a preparar" })
+        screen.getByRole("region", { name: "Standards em preparação" })
       ).getByRole("heading", { name: selected.code })
     ).toBeTruthy();
     expect(
@@ -262,7 +268,7 @@ describe("entrada corporativa ISO simplificada", () => {
     expect(container.querySelector(".std-simple-catalog-grid")).toBeNull();
     expect(
       within(
-        screen.getByRole("region", { name: "Outras normas disponíveis" })
+        screen.getByRole("region", { name: "Standards possíveis" })
       ).getByRole("button", { name: `Preparar: ${other.code}` })
     ).toBeTruthy();
     expect(ui.registerQuery).not.toHaveBeenCalled();
@@ -271,20 +277,9 @@ describe("entrada corporativa ISO simplificada", () => {
     ).toBe(false);
     expect(screen.queryByRole("tab", { name: /Conexões ISO/ })).toBeNull();
   });
-  it("permite pesquisar todas as normas e só filtra as selecionadas quando existem", async () => {
+  it("permite pesquisar em todas as três divisórias sem criar seleção", async () => {
     const user = userEvent.setup();
     mount();
-    await user.selectOptions(
-      screen.getByLabelText("Filtrar catálogo"),
-      "selected"
-    );
-    expect(screen.getAllByRole("button", { name: /^Continuar:/ })).toHaveLength(
-      1
-    );
-    expect(
-      screen.queryByRole("region", { name: "Outras normas disponíveis" })
-    ).toBeNull();
-    await user.selectOptions(screen.getByLabelText("Filtrar catálogo"), "all");
     expect(screen.getAllByRole("button", { name: /^Continuar:/ })).toHaveLength(
       2
     );
@@ -295,13 +290,20 @@ describe("entrada corporativa ISO simplificada", () => {
     expect(
       screen.getByRole("button", { name: `Continuar: ${other.code}` })
     ).toBeTruthy();
+    expect(
+      screen.getByRole("region", { name: "Standards em preparação" })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("region", { name: "Standards recomendados" })
+    ).toBeTruthy();
     expect(ui.savePlan).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(screen.getAllByRole("button", { name: /^Continuar:/ })).toHaveLength(
+      2
+    );
     cleanup();
     ui.data = { ...workspace, plans: [] };
     mount();
-    expect(
-      (screen.getByLabelText("Filtrar catálogo") as HTMLSelectElement).value
-    ).toBe("all");
     expect(screen.getAllByRole("button", { name: /^Continuar:/ })).toHaveLength(
       2
     );

@@ -17,6 +17,7 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { ReadinessBar, StatusBadge } from "./StandardsPrimitives";
+import { hasCorporatePreparationPlan } from "./standards-corporate-model";
 import "./standards-roadmap.css";
 
 type RoadmapProps = {
@@ -356,7 +357,17 @@ export function StandardsRoadmap({
   // Clock participates in render: validity/readiness is never frozen at module initialization.
   const now = Date.now();
   const items = useMemo(
-    () => standardsRoadmapItems(workspace, now),
+    () =>
+      standardsRoadmapItems(workspace, now).map(item => {
+        const selected =
+          workspace.canRead !== false &&
+          hasCorporatePreparationPlan(item.plan, now);
+        return {
+          ...item,
+          selected,
+          mandatory: selected && item.plan?.mandatory === true,
+        };
+      }),
     [workspace, now]
   );
   const allChosen = items.filter(item => item.selected);

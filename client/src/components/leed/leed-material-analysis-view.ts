@@ -1,5 +1,6 @@
 import { leedMaterialCheckSchema, type LeedMaterialCheck } from "@shared/leed-material-record";
 import { parseRecordJson } from "./leed-material-workbench-text";
+import { leedMaterialExtractionSchema } from "@shared/leed-material-procurement";
 export type DocumentaryVerdict = "compatible" | "mismatch" | "insufficient" | "outside";
 export function validatedAnalysisChecks(analysis: Record<string, any> | null): LeedMaterialCheck[] {
   if (!Array.isArray(analysis?.checks)) return [];
@@ -25,16 +26,23 @@ export function textFieldVerdict(recorded: unknown, extracted: unknown, citation
   if (typeof recorded !== "string" || !recorded.trim() || typeof extracted !== "string" || !extracted.trim() || !citations.length) return "insufficient";
   return recorded.trim() === extracted.trim() ? "compatible" : "mismatch";
 }
+export function literalIdentityEvidence(analysis: Record<string, any> | null, key: "productName" | "manufacturer" | "productGrade") {
+  const literal = leedMaterialExtractionSchema.safeParse(analysis?.materialExtraction);
+  const field = literal.success ? literal.data[key] : null;
+  if (field?.value && field.citations.some(citation => citation.quote.includes(field.value!))) return { value: field.value, citations: field.citations };
+  const snapshot = parseRecordJson(analysis?.epdSnapshot);
+  return { value: snapshot?.[key], citations: savedCitations(snapshot?.citations) };
+}
 export function documentaryVerdict(document: any, material: any, leedSystem?: string): DocumentaryVerdict {
   const analysis = parseRecordJson(document?.analysisJson);
   if (!analysis || document?.analysisStatus !== "completed" || (leedSystem && analysis.version !== leedSystem)) return "insufficient";
   const checks = validatedAnalysisChecks(analysis).filter(check => check.creditId !== null && /^credit:\d+:\d+$/.test(check.checkId));
   if (!checks.length) return "insufficient";
   if (checks.some(check => checkVerdict(check) === "mismatch")) return "mismatch";
-  const snapshot = parseRecordJson(analysis.epdSnapshot);
-  const citations = savedCitations(snapshot?.citations);
-  const product = textFieldVerdict(material.productName, snapshot?.productName, citations);
-  const manufacturer = textFieldVerdict(material.manufacturer, snapshot?.manufacturer, citations);
+  const productField = literalIdentityEvidence(analysis, "productName");
+  const manufacturerField = literalIdentityEvidence(analysis, "manufacturer");
+  const product = textFieldVerdict(material.productName, productField.value, productField.citations);
+  const manufacturer = textFieldVerdict(material.manufacturer, manufacturerField.value, manufacturerField.citations);
   if (product === "mismatch" || manufacturer === "mismatch") return "mismatch";
   if (checks.every(check => checkVerdict(check) === "outside")) return "outside";
   if (product === "insufficient" || manufacturer === "insufficient" || checks.some(check => checkVerdict(check) === "insufficient")) return "insufficient";

@@ -1,6 +1,6 @@
 export type GammaLanguage = "pt" | "en";
 
-/** Interface copy is bilingual; workbook text is preserved and labelled Excel WIP. */
+/** Interface/catalogue copy is bilingual; documentary and user text stays verbatim. */
 export const gammaCopy = {
   title: ["GAMMA · Plataforma Comunitária", "GAMMA · Community Platform"],
   subtitle: [
@@ -105,8 +105,8 @@ export const gammaCopy = {
   createEdition: ["Criar edição", "Create edition"],
   source: ["Origem", "Source"],
   sourceOriginal: [
-    "Texto original do Excel WIP (EN); não traduzido.",
-    "Original Excel WIP text (EN); not translated.",
+    "Catálogos em PT/EN. Notas documentais e texto livre mantidos na língua original.",
+    "Catalogues in PT/EN. Documentary notes and free text remain in their original language.",
   ],
   sourceWarning: [
     "Excel WIP · propostas sujeitas a decisão. Fórmulas Excel sem resultado avaliado não são valores reais nem cálculos ativos.",
@@ -248,6 +248,43 @@ export const gammaCopy = {
   less: ["Recolher detalhes", "Collapse details"],
   period: ["Período", "Period"],
   progress: ["Progresso", "Progress"],
+  chapters: ["Capítulos do workbook", "Workbook chapters"],
+  chapter: ["Capítulo", "Chapter"],
+  coverage: ["Visão de preenchimento", "Coverage overview"],
+  coverageNote: [
+    "Conta campos de entrada com valor, não aprovação nem requisitos obrigatórios. Campos opcionais, por confirmar e calculados são distinguidos.",
+    "Counts input fields with values, not approval or mandatory requirements. Optional, unconfirmed and calculated fields are distinguished.",
+  ],
+  filled: ["com valor", "with a value"],
+  missing: ["sem valor", "without a value"],
+  unconfirmed: ["por confirmar", "unconfirmed"],
+  pendingCalculation: ["Por calcular", "Pending calculation"],
+  noRecords: ["Sem registos criados", "No records created"],
+  unavailableChapter: ["Estrutura indisponível", "Structure unavailable"],
+  withGaps: ["Com campos sem valor", "With empty fields"],
+  allFilled: ["Campos de entrada preenchidos", "Input fields filled"],
+  coverageFilter: ["Filtrar por preenchimento", "Filter by coverage"],
+  showAllFields: ["Todos os campos", "All fields"],
+  firstMissing: [
+    "Ir ao primeiro campo sem valor",
+    "Go to the first empty field",
+  ],
+  optional: ["Opcional", "Optional"],
+  guidance: ["Orientação do workbook", "Workbook guidance"],
+  supportCatalogue: [
+    "Catálogo de apoio do workbook",
+    "Workbook support catalogue",
+  ],
+  supportCatalogueNote: [
+    "19 sugestões de referência, não apoios atribuídos. Consulte e copie apenas o que for aplicável ao projeto.",
+    "19 reference suggestions, not awarded support. Consult and copy only what applies to the project.",
+  ],
+  previousChapter: ["Capítulo anterior", "Previous chapter"],
+  nextChapter: ["Capítulo seguinte", "Next chapter"],
+  workbookNotes: [
+    "Notas documentais · língua original",
+    "Documentary notes · original language",
+  ],
 } as const;
 export type GammaTextKey = keyof typeof gammaCopy;
 export function gammaText(language: GammaLanguage, key: GammaTextKey): string {

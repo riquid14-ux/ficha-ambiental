@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { asBuiltRequirementSchema } from "./leed-as-built";
+import { leedUsedQuantitiesSchema } from "./leed-material-procurement";
+import { LEED_MATERIAL_LIBRARY } from "./leed-material-library";
 
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const date = new Date(`${value}T00:00:00Z`);
@@ -10,6 +12,9 @@ export const leedMaterialHttpsUrlSchema = z.string().trim().max(2000).url().refi
 
 /** User-declared facts only: no unit conversion, inferred EPD or carbon totals. */
 export const leedMaterialMetadataSchema = z.strictObject({
+  procurementCategoryId: z.string().refine(id => LEED_MATERIAL_LIBRARY.some(category => category.id === id), "Categoria desconhecida / Unknown category.").optional(),
+  usedQuantities: leedUsedQuantitiesSchema.optional(),
+  usedConfirmed: z.boolean().optional(),
   installationDate: dateOnly.optional(),
   location: shortText.optional(),
   batchReference: shortText.optional(),

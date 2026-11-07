@@ -1,0 +1,7 @@
+.lmw-procurement { border-top: 3px solid var(--primary); margin: 1rem 0; }
+.lmw-procurement-requirements { padding: 1rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--muted); color: var(--foreground); margin: .8rem 0; }
+.lmw-procurement-requirements > details { border-top: 1px solid var(--border); }
+.lmw-procurement-literal { display: grid; gap: .75rem; margin: 1rem 0; }
+.lmw-procurement-literal article { border: 1px solid var(--border); border-radius: .75rem; padding: .8rem; }
+.lmw-used-action { border-left: 3px solid var(--primary); padding: 1rem; margin: 1rem 0; background: var(--muted); color: var(--foreground); border-radius: .75rem; }
+@media (max-width: 639px) { .lmw-procurement .lmw-actions > button { width: 100%; white-space: normal; height: auto; min-height: 2.75rem; } }

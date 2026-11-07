@@ -32,6 +32,15 @@ import type { StandardsAccess } from "./standards-router";
 import { validateStandardsSourceUrl } from "./standards-router";
 import { storageGet } from "./storage";
 import { isSafeStorageKey } from "./storage-authorization";
+import {
+  projectReferenceContentSchema,
+  matrixDefinitionReviewInvalidation,
+} from "../shared/project-standards-definitions";
+import {
+  applyProjectReferenceChange,
+  validateProjectDefinitionKeys,
+  validateProjectReferenceSources,
+} from "./project-standards-definitions";
 
 const id = z.number().int().positive().max(2147483647);
 const readRoles = new Set(["admin", "dono_obra", "pm", "raa"]);
@@ -98,6 +107,23 @@ export function validateMatrixConfig(config: MatrixConfig) {
     )
       bad();
     if (column.kind !== "iso" && column.standardId) bad();
+  }
+  if (
+    (config.hiddenRowIds || []).some(id =>
+      config.rows.some(row => row.id === id)
+    )
+  )
+    bad();
+  validateProjectDefinitionKeys(config);
+  for (const definition of Object.values(config.referenceDefinitions || {})) {
+    for (const language of ["pt", "en"] as const) {
+      const content = definition[language];
+      if (content)
+        definition[language] = validateProjectReferenceSources(
+          content,
+          validateStandardsSourceUrl
+        );
+    }
   }
   return config;
 }
@@ -322,6 +348,11 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
         updatedBy: actorId,
         updatedAt: Date.now(),
       };
+      if (Buffer.byteLength(values.configJson) > 2 * 1024 * 1024)
+        throw new TRPCError({
+          code: "PAYLOAD_TOO_LARGE",
+          message: "As definições excedem 2 MB / Settings exceed 2 MB.",
+        });
       if (Buffer.byteLength(values.cellsJson) > 2 * 1024 * 1024)
         throw new TRPCError({
           code: "PAYLOAD_TOO_LARGE",
@@ -537,6 +568,20 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
             const config = validateMatrixConfig(
               scopeMatrixClientConfig(input.config, projectCode)
             );
+            // Preserve the catalogue hide decision on later reads/restarts.
+            config.hiddenRowIds = Array.from(
+              new Set([
+                ...(config.hiddenRowIds || []),
+                ...current.config.rows
+                  .filter(
+                    row => !input.config.rows.some(next => next.id === row.id)
+                  )
+                  .map(row => row.id),
+              ])
+            ).filter(id => !input.config.rows.some(row => row.id === id));
+            config.rows = config.rows.filter(
+              row => !config.hiddenRowIds?.includes(row.id)
+            );
             return {
               current: {
                 config,
@@ -551,6 +596,70 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
             };
           },
           "project_standards_configured"
+        );
+      }),
+    saveReference: configure
+      .input(
+        input.extend({
+          rowId: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/),
+          columnId: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}$/),
+          certificationId: id.nullable(),
+          certificationSystem: z.string().min(1).max(120).nullable(),
+          language: z.enum(["pt", "en"]),
+          content: projectReferenceContentSchema.nullable(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        await authorisedProject(ctx.user, input.projectId);
+        return saveChange(
+          input.projectId,
+          input.expectedRevision,
+          ctx.user.id,
+          async (current, tx) => {
+            if (
+              !current.config.rows.some(row => row.id === input.rowId) ||
+              !(input.columnId === "leed"
+                ? current.config.includeLeed
+                : current.config.columns.some(
+                    column => column.id === input.columnId
+                  ))
+            )
+              throw new TRPCError({ code: "NOT_FOUND" });
+            let columnKey = input.columnId;
+            if (input.columnId === "leed") {
+              const active = await certification(tx, input.projectId);
+              if (!active)
+                throw new TRPCError({
+                  code: "PRECONDITION_FAILED",
+                  message:
+                    "Defina primeiro a certificação LEED / Set the LEED certification first.",
+                });
+              if (
+                active.id !== input.certificationId ||
+                active.leedSystem !== input.certificationSystem
+              )
+                throw new TRPCError({
+                  code: "CONFLICT",
+                  message:
+                    "A certificação LEED mudou / LEED certification changed.",
+                });
+              columnKey = matrixLeedColumnKey(active.id, active.leedSystem);
+            }
+            const content =
+              input.content === null
+                ? null
+                : validateProjectReferenceSources(
+                    input.content,
+                    validateStandardsSourceUrl
+                  );
+            return applyProjectReferenceChange(
+              current,
+              matrixCellKey(input.rowId, columnKey),
+              input.language,
+              content
+            );
+          },
+          "project_standards_reference_updated"
         );
       }),
     saveCell: write
@@ -677,29 +786,10 @@ export function reconcileMatrixCells(
     Object.entries(cells).map(([key, cell]) => {
       const changed =
         changedRows.some(id => key.startsWith(`${id}:`)) ||
-        changedColumns.some(id => key.endsWith(`:${id}`));
-      return [
-        key,
-        changed
-          ? {
-              ...cell,
-              humanReviewed: false,
-              ...(cell.numericRequirements !== undefined
-                ? {
-                    numericRequirements: cell.numericRequirements.map(
-                      requirement => ({ ...requirement, confirmed: false })
-                    ),
-                  }
-                : {}),
-              status:
-                cell.status === "verified"
-                  ? ("under_review" as const)
-                  : cell.status === "not_applicable"
-                    ? ("to_define" as const)
-                    : cell.status,
-            }
-          : cell,
-      ];
+        changedColumns.some(id => key.endsWith(`:${id}`)) ||
+        JSON.stringify(previous.referenceDefinitions?.[key]) !==
+          JSON.stringify(next.referenceDefinitions?.[key]);
+      return [key, changed ? matrixDefinitionReviewInvalidation(cell) : cell];
     })
   );
 }

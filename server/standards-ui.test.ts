@@ -327,15 +327,24 @@ describe("Corporate ISO workspace UI", () => {
         name: "Continuar: ISO Example",
       });
       const card = continueButton.closest("article")!;
-      expect(container.querySelectorAll(".std-simple-card")).toHaveLength(1);
-      expect(within(card).getByText("1 / 1 verificados")).toBeTruthy();
-      expect(within(card).getByText("0 em aberto")).toBeTruthy();
+      expect(container.querySelectorAll(".std-corporate-option")).toHaveLength(
+        1
+      );
+      expect(within(card).queryByText("1 / 1 verificados")).toBeNull();
+      expect(card.closest("section")?.getAttribute("aria-label")).toBe(
+        "Standards possíveis"
+      );
       expect(container.querySelector(".standards-stat-grid")).toBeNull();
       expect(screen.queryByText("Project A")).toBeNull();
       expect(screen.queryByText("Project B")).toBeNull();
       expect(screen.queryByText("Prontidão por projeto e norma")).toBeNull();
       expect(ui.registerQuery).not.toHaveBeenCalled();
       await user.click(continueButton);
+      expect(
+        within(
+          container.querySelector(".std-simple-detail-header") as HTMLElement
+        ).getByText("1 / 1", { selector: "strong" })
+      ).toBeTruthy();
       await user.click(
         screen.getByRole("button", { name: /Abrir requisito: Definir âmbito/ })
       );

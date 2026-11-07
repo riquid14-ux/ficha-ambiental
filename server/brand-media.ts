@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { Readable } from "node:stream";
+import { registerBrandVideoRoutes } from "./brand-video";
 
 import { storageGetSignedUrl } from "./storage";
 import { isPublicBrandingKey, isSafeStorageKey } from "./storage-authorization";
@@ -18,6 +19,7 @@ export function isPublicBrandImageKey(value: unknown): value is string {
  * which is unreliable behind some corporate proxies and browser policies.
  */
 export function registerBrandMediaRoutes(app: Express) {
+  registerBrandVideoRoutes(app);
   app.get("/api/brand/media", async (req, res) => {
     const key = typeof req.query.key === "string" ? req.query.key : "";
     if (!isPublicBrandImageKey(key)) {

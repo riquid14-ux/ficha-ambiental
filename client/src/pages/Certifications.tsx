@@ -6,37 +6,19 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useProject } from "@/contexts/ProjectContext";
 import AppLayout from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
-import {
-  Save,
-  Loader2,
-  Leaf,
-  Droplets,
-  Factory,
-  ArrowUpRight,
-  AlertTriangle,
-} from "lucide-react";
+import { Save, Loader2, AlertTriangle } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import {
   sin01StateSchema,
   type Sin01State,
   type Sin01Workspace,
 } from "@shared/sin01-certifications";
-import {
-  eedGuideClass,
-  leedSin01Summary,
-  celeSin01Summary,
-} from "@shared/sin01-certification-calculations";
-import {
-  sin01T,
-  sin01Number,
-  type Sin01Language,
-} from "@/lib/sin01-certifications-text";
+import { sin01T } from "@/lib/sin01-certifications-text";
 import {
   Sin01Panel,
   Sin01Notice,
   Sin01Select,
   Sin01Calendar,
-  sin01AnnualDisplay,
 } from "@/components/certifications/Sin01Common";
 import { Sin01EedPanel } from "@/components/certifications/Sin01EedPanel";
 import { Sin01LeedPanel } from "@/components/certifications/Sin01LeedPanel";
@@ -46,6 +28,10 @@ import {
   sin01ReadFileBase64,
 } from "@/components/certifications/Sin01EvidencePanel";
 import "@/components/certifications/sin01-certifications.css";
+import { Sin01OverviewCards } from "@/components/certifications/Sin01OverviewCards";
+import { Sin01ReadinessPanel } from "@/components/certifications/Sin01ReadinessPanel";
+import type { Sin01Regime } from "@shared/sin01-certification-readiness";
+export { Sin01OverviewCards } from "@/components/certifications/Sin01OverviewCards";
 type Tab = "overview" | "eed" | "leed" | "cele";
 export function sin01ShouldGuardLink(
   anchor: HTMLAnchorElement,
@@ -64,112 +50,6 @@ export function sin01ShouldGuardLink(
     next.origin !== current.origin ||
     next.pathname !== current.pathname ||
     next.search !== current.search
-  );
-}
-export function Sin01OverviewCards({
-  state,
-  language,
-  onSelect,
-}: {
-  state: Sin01State;
-  language: Sin01Language;
-  onSelect: (tab: Tab) => void;
-}) {
-  const t = sin01T(language);
-  const a = sin01AnnualDisplay(state);
-  const leed = leedSin01Summary(state);
-  const cele = celeSin01Summary(state);
-  const pc = eedGuideClass(a.pue, "pue");
-  const wc = eedGuideClass(a.freshWaterWue, "wue");
-  return (
-    <div className="sin01-overview-cards">
-      <button
-        className="sin01-overview-card is-eed"
-        onClick={() => onSelect("eed")}
-      >
-        <div className="sin01-card-eyebrow">
-          <Droplets size={20} />
-          <span>EED</span>
-          <ArrowUpRight size={18} />
-        </div>
-        <h2>{t("metrics")}</h2>
-        <div className="sin01-card-dual">
-          <div>
-            <span>PUE</span>
-            <strong>{sin01Number(a.pue, language, 3)}</strong>
-            <small>{pc?.letter ?? "—"}</small>
-          </div>
-          <div>
-            <span>{t("freshwaterWue")}</span>
-            <strong>{sin01Number(a.freshWaterWue, language, 3)}</strong>
-            <small>{wc?.letter ?? "—"} · L/kWh</small>
-          </div>
-        </div>
-        <p>
-          {a.completeEnergyMonths}/12 {t("energyCoverage")}
-        </p>
-        <footer>{t("guideSimulation")}</footer>
-      </button>
-      <button
-        className="sin01-overview-card is-leed"
-        onClick={() => onSelect("leed")}
-      >
-        <div className="sin01-card-eyebrow">
-          <Leaf size={20} />
-          <span>LEED O+M {state.installation.leedVersion}</span>
-          <ArrowUpRight size={18} />
-        </div>
-        <h2>{t(leed.complete ? "score" : "scorePartial")}</h2>
-        <div className="sin01-card-big">
-          {sin01Number(leed.total, language, 1)}
-          <span>/100</span>
-        </div>
-        <p>
-          {!leed.versionSupported
-            ? t("pending")
-            : leed.complete
-              ? leed.level === "Uncertified"
-                ? t("notCertified")
-                : leed.level
-              : t("partial")}
-        </p>
-        <footer>
-          {t(leed.isArc ? "arc" : "estimate")} · {t("target")}:{" "}
-          {state.installation.leedTarget}
-        </footer>
-      </button>
-      <button
-        className="sin01-overview-card is-cele"
-        onClick={() => onSelect("cele")}
-      >
-        <div className="sin01-card-eyebrow">
-          <Factory size={20} />
-          <span>CELE · EU ETS</span>
-          <ArrowUpRight size={18} />
-        </div>
-        <h2>{t("emissions")}</h2>
-        <div className="sin01-card-big">
-          {sin01Number(cele.emissionsTonnes, language, 3)}
-          <span>tCO₂</span>
-        </div>
-        <p>
-          {t("thermal")}:{" "}
-          {sin01Number(
-            cele.thermalKw === null ? null : cele.thermalKw / 1000,
-            language,
-            2
-          )}{" "}
-          MWt
-        </p>
-        <footer>
-          {t("hvoUnproven")}:{" "}
-          {state.fuelBatches.length
-            ? sin01Number(cele.unprovenHvoLitres, language, 1)
-            : "—"}{" "}
-          L
-        </footer>
-      </button>
-    </div>
   );
 }
 export default function Certifications() {
@@ -439,6 +319,23 @@ export default function Certifications() {
     setErrorKey(null);
     setYear(Number(value));
   };
+  const openDetail = (regime: Sin01Regime, targetId?: string) => {
+    setTab(regime);
+    requestAnimationFrame(() => {
+      const target = document.getElementById(
+        targetId ?? `sin01-panel-${regime}`
+      );
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target?.scrollIntoView?.({ block: "start" });
+      const focus =
+        target instanceof HTMLDetailsElement
+          ? target.querySelector("summary")
+          : target;
+      (focus as HTMLElement | null)?.focus({ preventScroll: true });
+    });
+  };
+  const selectAction = (regime: Sin01Regime, id: string) =>
+    openDetail(regime, `sin01-check-${id}`);
   return (
     <AppLayout>
       <div className="sin01-certifications sin01-stack">
@@ -545,7 +442,14 @@ export default function Certifications() {
             <Sin01OverviewCards
               state={draft}
               language={language}
-              onSelect={setTab}
+              year={year}
+              onSelect={value =>
+                value === "overview" ? setTab(value) : openDetail(value)
+              }
+              onInspect={(regime, section) =>
+                openDetail(regime, `sin01-${section}-${regime}`)
+              }
+              onAction={selectAction}
             />
             <nav className="sin01-tabs" role="tablist" aria-label={t("title")}>
               {(["overview", "eed", "leed", "cele"] as const).map(value => (
@@ -555,7 +459,26 @@ export default function Certifications() {
                   id={`sin01-tab-${value}`}
                   aria-selected={tab === value}
                   aria-controls={`sin01-panel-${value}`}
+                  tabIndex={tab === value ? 0 : -1}
                   onClick={() => setTab(value)}
+                  onKeyDown={event => {
+                    const values = ["overview", "eed", "leed", "cele"] as const;
+                    const index = values.indexOf(value);
+                    const next =
+                      event.key === "ArrowRight"
+                        ? values[(index + 1) % values.length]
+                        : event.key === "ArrowLeft"
+                          ? values[(index + values.length - 1) % values.length]
+                          : event.key === "Home"
+                            ? values[0]
+                            : event.key === "End"
+                              ? values[values.length - 1]
+                              : null;
+                    if (!next) return;
+                    event.preventDefault();
+                    setTab(next);
+                    document.getElementById(`sin01-tab-${next}`)?.focus();
+                  }}
                 >
                   {value === "overview" ? t("overview") : value.toUpperCase()}
                 </button>
@@ -580,7 +503,15 @@ export default function Certifications() {
               id="sin01-panel-eed"
               aria-labelledby="sin01-tab-eed"
               hidden={tab !== "eed"}
+              tabIndex={-1}
             >
+              <Sin01ReadinessPanel
+                state={draft}
+                regime="eed"
+                year={year}
+                language={language}
+                onSelectAction={id => selectAction("eed", id)}
+              />
               <Sin01EedPanel
                 key={`eed-${scopeKey}`}
                 state={draft}
@@ -595,7 +526,15 @@ export default function Certifications() {
               id="sin01-panel-leed"
               aria-labelledby="sin01-tab-leed"
               hidden={tab !== "leed"}
+              tabIndex={-1}
             >
+              <Sin01ReadinessPanel
+                state={draft}
+                regime="leed"
+                year={year}
+                language={language}
+                onSelectAction={id => selectAction("leed", id)}
+              />
               <Sin01LeedPanel
                 key={`leed-${scopeKey}`}
                 state={draft}
@@ -609,7 +548,15 @@ export default function Certifications() {
               id="sin01-panel-cele"
               aria-labelledby="sin01-tab-cele"
               hidden={tab !== "cele"}
+              tabIndex={-1}
             >
+              <Sin01ReadinessPanel
+                state={draft}
+                regime="cele"
+                year={year}
+                language={language}
+                onSelectAction={id => selectAction("cele", id)}
+              />
               <Sin01CelePanel
                 key={`cele-${scopeKey}`}
                 state={draft}

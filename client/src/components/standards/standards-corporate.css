@@ -1,0 +1,125 @@
+.std-corporate-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.std-corporate-summary-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
+  border-radius: 0.8rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  text-decoration: none;
+  transition: border-color 160ms;
+}
+.std-corporate-summary-card:hover {
+  border-color: var(--primary);
+}
+.std-corporate-summary-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.std-corporate-summary-card > svg {
+  grid-column: 1 / -1;
+  color: var(--primary);
+}
+.std-corporate-summary-card > span {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.std-corporate-summary-card > strong {
+  font-size: 1.4rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.std-corporate-summary-card > small {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.std-corporate-summary-card.is-possible {
+  border-top-color: var(--muted-foreground);
+}
+.std-corporate-summary-card.is-recommended {
+  border-top-color: var(--foreground);
+}
+.std-corporate-section {
+  padding: 1.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  scroll-margin-top: 6rem;
+}
+.std-corporate-option {
+  align-items: flex-start;
+}
+.std-corporate-option .std-preparation-option-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.std-corporate-recommendation-badge {
+  font-size: 0.7rem;
+  color: var(--primary);
+  margin-top: 0.4rem;
+}
+.std-corporate-recommendation-action {
+  max-width: 25rem;
+}
+.std-corporate-recommendation-action [role="alert"] {
+  font-size: 0.75rem;
+  margin-top: 0.5rem;
+}
+.std-corporate-preparation-recommendation {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+@media (max-width: 900px) {
+  .std-corporate-summary {
+    gap: 0.65rem;
+  }
+  .std-corporate-summary-card {
+    padding: 0.9rem;
+  }
+  .std-corporate-option {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .std-corporate-option .std-preparation-option-actions {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 600px) {
+  .std-corporate-summary {
+    grid-template-columns: 1fr;
+  }
+  .std-corporate-summary-card {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+  .std-corporate-summary-card > svg {
+    grid-column: auto;
+  }
+  .std-corporate-summary-card > small {
+    grid-column: 2 / -1;
+  }
+  .std-corporate-section {
+    padding: 0.85rem;
+  }
+  .std-corporate-option .std-preparation-option-actions {
+    width: 100%;
+  }
+  .std-corporate-recommendation-action {
+    max-width: 100%;
+  }
+  .std-corporate-preparation-recommendation {
+    justify-content: flex-start;
+  }
+}

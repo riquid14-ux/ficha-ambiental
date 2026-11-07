@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
   Download,
@@ -26,6 +26,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { gammaText, type GammaLanguage } from "@/lib/gamma-text";
+import { gammaCatalogueLabel } from "@shared/gamma-catalog";
 import {
   cellValue,
   editorColumn,
@@ -38,6 +39,10 @@ import {
   isReadOnlySection,
   sectionModule,
   sourceNoteKey,
+  displayCell,
+  recordCoverage,
+  sectionCoverage,
+  type GammaCoverageFilter,
 } from "./gamma-ui-model";
 
 export interface GammaEditor {
@@ -69,6 +74,9 @@ export function GammaRegister({
   const t = (key: Parameters<typeof gammaText>[1]) => gammaText(language, key);
   const [query, setQuery] = useState("");
   const [filterValue, setFilterValue] = useState("");
+  const [coverageFilter, setCoverageFilter] =
+    useState<GammaCoverageFilter>("all");
+  const coverage = sectionCoverage(section);
   const filterColumn =
     section.columns.find(column => column.type === "status") ??
     section.columns.find(column =>
@@ -86,8 +94,16 @@ export function GammaRegister({
       )
     : [];
   const rows = useMemo(
-    () => filterRows(section, query, filterColumn?.key ?? "", filterValue),
-    [section, query, filterColumn?.key, filterValue]
+    () =>
+      filterRows(
+        section,
+        query,
+        filterColumn?.key ?? "",
+        filterValue,
+        language,
+        coverageFilter
+      ),
+    [section, query, filterColumn?.key, filterValue, language, coverageFilter]
   );
   const preferred: Record<string, string[]> = {
     needs: ["B", "C", "H", "I", "J"],
@@ -165,7 +181,7 @@ export function GammaRegister({
       )}
       {(section.description || section.notes?.length) && (
         <details className="gamma-source-description">
-          <summary>{t("more")} · Excel WIP</summary>
+          <summary>{t("workbookNotes")} · Excel WIP</summary>
           <p>{section.description?.[language]}</p>
           {section.notes?.length ? (
             <div className="gamma-source-notes">
@@ -176,6 +192,24 @@ export function GammaRegister({
           ) : null}
         </details>
       )}
+      <div className="gamma-register-coverage" aria-label={t("coverage")}>
+        <span>
+          {coverage.filled}/{coverage.total} {t("filled")}
+        </span>
+        <span>
+          {coverage.missing} {t("missing")}
+        </span>
+        {coverage.unconfirmed > 0 && (
+          <span>
+            {coverage.unconfirmed} {t("unconfirmed")}
+          </span>
+        )}
+        {coverage.pending > 0 && (
+          <span>
+            {coverage.pending} · {t("pendingCalculation")}
+          </span>
+        )}
+      </div>
       <div className="gamma-register-toolbar">
         <div className="gamma-search">
           <Search size={15} />
@@ -198,9 +232,36 @@ export function GammaRegister({
             </option>
             {filterOptions.map(option => (
               <option key={option} value={option}>
-                {option}
+                {filterColumn
+                  ? String(
+                      displayCell(
+                        section.rows.find(
+                          row => row.values[filterColumn.key] === option
+                        ) ?? {
+                          id: "filter",
+                          values: { [filterColumn.key]: option },
+                        },
+                        filterColumn,
+                        language
+                      ) ?? option
+                    )
+                  : option}
               </option>
             ))}
+          </select>
+        )}
+        {coverage.total > 0 && (
+          <select
+            className="gamma-select"
+            aria-label={t("coverageFilter")}
+            value={coverageFilter}
+            onChange={event =>
+              setCoverageFilter(event.target.value as GammaCoverageFilter)
+            }
+          >
+            <option value="all">{t("all")}</option>
+            <option value="missing">{t("withGaps")}</option>
+            <option value="filled">{t("allFilled")}</option>
           </select>
         )}
         <span className="gamma-count">
@@ -216,6 +277,7 @@ export function GammaRegister({
                   {column.label[language]}
                 </th>
               ))}
+              <th scope="col">{t("coverage")}</th>
               <th scope="col">
                 <span className="sr-only">{t("details")}</span>
               </th>
@@ -233,6 +295,15 @@ export function GammaRegister({
                     />
                   </td>
                 ))}
+                <td className="gamma-row-coverage">
+                  {recordCoverage(section, row).filled}/
+                  {recordCoverage(section, row).total}
+                  {recordCoverage(section, row).missing > 0 && (
+                    <small>
+                      {recordCoverage(section, row).missing} {t("missing")}
+                    </small>
+                  )}
+                </td>
                 <td className="gamma-row-action">
                   <Button
                     variant="ghost"
@@ -251,7 +322,11 @@ export function GammaRegister({
             ))}
           </tbody>
         </table>
-        {!rows.length && <div className="gamma-empty">{t("noRows")}</div>}
+        {!rows.length && (
+          <div className="gamma-empty">
+            {t(section.rows.length ? "noRows" : "noRecords")}
+          </div>
+        )}
       </div>
       <div className="gamma-register-foot">
         <span>{t("sourceOriginal")}</span>
@@ -283,13 +358,17 @@ function CellPreview({
   );
   const value = cellValue(row, column.key);
   const formula = row.cells?.[column.key]?.formula;
-  if (value === null && formula)
+  if (value === null && isFormula(row, column))
     return (
-      <span className="gamma-null" title={formula.text}>
-        {gammaText(language, "formula")}
+      <span className="gamma-null" title={formula?.text}>
+        {gammaText(language, "pendingCalculation")}
       </span>
     );
-  const text = formatCell(value, language, column);
+  const text = formatCell(
+    displayCell(row, column, language, value),
+    language,
+    column
+  );
   return (
     <span
       className={
@@ -317,6 +396,7 @@ export function GammaRecordDrawer({
   onSave,
   onRefresh,
   applicationFields = [],
+  assessmentReferences = [],
 }: {
   editor: GammaEditor | null;
   language: GammaLanguage;
@@ -329,8 +409,58 @@ export function GammaRecordDrawer({
   onSave: () => void;
   onRefresh: () => void;
   applicationFields?: GammaApplicationField[];
+  assessmentReferences?: GammaSection[];
 }) {
   const t = (key: Parameters<typeof gammaText>[1]) => gammaText(language, key);
+  const [fieldGroup, setFieldGroup] = useState("all");
+  const [onlyMissing, setOnlyMissing] = useState(false);
+  const [missingFieldKeys, setMissingFieldKeys] = useState<string[]>([]);
+  useEffect(() => {
+    setFieldGroup("all");
+    setOnlyMissing(false);
+    setMissingFieldKeys([]);
+  }, [editor?.row.id, editor?.section.id]);
+  const fieldChapter = (key: string) =>
+    editor?.section.id === "application"
+      ? (applicationFields.find(field => field.key === key)?.section ?? "A")
+      : editor?.section.id === "assessment"
+        ? /^E\d+$/.test(key)
+          ? "eligibility"
+          : /^C\d+(?:_rationale)?$/.test(key)
+            ? "scoring"
+            : "details"
+        : "details";
+  const groupLabels: Record<string, Parameters<typeof gammaText>[1]> = {
+    A: "applicationA",
+    B: "applicationB",
+    C: "applicationC",
+    D: "applicationD",
+    E: "applicationE",
+    eligibility: "eligibilitySection",
+    scoring: "scoringSection",
+    details: "details",
+  };
+  const fieldGroupLabel = (key: string) => t(groupLabels[key] ?? "details");
+  const groups = editor
+    ? Array.from(
+        new Set(editor.section.columns.map(column => fieldChapter(column.key)))
+      ).sort((a, b) =>
+        editor.section.id === "application" ? a.localeCompare(b) : 0
+      )
+    : [];
+  const coverage = editor
+    ? recordCoverage(editor.section, editor.row, editor.values)
+    : null;
+  const columns =
+    editor?.section.columns.filter(
+      column =>
+        (fieldGroup === "all" || fieldChapter(column.key) === fieldGroup) &&
+        (!onlyMissing || missingFieldKeys.includes(column.key))
+    ) ?? [];
+  if (editor?.section.id === "application")
+    columns.sort((a, b) =>
+      fieldChapter(a.key).localeCompare(fieldChapter(b.key))
+    );
   const writable =
     !!editor &&
     canEdit &&
@@ -379,6 +509,71 @@ export function GammaRecordDrawer({
                 <p>{t("sourceOriginal")}</p>
               </div>
             </div>
+            <div className="gamma-form-navigation">
+              <p>
+                {coverage?.filled}/{coverage?.total} {t("filled")} ·{" "}
+                {coverage?.missing} {t("missing")} · {coverage?.unconfirmed}{" "}
+                {t("unconfirmed")}
+              </p>
+              <p className="gamma-coverage-note">{t("coverageNote")}</p>
+              {groups.length > 1 && (
+                <select
+                  className="gamma-select"
+                  aria-label={t("chapter")}
+                  value={fieldGroup}
+                  onChange={event => setFieldGroup(event.target.value)}
+                >
+                  <option value="all">{t("showAllFields")}</option>
+                  {groups.map(key => (
+                    <option key={key} value={key}>
+                      {fieldGroupLabel(key)} ·{" "}
+                      {
+                        editor.section.columns.filter(
+                          column =>
+                            fieldChapter(column.key) === key &&
+                            coverage?.missingKeys.includes(column.key)
+                        ).length
+                      }{" "}
+                      {t("missing")}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <label className="gamma-missing-toggle">
+                <input
+                  type="checkbox"
+                  checked={onlyMissing}
+                  onChange={event => {
+                    setMissingFieldKeys(coverage?.missingKeys ?? []);
+                    setOnlyMissing(event.target.checked);
+                  }}
+                />
+                {t("withGaps")}
+              </label>
+              {coverage && coverage.missing > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setFieldGroup(fieldChapter(coverage.missingKeys[0]));
+                    setMissingFieldKeys(coverage.missingKeys);
+                    setOnlyMissing(true);
+                    window.setTimeout(
+                      () =>
+                        document
+                          .getElementById(
+                            `gamma-field-${coverage.missingKeys[0]}`
+                          )
+                          ?.focus(),
+                      0
+                    );
+                  }}
+                >
+                  {t("firstMissing")}
+                </Button>
+              )}
+            </div>
             <form
               className="gamma-editor-form"
               id="gamma-record-form"
@@ -387,7 +582,7 @@ export function GammaRecordDrawer({
                 if (writable && !pending) onSave();
               }}
             >
-              {editor.section.columns.map((sourceColumn, columnIndex) => {
+              {columns.map((sourceColumn, columnIndex) => {
                 const column = editorColumn(
                   editor.section,
                   editor.row,
@@ -400,11 +595,34 @@ export function GammaRecordDrawer({
                   isFormula(editor.row, column);
                 const value = editor.values[column.key] ?? null;
                 const id = `gamma-field-${column.key}`;
+                const reference =
+                  editor.section.id === "assessment"
+                    ? assessmentReferences
+                        .flatMap(section =>
+                          section.rows.map(row => ({ section, row }))
+                        )
+                        .find(({ row }) => row.values.A === column.key)
+                    : undefined;
+                const referenceQuestion = reference?.section.columns.find(
+                  column => column.key === "C"
+                );
+                const guidance =
+                  editor.section.id === "application"
+                    ? applicationFields.find(field => field.key === column.key)
+                        ?.guidance?.[language]
+                    : reference && referenceQuestion
+                      ? String(
+                          displayCell(
+                            reference.row,
+                            referenceQuestion,
+                            language
+                          ) ?? ""
+                        )
+                      : undefined;
                 const currentSection = applicationFields.find(
                   field => field.key === column.key
                 )?.section;
-                const previousKey =
-                  editor.section.columns[columnIndex - 1]?.key;
+                const previousKey = columns[columnIndex - 1]?.key;
                 const previousSection = applicationFields.find(
                   field => field.key === previousKey
                 )?.section;
@@ -447,13 +665,35 @@ export function GammaRecordDrawer({
                       className={`gamma-editor-field ${column.type === "longtext" ? "gamma-field-wide" : ""}`}
                     >
                       <label htmlFor={id}>{column.label[language]}</label>
+                      {guidance && (
+                        <p
+                          id={`${id}-guidance`}
+                          className="gamma-field-guidance"
+                        >
+                          {guidance}
+                        </p>
+                      )}
+                      {reference?.section.id === "assessment-criteria" &&
+                        typeof reference.row.values.D === "number" && (
+                          <p className="gamma-field-guidance">
+                            {t("weight")}:{" "}
+                            {reference.row.values.D.toLocaleString(
+                              language === "en" ? "en-GB" : "pt-PT",
+                              { style: "percent" }
+                            )}
+                          </p>
+                        )}
                       {readOnly ? (
                         <div className="gamma-readonly" id={id}>
-                          {formatCell(value, language, column)}
+                          {formatCell(
+                            displayCell(editor.row, column, language, value),
+                            language,
+                            column
+                          )}
                           <small>
                             {isFormula(editor.row, column)
                               ? value === null
-                                ? t("formula")
+                                ? t("pendingCalculation")
                                 : t("calculated")
                               : t("details")}
                           </small>
@@ -468,9 +708,19 @@ export function GammaRecordDrawer({
                         <select
                           className="gamma-select"
                           id={id}
+                          aria-describedby={
+                            guidance ? `${id}-guidance` : undefined
+                          }
                           value={String(value ?? "")}
                           onChange={event =>
-                            onChange(column.key, event.target.value || null)
+                            onChange(
+                              column.key,
+                              event.target.value === ""
+                                ? null
+                                : column.type === "number"
+                                  ? Number(event.target.value)
+                                  : event.target.value
+                            )
                           }
                         >
                           <option value="">{t("empty")}</option>
@@ -484,13 +734,16 @@ export function GammaRecordDrawer({
                             ])
                           ).map(option => (
                             <option key={option} value={option}>
-                              {option}
+                              {gammaCatalogueLabel(option, language)}
                             </option>
                           ))}
                         </select>
                       ) : column.type === "longtext" ? (
                         <Textarea
                           id={id}
+                          aria-describedby={
+                            guidance ? `${id}-guidance` : undefined
+                          }
                           rows={4}
                           maxLength={4000}
                           value={String(value ?? "")}
@@ -502,6 +755,9 @@ export function GammaRecordDrawer({
                       ) : (
                         <Input
                           id={id}
+                          aria-describedby={
+                            guidance ? `${id}-guidance` : undefined
+                          }
                           type={date ? "date" : numeric ? "number" : "text"}
                           step={score || risk ? 1 : numeric ? "any" : undefined}
                           min={score || risk ? 1 : undefined}
@@ -545,7 +801,7 @@ export function GammaRecordDrawer({
                   </React.Fragment>
                 );
               })}
-              {!editor.section.columns.length && <p>{t("noRows")}</p>}
+              {!columns.length && <p>{t("noRows")}</p>}
             </form>
             <div className="gamma-drawer-footer">
               {error && (

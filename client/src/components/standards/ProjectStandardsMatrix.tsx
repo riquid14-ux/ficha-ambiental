@@ -36,6 +36,7 @@ import {
   matrixHasMatch,
   matrixLeedColumnKey,
   matrixRowLabel,
+  knownMatrixColumnClients,
   projectMatrixClient,
   type MatrixCellInput,
   type MatrixColumn,
@@ -43,9 +44,11 @@ import {
   type MatrixRow,
 } from "@shared/project-standards-matrix";
 import { LEED_MATERIAL_LIBRARY } from "@shared/leed-material-library";
-import MatrixRequirementDetail from "./MatrixRequirementDetail";
+import ProjectStandardsRequirementDetail from "./ProjectStandardsRequirementDetail";
 import MatrixRequirementLinks from "./MatrixRequirementLinks";
-import MatrixNeedsSummary from "./MatrixNeedsSummary";
+import ProjectStandardsConsolidated from "./ProjectStandardsConsolidated";
+import ProjectStandardsReferenceEditor from "./ProjectStandardsReferenceEditor";
+import { projectDefinitionText } from "@shared/project-standards-definitions";
 import MatrixNumericRequirements, {
   validNumericRequirement,
 } from "./MatrixNumericRequirements";
@@ -112,6 +115,8 @@ export default function ProjectStandardsMatrix({
   const { language } = useLanguage();
   const lang = language === "en" ? "en" : "pt";
   const tx = (key: ProjectStandardsTextKey) => projectStandardsText(lang, key);
+  const definitionText = (key: Parameters<typeof projectDefinitionText>[1]) =>
+    projectDefinitionText(lang, key);
   const query = trpc.projectStandards.workspace.useQuery(
     { projectId },
     { staleTime: 30000, retry: 1 }
@@ -134,6 +139,8 @@ export default function ProjectStandardsMatrix({
   const [rowName, setRowName] = useState("");
   const [rowArea, setRowArea] = useState("eletrico");
   const [templateId, setTemplateId] = useState("custom");
+  const [referenceRowId, setReferenceRowId] = useState("");
+  const [referenceColumnId, setReferenceColumnId] = useState("");
   const tableRef = useRef<HTMLDivElement>(null);
   const configure = trpc.projectStandards.configure.useMutation({
     onError: e => setError(e.message),
@@ -188,6 +195,7 @@ export default function ProjectStandardsMatrix({
             projectCode,
             leed: workspace?.leed || null,
             language: lang,
+            referenceDefinitions: workspace?.config.referenceDefinitions,
           }),
         ])
       ),
@@ -336,7 +344,7 @@ export default function ProjectStandardsMatrix({
     ),
   };
   async function persistConfig() {
-    if (!config || !workspace?.canConfigure) return;
+    if (!config || !workspace?.canConfigure || busy) return;
     try {
       await configure.mutateAsync({
         projectId,
@@ -355,7 +363,8 @@ export default function ProjectStandardsMatrix({
     return `${prefix}-${crypto.randomUUID().slice(0, 12)}`;
   }
   function addColumn() {
-    if (!columnName.trim() || !config) return;
+    if (!columnName.trim() || !config || config.columns.length >= 28 || busy)
+      return;
     setConfig({
       ...config,
       columns: [
@@ -371,7 +380,7 @@ export default function ProjectStandardsMatrix({
     setChanged(true);
   }
   function addRow() {
-    if (!config) return;
+    if (!config || config.rows.length >= 120 || busy) return;
     const item = LEED_MATERIAL_LIBRARY.find(item => item.id === templateId);
     if (!item && !rowName.trim()) return;
     setConfig({
@@ -465,7 +474,7 @@ export default function ProjectStandardsMatrix({
               }}
             >
               <Settings2 size={17} />
-              {tx("configure")}
+              {definitionText("settings")}
             </Button>
           )}
         </div>
@@ -580,7 +589,7 @@ export default function ProjectStandardsMatrix({
                       </th>
                     ))}
                     <th scope="col" className="psm-needs-column">
-                      <strong>{tx("finalGoal")}</strong>
+                      <strong>{definitionText("consolidated")}</strong>
                       <span className="psm-kind">{tx("finalChecklist")}</span>
                     </th>
                   </tr>
@@ -651,8 +660,9 @@ export default function ProjectStandardsMatrix({
                             );
                           })}
                           <td className="psm-needs-column">
-                            <MatrixNeedsSummary
+                            <ProjectStandardsConsolidated
                               summary={summaries.get(row.id)!}
+                              rowId={row.templateId || row.id}
                               rowLabel={matrixRowLabel(row, lang)}
                               language={lang}
                               expanded={expandedRows.has(row.id)}
@@ -686,8 +696,10 @@ export default function ProjectStandardsMatrix({
       >
         <DialogContent className="psm-dialog">
           <DialogHeader>
-            <DialogTitle>{tx("configure")}</DialogTitle>
-            <DialogDescription>{tx("configureNote")}</DialogDescription>
+            <DialogTitle>{definitionText("settings")}</DialogTitle>
+            <DialogDescription>
+              {definitionText("settingsHelp")}
+            </DialogDescription>
           </DialogHeader>
           {config && (
             <div className="psm-settings">
@@ -699,6 +711,13 @@ export default function ProjectStandardsMatrix({
                     <label key={option.id}>
                       <input
                         type="checkbox"
+                        disabled={
+                          busy ||
+                          (!config.columns.some(
+                            column => column.id === option.id
+                          ) &&
+                            config.columns.length >= 28)
+                        }
                         checked={config.columns.some(
                           column => column.id === option.id
                         )}
@@ -729,6 +748,7 @@ export default function ProjectStandardsMatrix({
                 <label className="psm-check">
                   <input
                     type="checkbox"
+                    disabled={busy}
                     checked={config.includeLeed}
                     onChange={e => {
                       setConfig({ ...config, includeLeed: e.target.checked });
@@ -759,6 +779,10 @@ export default function ProjectStandardsMatrix({
                       <Input
                         aria-label={tx("columnName")}
                         value={column.label}
+                        maxLength={140}
+                        disabled={
+                          busy || knownMatrixColumnClients(column).length > 0
+                        }
                         onChange={e => {
                           setConfig({
                             ...config,
@@ -775,6 +799,9 @@ export default function ProjectStandardsMatrix({
                       <Button
                         variant="ghost"
                         aria-label={`${tx("remove")} ${column.label}`}
+                        disabled={
+                          busy || knownMatrixColumnClients(column).length > 0
+                        }
                         onClick={() => {
                           setConfig({
                             ...config,
@@ -826,6 +853,8 @@ export default function ProjectStandardsMatrix({
                     <Input
                       aria-label={tx("rowName")}
                       value={row.label}
+                      maxLength={140}
+                      disabled={busy}
                       onChange={e => {
                         setConfig({
                           ...config,
@@ -859,12 +888,15 @@ export default function ProjectStandardsMatrix({
                     </select>
                     <Button
                       variant="ghost"
-                      disabled={config.rows.length <= 1}
+                      disabled={busy || config.rows.length <= 1}
                       aria-label={`${tx("remove")} ${row.label}`}
                       onClick={() => {
                         setConfig({
                           ...config,
                           rows: config.rows.filter(r => r.id !== row.id),
+                          hiddenRowIds: Array.from(
+                            new Set([...(config.hiddenRowIds || []), row.id])
+                          ),
                         });
                         setChanged(true);
                       }}
@@ -921,6 +953,64 @@ export default function ProjectStandardsMatrix({
                   </Button>
                 </div>
               </section>
+              <section>
+                <h3>{definitionText("referenceEditor")}</h3>
+                <p className="psm-note">{definitionText("referenceHelp")}</p>
+                <div className="psm-add">
+                  <select
+                    aria-label={tx("rowName")}
+                    value={
+                      referenceRowId || workspace?.config.rows[0]?.id || ""
+                    }
+                    onChange={event => setReferenceRowId(event.target.value)}
+                  >
+                    {workspace?.config.rows.map(row => (
+                      <option key={row.id} value={row.id}>
+                        {matrixRowLabel(row, lang)}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label={tx("columnName")}
+                    value={referenceColumnId || columns[0]?.id || ""}
+                    onChange={event => setReferenceColumnId(event.target.value)}
+                  >
+                    {columns.map(column => (
+                      <option key={column.id} value={column.id}>
+                        {column.label}
+                      </option>
+                    ))}
+                  </select>
+                  {workspace &&
+                    workspace.config.rows.length > 0 &&
+                    columns.length > 0 && (
+                      <ProjectStandardsReferenceEditor
+                        workspace={workspace}
+                        projectId={projectId}
+                        projectCode={projectCode}
+                        row={
+                          workspace.config.rows.find(
+                            row => row.id === referenceRowId
+                          ) || workspace.config.rows[0]
+                        }
+                        column={
+                          columns.find(
+                            column => column.id === referenceColumnId
+                          ) || columns[0]
+                        }
+                        language={lang}
+                        disabled={changed || busy}
+                        onSaved={async () => {
+                          const result = await query.refetch();
+                          if (result.data) {
+                            setConfig(structuredClone(result.data.config));
+                            setConfigRevision(result.data.revision);
+                          }
+                        }}
+                      />
+                    )}
+                </div>
+              </section>
               {error && (
                 <p role="alert" className="psm-error">
                   {error}
@@ -958,7 +1048,22 @@ export default function ProjectStandardsMatrix({
           {draft && (
             <>
               <div className="psm-cell-layout">
-                <MatrixRequirementDetail
+                {workspace?.canConfigure && (
+                  <ProjectStandardsReferenceEditor
+                    workspace={workspace}
+                    projectId={projectId}
+                    projectCode={projectCode}
+                    row={draft.row}
+                    column={draft.column}
+                    language={lang}
+                    disabled={changed || busy}
+                    onSaved={async () => {
+                      await query.refetch();
+                      setDraft(null);
+                    }}
+                  />
+                )}
+                <ProjectStandardsRequirementDetail
                   projectId={projectId}
                   projectCode={projectCode}
                   row={draft.row}
@@ -968,6 +1073,19 @@ export default function ProjectStandardsMatrix({
                   language={lang}
                   canWrite={!!workspace?.canWrite}
                   focusCheckId={draft.focusCheckId}
+                  definition={
+                    workspace?.config.referenceDefinitions?.[
+                      matrixCellKey(
+                        draft.row.id,
+                        draft.column.kind === "leed"
+                          ? matrixLeedColumnKey(
+                              draft.certificationId,
+                              draft.certificationSystem
+                            )
+                          : draft.column.id
+                      )
+                    ]
+                  }
                   onUseGuidance={input => {
                     if (!workspace?.canWrite || busy) return;
                     setDraft(previous =>

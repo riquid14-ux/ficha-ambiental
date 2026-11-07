@@ -20,6 +20,7 @@ import {
   formatCell,
   timelineGeometry,
   timelineItems,
+  timelineLabel,
   upcomingMilestones,
   type GammaTimelineItem,
 } from "./gamma-ui-model";
@@ -79,7 +80,11 @@ export function GammaTimeline({
             <option value="">{t("all")}</option>
             {phases.map(value => (
               <option key={value} value={value}>
-                {value}
+                {timelineLabel(
+                  allItems.find(item => item.phase === value)!,
+                  language,
+                  true
+                )}
               </option>
             ))}
           </select>
@@ -114,13 +119,19 @@ export function GammaTimeline({
                   className="gamma-gantt-name"
                   onClick={() => onOpen?.(item.section, item.row)}
                   disabled={!onOpen || compact}
-                  title={item.title}
+                  title={
+                    compact
+                      ? timelineLabel(item, language, true)
+                      : timelineLabel(item, language)
+                  }
                 >
                   <span className="gamma-gantt-index">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span>
-                    {item.title}
+                    {compact
+                      ? timelineLabel(item, language, true)
+                      : timelineLabel(item, language)}
                     <small>
                       {item.start !== null && item.end !== null
                         ? `${date(item.start)} — ${date(item.end)}`
@@ -148,7 +159,7 @@ export function GammaTimeline({
                     item.end >= item.start && (
                       <div
                         className={`gamma-gantt-bar gamma-gantt-color-${index % 4}`}
-                        title={`${item.title}: ${date(item.start)} — ${date(item.end)} · ${t("proposed")}`}
+                        title={`${compact ? timelineLabel(item, language, true) : timelineLabel(item, language)}: ${date(item.start)} — ${date(item.end)} · ${t("proposed")}`}
                         style={{
                           left: `${geometry.position(item.start)}%`,
                           width: `${geometry.width(item.start, item.end)}%`,
@@ -313,8 +324,8 @@ export function GammaOverview({
                       : "—"}
                   </time>
                   <button onClick={() => onNavigate("timeline")}>
-                    {item.title}
-                    <small>{item.phase}</small>
+                    {timelineLabel(item, language)}
+                    <small>{timelineLabel(item, language, true)}</small>
                   </button>
                 </li>
               ))}

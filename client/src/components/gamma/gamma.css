@@ -941,3 +941,195 @@
   overflow-wrap: anywhere;
   line-height: 1.6;
 }
+
+/* Chapter/coverage additions inherit NorthStart Figtree and light/dark tokens. */
+.gamma-chapters > details > summary,
+.gamma-support-catalogue > details > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.gamma-chapters summary > span {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+.gamma-coverage-note {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+  margin: 0;
+}
+.gamma-chapters .gamma-coverage-note {
+  padding: 0 18px 12px;
+}
+.gamma-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+.gamma-chapter-grid button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: left;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.gamma-chapter-grid button[data-active="true"] {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 7%, var(--card));
+}
+.gamma-chapter-grid button:hover {
+  border-color: var(--primary);
+}
+.gamma-chapter-grid button:focus-visible,
+.gamma-chapter-pager button:focus-visible,
+.gamma-chapters summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.gamma-chapter-grid strong {
+  font-size: 13px;
+  display: block;
+}
+.gamma-chapter-grid small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.gamma-chapter-number {
+  font-size: 11px;
+  color: var(--primary);
+  padding-top: 2px;
+}
+.gamma-chapter-pager {
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.gamma-chapter-pager button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  color: var(--foreground);
+  border-radius: 6px;
+}
+.gamma-chapter-pager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.gamma-register-coverage {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 18px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.gamma-row-coverage {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.gamma-row-coverage small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.gamma-form-navigation {
+  padding: 12px 23px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.gamma-form-navigation > p {
+  flex-basis: 100%;
+  font-size: 12px;
+  margin: 0;
+}
+.gamma-form-navigation .gamma-select {
+  max-width: 100%;
+}
+.gamma-missing-toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+.gamma-field-guidance {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 0 0 8px;
+}
+.gamma-support-catalogue > details > p {
+  padding: 0 18px 12px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.gamma-support-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 18px 18px;
+}
+.gamma-support-grid article {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.gamma-support-grid h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0;
+}
+.gamma-support-grid p,
+.gamma-support-grid small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+@media (max-width: 850px) {
+  .gamma-chapter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .gamma-chapter-grid,
+  .gamma-support-grid {
+    grid-template-columns: 1fr;
+  }
+  .gamma-chapter-pager {
+    flex-wrap: wrap;
+  }
+  .gamma-chapter-pager > span {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .gamma-form-navigation {
+    padding: 12px 15px;
+  }
+}

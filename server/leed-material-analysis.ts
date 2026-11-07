@@ -5,8 +5,9 @@ import { storageGetSignedUrl } from "./storage";
 import { isSafeStorageKey } from "./storage-authorization";
 import type { LeedCredit, LeedMaterial, LeedMaterialDocument } from "../drizzle/schema";
 import { getMaterialGuides, type MaterialGuide } from "../shared/leed-material-guides";
-import { leedMaterialCheckSchema, readLeedMaterialMetadata, type UpdateLeedMaterialInput } from "../shared/leed-material-record";
+import { createLeedMaterialInputSchema, leedMaterialCheckSchema, readLeedMaterialMetadata, type UpdateLeedMaterialInput } from "../shared/leed-material-record";
 import { compareAsBuiltValue, isMaterialAnalysisCurrent, materialAnalysisContext, numericValueHasCitation, type AsBuiltRequirement } from "../shared/leed-as-built";
+import { leedMaterialExtractionSchema, leedUsedMaterialComplete, resolveLeedProcurement } from "../shared/leed-material-procurement";
 
 export const LEED_PDF_LIMITS = { bytes: 12 * 1024 * 1024, pages: 150, text: 60000, responseBytes: 60000 } as const;
 export type LeedPdfText = { pages: { page: number; text: string }[]; pageCount: number; text: string };
@@ -38,11 +39,13 @@ export const leedDocumentAnalysisSchema = z.strictObject({
   missingData: z.array(z.string().min(1).max(1000)).max(40),
   checks: z.array(leedMaterialCheckSchema).max(80),
   epdSnapshot: epdSnapshotSchema,
+  materialExtraction: leedMaterialExtractionSchema.optional(),
   context: z.strictObject({ version: z.string().min(1).max(120), materialKey: z.string(), requirementsKey: z.string() }).optional(),
 });
 // All live properties are required (nullable extraction is explicit). Context,
 // source and comparison are server-owned, not model-generated approval tokens.
 export const leedDocumentAnalysisLiveSchema = leedDocumentAnalysisSchema.omit({ context: true }).extend({
+  materialExtraction: leedMaterialExtractionSchema,
   checks: z.array(leedMaterialCheckSchema.omit({ source: true, comparison: true }).extend({
     extractedValue: leedMaterialCheckSchema.shape.extractedValue.unwrap(),
     extractedUnit: leedMaterialCheckSchema.shape.extractedUnit.unwrap(),
@@ -132,6 +135,11 @@ export function validateLeedDocumentAnalysis(raw: unknown, expected: LeedExpecte
   const verifyCitation = (citation: { page: number; quote: string }) => {
     if (!pdf.pages.find(page => page.page === citation.page)?.text.includes(citation.quote)) throw new Error("Unverifiable page quotation");
   };
+  if (parsed.materialExtraction) for (const field of Object.values(parsed.materialExtraction)) {
+    field.citations.forEach(verifyCitation);
+    if (field.value !== null && !field.citations.some(citation => citation.quote.includes(field.value!))) throw new Error("Extracted identity is not literal cited text");
+    if (field.value === null && field.citations.length) throw new Error("Null extraction cannot claim a citation");
+  }
   parsed.checks.forEach((check, index) => {
     const item = expected[index];
     if (check.checkId !== item.checkId || check.creditId !== item.creditId || check.requirement !== item.requirement) throw new Error("Unexpected checklist item");
@@ -140,6 +148,10 @@ export function validateLeedDocumentAnalysis(raw: unknown, expected: LeedExpecte
     // Discard any model-supplied arithmetic or source labels. One verified quote
     // must contain BOTH the extracted numeric value and its original unit.
     check.comparison = "";
+    if (!item.limit && check.extractedValue != null && (!check.extractedUnit || !numericValueHasCitation(check.extractedValue, check.extractedUnit, check.citations))) {
+      check.extractedValue = null; check.extractedUnit = null;
+      check.gaps = [...check.gaps, "Valor não demonstrado com unidade na mesma citação literal / Value and unit absent from the same literal quotation."].slice(-12);
+    }
     if (item.limit) {
       const scopeAssessed = check.status === "supports" || check.status === "does_not_support";
       const cited = check.extractedValue != null && !!check.extractedUnit && numericValueHasCitation(check.extractedValue, check.extractedUnit, check.citations);
@@ -186,9 +198,10 @@ export function validateLeedDocumentAnalysis(raw: unknown, expected: LeedExpecte
 }
 
 export async function analyseLeedMaterialPdf(material: LeedMaterial, credits: LeedCredit[], version: string, pdf: LeedPdfText, language: "pt" | "en", audit?: { actor: AiActor; documentId: number }): Promise<LeedDocumentAnalysis> {
-  const guides = getMaterialGuides(material);
+  const categoryId = readLeedMaterialMetadata(material.metadataJson)?.procurementCategoryId;
+  const guides = categoryId ? resolveLeedProcurement(categoryId, version, [], material.certificationId).guides : getMaterialGuides(material);
   const expected = buildLeedExpectedChecks(credits, guides, language, material);
-  const asBuiltPrompt = "Registered as-built requirements are literal project specifications with their own source and revision, not LEED guide thresholds. For numeric expectedChecks.limit, extract extractedValue and extractedUnit verbatim from the supplier PDF, with BOTH present in one quoted citation; return null if absent or ambiguous. Do not calculate comparisons: the server compares the extracted value against the registered min/max/equal limit without unit conversion. For documentary checks, extractedValue and extractedUnit may be null. Do not output context, source or comparison: those are attached by the server.";
+  const asBuiltPrompt = "Procurement may have selected ONLY a library category and left product identity blank. Extract materialExtraction productName, manufacturer, productGrade, reference and documentRevision from ANY technical PDF, not only an EPD: each non-null value must be a literal substring of its own verified page quote, otherwise null with empty citations. Do not fill missing identity from library examples. Human confirmation is separate. Registered as-built requirements are optional literal project specifications with their own source and revision, not LEED guide thresholds; procurement must not invent them. For numeric expectedChecks.limit, extract extractedValue and extractedUnit verbatim from the supplier PDF, with BOTH present in one quoted citation; return null if absent or ambiguous. Do not calculate comparisons: the server compares the extracted value against the registered min/max/equal limit without unit conversion. For documentary checks, extractedValue and extractedUnit may be null. Do not output context, source or comparison: those are attached by the server.";
   const response = await callApprovedAi({
     purpose: "leed_material_document", actor: audit?.actor, entity: "leed_material_documents", entityId: audit?.documentId ?? null,
     reasoning: { effort: "medium" },
@@ -281,5 +294,33 @@ export function buildLeedMaterialUpdate(current: LeedMaterial, input: UpdateLeed
     patch.assessorConclusion = null;
     patch.assessorConfidence = null;
   }
+  const next = { ...current, ...patch };
+  if (input.recordStatus === "installed" || (next.recordStatus === "installed" && readLeedMaterialMetadata(current.metadataJson)?.usedConfirmed)) assertLeedUsedMaterial(next);
   return patch;
+}
+
+/** Must run after existing RBAC/project checks and before the create transaction. */
+export function buildLeedProcurementCreate(input: z.infer<typeof createLeedMaterialInputSchema>, version: string, credits: LeedCredit[]) {
+  const categoryId = input.metadata?.procurementCategoryId;
+  let resolved = input;
+  if (categoryId) {
+    const plan = resolveLeedProcurement(categoryId, version, credits, input.certificationId);
+    if (!plan.category || !plan.supportedVersion) throw new TRPCError({ code: "BAD_REQUEST", message: "Biblioteca sem cobertura da versão selecionada / Library does not cover the selected version." });
+    resolved = { ...input, buildingArea: plan.category.area, creditIds: plan.creditIds };
+  }
+  assertLeedMaterialUploadContext(resolved, version);
+  if (resolved.recordStatus === "installed") assertLeedUsedMaterial(resolved);
+  return resolved;
+}
+export function assertLeedUsedMaterial(material: unknown) {
+  if (!leedUsedMaterialComplete(material)) throw new TRPCError({ code: "BAD_REQUEST", message: "Utilização exige identidade, peso/área, destino as-built, data, referência, responsável e confirmação / Usage requires identity, weight/area, as-built destination, date, reference, responsible person and confirmation." });
+}
+/** Exception for pending procurement only; never an installation/approval token. */
+export function assertLeedMaterialUploadContext(material: { productName?: string | null; manufacturer?: string | null; recordStatus: LeedMaterial["recordStatus"]; metadataJson?: string | null; metadata?: unknown }, version: string) {
+  const real = (value: string | null | undefined) => !!value?.trim() && !/^(?:[-—?]+|n\/?a|unknown|tbd|a definir|a confirmar|por definir|to confirm|not specified|não definido|nao definido|generic|genérico|generico|template|placeholder)$/i.test(value.trim());
+  if (real(material.productName) && real(material.manufacturer)) return;
+  const metadata = material.metadataJson ? readLeedMaterialMetadata(material.metadataJson) : material.metadata as { procurementCategoryId?: string } | null;
+  const plan = resolveLeedProcurement(metadata?.procurementCategoryId || "", version, []);
+  if (material.recordStatus === "to_verify" && plan.category && plan.supportedVersion) return;
+  throw new TRPCError({ code: "BAD_REQUEST", message: "Identifique o produto/fabricante ou selecione categoria procurement válida para um dossiê pendente / Supply product/manufacturer or a valid procurement category for a pending dossier." });
 }

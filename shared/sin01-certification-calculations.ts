@@ -120,14 +120,25 @@ export function annualSin01Metrics(state: Sin01State) {
     reusedHeatKwh: subtotal("reusedHeatKwh"),
   };
 }
+/** Existing guide thresholds; indicative only, never an official EU label. */
+export const SIN01_EED_GUIDE_THRESHOLDS = {
+  pue: [1.15, 1.25, 1.35, 1.5, 1.7, 1.9],
+  wue: [0.1, 0.2, 0.4, 0.6, 0.8, 1],
+} as const;
+export function eedGuideBands(metric: "pue" | "wue") {
+  const thresholds = SIN01_EED_GUIDE_THRESHOLDS[metric];
+  return Array.from({ length: 7 }, (_, index) => ({
+    letter: "ABCDEFG"[index],
+    lower: index === 0 ? (metric === "pue" ? 1 : 0) : thresholds[index - 1],
+    upper: index === 6 ? null : thresholds[index],
+    lowerInclusive: index === 0,
+  }));
+}
 /** Internal comparison using the user's guide, NOT a legal label or European database result. */
 export function eedGuideClass(value: number | null, metric: "pue" | "wue") {
   if (!present(value) || value < 0 || (metric === "pue" && value < 1))
     return null;
-  const thresholds =
-    metric === "pue"
-      ? [1.15, 1.25, 1.35, 1.5, 1.7, 1.9]
-      : [0.1, 0.2, 0.4, 0.6, 0.8, 1];
+  const thresholds = SIN01_EED_GUIDE_THRESHOLDS[metric];
   const index = thresholds.findIndex(t => value <= t);
   const classIndex = index < 0 ? 6 : index;
   const nextThreshold = classIndex > 0 ? thresholds[classIndex - 1] : null;

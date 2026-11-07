@@ -32,6 +32,8 @@ export interface GammaSourceCell {
 export interface GammaRecord {
   id: string;
   values: Record<string, GammaScalar>;
+  /** Server-supplied exact-match catalogue labels; not part of the stored document. */
+  displayLabels?: Record<string, GammaLabel>;
   provenance?: { sheet: string; row: number };
   cells?: Record<string, GammaSourceCell>;
   recordKind?:
@@ -111,6 +113,13 @@ export interface GammaRules {
   sourceLabel: string;
   eligibilityChecks?: GammaRecord[];
   applicationFields?: GammaApplicationField[];
+  supportTemplates?: Array<{
+    id: string;
+    phase: string;
+    label: GammaLabel;
+    support: GammaLabel;
+    criterionId?: string;
+  }>;
   lists?: Record<string, GammaScalar[]>;
   pendingDecisions?: string[];
   notes?: string[];
@@ -1034,7 +1043,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_53",
     section: "C",
     label: {
-      pt: "Education",
+      pt: "Educação",
       en: "Education",
     },
     type: "longtext",
@@ -1048,7 +1057,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_54",
     section: "C",
     label: {
-      pt: "Mental health and wellbeing",
+      pt: "Saúde mental e bem-estar",
       en: "Mental health and wellbeing",
     },
     type: "longtext",
@@ -1062,7 +1071,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_55",
     section: "C",
     label: {
-      pt: "Social inclusion and integration",
+      pt: "Inclusão e integração social",
       en: "Social inclusion and integration",
     },
     type: "longtext",
@@ -1076,7 +1085,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_56",
     section: "C",
     label: {
-      pt: "Sustainability and animal welfare",
+      pt: "Sustentabilidade e bem-estar animal",
       en: "Sustainability and animal welfare",
     },
     type: "longtext",
@@ -1090,7 +1099,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_60",
     section: "D",
     label: {
-      pt: "The information provided is true and can be verified.",
+      pt: "A informação prestada é verdadeira e pode ser verificada.",
       en: "The information provided is true and can be verified.",
     },
     type: "status",
@@ -1104,7 +1113,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_61",
     section: "D",
     label: {
-      pt: "The organisation declares any potential conflicts of interest.",
+      pt: "A organização declara quaisquer potenciais conflitos de interesses.",
       en: "The organisation declares any potential conflicts of interest.",
     },
     type: "status",
@@ -1118,7 +1127,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_62",
     section: "D",
     label: {
-      pt: "Data protection and consents have been considered.",
+      pt: "A proteção de dados e os consentimentos foram considerados.",
       en: "Data protection and consents have been considered.",
     },
     type: "status",
@@ -1132,7 +1141,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_63",
     section: "D",
     label: {
-      pt: "Appropriate policies/procedures are in place for children, vulnerable people and/or animals, where applicable.",
+      pt: "Existem políticas e procedimentos adequados para crianças, pessoas vulneráveis e/ou animais, quando aplicável.",
       en: "Appropriate policies/procedures are in place for children, vulnerable people and/or animals, where applicable.",
     },
     type: "status",
@@ -1146,7 +1155,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_64",
     section: "E",
     label: {
-      pt: "Recommended annexes: detailed budget, timeline, partnership letters, articles/identification, evidence for the diagnosis and indicators.",
+      pt: "Anexos recomendados: orçamento detalhado, cronograma, cartas de parceria, estatutos/identificação, evidências do diagnóstico e indicadores.",
       en: "Recommended annexes: detailed budget, timeline, partnership letters, articles/identification, evidence for the diagnosis and indicators.",
     },
     type: "status",
@@ -1160,7 +1169,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_65",
     section: "D",
     label: {
-      pt: "The organisation undertakes to sign the contract within 30 days and to prove co-funding before the 1st tranche.",
+      pt: "A organização compromete-se a assinar o contrato em 30 dias e a comprovar o cofinanciamento antes da 1.ª tranche.",
       en: "The organisation undertakes to sign the contract within 30 days and to prove co-funding before the 1st tranche.",
     },
     type: "status",
@@ -1174,7 +1183,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_66",
     section: "D",
     label: {
-      pt: "The organisation agrees to report indicators and submit interim, final and impact reports.",
+      pt: "A organização aceita comunicar indicadores e apresentar relatórios intermédios, finais e de impacto.",
       en: "The organisation agrees to report indicators and submit interim, final and impact reports.",
     },
     type: "status",
@@ -1188,7 +1197,7 @@ export const GAMMA_APPLICATION_FIELDS: GammaApplicationField[] = [
     key: "field_67",
     section: "D",
     label: {
-      pt: "No manager or employee of the organisation sits on the GAMMA 2.0 Committee (or the relationship is declared).",
+      pt: "Nenhum dirigente ou colaborador da organização integra o Comité GAMMA 2.0 (ou a relação é declarada).",
       en: "No manager or employee of the organisation sits on the GAMMA 2.0 Committee (or the relationship is declared).",
     },
     type: "status",

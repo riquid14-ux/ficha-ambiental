@@ -1,6 +1,7 @@
 import { getStandard } from "./standards-catalog";
 import { LEED_MATERIAL_LIBRARY } from "./leed-material-library";
 import { technicalMatrixChecks } from "./project-standards-technical";
+import type { ProjectReferenceDefinition } from "./project-standards-definitions";
 import {
   getMaterialGuides,
   LEED_MATERIAL_GUIDES,
@@ -228,7 +229,7 @@ function implementationDocuments(
                   : "Controlos operacionais/de risco relevantes e registos rastreáveis da implementação deste elemento.";
   return unique([...elementDocuments(row, lang), specific]);
 }
-export function matrixGuidance(
+function catalogueMatrixGuidance(
   row: MatrixRow,
   column: MatrixColumn,
   cell: MatrixCellInput,
@@ -445,6 +446,35 @@ export function matrixGuidance(
     ...result.checks.flatMap(check => check.documents),
   ]);
   return result;
+}
+/** Project overrides replace one locale, never the corporate catalogue or an assessment. */
+export function matrixGuidance(
+  row: MatrixRow,
+  column: MatrixColumn,
+  cell: MatrixCellInput,
+  projectCode: string,
+  leedSystem: string | null,
+  lang: "pt" | "en",
+  definition?: ProjectReferenceDefinition
+): MatrixGuidance {
+  const content = definition?.[lang];
+  if (!content)
+    return catalogueMatrixGuidance(
+      row,
+      column,
+      cell,
+      projectCode,
+      leedSystem,
+      lang
+    );
+  return {
+    ...structuredClone(content),
+    documents: unique([
+      ...content.documents,
+      ...content.checks.flatMap(check => check.documents),
+    ]),
+    suggested: true,
+  };
 }
 export function matrixGuidanceDraft(guidance: MatrixGuidance) {
   return {

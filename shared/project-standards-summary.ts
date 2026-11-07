@@ -10,6 +10,7 @@ import {
   type MatrixColumn,
   type MatrixRow,
 } from "./project-standards-matrix";
+import type { ProjectReferenceDefinition } from "./project-standards-definitions";
 import {
   matrixGuidance,
   matrixGuidanceDraft,
@@ -67,6 +68,7 @@ export function compileMatrixRowNeeds(input: {
   projectCode: string;
   leed: { id: number; leedSystem: string } | null;
   language: "pt" | "en";
+  referenceDefinitions?: Record<string, ProjectReferenceDefinition>;
 }): MatrixRowSummary {
   const { row, columns, cells, projectCode, leed, language } = input;
   const result: MatrixRowSummary = {
@@ -106,6 +108,7 @@ export function compileMatrixRowNeeds(input: {
         ? matrixLeedColumnKey(leed?.id ?? null, leed?.leedSystem ?? null)
         : column.id;
     const cell = cells[matrixCellKey(row.id, key)] || emptyMatrixCell();
+    const definition = input.referenceDefinitions?.[matrixCellKey(row.id, key)];
     if (cell.status === "not_applicable" && cell.gap.trim()) {
       result.excluded.push({ column, reason: cell.gap });
       continue;
@@ -125,7 +128,8 @@ export function compileMatrixRowNeeds(input: {
       cell,
       projectCode,
       leed?.leedSystem ?? null,
-      language
+      language,
+      definition
     );
     const matched = matrixHasMatch(row, column, cell, projectCode, !!leed);
     // A dash for an unmapped ISO does not introduce a new product obligation.
@@ -135,6 +139,7 @@ export function compileMatrixRowNeeds(input: {
       cell.status !== "not_applicable" &&
       !cell.requirement.trim() &&
       !cell.gap.trim() &&
+      !definition?.[language] &&
       !cell.numericRequirements?.length
     )
       continue;
@@ -142,6 +147,11 @@ export function compileMatrixRowNeeds(input: {
       (!!cell.requirement.trim() &&
         !!cell.reference.trim() &&
         safeSource(cell.sourceUrl)) ||
+      (!!definition?.[language]?.checks.length &&
+        !!definition[language]?.reference.trim() &&
+        !!definition[language]?.sources.some(source =>
+          safeSource(source.url)
+        )) ||
       !!cell.numericRequirements?.some(
         requirement =>
           requirement.confirmed && safeSource(requirement.sourceUrl)

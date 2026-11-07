@@ -39,6 +39,7 @@ vi.mock("@/contexts/ProjectContext", () => ({
     loading: false,
     isAllProjects: ui.all,
     activeProject: ui.all ? null : { id: 11, code: "P", name: "Project" },
+    projects: [],
   }),
 }));
 vi.mock("@/components/AppLayout", () => ({
@@ -53,6 +54,9 @@ vi.mock("@/components/standards/StandardsRegister", () => ({
 }));
 vi.mock("@/components/standards/StandardsDocuments", () => ({
   StandardsDocuments: () => null,
+}));
+vi.mock("@/components/standards/ProjectStandardsMatrix", () => ({
+  default: () => null,
 }));
 vi.mock("@/components/standards/StandardsSnapshot", () => ({
   StandardsPrintReport: () => null,
@@ -71,6 +75,9 @@ vi.mock("@/lib/trpc", () => ({
         useMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
       },
       saveJointAssessments: {
+        useMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
+      },
+      saveRecommendation: {
         useMutation: () => ({ isPending: false, mutateAsync: vi.fn() }),
       },
       savePlan: {

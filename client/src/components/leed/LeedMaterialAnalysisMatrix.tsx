@@ -5,11 +5,12 @@ import { asBuiltRequirementSchema, compareAsBuiltValue, isMaterialAnalysisCurren
 import type { MaterialGuide } from "@shared/leed-material-guides";
 import { materialCreditIds, parseRecordJson, workbenchText as text, type WorkbenchLanguage } from "./leed-material-workbench-text";
 import { submissionText } from "./leed-material-submission-text";
-import { checkVerdict, documentaryVerdict, privateDocumentUrl, savedCitations, textFieldVerdict, validatedAnalysisChecks } from "./leed-material-analysis-view";
+import { checkVerdict, documentaryVerdict, literalIdentityEvidence, privateDocumentUrl, savedCitations, textFieldVerdict, validatedAnalysisChecks } from "./leed-material-analysis-view";
+import { procurementDocumentLabel } from "./leed-material-procurement-text";
 import "./leed-as-built-review.css";
 
 const copy = {
-  title: { pt: "Comparação documental as-built", en: "As-built documentary comparison" },
+  title: { pt: "Comparação assistida · materiais LEED", en: "Assisted comparison · LEED materials" },
   summary: { pt: "Resumo documental", en: "Documentary summary" },
   disclaimer: { pt: "Evidência documental, não aprovação/pontos.", en: "Documentary evidence, not approval/points." },
   supported: { pt: "suportados", en: "supported" }, gaps: { pt: "lacunas", en: "gaps" }, conflicts: { pt: "conflitos", en: "conflicts" },
@@ -35,7 +36,7 @@ const copy = {
   recheck: { pt: "Reanalisar com o material, requisitos e versão atuais", en: "Reanalyze with the current material, requirements and version" },
   verify: { pt: "Confirmar manualmente a evidência e o âmbito", en: "Manually confirm evidence and scope" },
   noActions: { pt: "Sem lacunas estruturadas atuais. Confirme as citações, identidade, âmbito e decisão humana; não é aprovação.", en: "No current structured gaps. Verify quotations, identity, scope and the human decision; this is not approval." },
-  noRequirements: { pt: "Sem requisitos registados disponíveis. Ligue os créditos aplicáveis ou registe as exigências as-built; o guia não os substitui.", en: "No registered requirements available. Link applicable credits or record as-built specifications; guidance does not replace them." },
+  noRequirements: { pt: "Sem requisitos registados disponíveis. A equipa LEED deve confirmar o scorecard, versão, opção e adendas. Procurement pode continuar a extração e a confirmação sem inventar exigências as-built; a biblioteca não substitui requisitos do projeto.", en: "No registered requirements available. The LEED team must confirm the scorecard, version, option and addenda. Procurement can continue extraction and confirmation without inventing as-built specifications; the library does not replace project requirements." },
   noFilter: { pt: "Nenhum requisito neste filtro.", en: "No requirements in this filter." },
   guide: { pt: "Guia de referência · separado do parecer", en: "Reference guide · separate from the verdict" },
   guideHelp: { pt: "Verificações preparatórias, não requisitos LEED registados nem exigências da obra. Não entram nas contagens acima.", en: "Preparatory checks, not registered LEED or project specifications. They do not enter the counts above." },
@@ -108,7 +109,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
     const id = `asbuilt:${requirement.id}`;
     items.push({ id, kind: "asbuilt", requirement: requirement.requirement, source: requirement.source, revision: requirement.revision, asBuilt: requirement, check: checks.find(check => check.checkId === id && check.creditId === null) });
   }
-  const guideItems: ReviewItem[] = guides.flatMap(guide => guide.checks.map(check => ({ id: check.id, kind: "guide" as const, requirement: check.title[language], source: guide.title[language], deliverables: check.documents.join(" · "), check: checks.find(result => result.checkId === check.id) })));
+  const guideItems: ReviewItem[] = guides.flatMap(guide => guide.checks.map(check => ({ id: check.id, kind: "guide" as const, requirement: check.title[language], source: guide.title[language], deliverables: check.documents.map(label => procurementDocumentLabel(label, language)).join(" · "), check: checks.find(result => result.checkId === check.id) })));
   const usedIds = new Set([...items, ...guideItems].map(item => item.id));
   const otherChecks = checks.filter(check => !usedIds.has(check.checkId));
   const legacy = !checks.length && Array.isArray(analysis?.findings) ? analysis.findings.filter((value: any) => typeof value?.claim === "string") : [];
@@ -135,11 +136,11 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
   const identityVerdict = current ? documentaryVerdict(document, material, version) : "insufficient";
   const verdict = !current ? "insufficient" : counts.conflicts || identityVerdict === "mismatch" ? "mismatch" : counts.gaps ? "insufficient" : counts.supported ? "compatible" : counts.outside ? "outside" : "insufficient";
   const fields = [
-    { label: t("productName"), recorded: material.productName, extracted: snapshot?.productName },
-    { label: t("manufacturer"), recorded: material.manufacturer, extracted: snapshot?.manufacturer },
-    { label: t("productGrade"), recorded: metadata.productGrade, extracted: snapshot?.productGrade },
-    { label: t("epdNumber"), recorded: metadata.epdNumber, extracted: snapshot?.epdNumber },
-    { label: t("epdValidUntil"), recorded: metadata.epdValidUntil, extracted: snapshot?.validUntil },
+    { label: t("productName"), recorded: material.productName, extracted: literalIdentityEvidence(analysis, "productName").value, citations: literalIdentityEvidence(analysis, "productName").citations },
+    { label: t("manufacturer"), recorded: material.manufacturer, extracted: literalIdentityEvidence(analysis, "manufacturer").value, citations: literalIdentityEvidence(analysis, "manufacturer").citations },
+    { label: t("productGrade"), recorded: metadata.productGrade, extracted: literalIdentityEvidence(analysis, "productGrade").value, citations: literalIdentityEvidence(analysis, "productGrade").citations },
+    { label: t("epdNumber"), recorded: metadata.epdNumber, extracted: snapshot?.epdNumber, citations },
+    { label: t("epdValidUntil"), recorded: metadata.epdValidUntil, extracted: snapshot?.validUntil, citations },
   ];
   const vocChecks = checks.filter(check => /^voc-profiles:/.test(check.checkId) || /voc|emission/i.test(check.requirement + " " + check.checkId));
 
@@ -243,8 +244,8 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
     <details className="lab-details"><summary>{s("fields")}</summary><p className="lab-muted">{s("exactOnly")}</p>
       <div className="lab-field-grid">{fields.map(field => <section className="lab-field-card" key={field.label}><h5>{field.label}</h5><dl>
         <div><dt>{s("declared")}</dt><dd>{field.recorded || t("unset")}</dd></div>
-        <div><dt>{s("extracted")}</dt><dd>{citations.length && typeof field.extracted === "string" ? field.extracted : s("notExtracted")}</dd></div>
-      </dl><p>{s(current ? textFieldVerdict(field.recorded, field.extracted, citations) : "insufficient")}</p>
+        <div><dt>{s("extracted")}</dt><dd>{field.citations.length && typeof field.extracted === "string" ? field.extracted : s("notExtracted")}</dd></div>
+      </dl><p>{s(current ? textFieldVerdict(field.recorded, field.extracted, field.citations) : "insufficient")}</p>
         {field.label === t("epdValidUntil") && typeof snapshot?.validUntil === "string" && <p className="lab-muted">{s(new Date(`${snapshot.validUntil}T23:59:59.999Z`).getTime() < Date.now() ? "expiredEpd" : "epdDateOnly")}</p>}
       </section>)}</div>
       {citations.length > 0 && <details><summary>{s("extractionCitations")}</summary>{citations.map((citation, index) => quote(citation.page, citation.quote, index))}</details>}
@@ -252,7 +253,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
         {(["vocContentGL", "vocCategory", "vocStandard", "emissionsTestReference"] as const).map(key => <div key={key}><dt>{t(key)}</dt><dd>{metadata[key] ?? t("unset")}</dd></div>)}
       </dl>{vocChecks.length ? <ul>{vocChecks.map(check => <li key={check.checkId}><a href={`#${anchorId(check.checkId)}`}>{check.requirement}</a> — {s(current ? checkVerdict(check) : "insufficient")}</li>)}</ul> : <p className="lab-muted">{s("noVocChecks")}</p>}</section>
     </details>
-    {(guideItems.length > 0 || otherChecks.length > 0 || legacy.length > 0) && <details className="lab-details lab-guide"><summary>{c("guide")} · {guideItems.length}</summary><p className="lab-muted">{c("guideHelp")}</p>
+    {(guideItems.length > 0 || otherChecks.length > 0 || legacy.length > 0) && <details className="lab-details lab-guide" open={!!metadata.procurementCategoryId}><summary>{c("guide")} · {guideItems.length}</summary><p className="lab-muted">{c("guideHelp")}</p>
       <div className="lab-card-grid">{guideItems.map(renderCard)}</div>
       {(otherChecks.length > 0 || legacy.length > 0) && <details><summary>{c("archived")}</summary><p className="lab-history-note">{c("historical")}</p>
         {otherChecks.map(check => <section className="lab-archived" key={check.checkId}><h5>{check.requirement}</h5><p>{check.rationale}</p><p>{t(check.status === "not_applicable" ? "aiNotApplicable" : check.status)}</p>{check.citations.map((citation, i) => quote(citation.page, citation.quote, i))}{check.gaps.length > 0 && <ul>{check.gaps.map((gap, i) => <li key={i}>{gap}</li>)}</ul>}</section>)}

@@ -16,13 +16,15 @@ import { StandPageHeader } from "@/components/stand/StandPageHeader";
 import { aggregateOperationReadings, pairOperationReadings, type OperationGrouping } from "@/lib/operation-time-series";
 import { buildOperationInvoicePayload, normalizeOperationInvoiceType, OPERATION_INVOICE_LABELS } from "@/lib/operation-invoices";
 import { DecisionCockpit } from "@/components/operation-decision/DecisionCockpit";
+import { OperationPueWueChart } from "@/components/operation-decision/OperationPueWueChart";
+import { OperationTemporalCharts } from "@/components/operation-decision/OperationTemporalCharts";
 import { InvoiceEvidenceButton } from "@/components/operation-decision/InvoiceEvidenceButton";
 import { ScenarioDecisionCard } from "@/components/operation-decision/ScenarioDecisionCard";
 import { buildDecisionSummary, finiteValue, scenarioMissingInputs } from "@/components/operation-decision/model";
 import "./operation-decision.css";
 import { Activity, AlertTriangle, ArrowUpRight, BarChart3, BrainCircuit, Building2, CalendarDays, CheckCircle2, CircleDollarSign, Download, Droplets, FileSpreadsheet, Gauge, Leaf, Layers3, Plus, RadioTower, ReceiptText, Server, Settings2, ShieldCheck, Sparkles, Thermometer, Trash2, Upload, Waves, Zap } from "lucide-react";
 import React, { useMemo, useRef, useState } from "react";
-import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 
 const INVOICE_LABELS: Record<string, string> = OPERATION_INVOICE_LABELS;
@@ -37,7 +39,7 @@ function readFile(file: File) { return new Promise<string>((resolve, reject) => 
 
 export default function Operation() {
   const { activeProject, isAllProjects } = useProject();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const operationImage = useBrandImage("operacao");
   const projectId = activeProject?.id || 0;
@@ -65,7 +67,7 @@ export default function Operation() {
     projectId,
     startDate,
     endDate,
-    includeDetailed: cockpitTab === "desempenho",
+    includeDetailed: cockpitTab === "desempenho" || timeGrouping === "hora",
     detailWindowDays: 3,
   }, { enabled: projectId > 0 && activeProject?.code === "SIN01" });
   const importsQuery = trpc.operation.imports.useQuery({ projectId }, { enabled: projectId > 0 && activeProject?.code === "SIN01" });
@@ -105,7 +107,7 @@ export default function Operation() {
   const settings = overviewQuery.data?.settings;
   const isIllustrative = environmental?.configurationMode === "illustrative";
   const hasDemoData = Boolean(overviewQuery.data?.hasDemoData);
-  const dailyData = useMemo(() => aggregateOperationReadings(readings, timeGrouping), [readings, timeGrouping]);
+  const dailyData = useMemo(() => aggregateOperationReadings(readings, timeGrouping, language === "en" ? "en-GB" : "pt-PT"), [readings, timeGrouping, language]);
   const hasHourlyReadings = useMemo(() => readings.some((item: any) => item.granularity === "quinze_minutos" && item.dataQuality !== "invalid"), [readings]);
   const quarterHour = useMemo<Array<Record<string, number | string>>>(() => {
     const byTimestamp = new Map<number, Record<string, number>>();
@@ -114,7 +116,6 @@ export default function Operation() {
   }, [readings]);
   const pueTemp = useMemo(() => quarterHour.filter(row => Number.isFinite(row.pue_15m) && Number.isFinite(row.seawater_intake_15m_c)).map(row => ({ x: Number(row.seawater_intake_15m_c), y: Number(row.pue_15m), label: String(row.label) })), [quarterHour]);
   const pueLoad = useMemo(() => quarterHour.filter(row => Number.isFinite(row.pue_15m) && Number.isFinite(row.it_power_15m_kw)).map(row => ({ x: Number(row.it_power_15m_kw), y: Number(row.pue_15m), label: String(row.label) })), [quarterHour]);
-  const wuePue = useMemo(() => { const detailed = pairOperationReadings(readings, "pue_15m", "wue_15m", "quinze_minutos"); if (detailed.length) return detailed; const calculated = pairOperationReadings(readings, "pue", "wue_calculated_daily", "diario"); return calculated.length ? calculated : pairOperationReadings(readings, "pue", "wue_reportado", "diario"); }, [readings]);
   const wueCycles = useMemo(() => pairOperationReadings(readings, "cooling_cycles_15m", "wue_15m", "quinze_minutos"), [readings]);
   const copFlow = useMemo(() => pairOperationReadings(readings, "seawater_flow_lps", "seawater_pumping_cop", "diario"), [readings]);
   const exportableMetrics = useMemo<Array<[string, string]>>(() => Array.from(new Map<string, string>(readings.filter((item: any) => item.dataQuality !== "invalid").map((item: any) => [String(item.metricCode), String(item.metricLabel)])).entries()), [readings]);
@@ -123,8 +124,6 @@ export default function Operation() {
   const seawaterFlow = valueOf(latest, "seawater_flow_lps");
   const seawaterReturn = valueOf(latest, "seawater_return_temp_c");
   const seawaterDeltaT = valueOf(latest, "seawater_delta_t_k");
-  const configuredTargetWue = Number(settings?.targetWueLkwh || 0) || null;
-  const targetWue = configuredTargetWue || (isIllustrative ? 0.3 : null);
   const metricTrends = useMemo(() => {
     const valuesFor = (...codes: string[]) => readings
       .filter((item: any) => codes.includes(item.metricCode) && item.dataQuality !== "invalid")
@@ -139,12 +138,6 @@ export default function Operation() {
       load: valuesFor("it_power_avg_kw", "it_power_15m_kw"),
     };
   }, [readings]);
-  const wueProjection = useMemo(() => {
-    if (wuePue.length || !isIllustrative || currentPue === null || !targetWue) return [];
-    return [-0.04, 0, 0.04].map((offset, index) => ({ x: Number((currentPue + offset).toFixed(3)), y: Number((targetWue * (1 + offset * 2.5)).toFixed(3)), label: index === 1 ? "Meta ilustrativa" : "Faixa ilustrativa", source: "illustrative" }));
-  }, [wuePue.length, isIllustrative, currentPue, targetWue]);
-  const wueDecisionSeries = wuePue.length ? wuePue : wueProjection;
-  const showingWueProjection = !wuePue.length && wueProjection.length > 0;
   const pueDelta = targetPue && currentPue !== null ? Number(currentPue) - targetPue : null;
   const forecastHorizon = Number(settings?.forecastHorizonDays || 0) || null;
   const strategy = t(STRATEGY_LABELS[settings?.coolingStrategyBaseline || "agua_mar"] || "Água do mar");
@@ -229,10 +222,10 @@ export default function Operation() {
       <Tabs value={cockpitTab} onValueChange={setCockpitTab} className="space-y-5">
         <TabsList className="ops-tabs flex h-auto w-full flex-wrap justify-start gap-1 p-1"><TabsTrigger value="resumo" className="rounded-xl px-4"><BarChart3 className="mr-2 size-4" />{t("Resumo executivo")}</TabsTrigger><TabsTrigger value="twin" className="rounded-xl px-4"><Building2 className="mr-2 size-4" />{t("Edifício em operação")}</TabsTrigger><TabsTrigger value="desempenho" className="rounded-xl px-4"><Gauge className="mr-2 size-4" />{t("Desempenho")}</TabsTrigger><TabsTrigger value="gestao" className="rounded-xl px-4"><ReceiptText className="mr-2 size-4" />{t("Gestão")}</TabsTrigger><TabsTrigger value="sustentabilidade" className="rounded-xl px-4"><Leaf className="mr-2 size-4" />{t("Sustentabilidade")}</TabsTrigger><TabsTrigger value="dados" className="rounded-xl px-4"><Activity className="mr-2 size-4" />{t("Dados operacionais")}</TabsTrigger></TabsList>
 
-      <TabsContent value="resumo"><DecisionCockpit readings={readings} invoices={invoicesQuery.data || []} startDate={startDate} endDate={endDate} environmental={environmental} quality={quality} settings={settings} reconciliations={reconciliations} scenarios={scenariosQuery.data || []} loading={overviewQuery.isLoading || invoicesQuery.isLoading} error={overviewQuery.error?.message || invoicesQuery.error?.message || reconciliationQuery.error?.message} canWrite={canWrite} canConfigure={canConfigureInfrastructure} onTab={setCockpitTab} onWater={openWater} onScenario={openScenario} onSettings={() => window.location.assign("/admin?tab=operacao&section=eficiencia")} onRetry={refresh} /></TabsContent>
+      <TabsContent value="resumo"><DecisionCockpit grouping={timeGrouping} readings={readings} invoices={invoicesQuery.data || []} startDate={startDate} endDate={endDate} environmental={environmental} quality={quality} settings={settings} reconciliations={reconciliations} scenarios={scenariosQuery.data || []} loading={overviewQuery.isLoading || invoicesQuery.isLoading} error={overviewQuery.error?.message || invoicesQuery.error?.message || reconciliationQuery.error?.message} canWrite={canWrite} canConfigure={canConfigureInfrastructure} onTab={setCockpitTab} onWater={openWater} onScenario={openScenario} onSettings={() => window.location.assign("/admin?tab=operacao&section=eficiencia")} onRetry={refresh} /></TabsContent>
 
       <TabsContent value="twin" className="space-y-5">
-        <DecisionCockpit readings={readings} invoices={invoicesQuery.data || []} startDate={startDate} endDate={endDate} environmental={environmental} quality={quality} settings={settings} reconciliations={reconciliations} scenarios={scenariosQuery.data || []} loading={overviewQuery.isLoading || invoicesQuery.isLoading} error={overviewQuery.error?.message || invoicesQuery.error?.message || reconciliationQuery.error?.message} canWrite={canWrite} canConfigure={canConfigureInfrastructure} onTab={setCockpitTab} onWater={openWater} onScenario={openScenario} onSettings={() => window.location.assign("/admin?tab=operacao&section=eficiencia")} onRetry={refresh} />
+        <DecisionCockpit grouping={timeGrouping} readings={readings} invoices={invoicesQuery.data || []} startDate={startDate} endDate={endDate} environmental={environmental} quality={quality} settings={settings} reconciliations={reconciliations} scenarios={scenariosQuery.data || []} loading={overviewQuery.isLoading || invoicesQuery.isLoading} error={overviewQuery.error?.message || invoicesQuery.error?.message || reconciliationQuery.error?.message} canWrite={canWrite} canConfigure={canConfigureInfrastructure} onTab={setCockpitTab} onWater={openWater} onScenario={openScenario} onSettings={() => window.location.assign("/admin?tab=operacao&section=eficiencia")} onRetry={refresh} />
         <OperationDigitalTwin twin={digitalTwin} hasDemoData={hasDemoData} onOpenSettings={() => window.location.assign("/admin?tab=operacao&section=eficiencia")} />
         <InfrastructureDashboard projectId={projectId} points={(infrastructureQuery.data || []) as InfrastructurePoint[]} futureArea={infrastructureLayoutQuery.data?.futureArea} mapLabels={infrastructureLayoutQuery.data?.labels} latest={latest} readings={readings} invoices={invoicesQuery.data || []} canConfigure={canConfigureInfrastructure} onOpenSettings={() => window.location.assign("/admin?tab=operacao&section=infraestrutura")} />
         <BuildingSystemsFlow latest={latest} settings={settings} />
@@ -240,9 +233,10 @@ export default function Operation() {
 
       <TabsContent value="desempenho" className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-primary/[0.04] px-4 py-3"><div><p className="text-sm font-semibold text-foreground">Análise de desempenho</p><p className="mt-0.5 text-xs text-muted-foreground">A resolução de 15 minutos é carregada apenas nesta área para manter o cockpit rápido.</p></div>{canWrite && <Button size="sm" variant="outline" onClick={() => setWaterOpen(true)}><Droplets className="mr-2 size-4" />Registar água medida</Button>}</div>
-        <section className="grid gap-5 xl:grid-cols-[1.4fr_0.9fr]"><PremiumChartCard eyebrow={showingWueProjection ? "Sustentabilidade · cenário" : "Relação central de sustentabilidade"} title="WUE versus PUE" subtitle={showingWueProjection ? `Projeção ilustrativa com WUE ${number(targetWue)} L/kWh TI; ajuste-a nas Definições.` : "Água utilizada por cada unidade de eficiência energética."} empty={wueDecisionSeries.length < 2} emptyMessage="Registe o consumo diário de água para o mesmo dia da energia TI e o cockpit calcula o WUE automaticamente." emptyAction={canWrite ? <Button size="sm" className="mt-4" onClick={() => setWaterOpen(true)}><Droplets className="mr-2 size-4" />Registar água medida</Button> : undefined}><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis type="number" dataKey="x" name="PUE" /><YAxis type="number" dataKey="y" name="WUE" unit=" L/kWh TI" /><Tooltip cursor={{ strokeDasharray: "3 3" }} formatter={(value: any) => number(value)} labelFormatter={() => showingWueProjection ? "Cenário ilustrativo" : "Leitura medida"} /><Scatter data={wueDecisionSeries} fill="var(--chart-1)" /></ScatterChart></PremiumChartCard><DecisionPanel currentPue={currentPue} targetPue={targetPue} pueDelta={pueDelta} carbonStatus={environmental?.carbonStatus} coverage={quality?.coveragePercent ?? undefined} strategy={strategy} /></section>
+        <section className="grid gap-5 xl:grid-cols-[1.4fr_0.9fr]"><OperationPueWueChart readings={readings} settings={settings} canConfigure={canConfigureInfrastructure} onWater={canWrite ? () => setWaterOpen(true) : undefined} allowDetailed loading={overviewQuery.isFetching} /><DecisionPanel currentPue={currentPue} targetPue={targetPue} pueDelta={pueDelta} carbonStatus={environmental?.carbonStatus} coverage={quality?.coveragePercent ?? undefined} strategy={strategy} /></section>
         {waterOpen && <WaterReadingEditor draft={waterDraft} setDraft={setWaterDraft} saving={waterMutation.isPending} onSave={createWaterReading} onCancel={() => setWaterOpen(false)} />}
-        <section className="grid gap-5 lg:grid-cols-2"><PremiumChartCard eyebrow="Energia e carga" title={timeGrouping === "hora" ? "Potência do site e carga TI" : "Energia do site e TI"} subtitle="Use a granularidade para perceber a procura do edifício." empty={!dailyData.length}><AreaChart data={dailyData}><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis dataKey="date" /><YAxis /><Tooltip /><Legend /><Area type="monotone" dataKey={timeGrouping === "hora" ? "sitePower" : "siteEnergy"} name={timeGrouping === "hora" ? "Site (kW)" : "Site (kWh)"} stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.3} /><Area type="monotone" dataKey={timeGrouping === "hora" ? "itPower" : "itEnergy"} name={timeGrouping === "hora" ? "TI (kW)" : "TI (kWh)"} stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.2} /></AreaChart></PremiumChartCard><PremiumChartCard eyebrow="Circuito de água do mar" title="Captação, descarga e COP" subtitle="Compare caudal, temperatura e eficiência de bombagem." empty={!dailyData.length}><LineChart data={dailyData}><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis dataKey="date" /><YAxis yAxisId="left" /><YAxis yAxisId="right" orientation="right" /><Tooltip /><Legend /><Line yAxisId="left" type="monotone" dataKey="seawaterFlow" name="Caudal (L/s)" stroke="var(--chart-2)" strokeWidth={2.5} /><Line yAxisId="right" type="monotone" dataKey="cop" name="COP" stroke="var(--chart-1)" strokeWidth={2.5} /></LineChart></PremiumChartCard></section>
+        <OperationTemporalCharts readings={readings} grouping={timeGrouping} settings={settings} canConfigure={canConfigureInfrastructure} loading={overviewQuery.isFetching} error={overviewQuery.error?.message} onRetry={refresh} />
+        <section className="grid gap-5 lg:grid-cols-2"><PremiumChartCard eyebrow="Circuito de água do mar" title="Captação, descarga e COP" subtitle="Compare caudal, temperatura e eficiência de bombagem." empty={!dailyData.length}><LineChart data={dailyData}><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis dataKey="date" /><YAxis yAxisId="left" /><YAxis yAxisId="right" orientation="right" /><Tooltip /><Legend /><Line yAxisId="left" type="monotone" dataKey="seawaterFlow" name="Caudal (L/s)" stroke="var(--chart-2)" strokeWidth={2.5} /><Line yAxisId="right" type="monotone" dataKey="cop" name="COP" stroke="var(--chart-1)" strokeWidth={2.5} /></LineChart></PremiumChartCard></section>
         <section className="grid gap-5 lg:grid-cols-2"><PremiumChartCard eyebrow="Eficiência dinâmica" title="PUE versus carga TI" subtitle="Distingue aumento de carga de perda de eficiência." empty={!pueLoad.length}><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis type="number" dataKey="x" name="Carga TI" unit=" kW" /><YAxis type="number" dataKey="y" name="PUE" /><Tooltip formatter={(value: any) => number(value)} /><Scatter data={pueLoad} fill="var(--chart-1)" /></ScatterChart></PremiumChartCard><PremiumChartCard eyebrow="Influência ambiental" title="PUE versus temperatura de captação" subtitle="Relaciona eficiência com a condição de água do mar." empty={!pueTemp.length}><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis type="number" dataKey="x" name="Captação" unit=" °C" /><YAxis type="number" dataKey="y" name="PUE" /><Tooltip formatter={(value: any) => number(value)} /><Scatter data={pueTemp} fill="var(--chart-2)" /></ScatterChart></PremiumChartCard></section>
         <section className="grid gap-5 lg:grid-cols-2"><PremiumChartCard eyebrow="Utilização de água" title="WUE versus ciclos de arrefecimento" subtitle="Avalie o efeito da intensidade do circuito de arrefecimento na água por energia TI." empty={!wueCycles.length}><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis type="number" dataKey="x" name="Ciclos" /><YAxis type="number" dataKey="y" name="WUE" unit=" L/kWh TI" /><Tooltip formatter={(value: any) => number(value)} /><Scatter data={wueCycles} fill="var(--ops-success)" /></ScatterChart></PremiumChartCard><PremiumChartCard eyebrow="Bombagem" title="COP versus caudal de captação" subtitle="Compare eficiência de bombagem com o caudal diário de água do mar." empty={!copFlow.length}><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" /><XAxis type="number" dataKey="x" name="Caudal" unit=" L/s" /><YAxis type="number" dataKey="y" name="COP" /><Tooltip formatter={(value: any) => number(value)} /><Scatter data={copFlow} fill="var(--chart-2)" /></ScatterChart></PremiumChartCard></section>
         <LimitsBoard checks={environmental?.thresholdChecks || []} illustrative={isIllustrative} />

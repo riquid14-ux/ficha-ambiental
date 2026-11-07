@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LEED_MATERIAL_LIBRARY } from "./leed-material-library";
 import type { LocalText } from "./standards-types";
 import { matrixNumericRequirementSchema } from "./project-standards-constraints";
+import { projectReferenceDefinitionSchema } from "./project-standards-definitions";
 import {
   TECHNICAL_MATRIX_ROWS,
   technicalMatrixRowLabel,
@@ -47,6 +48,10 @@ export const matrixConfigSchema = z.strictObject({
   rows: z.array(matrixRowSchema).min(1).max(120),
   columns: z.array(matrixColumnSchema).max(28),
   includeLeed: z.boolean(),
+  hiddenRowIds: z.array(key).max(120).optional(),
+  referenceDefinitions: z
+    .record(z.string().min(1).max(512), projectReferenceDefinitionSchema)
+    .optional(),
 });
 export type MatrixConfig = z.infer<typeof matrixConfigSchema>;
 export type MatrixRow = MatrixConfig["rows"][number];
@@ -169,6 +174,7 @@ export function scopeMatrixClientConfig(
   const rows = [...config.rows];
   for (const row of TECHNICAL_MATRIX_ROWS) {
     if (rows.length >= 120) break;
+    if (config.hiddenRowIds?.includes(row.id)) continue;
     if (
       !rows.some(
         existing =>

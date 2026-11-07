@@ -44,6 +44,8 @@ import {
 } from "@shared/gamma-workbook";
 import { gammaText, gammaLocale, type GammaLanguage } from "@/lib/gamma-text";
 import { GammaOverview, GammaTimeline } from "@/components/gamma/GammaOverview";
+import { GammaChapters } from "@/components/gamma/GammaChapters";
+import { gammaCatalogueLabel } from "@shared/gamma-catalog";
 import {
   GammaRegister,
   GammaRecordDrawer,
@@ -252,6 +254,7 @@ export default function Gamma() {
     if (
       !editor ||
       !workspace ||
+      !enabled ||
       !canEdit ||
       saveMutation.isPending ||
       (isConfiguration(editor.section) && !canConfigure)
@@ -405,6 +408,7 @@ export default function Gamma() {
                   size="sm"
                   onClick={exportState}
                   title={t("exportNote")}
+                  aria-label={t("exportJson")}
                 >
                   <Download size={14} />
                   JSON
@@ -538,6 +542,12 @@ export default function Gamma() {
                 </span>
               </div>
             </div>
+            <GammaChapters
+              workbook={workbook}
+              language={lang}
+              moduleId={moduleId}
+              onNavigate={navigate}
+            />
             {moduleId === "dashboard" && (
               <GammaOverview
                 workbook={workbook}
@@ -591,13 +601,41 @@ export default function Gamma() {
                       </strong>
                       <p>
                         {t("proposed")} ·{" "}
-                        {parameter.sourceStatus ?? t("sourcePending")}
+                        {parameter.sourceStatus
+                          ? gammaCatalogueLabel(parameter.sourceStatus, lang)
+                          : t("sourcePending")}
                       </p>
                     </div>
                   );
                 })}
               </div>
             )}
+            {moduleId === "support-plan" &&
+              Boolean(workbook.rules?.supportTemplates?.length) && (
+                <section className="gamma-panel gamma-support-catalogue">
+                  <details>
+                    <summary>
+                      {t("supportCatalogue")} ·{" "}
+                      {workbook.rules?.supportTemplates?.length}
+                    </summary>
+                    <p>{t("supportCatalogueNote")}</p>
+                    <div className="gamma-support-grid">
+                      {workbook.rules?.supportTemplates?.map(template => (
+                        <article key={template.id}>
+                          <small>
+                            {gammaCatalogueLabel(template.phase, lang)}
+                            {template.criterionId
+                              ? ` · ${template.criterionId}`
+                              : ""}
+                          </small>
+                          <h3>{template.label[lang]}</h3>
+                          <p>{template.support[lang]}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </details>
+                </section>
+              )}
             {sourceNoteKey(moduleId) && !sections.length && (
               <p className="gamma-special-note">
                 {t(sourceNoteKey(moduleId)!)}
@@ -605,7 +643,7 @@ export default function Gamma() {
             )}
             {sections.length > 1 && (
               <div className="gamma-secondary-nav">
-                <label htmlFor="gamma-section">{t("fields")}</label>
+                <label htmlFor="gamma-section">{t("chapter")}</label>
                 <select
                   id="gamma-section"
                   className="gamma-select"
@@ -641,7 +679,9 @@ export default function Gamma() {
               ))}
             </div>
             {!sections.length && moduleId !== "dashboard" && (
-              <div className="gamma-panel gamma-empty">{t("noRows")}</div>
+              <div className="gamma-panel gamma-empty">
+                {t("unavailableChapter")}
+              </div>
             )}
           </>
         )}
@@ -657,6 +697,11 @@ export default function Gamma() {
           onSave={saveRecord}
           onRefresh={() => void compareCurrentVersion()}
           applicationFields={workbook?.rules?.applicationFields}
+          assessmentReferences={workbook?.sections.filter(section =>
+            ["assessment-criteria", "assessment-eligibility"].includes(
+              section.id
+            )
+          )}
         />
         <Dialog
           open={showNewEdition && enabled}

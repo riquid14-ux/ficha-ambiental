@@ -1,4 +1,15 @@
 import { TRPCError } from "@trpc/server";
+import {
+  GAMMA_APPLICATION_PT_GUIDANCE,
+  GAMMA_APPLICATION_PT_LABELS,
+  gammaCatalogueLabel,
+  gammaReferenceLabels,
+} from "../shared/gamma-catalog";
+import { gammaReferencePair } from "../shared/gamma-reference";
+import {
+  GAMMA_APPLICATION_FIELDS,
+  GAMMA_ASSESSMENT_CRITERIA,
+} from "../shared/gamma-workbook";
 import type {
   GammaColumn,
   GammaRecord,
@@ -289,17 +300,145 @@ export function gammaDocumentWorkbook(
 export function gammaPublicWorkbook(workbook: GammaWorkbook): GammaWorkbook {
   // Keep the lossless import, private source cells and template caches strictly server-only.
   const { sourceSheets: _privateSourceSheets, ...safe } = workbook;
+  const applicationFields = workbook.rules?.applicationFields?.map(field => ({
+    ...field,
+    label: {
+      ...field.label,
+      pt: GAMMA_APPLICATION_PT_LABELS[field.key] ?? field.label.pt,
+    },
+    ...(field.guidance && GAMMA_APPLICATION_PT_GUIDANCE[field.key]
+      ? {
+          guidance: {
+            ...field.guidance,
+            pt: GAMMA_APPLICATION_PT_GUIDANCE[field.key],
+          },
+        }
+      : {}),
+  }));
+  // Only the public support catalogue B/C/E is recovered; no placeholder applications,
+  // owners, contacts, source caches or payment slots are sent to the browser.
+  const supportTemplates = workbook.sections
+    .find(section => section.id === "support-plan")
+    ?.templateRows?.flatMap(row => {
+      const area = row.values.C,
+        support = row.values.E,
+        phase = row.values.B;
+      if (
+        typeof area !== "string" ||
+        typeof support !== "string" ||
+        typeof phase !== "string"
+      )
+        return [];
+      return [
+        {
+          id: row.id,
+          phase,
+          label: gammaReferencePair(area) ?? { pt: area, en: area },
+          support: gammaReferencePair(support) ?? { pt: support, en: support },
+          ...(row.provenance?.row && row.provenance.row <= 21
+            ? { criterionId: `C${row.provenance.row - 7}` }
+            : {}),
+        },
+      ];
+    });
   return {
     ...safe,
+    ...(safe.rules
+      ? { rules: { ...safe.rules, applicationFields, supportTemplates } }
+      : {}),
     sections: safe.sections.map(section => {
       const { templateRows: _templates, ...metadata } = section;
       return {
         ...metadata,
-        columns: section.columns.map(column =>
-          effectiveGammaColumn(section, column)
-        ),
+        columns: section.columns.map(sourceColumn => {
+          const column = effectiveGammaColumn(section, sourceColumn);
+          const applicationField =
+            section.id === "application"
+              ? (applicationFields?.find(field => field.key === column.key) ??
+                GAMMA_APPLICATION_FIELDS.find(
+                  field => field.key === column.key
+                ))
+              : undefined;
+          const criterion =
+            section.id === "assessment" && /^C\d+$/.test(column.key)
+              ? GAMMA_ASSESSMENT_CRITERIA.find(item => item.id === column.key)
+              : undefined;
+          return {
+            ...column,
+            label: applicationField?.label ?? criterion?.label ?? column.label,
+          };
+        }),
         rows: section.rows.map(row => {
           const { cells: privateCells, ...record } = row;
+          const displayLabels = gammaReferenceLabels(
+            row,
+            row.recordKind === "reference" &&
+              [
+                "question-bank",
+                "assessment-criteria",
+                "assessment-eligibility",
+              ].includes(section.id)
+              ? section.columns
+                  .map(column => column.key)
+                  .filter(key => privateCells?.[key]?.value === row.values[key])
+              : []
+          );
+          for (const column of section.columns) {
+            const value = row.values[column.key];
+            if (typeof value !== "string") continue;
+            const isCatalogue =
+              column.options?.includes(value) ||
+              column.computed ||
+              (section.id === "lists" &&
+                ["list", "option"].includes(column.key)) ||
+              (section.id === "question-bank" &&
+                ["B", "C"].includes(column.key) &&
+                privateCells?.[column.key]?.value === value);
+            if (isCatalogue)
+              displayLabels[column.key] = {
+                pt: gammaCatalogueLabel(value, "pt"),
+                en: gammaCatalogueLabel(value, "en"),
+              };
+            if (
+              row.recordKind === "reference" &&
+              ["assessment-criteria", "question-bank"].includes(section.id) &&
+              privateCells?.[column.key]?.value === value
+            ) {
+              const criterion = GAMMA_ASSESSMENT_CRITERIA.find(
+                item => item.label.en === value
+              );
+              if (criterion) displayLabels[column.key] = criterion.label;
+            }
+            if (section.id === "programme" && column.key === "A") {
+              const parameter = Object.values(
+                workbook.rules?.parameters ?? {}
+              ).find(parameter => parameter.source.row === row.provenance?.row);
+              if (parameter) displayLabels.A = parameter.label;
+            }
+            if (section.id === "dashboard" && column.key === "metric") {
+              const labels: Record<string, string> = {
+                "Dias até à abertura": "Days to opening",
+                "Fundo proposto": "Proposed fund",
+                "Decisões abertas": "Open decisions",
+                "Tarefas concluídas": "Completed tasks",
+                "Checklist pronto": "Checklist ready",
+                "Comité confirmado": "Committee confirmed",
+                "Riscos altos": "High risks",
+                Candidaturas: "Applications",
+                "Fim planeado": "Planned end",
+                "Fim previsto": "Forecast end",
+                "Desvio da edição": "Edition variance",
+                Veredicto: "Verdict",
+                "Tolerância em dias": "Tolerance in days",
+              };
+              if (labels[value])
+                displayLabels.metric = { pt: value, en: labels[value] };
+            }
+          }
+          const publicRecord = {
+            ...record,
+            ...(Object.keys(displayLabels).length ? { displayLabels } : {}),
+          };
           const formulas = Object.fromEntries(
             Object.entries(privateCells ?? {})
               .filter(([, cell]) => !!cell.formula)
@@ -318,8 +457,8 @@ export function gammaPublicWorkbook(workbook: GammaWorkbook): GammaWorkbook {
               ])
           );
           return Object.keys(formulas).length
-            ? { ...record, cells: formulas }
-            : record;
+            ? { ...publicRecord, cells: formulas }
+            : publicRecord;
         }),
       };
     }),

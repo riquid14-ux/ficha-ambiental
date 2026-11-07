@@ -5,10 +5,7 @@ import {
   type Sin01MonthlyField,
   type Sin01State,
 } from "@shared/sin01-certifications";
-import {
-  monthlySin01Metrics,
-  eedGuideClass,
-} from "@shared/sin01-certification-calculations";
+import { monthlySin01Metrics } from "@shared/sin01-certification-calculations";
 import {
   ResponsiveContainer,
   LineChart,
@@ -39,6 +36,7 @@ import {
   type Sin01PanelProps,
 } from "./Sin01Common";
 import { Sin01CheckPanel } from "./Sin01CheckPanel";
+import { Sin01EedGuideBar } from "./Sin01EedGuideBar";
 const groups: { title: Sin01TextKey; fields: Sin01MonthlyField[] }[] = [
   {
     title: "energy",
@@ -120,11 +118,17 @@ export function Sin01EedPanel({
     return { name: labels[i], ...monthlySin01Metrics(m) };
   });
   const chartHasData = chartData.some(d => d[chartMetric] !== null);
-  const pc = eedGuideClass(a.pue, "pue");
-  const wc = eedGuideClass(a.freshWaterWue, "wue");
   const monthly = monthlySin01Metrics(month);
   const setInstallation = (patch: Partial<Sin01State["installation"]>) =>
     onChange({ ...state, installation: { ...state.installation, ...patch } });
+  const selectMissingMonth = (value: number) => {
+    setSelectedMonth(value);
+    requestAnimationFrame(() => {
+      const editor = document.getElementById("sin01-month-editor");
+      editor?.scrollIntoView?.({ block: "start" });
+      editor?.focus({ preventScroll: true });
+    });
+  };
   return (
     <div className="sin01-stack" data-testid="sin01-eed-panel">
       <Sin01Panel
@@ -171,24 +175,18 @@ export function Sin01EedPanel({
         <Sin01Notice>
           <strong>{t("guideSimulation")}</strong>
           <p>{t("guidePending")}</p>
-          <div className="sin01-guide-letters">
-            <span>
-              PUE <b>{pc?.letter ?? "—"}</b>
-            </span>
-            <span>
-              WUE <b>{wc?.letter ?? "—"}</b>
-            </span>
-          </div>
         </Sin01Notice>
-        {(pc?.gap != null || wc?.gap != null) && (
-          <details className="sin01-details">
-            <summary>{t("classDistance")}</summary>
-            <p>
-              PUE: {sin01Number(pc?.gap, language, 3)} · WUE:{" "}
-              {sin01Number(wc?.gap, language, 3)} L/kWh
-            </p>
-          </details>
-        )}
+        <div className="sin01-guide-bars">
+          {(["pue", "wue"] as const).map(metric => (
+            <Sin01EedGuideBar
+              key={metric}
+              state={state}
+              metric={metric}
+              language={language}
+              onSelectMonth={selectMissingMonth}
+            />
+          ))}
+        </div>
       </Sin01Panel>
       <Sin01Panel title={t("coverage")} description={t("coverageHelp")}>
         <div className="sin01-month-slots">
@@ -268,66 +266,68 @@ export function Sin01EedPanel({
           )}
         </div>
       </Sin01Panel>
-      <Sin01Panel
-        title={`${t("monthEditor")} · ${labels[selectedMonth - 1]} ${year}`}
-      >
-        <div className="sin01-inline-metrics">
-          PUE: {sin01Number(monthly.pue, language, 3)} · WUE:{" "}
-          {sin01Number(monthly.freshWaterWue, language, 3)} L/kWh ·{" "}
-          {t("totalWaterWue")}: {sin01Number(monthly.wue, language, 3)} L/kWh
-        </div>
-        <fieldset disabled={disabled} className="sin01-stack">
-          {groups.map((group, index) => (
-            <details
-              className="sin01-details"
-              key={group.title}
-              open={index === 0 || undefined}
-            >
-              <summary>
-                {t(group.title)}{" "}
-                <small>
-                  {group.fields.filter(k => month[k] !== null).length}/
-                  {group.fields.length}
-                </small>
-              </summary>
-              <div className="sin01-form-grid">
-                {group.fields.map(field => {
-                  const info = sin01FieldLabels[field];
-                  const temperature = [
-                    "temperatureC",
-                    "coolingInC",
-                    "coolingOutC",
-                  ].includes(field);
-                  return (
-                    <Sin01Field
-                      key={field}
-                      label={`${info[language === "en" ? 1 : 0]}${info[2] ? ` (${info[2]})` : ""}`}
-                      numeric
-                      min={temperature ? -50 : 0}
-                      max={
-                        temperature
-                          ? 100
-                          : field === "humidityPercent"
+      <div id="sin01-month-editor" tabIndex={-1}>
+        <Sin01Panel
+          title={`${t("monthEditor")} · ${labels[selectedMonth - 1]} ${year}`}
+        >
+          <div className="sin01-inline-metrics">
+            PUE: {sin01Number(monthly.pue, language, 3)} · WUE:{" "}
+            {sin01Number(monthly.freshWaterWue, language, 3)} L/kWh ·{" "}
+            {t("totalWaterWue")}: {sin01Number(monthly.wue, language, 3)} L/kWh
+          </div>
+          <fieldset disabled={disabled} className="sin01-stack">
+            {groups.map((group, index) => (
+              <details
+                className="sin01-details"
+                key={group.title}
+                open={index === 0 || undefined}
+              >
+                <summary>
+                  {t(group.title)}{" "}
+                  <small>
+                    {group.fields.filter(k => month[k] !== null).length}/
+                    {group.fields.length}
+                  </small>
+                </summary>
+                <div className="sin01-form-grid">
+                  {group.fields.map(field => {
+                    const info = sin01FieldLabels[field];
+                    const temperature = [
+                      "temperatureC",
+                      "coolingInC",
+                      "coolingOutC",
+                    ].includes(field);
+                    return (
+                      <Sin01Field
+                        key={field}
+                        label={`${info[language === "en" ? 1 : 0]}${info[2] ? ` (${info[2]})` : ""}`}
+                        numeric
+                        min={temperature ? -50 : 0}
+                        max={
+                          temperature
                             ? 100
-                            : undefined
-                      }
-                      value={month[field]}
-                      onChange={v =>
-                        updateMonth({ [field]: sin01NumericInput(v) })
-                      }
-                    />
-                  );
-                })}
-              </div>
-            </details>
-          ))}
-          <Sin01Notes
-            label={t("monthNote")}
-            value={month.note}
-            onChange={note => updateMonth({ note })}
-          />
-        </fieldset>
-      </Sin01Panel>
+                            : field === "humidityPercent"
+                              ? 100
+                              : undefined
+                        }
+                        value={month[field]}
+                        onChange={v =>
+                          updateMonth({ [field]: sin01NumericInput(v) })
+                        }
+                      />
+                    );
+                  })}
+                </div>
+              </details>
+            ))}
+            <Sin01Notes
+              label={t("monthNote")}
+              value={month.note}
+              onChange={note => updateMonth({ note })}
+            />
+          </fieldset>
+        </Sin01Panel>
+      </div>
       <Sin01Panel title={t("installation")}>
         <details className="sin01-details">
           <summary>{t("installation")}</summary>

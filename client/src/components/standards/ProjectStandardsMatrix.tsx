@@ -543,6 +543,11 @@ export function LegacyProjectStandardsMatrix({
             </div>
             {view === "matrix" && (
               <>
+                <div className="mb-4 grid gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground md:grid-cols-3" aria-label={cx("legend")}>
+                  <div><strong className="block">{lang === "en" ? "1 · Read the matrix" : "1 · Ler a matriz"}</strong><span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "en" ? "Each row is a project element and each column is an applicable reference." : "Cada linha é um elemento do projeto e cada coluna é um referencial aplicável."}</span></div>
+                  <div><strong className="block">{lang === "en" ? "2 · Open the cell" : "2 · Abrir a célula"}</strong><span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "en" ? "The cross means linked requirements exist. Open it to see limits, sources, evidence and concrete gaps." : "A cruz mostra que há requisitos ligados. Clica para ver limites, fontes, evidência e pendências concretas."}</span></div>
+                  <div><strong className="block">{lang === "en" ? "3 · Confirm the end goal" : "3 · Confirmar o end goal"}</strong><span className="mt-1 block text-xs leading-5 text-muted-foreground">{lang === "en" ? "The final result only consolidates confirmed comparable limits; missing information is not treated as compliance." : "O resultado final só consolida limites comparáveis confirmados; informação em falta não é tratada como conformidade."}</span></div>
+                </div>
                 <div className="psm-overview" aria-label={ex("overview")}>
                   {[
                     {

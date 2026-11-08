@@ -1,17 +1,18 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { callApprovedAi, type AiActor } from "./ai-gateway";
+import { callApprovedAi, getApprovedAiConfig, type AiActor } from "./ai-gateway";
 import { storageGetSignedUrl } from "./storage";
 import { isSafeStorageKey } from "./storage-authorization";
 import type { LeedCredit, LeedMaterial, LeedMaterialDocument } from "../drizzle/schema";
 import { getMaterialGuides, type MaterialGuide } from "../shared/leed-material-guides";
 import { createLeedMaterialInputSchema, leedMaterialCheckSchema, readLeedMaterialMetadata, type UpdateLeedMaterialInput } from "../shared/leed-material-record";
 import { compareAsBuiltValue, isMaterialAnalysisCurrent, materialAnalysisContext, numericValueHasCitation, type AsBuiltRequirement } from "../shared/leed-as-built";
+import { confirmedMaterialRequirements, type ElementRequirementCertification } from "../shared/leed-element-requirements";
 import { leedMaterialExtractionSchema, leedUsedMaterialComplete, resolveLeedProcurement } from "../shared/leed-material-procurement";
 
 export const LEED_PDF_LIMITS = { bytes: 12 * 1024 * 1024, pages: 150, text: 60000, responseBytes: 60000 } as const;
 export type LeedPdfText = { pages: { page: number; text: string }[]; pageCount: number; text: string };
-export type LeedExpectedCheck = { checkId: string; creditId: number | null; requirement: string; detail: string; kind: "registered_requirement" | "preparatory_guidance" | "as_built_requirement"; source?: string; revision?: string; limit?: AsBuiltRequirement };
+export type LeedExpectedCheck = { checkId: string; creditId: number | null; requirement: string; detail: string; kind: "registered_requirement" | "preparatory_guidance" | "as_built_requirement"; source?: string; revision?: string; limit?: AsBuiltRequirement; confirmedDocumentary?: boolean; creditOption?: string };
 const epdSnapshotSchema = z.strictObject({
   epdNumber: z.string().max(255).nullable(),
   productName: z.string().max(500).nullable(),
@@ -40,11 +41,12 @@ export const leedDocumentAnalysisSchema = z.strictObject({
   checks: z.array(leedMaterialCheckSchema).max(80),
   epdSnapshot: epdSnapshotSchema,
   materialExtraction: leedMaterialExtractionSchema.optional(),
+  analysisMode: z.enum(["ai_extraction", "manual_cited", "manual_required"]).optional(),
   context: z.strictObject({ version: z.string().min(1).max(120), materialKey: z.string(), requirementsKey: z.string() }).optional(),
 });
 // All live properties are required (nullable extraction is explicit). Context,
 // source and comparison are server-owned, not model-generated approval tokens.
-export const leedDocumentAnalysisLiveSchema = leedDocumentAnalysisSchema.omit({ context: true }).extend({
+export const leedDocumentAnalysisLiveSchema = leedDocumentAnalysisSchema.omit({ context: true, analysisMode: true }).extend({
   materialExtraction: leedMaterialExtractionSchema,
   checks: z.array(leedMaterialCheckSchema.omit({ source: true, comparison: true }).extend({
     extractedValue: leedMaterialCheckSchema.shape.extractedValue.unwrap(),
@@ -107,9 +109,11 @@ export function currentLeedRequirements(credits: LeedCredit[], creditIds: number
     requirements: credit.requirements?.trim() || "", deliverables: credit.deliverables?.trim() || "", updatedAt: credit.updatedAt,
   }));
 }
-export function buildLeedExpectedChecks(credits: LeedCredit[], guides: MaterialGuide[], language: "pt" | "en", material?: Pick<LeedMaterial, "metadataJson">): LeedExpectedCheck[] {
+export function buildLeedExpectedChecks(credits: LeedCredit[], guides: MaterialGuide[], language: "pt" | "en", material?: Pick<LeedMaterial, "metadataJson"> & Partial<Pick<LeedMaterial, "certificationId" | "buildingArea">>, certification?: ElementRequirementCertification): LeedExpectedCheck[] {
   const checks: LeedExpectedCheck[] = [];
-  for (const credit of credits) {
+  const metadata = readLeedMaterialMetadata(material?.metadataJson);
+  const catalogBacked = !!metadata?.elementRequirementsContext;
+  for (const credit of catalogBacked ? [] : credits) {
     const requirement = credit.requirements?.trim();
     if (!requirement) continue; // Deliverables or a generic guide are not registered requirements.
     for (let offset = 0; offset < requirement.length; offset += 2400) {
@@ -117,10 +121,23 @@ export function buildLeedExpectedChecks(credits: LeedCredit[], guides: MaterialG
       checks.push({ checkId: `credit:${credit.id}:${offset / 2400 + 1}`, creditId: credit.id, requirement: part, detail: `${credit.itemCode || ""} ${credit.title}`, kind: "registered_requirement", source: (credit.sourceEvidenceUrl || `${credit.itemCode || ""} ${credit.title}`).trim().slice(0, 1000), revision: credit.updatedAt?.toISOString() || "" });
     }
   }
-  for (const requirement of readLeedMaterialMetadata(material?.metadataJson)?.asBuiltRequirements || []) {
-    checks.push({ checkId: `asbuilt:${requirement.id}`, creditId: null, requirement: requirement.requirement, detail: requirement.requirement, kind: "as_built_requirement", source: requirement.source, revision: requirement.revision, ...(requirement.operator === "documentary" ? {} : { limit: requirement }) });
+  if (metadata?.elementRequirementsContext) {
+    if (!material || !certification) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Releia o catálogo atual antes de analisar / Reload the current catalogue before analysis." });
+    let confirmed;
+    try { confirmed = confirmedMaterialRequirements(material, certification, credits); }
+    catch { throw new TRPCError({ code: "CONFLICT", message: "Requisitos do material desatualizados; sincronize e volte a analisar / Material requirements are stale; synchronize and reanalyse." }); }
+    for (const r of confirmed) {
+      const limit = { id: r.id, requirement: r.requirement, source: r.source, revision: r.revision, operator: r.operator, value: r.value, unit: r.unit };
+      checks.push({ checkId: `asbuilt:${r.id}`, creditId: r.creditId, requirement: r.requirement, detail: r.requirement, kind: "as_built_requirement", source: r.source, revision: r.revision, creditOption: r.creditOption, ...(r.operator === "documentary" ? { confirmedDocumentary: true } : { limit }) });
+    }
+  } else if (!metadata?.procurementCategoryId) {
+    // Historical human-entered project specifications remain available. A library
+    // category without a server-confirmed catalogue snapshot cannot activate seed.
+    for (const requirement of metadata?.asBuiltRequirements || []) {
+      checks.push({ checkId: `asbuilt:${requirement.id}`, creditId: null, requirement: requirement.requirement, detail: requirement.requirement, kind: "as_built_requirement", source: requirement.source, revision: requirement.revision, ...(requirement.operator === "documentary" ? {} : { limit: requirement }) });
+    }
   }
-  for (const guide of guides) for (const check of guide.checks) {
+  for (const guide of catalogBacked ? [] : guides) for (const check of guide.checks) {
     // Full bibliography is already supplied once per guide in the prompt.
     checks.push({ checkId: check.id, creditId: null, requirement: check.title[language], detail: check.detail[language], kind: "preparatory_guidance", source: (guide.sources[0]?.url || guide.title[language]).slice(0, 1000), revision: guide.checkedAt });
   }
@@ -153,7 +170,11 @@ export function validateLeedDocumentAnalysis(raw: unknown, expected: LeedExpecte
       check.gaps = [...check.gaps, "Valor não demonstrado com unidade na mesma citação literal / Value and unit absent from the same literal quotation."].slice(-12);
     }
     if (item.limit) {
-      const scopeAssessed = check.status === "supports" || check.status === "does_not_support";
+      // Never use the AI status (including not_applicable) as an arithmetic gate.
+      // A detectable conflicting test age is a server-owned conservative gap.
+      const requiredAge = item.requirement.match(/(\d+)\s*(?:dias|days)\b/i)?.[1];
+      const citedAges = check.citations.flatMap(c => Array.from(c.quote.matchAll(/(\d+)\s*(?:dias|days)\b/gi)).map(m => m[1]));
+      const scopeAssessed = !requiredAge || !citedAges.length || citedAges.includes(requiredAge);
       const cited = check.extractedValue != null && !!check.extractedUnit && numericValueHasCitation(check.extractedValue, check.extractedUnit, check.citations);
       // A matching number alone does not establish the right application,
       // test age/pressure or scope. Never promote ambiguous/out-of-scope data.
@@ -163,6 +184,10 @@ export function validateLeedDocumentAnalysis(raw: unknown, expected: LeedExpecte
       check.rationale = check.comparison;
       if (!scopeAssessed) check.gaps = [...check.gaps, "Confirmar a característica, condições de ensaio e aplicação do valor ao requisito; um número isolado não confirma o âmbito / Confirm the property, test conditions and applicability; a number alone does not confirm scope."].slice(-12);
       if (!cited || compareAsBuiltValue(item.limit, check.extractedValue, check.extractedUnit) === "insufficient") check.gaps = [...check.gaps, "Valor e unidade devem constar da mesma citação literal e usar a unidade do requisito / Value and unit must occur in the same verbatim quote and match the requirement unit."].slice(-12);
+    }
+    if (item.confirmedDocumentary) {
+      check.status = check.citations.length ? "supports" : "insufficient";
+      check.rationale = check.citations.length ? "Evidência documental citada no PDF / Documentary evidence cited in the PDF." : "Sem citação verificável / No verifiable citation.";
     }
     if ((check.status === "supports" || check.status === "does_not_support") && !check.citations.length) {
       check.status = "insufficient";
@@ -197,10 +222,15 @@ export function validateLeedDocumentAnalysis(raw: unknown, expected: LeedExpecte
   return parsed;
 }
 
-export async function analyseLeedMaterialPdf(material: LeedMaterial, credits: LeedCredit[], version: string, pdf: LeedPdfText, language: "pt" | "en", audit?: { actor: AiActor; documentId: number }): Promise<LeedDocumentAnalysis> {
+export async function analyseLeedMaterialPdf(material: LeedMaterial, credits: LeedCredit[], version: string, pdf: LeedPdfText, language: "pt" | "en", audit?: { actor: AiActor; documentId: number }, certification?: ElementRequirementCertification): Promise<LeedDocumentAnalysis> {
   const categoryId = readLeedMaterialMetadata(material.metadataJson)?.procurementCategoryId;
   const guides = categoryId ? resolveLeedProcurement(categoryId, version, [], material.certificationId).guides : getMaterialGuides(material);
-  const expected = buildLeedExpectedChecks(credits, guides, language, material);
+  const expected = buildLeedExpectedChecks(credits, guides, language, material, certification);
+  try { getApprovedAiConfig(); }
+  catch (error) {
+    if (error instanceof TRPCError && error.code === "PRECONDITION_FAILED") return buildLeedInsufficientDocumentAnalysis(expected, version, "manual_required");
+    throw error;
+  }
   const asBuiltPrompt = "Procurement may have selected ONLY a library category and left product identity blank. Extract materialExtraction productName, manufacturer, productGrade, reference and documentRevision from ANY technical PDF, not only an EPD: each non-null value must be a literal substring of its own verified page quote, otherwise null with empty citations. Do not fill missing identity from library examples. Human confirmation is separate. Registered as-built requirements are optional literal project specifications with their own source and revision, not LEED guide thresholds; procurement must not invent them. For numeric expectedChecks.limit, extract extractedValue and extractedUnit verbatim from the supplier PDF, with BOTH present in one quoted citation; return null if absent or ambiguous. Do not calculate comparisons: the server compares the extracted value against the registered min/max/equal limit without unit conversion. For documentary checks, extractedValue and extractedUnit may be null. Do not output context, source or comparison: those are attached by the server.";
   const response = await callApprovedAi({
     purpose: "leed_material_document", actor: audit?.actor, entity: "leed_material_documents", entityId: audit?.documentId ?? null,
@@ -215,7 +245,9 @@ export async function analyseLeedMaterialPdf(material: LeedMaterial, credits: Le
   const choice = response.choices?.[0];
   const raw = choice?.message?.content;
   if (choice?.finish_reason !== "stop" || typeof raw !== "string" || !raw || Buffer.byteLength(raw, "utf8") > LEED_PDF_LIMITS.responseBytes) throw new Error("Incomplete or oversized analysis response");
-  return validateLeedDocumentAnalysis(JSON.parse(raw), expected, pdf, version);
+  const analysis = validateLeedDocumentAnalysis(JSON.parse(raw), expected, pdf, version);
+  analysis.analysisMode = "ai_extraction";
+  return analysis;
 }
 
 export type LeedHumanReviewEvidence = { documentIds: number[]; evidenceReference?: string; confirmed?: boolean };
@@ -228,7 +260,7 @@ export function assertLeedMaterialReviewSnapshot(current: LeedMaterial, read: Le
 }
 
 /** A complete, fresh analysis is review evidence, not a favourable AI vote. */
-export function assertLeedMaterialConformEvidence(material: LeedMaterial, documents: LeedMaterialDocument[], credits: LeedCredit[], version: string, input: LeedHumanReviewEvidence) {
+export function assertLeedMaterialConformEvidence(material: LeedMaterial, documents: LeedMaterialDocument[], credits: LeedCredit[], version: string, input: LeedHumanReviewEvidence, certification?: ElementRequirementCertification) {
   const bad = (message: string): never => { throw new TRPCError({ code: "BAD_REQUEST", message }); };
   const metadata = readLeedMaterialMetadata(material.metadataJson);
   const realIdentity = (value: string | null) => !!value?.trim() && !/^(?:[-—?]+|n\/?a|unknown|tbd|a definir|a confirmar|por definir|to confirm|not specified|não definido|nao definido|generic|genérico|generico|template|placeholder)$/i.test(value.trim());
@@ -242,7 +274,7 @@ export function assertLeedMaterialConformEvidence(material: LeedMaterial, docume
   try { ids = z.array(z.number().int().positive()).max(20).parse(JSON.parse(material.creditIdsJson)); } catch { return bad("Créditos ligados inválidos / Invalid linked credits."); }
   const linked = credits.filter(credit => ids.includes(credit.id));
   if (linked.length !== ids.length) bad("Crédito ligado ausente da certificação atual / Linked credit absent from current certification.");
-  const expected = buildLeedExpectedChecks(linked, [], "pt", material);
+  const expected = buildLeedExpectedChecks(linked, [], "pt", material, certification);
   if (!expected.length) bad("Registe pelo menos um requisito as-built ou de crédito; guias genéricos não sustentam conformidade / Register an as-built or linked credit requirement; generic guides do not substantiate conformity.");
   for (const id of input.documentIds) {
     const document = documents.find(document => document.id === id && document.materialId === material.id);
@@ -250,7 +282,9 @@ export function assertLeedMaterialConformEvidence(material: LeedMaterial, docume
     let raw: unknown;
     try { raw = JSON.parse(document!.analysisJson!); } catch { return bad("Análise documental inválida / Invalid document analysis."); }
     const parsed = leedDocumentAnalysisSchema.safeParse(raw);
-    if (!parsed.success || !isMaterialAnalysisCurrent(parsed.data, material, version, credits)) bad("Análise inválida ou desatualizada para produto, versão ou requisitos / Invalid or stale analysis for this product, version or requirements.");
+    if (!parsed.success || !isMaterialAnalysisCurrent(parsed.data, material, version, credits, certification)) bad("Análise inválida ou desatualizada para produto, versão ou requisitos / Invalid or stale analysis for this product, version or requirements.");
+    if (parsed.data!.analysisMode === "manual_required") bad("Sem evidência citada validada; registe extração manual e volte a rever / No validated cited evidence; record manual extraction before review.");
+    if (parsed.data!.analysisMode === "manual_cited" && expected.some(item => !parsed.data!.checks.some(check => check.checkId === item.checkId && check.citations.length && check.status !== "insufficient"))) bad("A decisão exige evidência citada validada para cada requisito; dados insuficientes permanecem pendentes / The decision requires validated cited evidence for each requirement; insufficient data remains pending.");
     const checks = parsed.data!.checks;
     if (new Set(checks.map(check => check.checkId)).size !== checks.length || expected.some(item => !checks.some(check => check.checkId === item.checkId && check.creditId === item.creditId && check.requirement === item.requirement)))
       bad("A análise deve incluir todos os requisitos as-built e ligados registados, sem duplicados / Analysis must include every registered as-built and linked requirement without duplicates.");
@@ -323,4 +357,44 @@ export function assertLeedMaterialUploadContext(material: { productName?: string
   const plan = resolveLeedProcurement(metadata?.procurementCategoryId || "", version, []);
   if (material.recordStatus === "to_verify" && plan.category && plan.supportedVersion) return;
   throw new TRPCError({ code: "BAD_REQUEST", message: "Identifique o produto/fabricante ou selecione categoria procurement válida para um dossiê pendente / Supply product/manufacturer or a valid procurement category for a pending dossier." });
+}
+
+export const manualLeedMaterialAnalysisInputSchema = z.strictObject({
+  documentId: z.number().int().positive(),
+  language: z.enum(["pt", "en"]).default("pt"),
+  version: z.string().min(1).max(120),
+  context: z.strictObject({ version: z.string().min(1).max(120), materialKey: z.string().max(60000), requirementsKey: z.string().max(2 * 1024 * 1024) }),
+  extractions: z.array(z.strictObject({
+    checkId: z.string().min(1).max(160),
+    extractedValue: z.number().finite().min(-1e12).max(1e12).nullable(),
+    extractedUnit: z.string().max(100).nullable(),
+    citations: z.array(z.strictObject({ page: z.number().int().positive().max(150), quote: z.string().min(1).max(1200) })).max(5),
+  })).max(20).refine(items => new Set(items.map(item => item.checkId)).size === items.length, "Checks duplicados / Duplicate checks."),
+});
+/** Explicit pending snapshot: no AI call, no guessed extraction or false documentary support. */
+export function buildLeedInsufficientDocumentAnalysis(expected: LeedExpectedCheck[], version: string, mode: "manual_required" | "manual_cited" = "manual_required"): LeedDocumentAnalysis {
+  const message = mode === "manual_required" ? "IA não ativa; introduza evidência com página e citação para revisão humana / AI not enabled; enter evidence with page and quote for human review." : "Extração humana citada; comparação documental indicativa, não certificação / Human cited extraction; indicative documentary comparison, not certification.";
+  return leedDocumentAnalysisSchema.parse({
+    documentSummary: message, findings: [], evidenceAssessment: "insufficient_or_ambiguous", confidence: 0,
+    gaps: [message], missingData: [], humanReviewRequired: true, version, analysisMode: mode,
+    checks: expected.map(item => ({ checkId: item.checkId, creditId: item.creditId, requirement: item.requirement, status: "insufficient", rationale: message, citations: [], gaps: [], extractedValue: null, extractedUnit: null, source: `${item.source || ""}${item.revision ? ` · rev. ${item.revision}` : ""}`, comparison: "" })),
+    epdSnapshot: { epdNumber: null, productName: null, productGrade: null, manufacturer: null, validUntil: null, declaredUnit: null, gwpA1A3: null, module: null, gwpIndicator: null, reference: null, source: null, verificationNote: null, serviceLifeYears: null, citations: [] },
+  });
+}
+export function buildLeedManualDocumentAnalysis(input: z.infer<typeof manualLeedMaterialAnalysisInputSchema>, expected: LeedExpectedCheck[], pdf: LeedPdfText, material: LeedMaterial, credits: LeedCredit[], certification: ElementRequirementCertification): LeedDocumentAnalysis {
+  const context = materialAnalysisContext(material, certification.leedSystem, credits, certification);
+  if (input.version !== certification.leedSystem || input.context.version !== context.version || input.context.materialKey !== context.materialKey || input.context.requirementsKey !== context.requirementsKey) throw new TRPCError({ code: "CONFLICT", message: "O dossiê mudou; atualize antes de citar / Dossier changed; refresh before citing." });
+  if (input.extractions.some(e => !expected.some(item => item.checkId === e.checkId))) throw new TRPCError({ code: "BAD_REQUEST", message: "Extração fora dos requisitos atuais / Extraction outside current requirements." });
+  const raw = buildLeedInsufficientDocumentAnalysis(expected, certification.leedSystem, "manual_cited");
+  for (const check of raw.checks) {
+    const extraction = input.extractions.find(item => item.checkId === check.checkId);
+    if (!extraction) continue;
+    Object.assign(check, extraction);
+    // This is a documentary indication based on HUMAN-entered quotes, not an AI vote.
+    check.status = extraction.citations.length ? "supports" : "insufficient";
+  }
+  const result = validateLeedDocumentAnalysis(raw, expected, pdf, certification.leedSystem);
+  result.context = context;
+  result.analysisMode = "manual_cited";
+  return result;
 }

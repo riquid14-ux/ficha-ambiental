@@ -1,0 +1,36 @@
+{
+  "gapStatus": [
+    "Aligned",
+    "Gap",
+    "Conflict",
+    "Not defined",
+    "To check"
+  ],
+  "stageFixed": [
+    "RIBA 2 to 3 (concept)",
+    "IFC (4B)",
+    "4C (post-procurement)",
+    "Stage 5 (construction)",
+    "CDP (contractor)",
+    "Handover",
+    "Operations"
+  ],
+  "lead": [
+    "DnD",
+    "Ops",
+    "Power",
+    "Sustainability"
+  ],
+  "cluster": [
+    "Baseline (all buildings)",
+    "Building-specific",
+    "Client-specific",
+    "Campus / InfraCo"
+  ],
+  "buildingState": [
+    "Core",
+    "Option",
+    "N/A",
+    "TBD"
+  ]
+}

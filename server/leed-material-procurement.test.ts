@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const gateway = vi.hoisted(() => ({ call: vi.fn() }));
-vi.mock("./ai-gateway", () => ({ callApprovedAi: gateway.call }));
+vi.mock("./ai-gateway", () => ({ callApprovedAi: gateway.call, getApprovedAiConfig: () => ({ provider: "azure_openai", deployment: "test-deployment" }) }));
 import { analyseLeedMaterialPdf, assertLeedMaterialUploadContext, buildLeedExpectedChecks, buildLeedMaterialUpdate, buildLeedProcurementCreate, validateLeedDocumentAnalysis } from "./leed-material-analysis";
 import { leedUsedMaterialComplete, leedUsedQuantitiesSchema, resolveLeedProcurement } from "../shared/leed-material-procurement";
 import { createLeedMaterialInputSchema, leedMaterialMetadataSchema } from "../shared/leed-material-record";

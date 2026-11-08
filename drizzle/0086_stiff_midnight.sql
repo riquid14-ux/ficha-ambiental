@@ -1,0 +1,1 @@
+ALTER TABLE `leed_certifications` ADD `elementRequirementsJson` mediumtext;

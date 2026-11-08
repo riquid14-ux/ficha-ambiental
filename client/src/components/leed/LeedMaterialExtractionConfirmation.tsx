@@ -10,12 +10,12 @@ import { procurementText as text } from "./leed-material-procurement-text";
 import { privateDocumentUrl } from "./leed-material-analysis-view";
 import { asBuiltText } from "./leed-as-built-text";
 
-export function LeedMaterialExtractionConfirmation({ document, material, version, credits, language }: { document: any; material: any; version: string; credits?: any[]; language: WorkbenchLanguage }) {
+export function LeedMaterialExtractionConfirmation({ document, material, version, credits, language, certification }: { document: any; material: any; version: string; credits?: any[]; certification?: any; language: WorkbenchLanguage }) {
   const t = (key: keyof typeof text) => text[key][language];
   const analysis = parseRecordJson(document.analysisJson);
   const result = leedMaterialExtractionSchema.safeParse(analysis?.materialExtraction);
   const extraction = result.success ? result.data : null;
-  const current = document.analysisStatus === "completed" && isMaterialAnalysisCurrent(analysis, material, version, credits);
+  const current = document.analysisStatus === "completed" && isMaterialAnalysisCurrent(analysis, material, version, credits, certification);
   const [productName, setProductName] = useState(extraction?.productName.value ?? material.productName ?? "");
   const [manufacturer, setManufacturer] = useState(extraction?.manufacturer.value ?? material.manufacturer ?? "");
   const [confirmed, setConfirmed] = useState(false);

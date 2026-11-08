@@ -2473,11 +2473,15 @@ export async function getLeedMaterialById(materialId: number) {
   return rows[0];
 }
 
-export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert, actor: LeedMaterialActor) {
+export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert, actor: LeedMaterialActor, resolveCurrent?: (certification: typeof leedCertifications.$inferSelect, credits: typeof leedCredits.$inferSelect[]) => Partial<typeof leedMaterials.$inferInsert>) {
   const database = await getDb();
   if (!database) throw new Error("DB not available");
   return database.transaction(async tx => {
-    const inserted = await tx.insert(leedMaterials).values(data);
+    const [certification] = await tx.select().from(leedCertifications).where(eq(leedCertifications.id, data.certificationId)).limit(1).for("update");
+    if (!certification) throw new Error("Certification not found");
+    const currentCredits = await tx.select().from(leedCredits).where(eq(leedCredits.certificationId, certification.id)).for("update");
+    const currentData = { ...data, ...(resolveCurrent ? resolveCurrent(certification, currentCredits) : {}) };
+    const inserted = await tx.insert(leedMaterials).values(currentData);
     const id = Number(inserted[0].insertId);
     const [material] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, id)).limit(1);
     await tx.insert(leedMaterialEvents).values({ materialId: id, certificationId: data.certificationId, actorId: actor.id, actorName: actor.name, occurredAt: Date.now(), eventType: "created", snapshotJson: JSON.stringify({ after: material }) });
@@ -2485,7 +2489,7 @@ export async function createLeedMaterial(data: typeof leedMaterials.$inferInsert
   });
 }
 
-export type LeedLockedReviewSnapshot = { version: string; credits: typeof leedCredits.$inferSelect[]; documents: typeof leedMaterialDocuments.$inferSelect[] };
+export type LeedLockedReviewSnapshot = { certification: typeof leedCertifications.$inferSelect; version: string; credits: typeof leedCredits.$inferSelect[]; documents: typeof leedMaterialDocuments.$inferSelect[] };
 export async function updateLeedMaterial(
   materialId: number,
   update: Partial<typeof leedMaterials.$inferInsert> | ((current: typeof leedMaterials.$inferSelect, review?: LeedLockedReviewSnapshot) => Partial<typeof leedMaterials.$inferInsert>),
@@ -2497,20 +2501,22 @@ export async function updateLeedMaterial(
   if (!database) throw new Error("DB not available");
   return database.transaction(async tx => {
     let version: string | undefined;
-    if (eventType === "human_reviewed") {
+    let lockedCertification: typeof leedCertifications.$inferSelect | undefined;
+    {
       const [ref] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1);
       if (!ref) throw new Error("Material not found");
       const [certification] = await tx.select().from(leedCertifications).where(eq(leedCertifications.id, ref.certificationId)).limit(1).for("update");
       if (!certification) throw new Error("Certification not found");
       version = certification.leedSystem;
+      lockedCertification = certification;
     }
     const [before] = await tx.select().from(leedMaterials).where(eq(leedMaterials.id, materialId)).limit(1).for("update");
     if (!before) throw new Error("Material not found");
     let review: LeedLockedReviewSnapshot | undefined;
-    if (eventType === "human_reviewed") {
+    {
       const credits = await tx.select().from(leedCredits).where(eq(leedCredits.certificationId, before.certificationId)).for("update");
       const documents = await tx.select().from(leedMaterialDocuments).where(eq(leedMaterialDocuments.materialId, materialId)).for("update");
-      review = { version: version!, credits, documents };
+      review = { certification: lockedCertification!, version: version!, credits, documents };
     }
     const patch = typeof update === "function" ? update(before, review) : update;
     // Identity and certification are immutable; only the authorized row changes.

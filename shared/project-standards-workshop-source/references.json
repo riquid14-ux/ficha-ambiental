@@ -1,0 +1,107 @@
+[
+  {
+    "reference": "EU Code of Conduct on Data Centre Energy Efficiency (JRC)",
+    "whatMatters": "Best Practice Guidelines, updated yearly; 'expected practices' are the reference for EU Taxonomy 8.1.",
+    "matrixThemes": "EN, PW, HR, RF, WA, CT"
+  },
+  {
+    "reference": "ISO/IEC 30134 series (EN 50600-4-x)",
+    "whatMatters": "KPIs: -2 PUE, -3 REF, -6 ERF, -7 CER, -8 CUE, -9 WUE. Define measurement categories and boundaries.",
+    "matrixThemes": "EN, PW, HR, WA"
+  },
+  {
+    "reference": "EN 50600 series",
+    "whatMatters": "DC facilities and infrastructure; 4-x KPIs, 2-x monitoring.",
+    "matrixThemes": "PW"
+  },
+  {
+    "reference": "ASHRAE TC 9.9 Thermal Guidelines; ASHRAE 90.1 App. G / 90.4",
+    "whatMatters": "IT envelope (air and liquid classes); energy modelling basis for LEED v4.",
+    "matrixThemes": "EN"
+  },
+  {
+    "reference": "LEED v4 BD+C (Data Centers)",
+    "whatMatters": "Registration before 30 Jun 2027 keeps v4; Gold minimum target for SIN04.",
+    "matrixThemes": "EN, WA, MC, NA, BL, CE, RP, CT"
+  },
+  {
+    "reference": "BSRIA BG 6 (4th ed.) Stage 4A/4B/4C pro-formas",
+    "whatMatters": "Design responsibility allocation: one party per activity. Basis for the Jacobs Stage 5 conversation.",
+    "matrixThemes": "GV"
+  },
+  {
+    "reference": "EN 15978 / EN 15804 / RICS WLCA",
+    "whatMatters": "Whole-life carbon assessment and EPD data.",
+    "matrixThemes": "MC"
+  },
+  {
+    "reference": "ISO 14001 / ISO 50001",
+    "whatMatters": "Environmental and energy management systems (GC during works, Ops in operation).",
+    "matrixThemes": "CE, RP"
+  },
+  {
+    "reference": "GHG Protocol Scope 2 Guidance",
+    "whatMatters": "Market-based accounting for renewable supply.",
+    "matrixThemes": "PW, CL"
+  },
+  {
+    "reference": "EED (EU) 2023/1791",
+    "whatMatters": "Art. 11 EnMS / audits; Art. 12 DC reporting (from 500 kW IT); Art. 26(6) waste heat use for DCs > 1 MW unless not feasible; Art. 33 EU DC rating scheme.",
+    "matrixThemes": "EN, PW, HR, WA, RP, CT"
+  },
+  {
+    "reference": "Delegated Reg. (EU) 2024/1364",
+    "whatMatters": "First phase of the EU DC rating scheme: reporting data set and KPIs (PUE, WUE, ERF, REF).",
+    "matrixThemes": "EN, PW, WA, CT"
+  },
+  {
+    "reference": "F-gas Regulation (EU) 2024/573",
+    "whatMatters": "Placing on market bans, phase-down, leak checks and records.",
+    "matrixThemes": "RF"
+  },
+  {
+    "reference": "EU Taxonomy Climate Delegated Act (EU) 2021/2139, activity 8.1",
+    "whatMatters": "CoC expected practices, third-party verification, refrigerant GWP ≤ 675.",
+    "matrixThemes": "RF, CT"
+  },
+  {
+    "reference": "MCP Directive (EU) 2015/2193 / DL 39/2018",
+    "whatMatters": "Medium combustion plants (backup generators): registration and emergency use regime.",
+    "matrixThemes": "PW"
+  },
+  {
+    "reference": "RED III (EU) 2023/2413",
+    "whatMatters": "Sustainability criteria and evidence (PoS) for biofuels such as HVO.",
+    "matrixThemes": "PW"
+  },
+  {
+    "reference": "EPBD recast (EU) 2024/1275",
+    "whatMatters": "Art. 7 life-cycle GWP disclosure for new buildings (phased from 2028). Applicability to DCs to confirm.",
+    "matrixThemes": "MC"
+  },
+  {
+    "reference": "RGR, DL 9/2007",
+    "whatMatters": "Portuguese noise regulation: boundary limits and works noise licence.",
+    "matrixThemes": "NA, CE"
+  },
+  {
+    "reference": "RGGR, DL 102-D/2020",
+    "whatMatters": "Portuguese waste regime: C&D waste, e-GAR.",
+    "matrixThemes": "CE"
+  },
+  {
+    "reference": "Lei n.º 52/2018",
+    "whatMatters": "Legionella prevention and control.",
+    "matrixThemes": "WA"
+  },
+  {
+    "reference": "DL 169/2001; DL 92/2019",
+    "whatMatters": "Cork oak protection; invasive species.",
+    "matrixThemes": "CE, BL"
+  },
+  {
+    "reference": "DCAPE (per building)",
+    "whatMatters": "Construction and operation measures: Nairana / Francisca to map refs per attribute before the workshop.",
+    "matrixThemes": "All"
+  }
+]

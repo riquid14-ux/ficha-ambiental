@@ -42,7 +42,7 @@ import { asBuiltText } from "./leed-as-built-text";
 import { materialReviewSummary } from "./leed-as-built-view";
 import "./leed-material-workbench.css";
 import "./leed-material-submission.css";
-import { LeedMaterialProcurement } from "./LeedMaterialProcurement";
+import { LeedMaterialJourney } from "./LeedMaterialJourney";
 import {
   procurementDocumentLabel,
   procurementText,
@@ -53,6 +53,7 @@ import { procurementReviewScope } from "./leed-material-analysis-view";
 export type LeedMaterialWorkbenchProps = {
   certificationId: number;
   leedSystem: string;
+  certification?: any;
   credits: any[];
   materials: any[];
   documentsByMaterial: Record<number, any[]>;
@@ -236,6 +237,7 @@ function RequirementPanel({
 export function LeedMaterialWorkbench({
   certificationId,
   leedSystem,
+  certification,
   credits,
   materials,
   documentsByMaterial,
@@ -433,6 +435,7 @@ export function LeedMaterialWorkbench({
             material.id,
             certificationId,
             leedSystem,
+  certification,
             material.buildingArea,
             material.elementName,
             material.materialFamily,
@@ -467,8 +470,8 @@ export function LeedMaterialWorkbench({
           </h2>
           <p className="lmw-muted">
             {lang === "en"
-              ? "Choose the material, check the conditions and compare its technical sheet."
-              : "Escolha o material, consulte as condições e compare a ficha técnica."}
+              ? "Select an area in the model, then a component and its actual product."
+              : "Selecione a área na maquete, depois o elemento e o seu produto real."}
           </p>
         </div>
         {task !== "verify" && (
@@ -530,19 +533,14 @@ export function LeedMaterialWorkbench({
       </nav>
       {task === "verify" && (
         <>
-          <LeedMaterialProcurement
+          <LeedMaterialJourney
             categoryRequest={categoryRequest}
             key={`${certificationId}:${leedSystem}`}
-            certificationId={certificationId}
-            version={leedSystem}
-            credits={credits}
-            language={lang}
-            onOpen={id => {
-              setSelectedId(id);
-              setForm(null);
-              setTask("inventory");
-              setTab("inventory");
-            }}
+            certificationId={certificationId} version={leedSystem}
+            language={lang} credits={credits} materials={materials} activeArea={activeArea}
+            onAreaChange={onAreaChange}
+            onCreate={template => { setSelectedId(null); setForm({ seed: template, area: template.area, submission: true }); }}
+            onOpen={id => { setSelectedId(id); setForm(null); setTask("inventory"); setTab("inventory"); }}
           />
           <details className="lmw-manual-entry">
             <summary>
@@ -819,8 +817,7 @@ export function LeedMaterialWorkbench({
                             materialReviewSummary(
                               material,
                               documentsByMaterial[material.id] || [],
-                              leedSystem,
-                              credits
+                              leedSystem, credits, certification
                             ).stage
                           }
                         >
@@ -829,8 +826,7 @@ export function LeedMaterialWorkbench({
                               materialReviewSummary(
                                 material,
                                 documentsByMaterial[material.id] || [],
-                                leedSystem,
-                                credits
+                                leedSystem, credits, certification
                               ).stage
                             ][lang]
                           }
@@ -941,6 +937,7 @@ export function LeedMaterialWorkbench({
                   guides={selectedGuides}
                   language={lang}
                   leedSystem={leedSystem}
+          certification={certification}
                 />
                 <aside className="lmw-detail-stack">
                   <RequirementPanel

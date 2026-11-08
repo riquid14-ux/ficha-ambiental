@@ -67,7 +67,8 @@ import MatrixRequirementLinks from "../client/src/components/standards/MatrixReq
 import MatrixNumericRequirements, {
   MatrixNumericFinal,
 } from "../client/src/components/standards/MatrixNumericRequirements";
-import ProjectStandardsMatrix, {
+import {
+  LegacyProjectStandardsMatrix as ProjectStandardsMatrix,
   cloneMatrixCellDraft,
 } from "../client/src/components/standards/ProjectStandardsMatrix";
 

@@ -31,6 +31,18 @@ vi.mock("@/lib/trpc", () => ({
       },
     }),
     leed: {
+      elementRequirementsWorkspace: {
+        useQuery: () => ({
+          data: { revision: 0, confirmed: [], suggestions: [] },
+          isLoading: false,
+        }),
+      },
+      confirmElementRequirement: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+      removeElementRequirement: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
       createMaterial: {
         useMutation: () => ({ mutate: mocks.create, isPending: false }),
       },
@@ -67,6 +79,9 @@ vi.mock("@/lib/trpc", () => ({
       },
     },
   },
+}));
+vi.mock("@/_core/hooks/useAuth", () => ({
+  useAuth: () => ({ user: { role: "admin" } }),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { materialAnalysisContext } from "../shared/leed-as-built";
@@ -402,12 +417,16 @@ describe("LEED material workbench", () => {
       })
     );
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("status").textContent).toContain(
-      "Betão estrutural"
-    );
+    expect(
+      (screen.getByLabelText("2 · Elemento a verificar") as HTMLSelectElement)
+        .value
+    ).toBe("concrete");
     expect(mocks.create).not.toHaveBeenCalled();
     expect(onSeedConsumed).toHaveBeenCalledOnce();
-    expect(screen.getByLabelText("Ficha técnica privada (PDF)")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Criar produto e anexar ficha/ })
+    ).toBeTruthy();
+    expect(screen.queryByLabelText("Ficha técnica privada (PDF)")).toBeNull();
   });
 });
 describe("inventory export and contract guards", () => {

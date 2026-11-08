@@ -68,6 +68,8 @@ import {
 import StandardsElementWorkspace from "./standards-element-workspace";
 import { elementWorkspaceText } from "./standards-element-workspace-text";
 import "./project-standards-matrix.css";
+import ProjectStandardsWorkshop from "./ProjectStandardsWorkshop";
+import { workshopText } from "./workshop-text";
 
 type CellDraft = {
   row: MatrixRow;
@@ -106,7 +108,7 @@ export function cloneMatrixCellDraft(saved: MatrixCellInput): MatrixCellInput {
     numericRequirements: structuredClone(saved.numericRequirements || []),
   };
 }
-export default function ProjectStandardsMatrix({
+export function LegacyProjectStandardsMatrix({
   projectId,
   projectCode,
   context,
@@ -1338,5 +1340,45 @@ export default function ProjectStandardsMatrix({
         </DialogContent>
       </Dialog>
     </section>
+  );
+}
+
+/** Both representations remain available; changing the view never seeds or overwrites. */
+export default function ProjectStandardsMatrix(props: {
+  projectId: number;
+  projectCode: string;
+  context: string;
+}) {
+  const { language } = useLanguage();
+  const lang = language === "en" ? "en" : "pt";
+  const [mode, setMode] = useState<"workshop" | "legacy">("workshop");
+  return (
+    <div>
+      <div
+        className="workshop-switch"
+        role="group"
+        aria-label={workshopText(lang, "title")}
+      >
+        <Button
+          variant={mode === "workshop" ? "default" : "outline"}
+          aria-pressed={mode === "workshop"}
+          onClick={() => setMode("workshop")}
+        >
+          {workshopText(lang, "workshop")}
+        </Button>
+        <Button
+          variant={mode === "legacy" ? "default" : "outline"}
+          aria-pressed={mode === "legacy"}
+          onClick={() => setMode("legacy")}
+        >
+          {workshopText(lang, "legacy")}
+        </Button>
+      </div>
+      {mode === "workshop" ? (
+        <ProjectStandardsWorkshop key={props.projectId} {...props} />
+      ) : (
+        <LegacyProjectStandardsMatrix key={props.projectId} {...props} />
+      )}
+    </div>
   );
 }

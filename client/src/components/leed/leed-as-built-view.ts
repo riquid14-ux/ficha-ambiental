@@ -5,6 +5,7 @@ import { parseRecordJson } from "./leed-material-workbench-text";
 
 export function expectedReviewIds(material: any, credits?: any[]): string[] {
   const metadata = readLeedMaterialMetadata(material.metadataJson);
+  if (metadata?.elementRequirementsContext) return (metadata.asBuiltRequirements ?? []).map(r => `asbuilt:${r.id}`);
   let list: any[] = [];
   let ids: number[] = [];
   try { ids = JSON.parse(material.creditIdsJson || "[]"); } catch { /* Closed by default. */ }
@@ -13,13 +14,13 @@ export function expectedReviewIds(material: any, credits?: any[]): string[] {
   const missing = Array.isArray(ids) ? ids.filter(id => !list.some(c => (c.creditId ?? c.id) === id)).map(id => `credit:${id}:missing`) : [];
   return [...list.flatMap(c => { const text = c.requirements?.trim() || ""; return text ? Array.from({ length: Math.ceil(text.length / 2400) }, (_,i) => `credit:${c.creditId ?? c.id}:${i+1}`) : [`credit:${c.creditId ?? c.id}:missing`]; }), ...missing, ...(metadata?.asBuiltRequirements ?? []).map(r => `asbuilt:${r.id}`)];
 }
-export function currentReviewDocuments(material: any, documents: any[], version: string, credits?: any[]) {
+export function currentReviewDocuments(material: any, documents: any[], version: string, credits?: any[], certification?: any) {
   const expected = expectedReviewIds(material, credits);
   if (!expected.length) return [];
   return documents.filter(d => {
     if (d.materialId != null && d.materialId !== material.id) return false;
     const analysis = parseRecordJson(d.analysisJson);
-    if (d.analysisStatus !== "completed" || !isMaterialAnalysisCurrent(analysis, material, version, credits)) return false;
+    if (d.analysisStatus !== "completed" || !isMaterialAnalysisCurrent(analysis, material, version, credits, certification)) return false;
     const checks = validatedAnalysisChecks(analysis);
     return expected.every(id => checks.some(c => c.checkId === id));
   });
@@ -29,9 +30,9 @@ export function installationTraceabilityComplete(material: any): boolean {
   return !!material.productName?.trim() && !!material.manufacturer?.trim() && metadata?.identityConfirmed === true && (material.recordStatus !== "installed" || (!!metadata.location?.trim() && !!metadata.installationDate && !!metadata.installationReference?.trim() && !!metadata.installationResponsible?.trim()));
 }
 export type ReviewStage = "needsIdentity" | "needsDocument" | "readyScan" | "scanning" | "retry" | "stale" | "gaps" | "conflict" | "readyDecision" | "decided";
-export function materialReviewSummary(material: any, documents: any[], version: string, credits?: any[]) {
+export function materialReviewSummary(material: any, documents: any[], version: string, credits?: any[], certification?: any) {
   const expected = expectedReviewIds(material, credits);
-  const valid = currentReviewDocuments(material, documents, version, credits);
+  const valid = currentReviewDocuments(material, documents, version, credits, certification);
   const checks = valid.flatMap(d => validatedAnalysisChecks(parseRecordJson(d.analysisJson))).filter(c => expected.includes(c.checkId));
   // A dossier summary is one check per requirement, never one count per PDF.
   const requirements = readLeedMaterialMetadata(material.metadataJson)?.asBuiltRequirements ?? [];

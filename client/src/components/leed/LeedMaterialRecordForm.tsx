@@ -33,7 +33,7 @@ export function LeedMaterialRecordForm({ certificationId, leedSystem = "", saveU
   certificationId: number; leedSystem?: string; saveUsed?: boolean; activeArea: string; material?: any; seed?: LeedMaterialTemplate | null; requireProductIdentity?: boolean; credits: any[]; language: WorkbenchLanguage; onClose: () => void; onSaved: (id: number) => void;
 }) {
   const t = (key: keyof typeof text) => text[key][language];
-  const baseMetadata = readLeedMaterialMetadata(material?.metadataJson) ?? material?.metadata ?? {};
+  const baseMetadata = readLeedMaterialMetadata(material?.metadataJson) ?? material?.metadata ?? (seed ? { procurementCategoryId: seed.id } : {});
   const [draft, setDraft] = useState<Draft>(() => ({
     buildingArea: material?.buildingArea ?? seed?.area ?? (activeArea === "all" ? "estrutura" : activeArea),
     elementName: material?.elementName ?? (seed ? templateLabel(seed, language) : ""),

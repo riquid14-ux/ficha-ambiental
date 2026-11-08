@@ -4,9 +4,9 @@ import { workbenchText } from "./leed-material-workbench-text";
 import type { WorkbenchLanguage } from "./leed-material-workbench-text";
 import { readLeedMaterialMetadata } from "@shared/leed-material-record";
 import { materialReviewSummary } from "./leed-as-built-view";
-export function LeedAsBuiltReviewHeader({ material, documents, version, credits, language, onEdit }: { material: any; documents: any[]; version: string; credits?: any[]; language: WorkbenchLanguage; onEdit?: () => void }) {
+export function LeedAsBuiltReviewHeader({ material, documents, version, credits, certification, language, onEdit }: { material: any; documents: any[]; version: string; credits?: any[]; certification?: any; language: WorkbenchLanguage; onEdit?: () => void }) {
   const t = (key: keyof typeof asBuiltText) => asBuiltText[key][language];
-  const summary = materialReviewSummary(material, documents, version, credits);
+  const summary = materialReviewSummary(material, documents, version, credits, certification);
   const metadata = readLeedMaterialMetadata(material.metadataJson) ?? {};
   return <section className="lmw-review-route lmw-panel" aria-label={t("title")}><div className="lmw-actions"><div><p className="lmw-eyebrow">AS-BUILT · LEED</p><h2>{t("title")}</h2></div><span className="lmw-route-state" data-stage={summary.stage}>{t(summary.stage)}</span></div>
     <p>{t("intro")}</p><ol className="lmw-review-steps" aria-label={t("title")}>{(language === "pt" ? ["Produto real", "Âmbito e requisitos", "Ficha técnica privada", "Scan e comparação", "Decisão humana"] : ["Actual product", "Scope and requirements", "Private datasheet", "Scan and comparison", "Human decision"]).map((name,i) => <li key={name}><span>{i+1}</span>{name}</li>)}</ol>

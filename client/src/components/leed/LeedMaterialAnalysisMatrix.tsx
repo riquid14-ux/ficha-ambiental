@@ -52,8 +52,8 @@ type ReviewItem = {
 type ReviewFilter = "all" | "gaps" | "conflicts" | "evidence";
 const strings = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && !!item.trim()) : [];
 
-export function LeedMaterialAnalysisMatrix({ document, material, guides, language, leedSystem, credits }: {
-  document: any; material: any; guides: MaterialGuide[]; language: WorkbenchLanguage; leedSystem?: string; credits?: any[];
+export function LeedMaterialAnalysisMatrix({ document, material, guides, language, leedSystem, credits, certification }: {
+  document: any; material: any; guides: MaterialGuide[]; language: WorkbenchLanguage; leedSystem?: string; credits?: any[]; certification?: any;
 }) {
   const t = (key: keyof typeof text) => text[key][language];
   const s = (key: keyof typeof submissionText) => submissionText[key][language];
@@ -74,7 +74,7 @@ export function LeedMaterialAnalysisMatrix({ document, material, guides, languag
   const scope = procurementReviewScope(material, version, credits);
   const scopedGuides = scope.plan ? scope.plan.guides : guides;
   // The server owns the saved context. Never synthesize a context for legacy results.
-  const current = !scope.excludedIds.length && document?.analysisStatus === "completed" && !!version && isMaterialAnalysisCurrent(analysis, material, version, credits);
+  const current = !scope.excludedIds.length && document?.analysisStatus === "completed" && !!version && isMaterialAnalysisCurrent(analysis, material, version, credits, certification);
   const versionMismatch = !!leedSystem && !!analysis && analysis.version !== leedSystem;
   const privateUrl = privateDocumentUrl(document?.fileKey);
   const creditIds = scope.plan ? scope.linkedIds : materialCreditIds(material);

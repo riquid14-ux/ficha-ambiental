@@ -2,6 +2,7 @@ import { z } from "zod";
 import { asBuiltRequirementSchema } from "./leed-as-built";
 import { leedUsedQuantitiesSchema } from "./leed-material-procurement";
 import { LEED_MATERIAL_LIBRARY } from "./leed-material-library";
+import { elementRequirementsContextSchema } from "./leed-element-requirements";
 
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
   const date = new Date(`${value}T00:00:00Z`);
@@ -39,6 +40,7 @@ export const leedMaterialMetadataSchema = z.strictObject({
   identityConfirmed: z.boolean().optional(),
   documentRevision: z.string().trim().max(120).optional(),
   asBuiltRequirements: z.array(asBuiltRequirementSchema).max(20).refine(items => new Set(items.map(item => item.id)).size === items.length, "IDs de requisitos duplicados / Duplicate requirement IDs.").optional(),
+  elementRequirementsContext: elementRequirementsContextSchema.optional(),
 }).refine(value => value.gwpA1A3 === undefined || !!value.declaredUnit, "GWP A1–A3 (kgCO2e) exige a unidade declarada / GWP A1–A3 (kgCO2e) needs its declared unit.");
 export type LeedMaterialMetadata = z.infer<typeof leedMaterialMetadataSchema>;
 

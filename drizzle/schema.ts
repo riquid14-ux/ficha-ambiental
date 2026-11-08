@@ -1265,6 +1265,7 @@ export const leedCertifications = mysqlTable("leed_certifications", {
   sourceFileKey: varchar("sourceFileKey", { length: 500 }),
   sourceHash: varchar("sourceHash", { length: 64 }),
   sourceSummaryJson: text("sourceSummaryJson"),
+  elementRequirementsJson: mediumtext("elementRequirementsJson"),
   createdBy: int("createdBy").notNull(),
   createdByName: varchar("createdByName", { length: 255 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

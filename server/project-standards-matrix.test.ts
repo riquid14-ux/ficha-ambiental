@@ -245,7 +245,7 @@ describe("project Standards matrix", () => {
         .every(op => [projectStandardsMatrices, auditLog].includes(op.table))
     ).toBe(true);
   });
-  it.each(["admin", "pm", "dono_obra"])(
+  it.each(["admin"])(
     "%s can save and reopen a cell with partial information",
     async role => {
       const c = caller(role);

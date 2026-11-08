@@ -4,11 +4,11 @@ import { FileSearch, FolderOpen, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { materialReviewSummary } from "./leed-as-built-view";
 import { asBuiltText } from "./leed-as-built-text";
-export function LeedMaterialReviewQueue({ materials, documentsByMaterial, credits, version, onOpenMaterial, onCreate }: { materials: any[]; documentsByMaterial: Record<number, any[]>; credits: any[]; version: string; onOpenMaterial: (material: any) => void; onCreate: () => void }) {
+export function LeedMaterialReviewQueue({ materials, documentsByMaterial, credits, version, certification, onOpenMaterial, onCreate }: { materials: any[]; documentsByMaterial: Record<number, any[]>; credits: any[]; version: string; certification?: any; onOpenMaterial: (material: any) => void; onCreate: () => void }) {
   const { language } = useLanguage(); const lang = language === "en" ? "en" : "pt";
   const tx = (pt: string, en: string) => lang === "pt" ? pt : en;
   const [filter, setFilter] = useState("all");
-  const rows = materials.map(material => ({ material, documents: documentsByMaterial[material.id] || [], summary: materialReviewSummary(material, documentsByMaterial[material.id] || [], version, credits) }));
+  const rows = materials.map(material => ({ material, documents: documentsByMaterial[material.id] || [], summary: materialReviewSummary(material, documentsByMaterial[material.id] || [], version, credits, certification) }));
   const groups = [{ id: "all", label: tx("Todos os materiais", "All materials"), match: () => true }, { id: "scan", label: tx("Por analisar", "To analyze"), match: (r: typeof rows[number]) => ["needsIdentity", "needsDocument", "readyScan", "stale", "retry"].includes(r.summary.stage) }, { id: "gaps", label: tx("Lacunas / conflitos", "Gaps / conflicts"), match: (r: typeof rows[number]) => ["gaps", "conflict"].includes(r.summary.stage) }, { id: "decided", label: tx("Com decisão atual", "Current decision"), match: (r: typeof rows[number]) => r.summary.stage === "decided" }];
   const visible = rows.filter(groups.find(g => g.id === filter)?.match ?? (() => true));
   return <section className="lmw lmw-detail-stack"><header className="lmw-header"><div><p className="lmw-eyebrow">AS-BUILT · {version}</p><h2>{tx("Central de revisão de materiais", "Material review center")}</h2><p className="lmw-muted">{asBuiltText.intro[lang]}</p></div><Button type="button" onClick={onCreate}><FolderOpen size={16} />{tx("Abrir materiais e fichas técnicas", "Open materials and datasheets")}</Button></header>

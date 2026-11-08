@@ -140,7 +140,7 @@ describe("visible technical-sheet submission entry", () => {
     mocks.language = "pt";
     render(createElement(LeedMaterialWorkbench, props));
     expect(screen.getByRole("button", { name: "Submeter ficha técnica" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Verificar material" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: "Verificar material" }).length).toBeGreaterThan(0);
     for (const pair of Object.values(submissionText)) { expect(pair.pt).toBeTruthy(); expect(pair.en).toBeTruthy(); }
   });
 });

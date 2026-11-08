@@ -420,7 +420,7 @@ describe("numeric cell persistence and existing security boundaries", () => {
     ).toThrow("Matriz guardada inválida");
   });
   it("saves and audits structured requirements without creating certification or human review", async () => {
-    const c = caller("pm");
+    const c = caller("admin");
     await c.api.saveCell({
       ...cellInput(),
       cell: { ...emptyMatrixCell(), numericRequirements: [numeric()] },

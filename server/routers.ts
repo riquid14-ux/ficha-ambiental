@@ -1,3 +1,7 @@
+import { readLeedMaterialMetadata } from "../shared/leed-material-record";
+import type { LeedBuildingArea } from "../shared/leed-material-library";
+import { attachConfirmedElementRequirements } from "../shared/leed-element-requirements";
+import { createLeedElementRequirementsProcedures } from "./leed-element-requirements-router";
 import { COOKIE_NAME } from "@shared/const";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -1874,6 +1878,7 @@ export const appRouter = router({
 
   // ─── LEED BD+C — scorecard, decisões de âmbito e dossiês de materiais ─────
   leed: router({
+    ...createLeedElementRequirementsProcedures({ assertProjectFeatureAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"), getUserDisplayName }),
     workspace: protectedProcedure
       .input(z.object({ projectId: z.number().int().positive(), certificationId: z.number().int().positive().optional() }))
       .query(async ({ ctx, input }) => {
@@ -2167,7 +2172,12 @@ export const appRouter = router({
           requirementsSnapshot: JSON.stringify(currentLeedRequirements(linked, creditIds)),
           technicalStatus: "evidence_pending",
           createdBy: ctx.user.id,
-        }, { id: ctx.user.id, name: getUserDisplayName(ctx.user) });
+        }, { id: ctx.user.id, name: getUserDisplayName(ctx.user) }, (currentCertification, currentCredits) => {
+          if (!metadata?.procurementCategoryId) return {};
+          const currentMetadata = attachConfirmedElementRequirements(metadata, fields.buildingArea as LeedBuildingArea, metadata.procurementCategoryId, currentCertification, currentCredits);
+          const currentIds = Array.from(new Set(currentMetadata.elementRequirementsContext.confirmations.map(r => r.creditId)));
+          return { metadataJson: JSON.stringify(currentMetadata), creditIdsJson: JSON.stringify(currentIds), requirementsSnapshot: JSON.stringify(currentLeedRequirements(currentCredits.filter(c => currentIds.includes(c.id)), currentIds)) };
+        });
         await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "leed_material_created", "leed_materials", id, null, JSON.stringify({ certificationId: input.certificationId, buildingArea: input.buildingArea, elementName: input.elementName, recordStatus: input.recordStatus, creditIds }));
         return { id };
       }),
@@ -2185,7 +2195,15 @@ export const appRouter = router({
         if (input.creditIds && credits.filter(credit => input.creditIds!.includes(credit.id)).length !== input.creditIds.length)
           throw new TRPCError({ code: "BAD_REQUEST", message: "Um dos créditos escolhidos não pertence a esta certificação." });
         const actor = { id: ctx.user.id, name: getUserDisplayName(ctx.user) };
-        const updated = await db.updateLeedMaterial(material.id, current => buildLeedMaterialUpdate(current, input, credits), actor, "updated");
+        const updated = await db.updateLeedMaterial(material.id, (current, locked) => {
+          const patch = buildLeedMaterialUpdate(current, input, locked?.credits || credits);
+          const nextMetadata = readLeedMaterialMetadata(patch.metadataJson ?? current.metadataJson);
+          if (!nextMetadata?.procurementCategoryId) return patch;
+          const activeCertification = locked?.certification || certification;
+          const currentMetadata = attachConfirmedElementRequirements(nextMetadata, (patch.buildingArea ?? current.buildingArea) as LeedBuildingArea, nextMetadata.procurementCategoryId, activeCertification, locked?.credits || credits);
+          const ids = Array.from(new Set(currentMetadata.elementRequirementsContext.confirmations.map(r => r.creditId)));
+          return { ...patch, metadataJson: JSON.stringify(currentMetadata), creditIdsJson: JSON.stringify(ids), requirementsSnapshot: JSON.stringify(currentLeedRequirements((locked?.credits || credits).filter(c => ids.includes(c.id)), ids)), technicalStatus: "evidence_pending", assessorConclusion: null, assessorConfidence: null };
+        }, actor, "updated");
         await db.insertAuditLog(actor.id, actor.name, "leed_material_updated", "leed_materials", material.id, null, JSON.stringify({ fields: Object.keys(input).filter(key => key !== "materialId") }));
         return { success: true, material: updated };
       }),
@@ -2246,18 +2264,17 @@ export const appRouter = router({
         const actor = { id: ctx.user.id, name: getUserDisplayName(ctx.user) };
         const procurementCredits = await db.getLeedCredits(certification.id);
         assertCurrentProcurementLinks(material, certification.leedSystem, procurementCredits);
-        getApprovedAiConfig(); // Authorized; before storage IO or queued history.
         return withLeedAnalysisGuard(actor.id, document.id, async () => {
           const credits = await db.getLeedCredits(certification.id);
           assertCurrentProcurementLinks(material, certification.leedSystem, credits);
           const ids = parseJsonSafely<number[]>(material.creditIdsJson, []);
           const linked = credits.filter(credit => ids.includes(credit.id));
-          const analysisContext = materialAnalysisContext(material, certification.leedSystem, credits);
+          const analysisContext = materialAnalysisContext(material, certification.leedSystem, credits, certification);
           const context = { version: certification.leedSystem, language: input.language, materialAtAnalysis: material, currentRequirements: currentLeedRequirements(linked, ids), context: analysisContext };
           await db.recordLeedMaterialDocumentAnalysis(document.id, { analysisStatus: "queued" }, actor, "analysis_started", context);
           try {
             const pdf = await extractLeedPdf(await readLeedStoredPdf(document.fileKey));
-            const analysed = await analyseLeedMaterialPdf(material, linked, certification.leedSystem, pdf, input.language, { actor: { id: ctx.user.id }, documentId: document.id });
+            const analysed = await analyseLeedMaterialPdf(material, linked, certification.leedSystem, pdf, input.language, { actor: { id: ctx.user.id }, documentId: document.id }, certification);
             if (analysed.version !== undefined && analysed.version !== certification.leedSystem) throw new Error("Analysis version mismatch");
             const review = { ...analysed, version: certification.leedSystem, context: analysisContext };
             const analysisJson = JSON.stringify(review);
@@ -2288,17 +2305,17 @@ export const appRouter = router({
         if (input.technicalStatus === "conform") assertCurrentProcurementLinks(material, certification.leedSystem, credits);
         const documents = input.technicalStatus === "conform" || input.documentIds.length ? await db.getLeedMaterialDocuments(material.id) : [];
         if (input.documentIds.some(id => !documents.some(document => document.id === id && document.materialId === material.id))) throw new TRPCError({ code: "BAD_REQUEST", message: "Documento não pertence a este material / Document does not belong to this material." });
-        if (input.technicalStatus === "conform") assertLeedMaterialConformEvidence(material, documents, credits, certification.leedSystem, input);
-        const details = { status: input.technicalStatus, conclusion: input.conclusion, documentIds: input.documentIds, evidenceReference: input.evidenceReference || null, confirmed: input.confirmed === true, context: materialAnalysisContext(material, certification.leedSystem, credits), selectedDocuments: documents.filter(document => input.documentIds.includes(document.id)) };
+        if (input.technicalStatus === "conform") assertLeedMaterialConformEvidence(material, documents, credits, certification.leedSystem, input, certification);
+        const details = { status: input.technicalStatus, conclusion: input.conclusion, documentIds: input.documentIds, evidenceReference: input.evidenceReference || null, confirmed: input.confirmed === true, context: materialAnalysisContext(material, certification.leedSystem, credits, certification), selectedDocuments: documents.filter(document => input.documentIds.includes(document.id)) };
         await db.updateLeedMaterial(material.id, (current, locked) => {
           assertLeedMaterialReviewSnapshot(current, material, certification.leedSystem, credits);
-          if (locked && (locked.version !== certification.leedSystem || JSON.stringify(materialAnalysisContext(current, locked.version, locked.credits)) !== JSON.stringify(details.context))) throw new TRPCError({ code: "CONFLICT", message: "A versão ou requisitos mudaram; releia o dossiê / Version or requirements changed; reload the dossier." });
+          if (locked && (locked.version !== certification.leedSystem || JSON.stringify(materialAnalysisContext(current, locked.version, locked.credits, locked.certification)) !== JSON.stringify(details.context))) throw new TRPCError({ code: "CONFLICT", message: "A versão ou requisitos mudaram; releia o dossiê / Version or requirements changed; reload the dossier." });
           if (input.technicalStatus === "conform") {
             assertCurrentProcurementLinks(current, locked?.version || certification.leedSystem, locked?.credits || credits);
             // Detect uploads/reanalysis after the initial read, even if material
             // status and second-resolution updatedAt happen to be unchanged.
             if (locked && JSON.stringify(locked.documents.map(document => [document.id, document.analysisStatus, document.analysisJson, document.fileKey]).sort()) !== JSON.stringify(documents.map(document => [document.id, document.analysisStatus, document.analysisJson, document.fileKey]).sort())) throw new TRPCError({ code: "CONFLICT", message: "Os documentos mudaram durante a revisão / Documents changed during review." });
-            assertLeedMaterialConformEvidence(current, locked?.documents || documents, locked?.credits || credits, locked?.version || certification.leedSystem, input);
+            assertLeedMaterialConformEvidence(current, locked?.documents || documents, locked?.credits || credits, locked?.version || certification.leedSystem, input, locked?.certification || certification);
           }
           return { technicalStatus: input.technicalStatus, assessorConclusion: input.conclusion, assessorConfidence: null };
         }, { id: ctx.user.id, name: getUserDisplayName(ctx.user) }, "human_reviewed", details);

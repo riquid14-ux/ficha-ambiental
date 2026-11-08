@@ -603,6 +603,13 @@
       "when": 1794057571885,
       "tag": "0085_stiff_johnny_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "5",
+      "when": 1794154400910,
+      "tag": "0086_stiff_midnight",
+      "breakpoints": true
     }
   ]
 }

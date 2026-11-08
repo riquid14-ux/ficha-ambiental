@@ -31,6 +31,8 @@ import { getDb } from "./db";
 import type { StandardsAccess } from "./standards-router";
 import { validateStandardsSourceUrl } from "./standards-router";
 import { storageGet } from "./storage";
+import { createWorkshopRouter } from "./project-standards-workshop-router";
+import { WORKSHOP_KEY } from "../shared/project-standards-workshop";
 import { isSafeStorageKey } from "./storage-authorization";
 import {
   projectReferenceContentSchema,
@@ -44,7 +46,8 @@ import {
 
 const id = z.number().int().positive().max(2147483647);
 const readRoles = new Set(["admin", "dono_obra", "pm", "raa"]);
-const writeRoles = new Set(["admin", "dono_obra", "pm"]);
+const writeRoles = new Set(["admin"]);
+const documentReadRoles = new Set(["admin", "dono_obra", "pm"]);
 const read = protectedProcedure.use(({ ctx, next }) => {
   if (!readRoles.has(ctx.user.role))
     throw new TRPCError({
@@ -170,9 +173,12 @@ export function storedMatrix(
       cells: {} as Record<string, MatrixCell>,
     };
   try {
+    const { [WORKSHOP_KEY]: _workshop, ...legacyConfig } = JSON.parse(
+      row.configJson
+    );
     const config = validateMatrixConfig(
       scopeMatrixClientConfig(
-        matrixConfigSchema.parse(JSON.parse(row.configJson)),
+        matrixConfigSchema.parse(legacyConfig),
         projectCode
       )
     );
@@ -342,7 +348,16 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
         locked[0].code
       );
       const values = {
-        configJson: JSON.stringify(result.current.config),
+        configJson: JSON.stringify({
+          ...result.current.config,
+          ...(previous &&
+          Object.prototype.hasOwnProperty.call(
+            JSON.parse(previous.configJson),
+            WORKSHOP_KEY
+          )
+            ? { [WORKSHOP_KEY]: JSON.parse(previous.configJson)[WORKSHOP_KEY] }
+            : {}),
+        }),
         cellsJson: JSON.stringify(result.current.cells),
         revision: expectedRevision + 1,
         updatedBy: actorId,
@@ -380,6 +395,7 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
     });
   }
   return router({
+    workshop: createWorkshopRouter(access),
     workspace: read
       .input(z.strictObject({ projectId: id }))
       .query(async ({ ctx, input }): Promise<MatrixWorkspace> => {
@@ -427,7 +443,7 @@ export function createProjectStandardsRouter(access: StandardsAccess) {
         if (!row) throw new TRPCError({ code: "NOT_FOUND" });
         const result: ElementDocumentsResult = {
           // Exactly the existing LEED roles; reading guides does not grant dossiers.
-          canReadDocuments: writeRoles.has(ctx.user.role),
+          canReadDocuments: documentReadRoles.has(ctx.user.role),
           certification: null,
           truncated: false,
           materials: [],

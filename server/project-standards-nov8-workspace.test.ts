@@ -85,7 +85,7 @@ vi.mock("@/lib/trpc", () => ({
     },
   },
 }));
-import ProjectStandardsMatrix from "../client/src/components/standards/ProjectStandardsMatrix";
+import { LegacyProjectStandardsMatrix as ProjectStandardsMatrix } from "../client/src/components/standards/ProjectStandardsMatrix";
 
 const limit = (
   value: number,

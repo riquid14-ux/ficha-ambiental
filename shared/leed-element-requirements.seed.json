@@ -1,0 +1,1021 @@
+{
+  "_meta": {
+    "title": "Catálogo de requisitos LEED v4 BD+C (Data Centers) por área e elemento — modelo de referência",
+    "purpose_pt": "Ponto de partida para registar requisitos por material. NÃO é verdade automática: cada requisito só fica ativo depois de um humano o confirmar contra a versão LEED registada da certificação e a opção de crédito escolhida no projeto. Os valores numéricos dependem da subcategoria exata do produto e da versão da norma — confirmar sempre.",
+    "purpose_en": "Starting point to register per-material requirements. NOT automatic truth: a requirement only becomes active after a human confirms it against the certification's registered LEED version and the project's selected credit option. Numeric values depend on the exact product sub-category and the standard's version — always confirm.",
+    "leedVersionAssumed": "LEED v4 BD+C: Data Centers (registo antes de 30 Jun 2027 mantém v4; meta Gold para SIN04)",
+    "operators": {
+      "documentary": "existe o documento exigido (EPD, HPD, certificado, declaração) — sem valor numérico",
+      "min": "valor do material ≥ limite",
+      "max": "valor do material ≤ limite",
+      "equal": "valor do material = limite"
+    },
+    "goldenRules": [
+      "Um requisito numérico só é cumprido se o MESMO número e unidade forem citados textualmente no PDF do material (ver numericValueHasCitation).",
+      "A IA só extrai o valor do material e cita a página; o SERVIDOR faz a comparação; um HUMANO decide. A IA nunca atribui pontos.",
+      "As unidades têm de coincidir após normalização (L/min, g/L, kgCO2e). O sistema NÃO converte unidades.",
+      "Valores a null + operator=documentary = verificação documental.",
+      "mustConfirm=true significa: não usar o valor tal como está; confirmar a subcategoria e a versão da norma antes de o tornar ativo."
+    ]
+  },
+  "areas": {
+    "estrutura": {
+      "label": {
+        "pt": "Estrutura",
+        "en": "Structure"
+      },
+      "elements": {
+        "concrete": [
+          {
+            "id": "epd-concrete",
+            "requirement": {
+              "pt": "EPD específica de produto (Tipo III) para o betão",
+              "en": "Product-specific (Type III) EPD for concrete"
+            },
+            "creditRef": "MR BPDO — EPD",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 BD+C MR credit: Building Product Disclosure and Optimization — EPD",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "Documental. Não existe limite universal de kgCO₂e/m³ em LEED; não comparar com percentagens sem baseline.",
+              "en": "Documentary. No universal kgCO₂e/m³ limit in LEED; do not compare against percentages without a baseline."
+            }
+          },
+          {
+            "id": "recycled-content",
+            "requirement": {
+              "pt": "Declaração de conteúdo reciclado (pós-consumo + ½ pré-consumo)",
+              "en": "Recycled content statement (post-consumer + ½ pre-consumer)"
+            },
+            "creditRef": "MR BPDO — Sourcing of Raw Materials",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 BD+C MR: Sourcing of Raw Materials",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "Crédito é agregado ao nível do projeto, não um limite por produto.",
+              "en": "Credit is aggregated at project level, not a per-product limit."
+            }
+          },
+          {
+            "id": "gwp-a1a3-report",
+            "requirement": {
+              "pt": "Valor GWP A1–A3 (kgCO₂e por unidade declarada) reportado na EPD, para o cálculo de carbono incorporado do projeto",
+              "en": "GWP A1–A3 value (kgCO₂e per declared unit) reported in the EPD, for the project embodied-carbon calculation"
+            },
+            "creditRef": "EN 15804 / RICS WLCA (apoio a MR)",
+            "operator": "min",
+            "value": null,
+            "unit": "kgCO2e",
+            "source": "EN 15804 / EPD do produto",
+            "revision": "a confirmar",
+            "mustConfirm": true,
+            "note": {
+              "pt": "Registar o valor e a unidade declarada; a comparação com baseline é feita ao nível do projeto, não aqui.",
+              "en": "Record the value and declared unit; baseline comparison is done at project level, not here."
+            }
+          }
+        ],
+        "cement": [
+          {
+            "id": "epd-cement",
+            "requirement": {
+              "pt": "EPD do cimento",
+              "en": "Cement EPD"
+            },
+            "creditRef": "MR BPDO — EPD",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR EPD",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "structural-steel": [
+          {
+            "id": "epd-steel",
+            "requirement": {
+              "pt": "EPD específica do aço estrutural",
+              "en": "Product-specific structural steel EPD"
+            },
+            "creditRef": "MR BPDO — EPD",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR EPD",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          },
+          {
+            "id": "recycled-steel",
+            "requirement": {
+              "pt": "Conteúdo reciclado do aço",
+              "en": "Steel recycled content"
+            },
+            "creditRef": "MR BPDO — Sourcing",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR Sourcing",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "timber": [
+          {
+            "id": "fsc-timber",
+            "requirement": {
+              "pt": "Certificado de cadeia de custódia FSC (ou equivalente) para a madeira",
+              "en": "FSC chain-of-custody certificate (or equivalent) for timber"
+            },
+            "creditRef": "MR BPDO — Sourcing (certified wood)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR Sourcing — certified wood",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "below-grade-waterproofing": [
+          {
+            "id": "voc-waterproof",
+            "requirement": {
+              "pt": "Teor de COV do produto de impermeabilização aplicado em obra ≤ limite da subcategoria",
+              "en": "VOC content of wet-applied waterproofing ≤ sub-category limit"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 250.0,
+            "unit": "g/L",
+            "source": "SCAQMD Rule 1168 (adesivos/selantes) via LEED v4 EQ Low-Emitting Materials",
+            "revision": "confirmar subcategoria",
+            "mustConfirm": true,
+            "note": {
+              "pt": "250 g/L é representativo; a subcategoria exata do produto define o limite. Confirmar.",
+              "en": "250 g/L is representative; the exact product sub-category sets the limit. Confirm."
+            }
+          }
+        ]
+      }
+    },
+    "fachada": {
+      "label": {
+        "pt": "Fachada",
+        "en": "Facade"
+      },
+      "elements": {
+        "insulation": [
+          {
+            "id": "epd-insulation",
+            "requirement": {
+              "pt": "EPD do isolamento",
+              "en": "Insulation EPD"
+            },
+            "creditRef": "MR BPDO — EPD",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR EPD",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          },
+          {
+            "id": "hpd-insulation",
+            "requirement": {
+              "pt": "HPD / Declare / Cradle-to-Cradle do isolamento (ingredientes)",
+              "en": "HPD / Declare / C2C for insulation (ingredients)"
+            },
+            "creditRef": "MR BPDO — Material Ingredients",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR Material Ingredients",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "sealants": [
+          {
+            "id": "voc-sealants",
+            "requirement": {
+              "pt": "Teor de COV dos selantes ≤ limite SCAQMD 1168 da subcategoria",
+              "en": "Sealant VOC content ≤ SCAQMD 1168 sub-category limit"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 250.0,
+            "unit": "g/L",
+            "source": "SCAQMD Rule 1168 via LEED v4 EQ Low-Emitting Materials",
+            "revision": "confirmar subcategoria",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "glazing": [
+          {
+            "id": "glazing-datasheet",
+            "requirement": {
+              "pt": "Ficha técnica do envidraçado (U, SHGC, VLT) coerente com o modelo energético",
+              "en": "Glazing datasheet (U, SHGC, VLT) consistent with the energy model"
+            },
+            "creditRef": "EA Optimize Energy Performance (apoio)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "ASHRAE 90.1 App. G / modelo energético",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "external-doors": [
+          {
+            "id": "epd-doors",
+            "requirement": {
+              "pt": "EPD ou ingredientes das portas exteriores",
+              "en": "External doors EPD or ingredients"
+            },
+            "creditRef": "MR BPDO",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    },
+    "cobertura": {
+      "label": {
+        "pt": "Cobertura",
+        "en": "Roof"
+      },
+      "elements": {
+        "roof-membrane": [
+          {
+            "id": "sri-membrane",
+            "requirement": {
+              "pt": "Índice de refletância solar (SRI) da membrana ≥ limite da opção selecionada",
+              "en": "Roof membrane Solar Reflectance Index (SRI) ≥ selected-option limit"
+            },
+            "creditRef": "SS Heat Island Reduction",
+            "operator": "min",
+            "value": 82.0,
+            "unit": "SRI",
+            "source": "LEED v4 SS Heat Island Reduction (telhado de baixa inclinação, 3 anos)",
+            "revision": "confirmar opção/inclinação",
+            "mustConfirm": true,
+            "note": {
+              "pt": "82 é o valor de 3 anos para telhado de baixa inclinação; telhado inclinado usa outro limite. Confirmar a opção.",
+              "en": "82 is the 3-year low-slope value; steep-slope uses a different limit. Confirm the option."
+            }
+          },
+          {
+            "id": "epd-membrane",
+            "requirement": {
+              "pt": "EPD da membrana",
+              "en": "Membrane EPD"
+            },
+            "creditRef": "MR BPDO — EPD",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR EPD",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "roof-insulation": [
+          {
+            "id": "epd-roof-insulation",
+            "requirement": {
+              "pt": "EPD do isolamento de cobertura",
+              "en": "Roof insulation EPD"
+            },
+            "creditRef": "MR BPDO — EPD",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR EPD",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "pv": [
+          {
+            "id": "pv-datasheet",
+            "requirement": {
+              "pt": "Ficha técnica dos módulos PV (potência, garantia) e enquadramento no cálculo de energia renovável",
+              "en": "PV module datasheet (power, warranty) and renewable-energy accounting"
+            },
+            "creditRef": "EA Renewable Energy (apoio)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "GHG Protocol Scope 2 / EA Renewable Energy",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    },
+    "salas_servidores": {
+      "label": {
+        "pt": "Salas de servidores e acabamentos",
+        "en": "Server halls and finishes"
+      },
+      "elements": {
+        "paint-flat": [
+          {
+            "id": "voc-paint-flat",
+            "requirement": {
+              "pt": "Teor de COV de tinta mate ≤ 50 g/L",
+              "en": "Flat paint VOC content ≤ 50 g/L"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 50.0,
+            "unit": "g/L",
+            "source": "CARB 2007 SCM / SCAQMD Rule 1113 via LEED v4 EQ Low-Emitting Materials",
+            "revision": "confirmar versão da norma",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "paint-nonflat": [
+          {
+            "id": "voc-paint-nonflat",
+            "requirement": {
+              "pt": "Teor de COV de tinta não-mate ≤ 100 g/L",
+              "en": "Non-flat paint VOC content ≤ 100 g/L"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 100.0,
+            "unit": "g/L",
+            "source": "CARB 2007 SCM / SCAQMD Rule 1113",
+            "revision": "confirmar versão da norma",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "primers": [
+          {
+            "id": "voc-primers",
+            "requirement": {
+              "pt": "Teor de COV de primários ≤ 100 g/L",
+              "en": "Primer VOC content ≤ 100 g/L"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 100.0,
+            "unit": "g/L",
+            "source": "CARB 2007 SCM / SCAQMD Rule 1113",
+            "revision": "confirmar subcategoria",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "adhesives": [
+          {
+            "id": "voc-adhesives",
+            "requirement": {
+              "pt": "Teor de COV de adesivos ≤ limite SCAQMD 1168 da subcategoria",
+              "en": "Adhesive VOC content ≤ SCAQMD 1168 sub-category limit"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 70.0,
+            "unit": "g/L",
+            "source": "SCAQMD Rule 1168",
+            "revision": "confirmar subcategoria",
+            "mustConfirm": true,
+            "note": {
+              "pt": "70 g/L é representativo de adesivo de construção multiusos; cada subcategoria tem o seu limite.",
+              "en": "70 g/L is representative of multipurpose construction adhesive; each sub-category has its own limit."
+            }
+          }
+        ],
+        "carpet": [
+          {
+            "id": "cdph-carpet",
+            "requirement": {
+              "pt": "Conformidade de emissões CDPH Standard Method (câmara) para alcatifa",
+              "en": "CDPH Standard Method (chamber) emissions compliance for carpet"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "CDPH Standard Method v1.2 via LEED v4 EQ",
+            "revision": "confirmar versão",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          },
+          {
+            "id": "hpd-carpet",
+            "requirement": {
+              "pt": "HPD / Declare da alcatifa",
+              "en": "Carpet HPD / Declare"
+            },
+            "creditRef": "MR BPDO — Material Ingredients",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 MR Material Ingredients",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "resilient-floor": [
+          {
+            "id": "cdph-resilient",
+            "requirement": {
+              "pt": "Conformidade de emissões CDPH para pavimento resiliente",
+              "en": "CDPH emissions compliance for resilient flooring"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "CDPH Standard Method v1.2",
+            "revision": "confirmar versão",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "composite-wood": [
+          {
+            "id": "formaldehyde-composite",
+            "requirement": {
+              "pt": "Madeira compósita sem ureia-formaldeído adicionado (NAUF) ou conforme CARB ATCM",
+              "en": "Composite wood: no added urea-formaldehyde (NAUF) or CARB ATCM compliant"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "CARB ATCM / LEED v4 EQ Low-Emitting Materials",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "acoustic-ceiling": [
+          {
+            "id": "cdph-ceiling",
+            "requirement": {
+              "pt": "Conformidade CDPH do teto acústico",
+              "en": "Acoustic ceiling CDPH compliance"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "CDPH Standard Method v1.2",
+            "revision": "confirmar versão",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    },
+    "eletrico": {
+      "label": {
+        "pt": "Elétrico",
+        "en": "Electrical"
+      },
+      "elements": {
+        "transformer": [
+          {
+            "id": "transformer-losses",
+            "requirement": {
+              "pt": "Perdas do transformador conformes Ecodesign (EU) 548/2014 (alt. 2019/1783)",
+              "en": "Transformer losses compliant with Ecodesign (EU) 548/2014 (am. 2019/1783)"
+            },
+            "creditRef": "Regulatory (apoio a EA)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "Ecodesign Reg. (EU) 548/2014",
+            "revision": "2019/1783",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "ups": [
+          {
+            "id": "ups-efficiency",
+            "requirement": {
+              "pt": "Curva de eficiência do UPS a carga parcial (25/50/75/100%) na ficha técnica",
+              "en": "UPS part-load efficiency curve (25/50/75/100%) in the datasheet"
+            },
+            "creditRef": "EA Optimize Energy (apoio)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "EU Code of Conduct for DC Energy Efficiency",
+            "revision": "última",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "interior-lighting": [
+          {
+            "id": "lpd-interior",
+            "requirement": {
+              "pt": "Densidade de potência de iluminação ≤ limite ASHRAE 90.1 do espaço",
+              "en": "Interior lighting power density ≤ ASHRAE 90.1 space limit"
+            },
+            "creditRef": "EA Optimize Energy / EQ Interior Lighting",
+            "operator": "max",
+            "value": null,
+            "unit": "W/m2",
+            "source": "ASHRAE 90.1 (ano da versão LEED)",
+            "revision": "preencher por espaço",
+            "mustConfirm": true,
+            "note": {
+              "pt": "O limite depende do tipo de espaço; preencher a partir da tabela ASHRAE aplicável.",
+              "en": "The limit depends on space type; fill from the applicable ASHRAE table."
+            }
+          }
+        ]
+      }
+    },
+    "arrefecimento": {
+      "label": {
+        "pt": "Arrefecimento e refrigerantes",
+        "en": "Cooling and refrigerants"
+      },
+      "elements": {
+        "chiller": [
+          {
+            "id": "refrigerant-gwp",
+            "requirement": {
+              "pt": "GWP do refrigerante ≤ 675 (âmbito EU Taxonomy 8.1); registar também para o cálculo LEED de gestão de refrigerantes",
+              "en": "Refrigerant GWP ≤ 675 (EU Taxonomy 8.1 scope); also record for the LEED refrigerant-management calculation"
+            },
+            "creditRef": "Cooling & refrigerants",
+            "operator": "max",
+            "value": 675.0,
+            "unit": "GWP",
+            "source": "EU Taxonomy Climate Delegated Act (EU) 2021/2139, activity 8.1",
+            "revision": "confirmar âmbito",
+            "mustConfirm": true,
+            "note": {
+              "pt": "675 é o limite da EU Taxonomy/F-gás, NÃO o crédito LEED (que usa uma fórmula ponderada). Registar o GWP e confirmar qual se aplica.",
+              "en": "675 is the EU Taxonomy/F-gas limit, NOT the LEED credit (which uses a weighted formula). Record the GWP and confirm which applies."
+            }
+          },
+          {
+            "id": "chiller-cop",
+            "requirement": {
+              "pt": "COP / IPLV do chiller na ficha técnica, coerente com o modelo energético",
+              "en": "Chiller COP / IPLV in the datasheet, consistent with the energy model"
+            },
+            "creditRef": "EA Optimize Energy (apoio)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "ASHRAE 90.4 / modelo energético",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "crac": [
+          {
+            "id": "crac-datasheet",
+            "requirement": {
+              "pt": "Ficha técnica da unidade (caudal, temperaturas, eficiência) dentro da envolvente ASHRAE TC 9.9",
+              "en": "Unit datasheet (airflow, temperatures, efficiency) within the ASHRAE TC 9.9 envelope"
+            },
+            "creditRef": "EA / Ops (apoio)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "ASHRAE TC 9.9 Thermal Guidelines",
+            "revision": "última",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "mechanical-insulation": [
+          {
+            "id": "voc-mech-insulation",
+            "requirement": {
+              "pt": "Adesivos/selantes do isolamento mecânico ≤ limite COV da subcategoria",
+              "en": "Mechanical-insulation adhesives/sealants ≤ sub-category VOC limit"
+            },
+            "creditRef": "EQ Low-Emitting Materials",
+            "operator": "max",
+            "value": 250.0,
+            "unit": "g/L",
+            "source": "SCAQMD Rule 1168",
+            "revision": "confirmar subcategoria",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    },
+    "geradores": {
+      "label": {
+        "pt": "Geradores",
+        "en": "Generators"
+      },
+      "elements": {
+        "generator": [
+          {
+            "id": "mcp-registration",
+            "requirement": {
+              "pt": "Registo MCP (Diretiva (UE) 2015/2193 / DL 39/2018) e regime de emergência",
+              "en": "MCP registration (Directive (EU) 2015/2193 / DL 39/2018) and emergency regime"
+            },
+            "creditRef": "Regulatory (Power)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "MCP Directive (EU) 2015/2193 / DL 39/2018",
+            "revision": "vigente",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "fuel-tank": [
+          {
+            "id": "hvo-pos",
+            "requirement": {
+              "pt": "Prova de sustentabilidade (PoS) do biocombustível HVO segundo RED III",
+              "en": "Proof of Sustainability (PoS) for HVO biofuel under RED III"
+            },
+            "creditRef": "Regulatory (Power/Reporting)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "RED III (EU) 2023/2413",
+            "revision": "vigente",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "exhaust-treatment": [
+          {
+            "id": "exhaust-emissions",
+            "requirement": {
+              "pt": "Ensaios de emissões e limites aprovados do tratamento de gases",
+              "en": "Exhaust-treatment emissions tests and approved limits"
+            },
+            "creditRef": "Regulatory (Noise & air)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "Licença / DCAPE",
+            "revision": "por edifício",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    },
+    "agua": {
+      "label": {
+        "pt": "Água",
+        "en": "Water"
+      },
+      "elements": {
+        "handwash-faucet": [
+          {
+            "id": "flow-lav-faucet",
+            "requirement": {
+              "pt": "Caudal da torneira de lavatório ≤ alvo do projeto (baseline LEED 8,3 L/min privado; confirmar alvo)",
+              "en": "Lavatory faucet flow ≤ project target (LEED baseline 8.3 L/min private; confirm target)"
+            },
+            "creditRef": "WE Indoor Water Use Reduction",
+            "operator": "max",
+            "value": 8.3,
+            "unit": "L/min",
+            "source": "LEED v4 WE Indoor Water Use Reduction (baseline EPAct)",
+            "revision": "definir alvo do projeto",
+            "mustConfirm": true,
+            "note": {
+              "pt": "O baseline não é a meta; o crédito é % de redução. Substituir 8,3 pelo alvo do projeto.",
+              "en": "The baseline is not the target; the credit is % reduction. Replace 8.3 with the project target."
+            }
+          }
+        ],
+        "kitchen-faucet": [
+          {
+            "id": "flow-kitchen-faucet",
+            "requirement": {
+              "pt": "Caudal da torneira de cozinha ≤ alvo (baseline 8,3 L/min)",
+              "en": "Kitchen faucet flow ≤ target (baseline 8.3 L/min)"
+            },
+            "creditRef": "WE Indoor Water Use Reduction",
+            "operator": "max",
+            "value": 8.3,
+            "unit": "L/min",
+            "source": "LEED v4 WE",
+            "revision": "definir alvo do projeto",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "showers": [
+          {
+            "id": "flow-shower",
+            "requirement": {
+              "pt": "Caudal do chuveiro ≤ alvo (baseline 9,5 L/min)",
+              "en": "Showerhead flow ≤ target (baseline 9.5 L/min)"
+            },
+            "creditRef": "WE Indoor Water Use Reduction",
+            "operator": "max",
+            "value": 9.5,
+            "unit": "L/min",
+            "source": "LEED v4 WE",
+            "revision": "definir alvo do projeto",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "wc": [
+          {
+            "id": "flush-wc",
+            "requirement": {
+              "pt": "Volume de descarga do autoclismo ≤ alvo (baseline 6,0 L/descarga)",
+              "en": "WC flush volume ≤ target (baseline 6.0 L/flush)"
+            },
+            "creditRef": "WE Indoor Water Use Reduction",
+            "operator": "max",
+            "value": 6.0,
+            "unit": "L/flush",
+            "source": "LEED v4 WE",
+            "revision": "definir alvo do projeto",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "urinals": [
+          {
+            "id": "flush-urinal",
+            "requirement": {
+              "pt": "Volume de descarga do urinol ≤ alvo (baseline 3,8 L/descarga)",
+              "en": "Urinal flush volume ≤ target (baseline 3.8 L/flush)"
+            },
+            "creditRef": "WE Indoor Water Use Reduction",
+            "operator": "max",
+            "value": 3.8,
+            "unit": "L/flush",
+            "source": "LEED v4 WE",
+            "revision": "definir alvo do projeto",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "water-flowmeters": [
+          {
+            "id": "metering",
+            "requirement": {
+              "pt": "Medição de água por utilização, exportável para a fonte operacional",
+              "en": "Water metering by use, exportable to the operational source"
+            },
+            "creditRef": "WE Water Metering",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 WE Water Metering",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "dhw": [
+          {
+            "id": "legionella",
+            "requirement": {
+              "pt": "Plano de prevenção de legionella (Lei n.º 52/2018)",
+              "en": "Legionella prevention plan (Lei n.º 52/2018)"
+            },
+            "creditRef": "Regulatory (Water)",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "Lei n.º 52/2018",
+            "revision": "vigente",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    },
+    "exterior": {
+      "label": {
+        "pt": "Exterior",
+        "en": "Exterior"
+      },
+      "elements": {
+        "paving": [
+          {
+            "id": "sri-paving",
+            "requirement": {
+              "pt": "SRI do pavimento ≥ 29 (ou solução de sombreamento/aberto)",
+              "en": "Paving SRI ≥ 29 (or shading/open-grid solution)"
+            },
+            "creditRef": "SS Heat Island Reduction",
+            "operator": "min",
+            "value": 29.0,
+            "unit": "SRI",
+            "source": "LEED v4 SS Heat Island Reduction (hardscape)",
+            "revision": "confirmar opção",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "landscape": [
+          {
+            "id": "native-species",
+            "requirement": {
+              "pt": "Espécies nativas/adaptadas; sem invasoras (DL 92/2019); proteção do sobreiro (DL 169/2001)",
+              "en": "Native/adapted species; no invasive species (DL 92/2019); cork oak protection (DL 169/2001)"
+            },
+            "creditRef": "SS / Regulatory",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "DL 169/2001; DL 92/2019",
+            "revision": "vigente",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "evse": [
+          {
+            "id": "ev-charging",
+            "requirement": {
+              "pt": "Postos de carregamento EV conformes à opção LEED selecionada",
+              "en": "EV charging stations per the selected LEED option"
+            },
+            "creditRef": "LT Green Vehicles",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 LT Green Vehicles",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ],
+        "irrigation": [
+          {
+            "id": "irrigation-reduction",
+            "requirement": {
+              "pt": "Redução de água de rega vs baseline (projeto de rega eficiente ou sem rega permanente)",
+              "en": "Irrigation water reduction vs baseline (efficient or no permanent irrigation)"
+            },
+            "creditRef": "WE Outdoor Water Use Reduction",
+            "operator": "documentary",
+            "value": null,
+            "unit": "",
+            "source": "LEED v4 WE Outdoor Water Use Reduction",
+            "revision": "v4",
+            "mustConfirm": true,
+            "note": {
+              "pt": "",
+              "en": ""
+            }
+          }
+        ]
+      }
+    }
+  }
+}

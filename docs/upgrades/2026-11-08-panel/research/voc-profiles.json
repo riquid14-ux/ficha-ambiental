@@ -1,0 +1,87 @@
+{
+  "family": "voc-profiles",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — LEED BD+C: New Construction v4, Low-emitting materials (incluindo Data Centers)",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-retail-new-construction-data-centers-new-construction"
+    },
+    {
+      "title": "USGBC — LEED BD+C: New Construction v4.1, Low-Emitting Materials (incluindo Data Centers)",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"
+    }
+  ],
+  "checks": [
+    {
+      "id": "v41-category-denominator-boundaries",
+      "title": {
+        "pt": "Confirmar categorias v4.1 e denominadores antes do cálculo",
+        "en": "Confirm v4.1 categories and denominators before calculation"
+      },
+      "condition": {
+        "pt": "Para v4.1, classificar separadamente tintas/revestimentos, colas/selantes, pavimentos, painéis de parede, tetos, isolamento, mobiliário e madeira compósita; usar apenas o denominador aplicável à categoria e à unidade exigida (volume, área, custo ou orçamento de teor). Produtos húmidos aplicados no pavimento entram em tintas/revestimentos, enquanto o pavimento é tratado na sua categoria própria.",
+        "en": "For v4.1, classify paints/coatings, adhesives/sealants, flooring, wall panels, ceilings, insulation, furniture and composite wood separately; use only the denominator applicable to the category and required basis (volume, area, cost or content budget). Wet-applied products on floors belong in paints/coatings, while flooring is handled in its own category."
+      },
+      "evidence": {
+        "pt": "A página oficial v4.1 lista estas categorias e especifica bases diferentes: 75% por volume ou área para tintas e colas/selantes, 90% para pavimentos e tetos, e exclusões que evitam contar o mesmo produto duas vezes. A classificação e as quantidades do projeto continuam a exigir registo de produtos, áreas, volumes ou custos reais.",
+        "en": "The official v4.1 page lists these categories and specifies different bases: 75% by volume or surface area for paints and adhesives/sealants, 90% for flooring and ceilings, plus exclusions that prevent double-counting. Classification and quantities still require project records of actual products, areas, volumes or costs."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "Complemento centrado no texto v4.1 atual consultado; não substitui a tabela da edição v4 nem autoriza transportar percentagens v4.1 para projetos v4.",
+        "en": "Complement focused on the current v4.1 text reviewed; it does not replace the v4 table or authorize carrying v4.1 percentages into v4 projects."
+      }
+    },
+    {
+      "id": "inherently-nonemitting-and-reused-pathways",
+      "title": {
+        "pt": "Registar vias alternativas de fonte inerentemente não emissora ou reutilizada",
+        "en": "Record inherently nonemitting or salvaged/reused pathways"
+      },
+      "condition": {
+        "pt": "Quando uma equipa invoca uma via alternativa em vez de ensaio de emissões, confirmar que o produto não tem aglutinantes, revestimentos ou selantes orgânicos integrais; para produto salvado ou reutilizado, confirmar mais de um ano de idade no momento de uso e avaliar separadamente qualquer acabamento aplicado no local. Não usar esta via para dispensar a avaliação de teor de produtos húmidos quando ela continuar aplicável.",
+        "en": "When a team invokes an alternative pathway instead of emissions testing, confirm that the product has no integral binders, surface coatings or sealants containing organic chemicals; for salvaged or reused products, confirm they are more than one year old at the time of use and separately evaluate any site-applied finish. Do not use this pathway to waive wet-applied content evaluation where it still applies."
+      },
+      "evidence": {
+        "pt": "A página oficial v4.1 define fontes inerentemente não emissoras e materiais salvados/reutilizados, exigindo acabamentos aplicados no local conforme as avaliações de emissões e teor. A página v4 também reconhece fontes inerentemente não emissoras e materiais reutilizados, com requisitos para acabamentos aplicados no local.",
+        "en": "The official v4.1 page defines inherently nonemitting sources and salvaged/reused materials, requiring site-applied finishes to meet emissions and content evaluations. The v4 page likewise recognizes inherently nonemitting sources and reused materials, with requirements for site-applied finishes."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "Complementa o perfil de COV com vias de evidência previstas pelo crédito; não converte a classificação do material em aprovação automática nem em pontos.",
+        "en": "Adds credit-recognized evidence pathways to the VOC profile; it does not convert material classification into automatic approval or points."
+      }
+    },
+    {
+      "id": "north-america-methylene-chloride-perchloroethylene",
+      "title": {
+        "pt": "Verificar proibição de adição intencional de cloreto de metileno e percloroetileno",
+        "en": "Check the prohibition on intentionally added methylene chloride and perchloroethylene"
+      },
+      "condition": {
+        "pt": "Para projetos na América do Norte, a declaração do fabricante e a documentação da formulação devem confirmar que cloreto de metileno e percloroetileno não foram intencionalmente adicionados a tintas, revestimentos, colas ou selantes abrangidos.",
+        "en": "For projects in North America, the manufacturer statement and formulation documentation must confirm that methylene chloride and perchloroethylene were not intentionally added to covered paints, coatings, adhesives or sealants."
+      },
+      "evidence": {
+        "pt": "A página oficial USGBC v4 exige esta verificação em projetos norte-americanos; a página oficial v4.1 repete a mesma condição dentro da avaliação de teor de COV. É uma condição de conteúdo/formulação, não um limite universal em g/L.",
+        "en": "The official USGBC v4 page requires this check for North American projects; the official v4.1 page repeats the same condition within the VOC content evaluation. It is a formulation/content condition, not a universal g/L limit."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "documentary",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "Complemento documental comum às duas páginas oficiais consultadas; manter a verificação ligada ao âmbito geográfico e ao produto abrangido.",
+        "en": "Documentary complement common to both official pages reviewed; keep the check tied to geographic scope and the covered product."
+      }
+    }
+  ],
+  "gaps": [
+    "A página pública do crédito não resolve a elegibilidade de cada produto ou categoria sem declaração do fabricante, ficha de formulação e aplicação real do projeto.",
+    "A verificação não determina qual edição histórica, addenda, substituição v4.1 ou decisão GBCI é aplicável a uma inscrição concreta; esse vínculo continua a exigir o registo do projeto.",
+    "Não foi encontrada base oficial suficiente para acrescentar novos limites numéricos universais, U, espessuras, fck, inventário instalado, aprovação automática ou atribuição de pontos."
+  ]
+}

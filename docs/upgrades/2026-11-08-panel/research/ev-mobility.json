@@ -1,0 +1,22 @@
+{
+  "family": "ev-mobility",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — LEED v4.1 BD+C Guide, April 2019 beta edition",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    },
+    {
+      "title": "USGBC Help Center — LEED requirements and other guidance",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    }
+  ],
+  "checks": [],
+  "gaps": [
+    "A data de registo, a adaptação exata BD+C: Data Centers, a edição/addenda escolhida e qualquer substituição v4.1 continuam dependentes do projeto; a biblioteca não deve selecionar esses valores automaticamente.",
+    "A aplicabilidade de addenda, LEED Interpretations, ACPs ou CIRs posteriores ao registo deve ser confirmada no Addenda database e na documentação do projeto; a pesquisa desta revisão não substitui essa verificação.",
+    "A conformidade física e documental de EVSE, EV-ready, estacionamento, rede ciclável, armazenamento, duches e horários de acesso permanece por comprovar no projeto; fichas de produto ou intenção de instalação não demonstram execução nem crédito.",
+    "Os limiares da edição beta de abril de 2019 não devem ser combinados com a edição v4.1 posterior de fevereiro de 2021 ou com linguagem atual; a edição aplicável deve ser explicitamente registada antes do cálculo.",
+    "Nenhuma fonte consultada permite concluir aprovação, atribuição de pontos ou redução de carbono sem a submissão e revisão GBCI e sem dados de desempenho, fronteira e cenário de referência do projeto."
+  ]
+}

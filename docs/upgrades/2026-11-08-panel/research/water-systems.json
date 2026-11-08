@@ -1,0 +1,46 @@
+{
+  "family": "water-systems",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-rating-system-boundary",
+      "title": {
+        "pt": "Confirmar a elegibilidade da adaptação Data Centers antes de aplicar os checks de água",
+        "en": "Confirm Data Centers adaptation eligibility before applying water checks"
+      },
+      "condition": {
+        "pt": "Confirmar no registo e na documentação de escopo a percentagem de GFA concluída e o uso pretendido: a orientação USGBC para LEED v4/v4.1 indica BD+C: Data Centers para centros de dados novos de edifício inteiro com mais de 60% da GFA completa para o uso pretendido na certificação; quando mais de 40% da GFA permanece incompleta, avaliar BD+C: Core and Shell. Não tratar esta verificação de seleção como aprovação de qualquer crédito de água.",
+        "en": "Confirm in the registration and scope documentation the completed-GFA percentage and intended use: USGBC guidance for LEED v4/v4.1 indicates BD+C: Data Centers for new whole-building data centers with more than 60% of GFA complete for its intended use at certification; where more than 40% of GFA remains incomplete, evaluate BD+C: Core and Shell. Do not treat this selection check as approval of any water credit."
+      },
+      "evidence": {
+        "pt": "Guardar a decisão de seleção do rating system, a medição de GFA por área e estado de conclusão, a descrição de capacidade MEP/IT-ready e a fronteira LEED; reconciliar essa decisão com a adaptação e as responsabilidades de campus ou operador já verificadas no check version-boundary.",
+        "en": "Retain the rating-system selection decision, GFA measurement by area and completion status, description of MEP/IT-ready capacity, and LEED boundary; reconcile the decision with the adaptation and campus or operator responsibilities already checked under version-boundary."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "project_spec",
+      "sourceUrl": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects",
+      "releaseNote": {
+        "pt": "Complemento baseado na orientação USGBC atualizada em 14 de outubro de 2026, que explicita a seleção de BD+C: Data Centers versus Core and Shell por escopo e percentagem de GFA; não altera retroativamente requisitos hídricos de um registo.",
+        "en": "Complement based on USGBC guidance updated October 14, 2026, which makes BD+C: Data Centers versus Core and Shell selection explicit by scope and GFA percentage; it does not retroactively change a registration's water requirements."
+      }
+    }
+  ],
+  "gaps": [
+    "A fonte oficial consultada não fornece novos limiares hídricos específicos para Data Centers além dos checks já cobertos; confirmar sempre o crédito, a adaptação, a data de registo e os addenda aplicáveis.",
+    "A orientação USGBC de seleção de rating system não substitui a documentação do projeto: a percentagem de GFA concluída, a fronteira LEED, os sistemas de arrefecimento e as origens/destinos de água continuam dependentes do projeto.",
+    "Não foram adicionados números de espessura, U, fck ou VOC, nem atribuições de pontos ou aprovação automática."
+  ]
+}

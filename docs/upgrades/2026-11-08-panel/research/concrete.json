@@ -1,0 +1,21 @@
+{
+  "family": "concrete",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC Help Center — LEED requirements and other guidance: registration date, addenda and v4.1 credit substitutions",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Building Design and Construction Beta Guide: Data Centers materials and indoor environmental quality credits",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    }
+  ],
+  "checks": [],
+  "gaps": [
+    "A biblioteca cobre documentalmente versão, opção, adendas, correspondência entre produto entregue e DAP, substituições, ACV, sourcing, ingredientes e tratamentos/emissões; não foram identificados checks complementares não duplicados nas duas fontes oficiais revistas.",
+    "A aplicabilidade final continua dependente do projeto: confirmar a data de registo, a edição/adenda do crédito e qualquer substituição v4.1 usada, conforme a orientação USGBC; esta confirmação não pode ser inferida apenas da categoria concrete.",
+    "Continuam pendentes os documentos efetivos do fornecimento e do projeto — produto/unidade final adquirida, DAP e verificação, mistura/central, quantidades, especificações de desempenho e tratamentos — quando o projeto pretender demonstrar uma contribuição LEED.",
+    "As fontes não autorizam valores universais de espessura, U, fck ou COV para betão; quaisquer mínimos técnicos ou alegações de emissões devem permanecer dependentes do produto, aplicação e especificação do projeto."
+  ]
+}

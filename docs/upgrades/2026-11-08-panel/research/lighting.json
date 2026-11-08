@@ -1,0 +1,46 @@
+{
+  "family": "lighting",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC Help Center — Applying LEED to data center projects",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED Credit Library: Light Pollution Reduction",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-76"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-rating-system-scope",
+      "title": {
+        "pt": "Confirmar o sistema de classificação e o escopo do data center",
+        "en": "Confirm the rating system and data center scope"
+      },
+      "condition": {
+        "pt": "Antes de aplicar requisitos de iluminação, documentar se o projeto está registado como LEED v4 ou v4.1 BD+C: Data Centers ou como Core and Shell, com a área bruta e o estado de conclusão previstos na certificação; para colocation, confirmar se a via e os limiares aplicáveis são os permitidos pela edição e orientação do projeto.",
+        "en": "Before applying lighting requirements, document whether the project is registered as LEED v4 or v4.1 BD+C: Data Centers or as Core and Shell, with the gross floor area and completion status expected at certification; for colocation, confirm that the pathway and applicable thresholds are permitted by the project edition and guidance."
+      },
+      "evidence": {
+        "pt": "Guardar a confirmação do sistema/adição no registo LEED, a área bruta do projeto, a definição das áreas entregues e a decisão da equipa LEED sobre Data Centers versus Core and Shell. A orientação USGBC indica que Data Centers BD+C é apropriado para novos data centers de edifício completo quando pelo menos 60% da área bruta está concluída para o uso previsto; quando mais de 40% está incompleta, Core and Shell pode ser apropriado. A orientação também trata de limiares Core and Shell para colocation, sem substituir a verificação da edição e do formulário do projeto.",
+        "en": "Retain the LEED registration/system confirmation, project gross floor area, definition of delivered areas, and the LEED team's decision on Data Centers versus Core and Shell. USGBC guidance states that BD+C: Data Centers is appropriate for new whole-building data centers when at least 60% of gross floor area is complete for its intended use; when more than 40% is incomplete, Core and Shell may be appropriate. The guidance also addresses Core and Shell thresholds for colocation, without replacing verification of the project edition and form."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "project_spec",
+      "sourceUrl": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects",
+      "releaseNote": {
+        "pt": "Check complementar adicionado na revisão de 2026-11-08: a seleção do sistema e o estado de conclusão podem alterar quais requisitos e formulários de iluminação são aplicáveis; não atribui pontos nem aprova o projeto.",
+        "en": "Complementary check added in the 2026-11-08 review: rating-system selection and completion status can change which lighting requirements and forms apply; it does not assign points or approve the project."
+      }
+    }
+  ],
+  "gaps": [
+    "A biblioteca não contém no próprio check de versão um campo específico para documentar a seleção Data Centers versus Core and Shell, a área bruta e o estado de conclusão do projeto; esta lacuna é coberta pelo check complementar acima.",
+    "As páginas oficiais consultadas confirmam o enquadramento e o método de Light Pollution Reduction, mas não substituem o formulário LEED aplicável, as adendas, interpretações ou a decisão da equipa LEED sobre a documentação final.",
+    "Não foram encontrados fundamentos para acrescentar números universais de desempenho de luminárias, espessura, U, fck ou VOC à família lighting."
+  ]
+}

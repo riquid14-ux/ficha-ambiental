@@ -1,0 +1,45 @@
+{
+  "family": "electrical",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED BD+C: Data Centers v4.1, Fundamental Commissioning and Verification",
+      "url": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea101"
+    }
+  ],
+  "checks": [
+    {
+      "id": "electrical-facilities-om-plan",
+      "title": {
+        "pt": "Manter requisitos atuais das instalações e plano de operação/manutenção com conteúdo elétrico",
+        "en": "Maintain current facilities requirements and an operations/maintenance plan with electrical content"
+      },
+      "condition": {
+        "pt": "Para o percurso de comissionamento aplicável, confirmar que existe e é mantido um plano atual de requisitos das instalações e operação/manutenção, com narrativa dos sistemas e equipamentos elétricos, manutenção preventiva e programa de comissionamento periódico, contínuo e de instalações críticas. Tratar o conteúdo como requisito documental do projeto, não como prova de eficiência nem como crédito de produto.",
+        "en": "For the applicable commissioning pathway, confirm that a current facilities-requirements and operations/maintenance plan exists and is maintained, with a narrative of electrical systems and equipment, preventive maintenance, and a commissioning program covering periodic, ongoing, and critical-facility tasks. Treat this as project documentation, not as proof of efficiency or a product credit."
+      },
+      "evidence": {
+        "pt": "Plano aprovado e versão vigente; narrativa de sistemas elétricos e equipamentos; sequências de operação; horários de funcionamento; plano de manutenção preventiva; tarefas e periodicidade de comissionamento contínuo; identificação de alterações e responsável pela atualização.",
+        "en": "Approved current plan and revision record; electrical-systems and equipment narrative; operating sequences; equipment run-time schedules; preventive-maintenance plan; ongoing-commissioning tasks and frequency; change log and update owner."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "project_spec",
+      "sourceUrl": "https://www.usgbc.org/credits/data-centers-new-construction/v41/ea101",
+      "releaseNote": {
+        "pt": "Complemento novo: a ficha existente já cobre OPR, BOD, autoridade de comissionamento, ensaios e relatório, mas não separa a verificação do plano atual de instalações/operação e manutenção nem o seu conteúdo elétrico mínimo. A página oficial v4.1 explicita a narrativa dos sistemas elétricos, manutenção preventiva e tarefas de comissionamento periódico, contínuo e de instalações críticas. Para v4, confirmar a edição e os addenda efetivamente aplicáveis ao registo histórico.",
+        "en": "New complement: the existing library covers OPR, BOD, commissioning authority, testing and reporting, but does not separately verify the current facilities/operations-and-maintenance plan or its minimum electrical content. The official v4.1 page expressly requires an electrical-systems narrative, preventive maintenance, and periodic, ongoing and critical-facility commissioning tasks. For v4, confirm the edition and addenda actually applicable to the historical registration."
+      }
+    }
+  ],
+  "gaps": [
+    "A biblioteca continua a depender dos guias, addenda, adaptações e opções efetivamente associados ao registo; esta revisão não substitui a confirmação documental da edição v4 original, da atualização energética v4 de 2024 ou da edição v4.1 escolhida.",
+    "Não foi encontrada lacuna complementar segura para UPS, baterias, PV, BMS, medição, ELC/MLC, cargas IT, comissionamento ou elegibilidade MR sem duplicar checks existentes; nenhum valor universal de espessura, U, fck ou VOC foi inferido."
+  ]
+}

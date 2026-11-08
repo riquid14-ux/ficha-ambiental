@@ -1,0 +1,43 @@
+{
+  "family": "water-fixtures",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — LEED BD+C: New Construction v4, Indoor Water Use Reduction",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-data-centers-new-construction-warehouse-and-distribution-cen"
+    },
+    {
+      "title": "USGBC — LEED BD+C: New Construction v4.1, Indoor Water Use Reduction",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-data-centers-new-construction-warehouse-and-distribution-0"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-appliance-and-process-scope",
+      "title": {
+        "pt": "Separar a verificação de aparelhos e processos do cálculo dos equipamentos sanitários",
+        "en": "Separate appliance and process verification from the plumbing-fixture calculation"
+      },
+      "condition": {
+        "pt": "Para o pré-requisito WE Indoor Water Use Reduction, inventariar os aparelhos, equipamentos e processos dentro do âmbito do projeto e verificar separadamente as tabelas aplicáveis da edição adotada; não misturar essa evidência com o cálculo de consumo de sanitas, urinóis, torneiras e duches. Confirmar, conforme aplicável, requisitos para máquinas de lavar, máquinas de lavar louça, válvulas de pré-enxaguamento, máquinas de gelo, rejeição de calor e torres de arrefecimento.",
+        "en": "For the WE Indoor Water Use Reduction prerequisite, inventory appliances, equipment and processes within the project scope and check the applicable tables separately for the adopted edition; do not merge this evidence into the toilet, urinal, faucet and shower consumption calculation. Confirm, as applicable, requirements for clothes washers, dishwashers, prerinse spray valves, ice machines, heat rejection and cooling towers."
+      },
+      "evidence": {
+        "pt": "Lista de aparelhos e processos abrangidos, fichas técnicas e certificações aplicáveis, registos de água de processo e demonstração separada das condições de rejeição de calor e torres de arrefecimento; identificar equipamentos existentes reutilizados quando a regra da edição os tratar de modo diferente.",
+        "en": "Schedule of covered appliances and processes, applicable product data and certifications, process-water records, and separate evidence for heat-rejection and cooling-tower conditions; identify existing equipment intended for reuse where the edition treats it differently."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-data-centers-new-construction-warehouse-and-distribution-0",
+      "releaseNote": {
+        "pt": "Complementa a verificação existente de processos ao tornar explícita a tabela de aparelhos do pré-requisito v4.1 e a sua separação do cálculo de equipamentos sanitários; não cria um novo limite para produtos nem uma decisão de conformidade.",
+        "en": "Complements the existing process check by making the v4.1 prerequisite appliance table and its separation from the plumbing-fixture calculation explicit; it creates no new product limit or compliance decision."
+      }
+    }
+  ],
+  "gaps": [
+    "A aplicação efetiva continua dependente do registo do projeto, addenda, formulário/calculador e percurso de substituição autorizados; as fontes consultadas não permitem inferir a edição concreta deste projeto.",
+    "A biblioteca não pode concluir conformidade de aparelhos, processos, equipamentos instalados ou pontos LEED sem inventário, documentação e revisão do projeto.",
+    "A página oficial v4 apresenta o crédito e os limiares de desempenho, enquanto a página v4.1 expõe o pré-requisito e as tabelas de aparelhos/processos; confirmar sempre a página e o formulário correspondentes à edição adotada, sem combinar seletivamente requisitos."
+  ]
+}

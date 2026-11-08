@@ -18,6 +18,7 @@ import type { LeedBuildingArea } from "@shared/leed-material-library";
 import type { AsBuiltRequirement } from "@shared/leed-as-built";
 import type { ConfirmedElementRequirement } from "@shared/leed-element-requirements";
 import type { WorkbenchLanguage } from "./leed-material-workbench-text";
+import { LeedMaterialScanPreview } from "./LeedMaterialScanPreview";
 
 type Draft = {
   id: string;
@@ -238,6 +239,13 @@ export function LeedElementRequirements({
           </tbody>
         </table>
       )}
+      <LeedMaterialScanPreview
+        categoryId={elementId}
+        version={version}
+        credits={credits}
+        certificationId={certificationId}
+        language={language}
+      />
       <Dialog open={settings} onOpenChange={setSettings}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>

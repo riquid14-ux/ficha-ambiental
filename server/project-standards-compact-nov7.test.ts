@@ -16,6 +16,7 @@ import {
 import {
   defaultMatrixConfig,
   emptyMatrixCell,
+  matrixLeedColumnKey,
   scopeMatrixClientConfig,
   type MatrixWorkspace,
 } from "../shared/project-standards-matrix";
@@ -91,7 +92,7 @@ vi.mock("@/lib/trpc", () => ({
     },
   },
 }));
-import { LegacyProjectStandardsMatrix as ProjectStandardsMatrix } from "../client/src/components/standards/ProjectStandardsMatrix";
+import ProjectStandardsMatrix from "../client/src/components/standards/ProjectStandardsMatrix";
 import MatrixRequirementLinks from "../client/src/components/standards/MatrixRequirementLinks";
 
 const numeric = (
@@ -212,7 +213,102 @@ describe("November 7 compact standards matrix", () => {
     expect(table.textContent).not.toContain("90 lm/W");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(mocks.docs).not.toHaveBeenCalled();
+    expect(screen.getByRole("table")).toBe(table);
+    expect(
+      screen
+        .getByRole("button", { name: "Matriz", exact: true })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(screen.queryByTestId("element-workspace")).toBeNull();
+    expect(
+      container.querySelector(".workshop-root, .workshop-switch")
+    ).toBeNull();
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(mocks.configure).not.toHaveBeenCalled();
   });
+  it.each([
+    ["SIN02", "NSCALE", "Orange"],
+    ["SIN04", "Orange", "NSCALE"],
+  ])(
+    "renders selected ISO, active LEED and only the %s client with consolidated needs last",
+    (projectCode, clientName, otherClient) => {
+      const ws = workspace();
+      const client = scopeMatrixClientConfig(
+        defaultMatrixConfig(),
+        projectCode
+      ).columns.find(column => column.label === clientName)!;
+      ws.config.columns = [
+        {
+          id: "iso-50001",
+          standardId: "iso-50001",
+          kind: "iso",
+          label: "ISO 50001",
+        },
+        ...ws.config.columns,
+        { id: "directives", kind: "directive", label: "Diretivas" },
+      client,
+    ];
+    ws.isoOptions = [
+      { id: "iso-50001", code: "ISO 50001", edition: "2018" },
+      { id: "iso-14001", code: "ISO 14001", edition: "2015" },
+    ];
+    ws.config.includeLeed = true;
+    ws.leed = {
+        id: 17,
+        leedSystem: "LEED BD+C v4.1",
+        name: "Ativa",
+        status: "in_progress",
+      };
+      ws.cells[`fixture-led:${matrixLeedColumnKey(17, "LEED BD+C v4.1")}`] = {
+        ...emptyMatrixCell(),
+        numericRequirements: [numeric(120)],
+      };
+      ws.cells[`fixture-led:${matrixLeedColumnKey(99, "LEED BD+C v4")}`] = {
+        ...emptyMatrixCell(),
+        numericRequirements: [numeric(999)],
+      };
+      ws.cells[`fixture-led:${otherClient.toLowerCase()}`] = {
+        ...emptyMatrixCell(),
+        numericRequirements: [numeric(900)],
+      };
+      mocks.workspace = ws;
+      const { container } = render(
+        React.createElement(ProjectStandardsMatrix, {
+          projectId: 31,
+          projectCode,
+          context: projectCode,
+        })
+      );
+      const table = screen.getByRole("table");
+      const headers = Array.from(table.querySelectorAll("thead th"));
+      expect(
+        headers.map(
+          header =>
+            header.querySelector("strong")?.textContent || header.textContent
+        )
+      ).toEqual([
+        "Área / elemento",
+        "ISO 50001",
+        "LEED BD+C v4.1",
+        "Caderno de ensaio R2",
+        "Diretivas",
+        clientName,
+        "Objetivo final",
+      ]);
+      expect(table.textContent).not.toContain("ISO 14001");
+      expect(table.textContent).not.toContain(otherClient);
+      expect(table.querySelector(".psm-goal-preview")?.textContent).toContain(
+        "≥ 120 lm/W"
+      );
+      expect(table.textContent).not.toContain("999");
+      expect(table.textContent).not.toContain("900");
+      expect(
+        container.querySelectorAll(".psm-table tbody tr:not(.psm-group)")
+      ).toHaveLength(2);
+      expect(mocks.docs).not.toHaveBeenCalled();
+      expect(mocks.save).not.toHaveBeenCalled();
+    }
+  );
   it("opens settings for rows, columns and sources directly, without any write until Save", () => {
     show();
     fireEvent.click(
@@ -427,5 +523,7 @@ describe("November 7 compact standards matrix", () => {
     expect(css).toContain("min-width: 120px");
     expect(css).toContain("var(--card)");
     expect(css).toContain("focus-visible");
+    expect(css).toContain(".psm-root > .psm-header");
+    expect(css).toContain("position: sticky");
   });
 });

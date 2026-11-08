@@ -1,0 +1,43 @@
+{
+  "family": "envelope",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-adaptation-and-completion-scope",
+      "title": {
+        "pt": "Confirmar adaptação Data Centers e escopo concluído antes de aplicar evidência da envoltória",
+        "en": "Confirm the Data Centers adaptation and completed scope before applying envelope evidence"
+      },
+      "condition": {
+        "pt": "A equipe deve documentar se o projeto é LEED BD+C: Data Centers v4 ou v4.1, Core and Shell ou outro caminho elegível, e delimitar as áreas e sistemas da envoltória efetivamente incluídos no escopo de certificação e completos na data de certificação. Em projetos de colocation, confirmar a aplicação da orientação específica e não transferir automaticamente o escopo de uma fase, arrendatário ou edifício inteiro para outra.",
+        "en": "The team must document whether the project is LEED BD+C: Data Centers v4 or v4.1, Core and Shell, or another eligible pathway, and define the envelope areas and systems actually included in the certification scope and complete at certification. For colocation projects, confirm the specific guidance and do not automatically transfer the scope of one phase, tenant, or whole building to another."
+      },
+      "evidence": {
+        "pt": "Memória de seleção do sistema LEED, área bruta e mapa de áreas concluídas/incompletas; plantas ou modelo que delimitem fachada, cobertura, caixilhos, vidros, isolamento e membranas no escopo; registo da fase, arrendamento ou colocation quando aplicável. Esta verificação define aplicabilidade documental e de especificação; não prova desempenho do produto nem gera crédito ou pontos.",
+        "en": "LEED rating-system selection record, gross-floor-area and complete/incomplete-area schedule; drawings or model delimiting façade, roof, frames, glazing, insulation, and membranes within scope; phase, lease, or colocation record where applicable. This check defines documentary and specification applicability; it does not prove product performance or create a credit or points."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects",
+      "releaseNote": {
+        "pt": "A orientação USGBC atualizada em 14/10/2026 distingue Data Centers BD+C de Core and Shell pelo escopo e pelo grau de conclusão do edifício e indica que a seleção não deve ser inferida apenas pela natureza de colocation.",
+        "en": "USGBC guidance updated October 14, 2026 distinguishes BD+C: Data Centers from Core and Shell by project scope and degree of building completion, and indicates that selection should not be inferred solely from colocation status."
+      }
+    }
+  ],
+  "gaps": [
+    "PT: A biblioteca já cobre os checks documentais da envoltória para EPD/LCA, desempenho térmico e solar, emissões, ingredientes, origem e refletância; não foram adicionados checks duplicados. EN: The library already covers envelope documentary checks for EPD/LCA, thermal and solar performance, emissions, ingredients, sourcing, and reflectance; no duplicate checks were added.",
+    "PT: O enquadramento final depende do sistema LEED, data de registro, addenda e substituições efetivamente adotados pelo projeto; a fonte oficial não autoriza uma regra universal independente desses dados. EN: Final applicability depends on the LEED system, registration date, addenda, and substitutions actually adopted by the project; the official source does not authorize a universal rule independent of those data.",
+    "PT: Não há base nesta revisão para declarar espessura, U-factor, fck, VOC, SRI, percentuais globais, pontos ou aprovação automática. EN: This review provides no basis to declare universal thickness, U-factor, fck, VOC, SRI, global percentages, points, or automatic approval."
+  ]
+}

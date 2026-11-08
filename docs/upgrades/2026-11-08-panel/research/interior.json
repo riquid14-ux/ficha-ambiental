@@ -1,0 +1,109 @@
+{
+  "family": "interior",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC Credit Library — LEED BD+C: New Construction v4.1, Low-Emitting Materials",
+      "url": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Building Design and Construction Guide, including Data Centers",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    }
+  ],
+  "checks": [
+    {
+      "id": "interior-category-boundary-and-exclusions",
+      "title": {
+        "pt": "Mapear cada produto para uma categoria interior sem dupla contagem",
+        "en": "Map each interior product to one category without double counting"
+      },
+      "condition": {
+        "pt": "A equipa do projeto deve classificar cada produto instalado no interior na categoria aplicável e registar exclusões e transferências de categoria antes de calcular o crédito. Pavimento, painéis de parede, tetos, mobiliário, isolamento e madeira composta têm âmbitos distintos; produtos molhados aplicados no pavimento podem pertencer à categoria de tintas e revestimentos, e produtos cobertos noutra categoria não devem ser contados novamente.",
+        "en": "The project team must classify each interior product in the applicable category and record exclusions and category transfers before calculating the credit. Flooring, wall panels, ceilings, furniture, insulation and composite wood have distinct scopes; wet-applied products on floors may belong to paints and coatings, and products covered by another category must not be counted again."
+      },
+      "evidence": {
+        "pt": "Entregar mapa de acabamentos e mobiliário, lista de produtos com categoria, área/custo/volume usado pelo cálculo adotado, exclusões justificadas e reconciliação com o inventário final. A classificação e o denominador são decisão do projeto, não uma aprovação do produto.",
+        "en": "Provide a finish and furniture schedule, a product-to-category list, the area/cost/volume used by the adopted calculation, justified exclusions and reconciliation to the final inventory. Classification and denominator are project decisions, not product approval."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_credit",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "O v4.1 reestrutura o cálculo de Materiais de Baixa Emissão por categorias de produto e ajusta limiares; não combinar regras de v4 e v4.1.",
+        "en": "v4.1 restructures Low-Emitting Materials calculations around product categories and adjusts thresholds; do not combine v4 and v4.1 rules."
+      }
+    },
+    {
+      "id": "insulation-emissions-scope",
+      "title": {
+        "pt": "Verificar isolamento térmico e acústico no âmbito de emissões",
+        "en": "Verify thermal and acoustic insulation within the emissions scope"
+      },
+      "condition": {
+        "pt": "Quando existir isolamento térmico ou acústico no âmbito da obra, confirmar se o produto acabado cumpre a avaliação de emissões aplicável e se o isolamento de condutas HVAC ou tubagens está excluído ou incluído conforme a decisão documentada do projeto. Não presumir que espuma, manta, painel, enchimento projetado ou isolamento de tubagem têm o mesmo tratamento.",
+        "en": "When thermal or acoustic insulation is within the work scope, confirm that the finished product meets the applicable emissions evaluation and that HVAC-duct or plumbing-pipe insulation is excluded or included according to the project's documented decision. Do not assume foam, batt, board, loose-fill, sprayed or pipe insulation has the same treatment."
+      },
+      "evidence": {
+        "pt": "Recolher composição e localização, ficha/certificado de emissões do produto instalado, quantidade e unidade do denominador adotado, além do registo da decisão sobre isolamento de condutas e tubagens. A percentagem aplicável é um critério do crédito do projeto e não um atributo universal do produto.",
+        "en": "Collect composition and location, the emissions data/certificate for the installed product, quantity and denominator unit used, plus the decision record for duct and pipe insulation. The applicable percentage is a project-credit criterion, not a universal product attribute."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_credit",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "A página USGBC v4.1 identifica isolamento como categoria própria e distingue o tratamento do isolamento de condutas HVAC; confirmar a regra da edição e do projeto.",
+        "en": "The USGBC v4.1 page identifies insulation as its own category and distinguishes HVAC-duct insulation treatment; confirm the rule for the adopted edition and project."
+      }
+    },
+    {
+      "id": "furniture-emissions-route",
+      "title": {
+        "pt": "Tratar mobiliário adquirido como categoria de emissões própria",
+        "en": "Treat purchased furniture as a separate emissions category"
+      },
+      "condition": {
+        "pt": "Se mobiliário fizer parte do âmbito do projeto, verificar a avaliação de emissões de mobiliário ou uma rota de fonte inerentemente não emissora ou reutilizada permitida pela edição adotada. Incluir mobiliário solto, sistemas, armários, divisórias móveis e itens de mobiliário comprados para o projeto apenas quando estiverem no âmbito definido pelo crédito.",
+        "en": "If furniture is within the project scope, verify the furniture emissions evaluation or a permitted inherently nonemitting or salvaged/reused route under the adopted edition. Include freestanding furniture, systems furniture, cabinetry, movable partitions and furnishing items purchased for the project only when they are within the credit-defined scope."
+      },
+      "evidence": {
+        "pt": "Guardar inventário de mobiliário, custo e âmbito de compra, declaração/certificação com cenário de exposição e norma aplicável, ou prova documentada da rota alternativa. Não usar uma EPD ou uma declaração de ingredientes como substituto automático da avaliação de emissões de mobiliário.",
+        "en": "Keep the furniture inventory, purchase cost and scope, a statement/certification with exposure scenario and applicable standard, or documented evidence for an alternative route. Do not use an EPD or ingredient disclosure as an automatic substitute for the furniture emissions evaluation."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "A edição v4.1 explicita mobiliário como categoria e requer cenário de exposição e documentação próprios; a elegibilidade depende do âmbito do projeto.",
+        "en": "The v4.1 edition explicitly identifies furniture as a category and requires its own exposure scenario and documentation; eligibility depends on project scope."
+      }
+    },
+    {
+      "id": "composite-wood-formaldehyde-route",
+      "title": {
+        "pt": "Fechar a rota de emissões de formaldeído para madeira composta",
+        "en": "Close the formaldehyde-emissions route for composite wood"
+      },
+      "condition": {
+        "pt": "Para produtos de madeira composta não tratados noutra categoria, identificar a rota de conformidade de formaldeído aplicável ao produto acabado: certificação ULEF, resinas sem formaldeído adicionado ou norma estrutural reconhecida pela edição adotada. Não transferir automaticamente uma certificação de painel, pavimento, teto, parede ou mobiliário para outra categoria.",
+        "en": "For composite-wood products not addressed in another category, identify the formaldehyde-compliance route applicable to the finished product: ULEF certification, no-added-formaldehyde resins, or a structural standard recognized by the adopted edition. Do not automatically transfer a panel, flooring, ceiling, wall or furniture certification to another category."
+      },
+      "evidence": {
+        "pt": "Recolher identificação do produto e camadas, declaração/certificação ULEF ou NAF quando aplicável, norma estrutural e edição, fabricante, fábrica e correspondência com o material instalado. A rota escolhida e o denominador pertencem à especificação e ao cálculo do projeto.",
+        "en": "Collect product and layer identity, ULEF or NAF declaration/certification where applicable, structural standard and edition, manufacturer, plant and match to the installed material. The selected route and denominator belong to the project specification and calculation."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://www.usgbc.org/credits/new-construction-core-and-shell-schools-new-construction-retail-new-construction-data-38",
+      "releaseNote": {
+        "pt": "A página USGBC v4.1 lista rotas específicas de avaliação de formaldeído e exclusões entre categorias; confirmar a norma e a edição no projeto.",
+        "en": "The USGBC v4.1 page lists specific formaldehyde-evaluation routes and cross-category exclusions; confirm the standard and edition for the project."
+      }
+    }
+  ],
+  "gaps": [
+    "A biblioteca existente não tinha checks dedicados para isolamento e mobiliário como categorias de baixa emissão, nem uma rota explícita de formaldeído com as normas listadas pela fonte USGBC.",
+    "A fonte USGBC consultada é a página v4.1; a confirmação operacional de v4 deve continuar vinculada ao rating system, addenda, opção e data de registo do projeto, sem misturar critérios entre edições.",
+    "A página de EPD anteriormente listada na biblioteca devolveu 404 durante esta revisão; a cobertura EPD existente foi mantida sem acrescentar uma nova regra não verificável nesta revisão."
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "family": "site-landscape",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "LEED requirements and other guidance — U.S. Green Building Council",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "LEED v4.1 — Building Design and Construction — U.S. Green Building Council",
+      "url": "https://www.usgbc.org/leed/v41"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-adaptation-scope",
+      "title": {
+        "pt": "Confirmar que o projeto está no âmbito da adaptação BD+C: Data Centers",
+        "en": "Confirm that the project is within the BD+C: Data Centers adaptation scope"
+      },
+      "condition": {
+        "pt": "O projeto deve usar a adaptação BD+C: Data Centers quando o edifício é especificamente concebido e equipado para computação de alta densidade e a adaptação é apropriada ao edifício completo; não transferir automaticamente requisitos de outras adaptações.",
+        "en": "Use the BD+C: Data Centers adaptation when the building is specifically designed and equipped for high-density computing and the adaptation is appropriate to the whole building; do not automatically transfer requirements from other adaptations."
+      },
+      "evidence": {
+        "pt": "Registo e seleção do sistema LEED, descrição da função do edifício e confirmação da área bruta incluída no projeto; a página USGBC descreve Data Centers como edifícios para racks de servidores e indica que a adaptação trata centros de dados de edifício completo.",
+        "en": "LEED registration and rating-system selection, building-use description, and confirmation of gross floor area included in the project; the USGBC page describes Data Centers as buildings for server racks and states that the adaptation addresses whole-building data centers."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "documentary",
+      "sourceUrl": "https://www.usgbc.org/leed/v41",
+      "releaseNote": {
+        "pt": "Complementa o limite de versão já existente: a página oficial v4.1 identifica Data Centers como uma adaptação BD+C própria e não como regra genérica de Core and Shell.",
+        "en": "Complements the existing version-boundary check: the official v4.1 page identifies Data Centers as a dedicated BD+C adaptation rather than a generic Core and Shell rule."
+      }
+    },
+    {
+      "id": "official-guidance-and-addenda-traceability",
+      "title": {
+        "pt": "Manter rastreabilidade da biblioteca oficial e das adendas aplicáveis",
+        "en": "Maintain traceability to the official library and applicable addenda"
+      },
+      "condition": {
+        "pt": "Para cada crédito de paisagismo, implantação, águas pluviais, água exterior ou resíduos, identificar no registo a edição do requisito e verificar a biblioteca/guia oficial e as adendas aplicáveis à data de registo; adendas posteriores só devem ser usadas quando a equipa optar por aplicá-las segundo as regras USGBC.",
+        "en": "For each landscape, site, rainwater, outdoor-water, or waste credit, identify the requirement edition in the project record and verify the official library/guide and addenda applicable at registration; later addenda should be used only when the team elects to apply them under USGBC rules."
+      },
+      "evidence": {
+        "pt": "Matriz datada com crédito, versão, adaptação, adenda e URL/identificador da fonte; a orientação USGBC afirma que o projeto é mantido nos requisitos em vigor no registo e que pode aplicar adendas posteriores, sendo obrigatórias as interpretações publicadas antes do registo quando aplicáveis.",
+        "en": "Dated matrix listing credit, version, adaptation, addendum, and source URL/identifier; USGBC guidance states that a project is held to requirements in effect at registration and may apply later addenda, while applicable interpretations published before registration must be followed."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "documentary",
+      "sourceUrl": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance",
+      "releaseNote": {
+        "pt": "Consolida a regra documental oficial para adendas, interpretações e substituições; não cria limiares técnicos, pontos ou aprovação automática.",
+        "en": "Consolidates the official documentary rule for addenda, interpretations, and substitutions; it creates no technical thresholds, points, or automatic approval."
+      }
+    }
+  ],
+  "gaps": [
+    "A confirmação de elegibilidade do terreno, áreas partilhadas, fases, segurança e acessibilidade continua dependente das plantas, cálculos e decisões do projeto; a biblioteca não pode inferi-la de um produto ou de uma descrição genérica.",
+    "A edição exata de cada crédito v4.1 e das adendas aplicáveis deve ser fechada por registo e crédito na biblioteca USGBC; não há um único conjunto universal de limiares para todas as datas de registo.",
+    "Não foram encontrados fundamentos para acrescentar espessuras, valores U, fck, VOC, pontos ou aprovação automática; esses dados permanecem dependentes do projeto, produto e documentação verificável."
+  ]
+}

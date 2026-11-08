@@ -16,6 +16,8 @@ import type { AsBuiltRequirement } from "@shared/leed-as-built";
 import { leedUsedMaterialComplete, leedUsedQuantitiesSchema } from "@shared/leed-material-procurement";
 import { procurementText } from "./leed-material-procurement-text";
 import { LeedMaterialProcurementRequirements } from "./LeedMaterialProcurement";
+import type { LeedMaterialAssembly } from "@shared/leed-material-assembly";
+import { LeedMaterialAssemblyEditor } from "./LeedMaterialAssemblyEditor";
 
 type RecordStatus = "installed" | "proposed" | "to_verify";
 type Draft = { buildingArea: string; elementName: string; materialFamily: string; productName: string; manufacturer: string; supplier: string; recordStatus: RecordStatus; quantity: string; quantityUnit: string; sourceSystem: string; sourceReferenceUrl: string; creditIds: number[] };
@@ -44,6 +46,7 @@ export function LeedMaterialRecordForm({ certificationId, leedSystem = "", saveU
   }));
   const [metadata, setMetadata] = useState<Record<MetadataKey, string>>(() => Object.fromEntries(metadataFields.map(key => [key, String(baseMetadata[key] ?? "")])) as Record<MetadataKey, string>);
   const [asBuiltRequirements, setAsBuiltRequirements] = useState<AsBuiltRequirement[]>(baseMetadata.asBuiltRequirements ?? []);
+  const [assembly, setAssembly] = useState<LeedMaterialAssembly | undefined>(baseMetadata.assembly);
   const [scopeMetadata, setScopeMetadata] = useState({ installationReference: baseMetadata.installationReference ?? "", installationResponsible: baseMetadata.installationResponsible ?? "", documentRevision: baseMetadata.documentRevision ?? "", identityConfirmed: baseMetadata.identityConfirmed === true });
   const [used, setUsed] = useState({ weight: String(baseMetadata.usedQuantities?.weight ?? ""), weightUnit: baseMetadata.usedQuantities?.weightUnit ?? "kg", areaM2: String(baseMetadata.usedQuantities?.areaM2 ?? ""), confirmed: false });
   const p = (key: keyof typeof procurementText) => procurementText[key][language];
@@ -75,6 +78,8 @@ export function LeedMaterialRecordForm({ certificationId, leedSystem = "", saveU
     if (draft.sourceReferenceUrl.trim() && !safeHttps(draft.sourceReferenceUrl)) { setValidation(t("invalidUrl")); return; }
     const fields = { ...draft, elementName: draft.elementName.trim(), sourceReferenceUrl: draft.sourceReferenceUrl.trim() || null };
     const raw: Record<string, unknown> = { ...baseMetadata, ...scopeMetadata, asBuiltRequirements };
+    delete raw.assembly;
+    if (assembly?.layers.length) raw.assembly = assembly;
     metadataFields.forEach(key => {
       delete raw[key]; const value = metadata[key].trim();
       if (value) raw[key] = ["gwpA1A3", "serviceLifeYears", "vocContentGL"].includes(key) ? Number(value) : value;
@@ -109,6 +114,7 @@ export function LeedMaterialRecordForm({ certificationId, leedSystem = "", saveU
     </select></WorkbenchField>{inputFields.filter(field => identityKeys.includes(field.key)).map(renderInput)}</div></section>
     <section className="lmw-panel"><h3>{a("scope")}</h3><p className="lmw-muted">{a("scopeHelp")}</p><label className="lmw-confirm"><input type="checkbox" checked={scopeMetadata.identityConfirmed} onChange={e => setScopeMetadata(current => ({ ...current, identityConfirmed: e.target.checked }))} /><span>{a("identityConfirmed")}</span></label><div className="lmw-form-grid">{(["installationReference", "installationResponsible", "documentRevision"] as const).map(key => <WorkbenchField key={key} label={a(key)}><Input maxLength={key === "installationReference" ? 1000 : key === "installationResponsible" ? 255 : 120} value={scopeMetadata[key]} onChange={e => setScopeMetadata(current => ({ ...current, [key]: e.target.value }))} /></WorkbenchField>)}</div></section>
     {baseMetadata.procurementCategoryId && <LeedMaterialProcurementRequirements categoryId={baseMetadata.procurementCategoryId} certificationId={certificationId} version={leedSystem} credits={credits} language={language} />}
+    <LeedMaterialAssemblyEditor value={assembly} onChange={next => { setAssembly(next); setScopeMetadata(current => ({ ...current, identityConfirmed: false })); }} language={language} disabled={pending} />
     <details className="lmw-panel"><summary>{p("optionalRules")}</summary><p className="lmw-muted">{p("optionalHelp")}</p><LeedAsBuiltRequirementsEditor value={asBuiltRequirements} onChange={setAsBuiltRequirements} language={language} /></details>
     <details className="lmw-panel" open={saveUsed || undefined}><summary>{p("saveUsed")}</summary><p className="lmw-muted">{p("usedHelp")}</p><Button type="button" variant="outline" onClick={() => set("recordStatus", draft.recordStatus === "installed" ? "to_verify" : "installed")}>{t(draft.recordStatus === "installed" ? "installed" : "to_verify")}</Button>
       {draft.recordStatus === "installed" && <><div className="lmw-form-grid"><WorkbenchField label={p("weight")}><Input type="number" min="0.000001" max="1000000000000" step="any" value={used.weight} onChange={e => setUsed(current => ({ ...current, weight: e.target.value, confirmed: false }))} /></WorkbenchField><WorkbenchField label={p("weightUnit")}><select value={used.weightUnit} onChange={e => setUsed(current => ({ ...current, weightUnit: e.target.value, confirmed: false }))}><option value="kg">kg</option><option value="t">t</option></select></WorkbenchField><WorkbenchField label={p("area")}><Input type="number" min="0.000001" max="1000000000000" step="any" value={used.areaM2} onChange={e => setUsed(current => ({ ...current, areaM2: e.target.value, confirmed: false }))} /></WorkbenchField></div><label className="lmw-confirm"><input type="checkbox" checked={used.confirmed} onChange={e => setUsed(current => ({ ...current, confirmed: e.target.checked }))} /><span>{p("usedConfirm")}</span></label></>}

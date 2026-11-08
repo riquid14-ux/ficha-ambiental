@@ -85,7 +85,7 @@ vi.mock("@/lib/trpc", () => ({
     },
   },
 }));
-import { LegacyProjectStandardsMatrix as ProjectStandardsMatrix } from "../client/src/components/standards/ProjectStandardsMatrix";
+import ProjectStandardsMatrix from "../client/src/components/standards/ProjectStandardsMatrix";
 
 const limit = (
   value: number,
@@ -178,11 +178,15 @@ const show = () =>
   );
 const selected = () =>
   screen.getByRole("region", { name: "Elemento selecionado" });
-const choose = (id: string) =>
+const choose = (id: string) => {
+  if (!screen.queryByRole("region", { name: "Elemento selecionado" })) {
+    fireEvent.click(screen.getByRole("button", { name: "Por elemento" }));
+  }
   fireEvent.change(
     screen.getByRole("combobox", { name: "Selecionar elemento" }),
     { target: { value: id } }
   );
+};
 const sheet = () => within(selected()).getByRole("table");
 beforeEach(() => {
   mocks.workspace = workspace();
@@ -194,20 +198,24 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("November 8 element-first requirements", () => {
-  it("starts empty with a compact selector, no cards, dialogs or private-document queries and retains the collapsed matrix", () => {
+describe("November 8 matrix-first with secondary element requirements", () => {
+  it("starts with the real matrix, no workshop, dialogs or private-document queries; element selection remains secondary", () => {
     const { container } = show();
     expect(
       screen
-        .getByRole("button", { name: "Por elemento" })
+        .getByRole("button", { name: "Matriz", exact: true })
         .getAttribute("aria-pressed")
     ).toBe("true");
     expect(
       container
         .querySelector(".nov8-element-matrix-panel")
         ?.hasAttribute("open")
-    ).toBe(false);
+    ).toBe(true);
     expect(container.querySelector(".psm-table tbody")).toBeTruthy();
+    expect(screen.getByRole("table")).toBeTruthy();
+    expect(screen.queryByTestId("element-workspace")).toBeNull();
+    expect(container.querySelector(".workshop-switch")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Por elemento" }));
     expect(
       within(selected()).getByRole("heading", {
         name: "Escolha um material ou elemento",
@@ -331,9 +339,9 @@ describe("November 8 element-first requirements", () => {
         }) as HTMLSelectElement
       ).disabled
     ).toBe(true);
-    expect(within(selected()).queryByRole("table")).toBeNull();
+    expect(mocks.save).not.toHaveBeenCalled();
   });
-  it("toggles matrix intersections on and returns to the default element workspace", () => {
+  it("keeps matrix intersections primary and exposes the element workspace only by request", () => {
     const { container } = show();
     fireEvent.click(
       screen.getByRole("button", { name: "Matriz", exact: true })
@@ -417,6 +425,12 @@ describe("November 8 element-first requirements", () => {
     mocks.language = "en";
     show();
     expect(screen.getByRole("button", { name: "By element" })).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: "Matrix", exact: true })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "By element" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Select element" }), {
       target: { value: "test-led" },
     });

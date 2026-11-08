@@ -1,0 +1,46 @@
+{
+  "family": "fire-specialist",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED requirements and other guidance",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-rating-system-scope",
+      "title": {
+        "pt": "Confirmar o rating system e o escopo entregue antes de mapear evidência de incêndio",
+        "en": "Confirm the rating system and delivered scope before mapping fire evidence"
+      },
+      "condition": {
+        "pt": "Para LEED BD+C: Data Centers v4 ou v4.1, confirmar se o projeto é um edifício inteiro de centro de dados e se o escopo entregue cumpre a elegibilidade da adaptação na data de certificação; documentar separadamente áreas incompletas, entregas faseadas e capacidade MEP efetivamente instalada. Em colocation, verificar se a adaptação Data Centers ou Core and Shell é a aplicável e não transferir automaticamente documentação de segurança entre adaptações.",
+        "en": "For LEED BD+C: Data Centers v4 or v4.1, confirm that the project is a whole-building data center and that the delivered scope meets the adaptation's eligibility at the time of certification; document incomplete areas, phased delivery and installed MEP capacity separately. For colocation, verify whether the Data Centers or Core and Shell adaptation applies and do not automatically transfer safety documentation between adaptations."
+      },
+      "evidence": {
+        "pt": "Registo e seleção do rating system, mapa de áreas brutas e áreas incompletas, plano de fases, descrição de uso pretendido, desenhos de escopo MEP e declaração que identifica a adaptação aplicável. A orientação USGBC de 14 de outubro de 2026 indica Data Centers v4/v4.1 para centros de dados de edifício inteiro quando pelo menos 60% da área bruta está completa para o uso pretendido na certificação; quando mais de 40% está incompleta, indica Core and Shell. A mesma orientação diz que colocation não é distinguido por si só, mas pelo escopo entregue. Confirmar estes limiares e a redação da edição aplicável no processo do projeto.",
+        "en": "Rating-system selection and registration, gross-floor-area and incomplete-area schedule, phasing plan, intended-use description, MEP-scope drawings and a statement identifying the applicable adaptation. USGBC guidance dated October 14, 2026 indicates Data Centers v4/v4.1 for whole-building data centers when at least 60% of gross floor area is complete for intended use at certification; when more than 40% is incomplete, it indicates Core and Shell. The same guidance says colocation is not distinguished by itself, but by the delivered scope. Confirm these thresholds and the applicable-edition wording in the project process."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "project_spec",
+      "sourceUrl": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects",
+      "releaseNote": {
+        "pt": "Complemento baseado na orientação USGBC atualizada em 14-10-2026: a escolha entre Data Centers e Core and Shell depende do escopo e da completude entregues, incluindo colocation; não é uma classificação automática por presença de equipamento TI.",
+        "en": "Complement based on USGBC guidance updated 2026-10-14: choosing between Data Centers and Core and Shell depends on delivered scope and completeness, including colocation; it is not an automatic classification based on the presence of IT equipment."
+      }
+    }
+  ],
+  "gaps": [
+    "A família existente não tinha um check explícito de elegibilidade/seleção da adaptação Data Centers versus Core and Shell para áreas incompletas, fases e colocation.",
+    "Não foi encontrada, nas duas fontes oficiais consultadas, uma regra nova específica de proteção contra incêndio que justificasse outro check sem duplicar os checks existentes; a documentação de incêndio continua dependente do escopo, da legislação, da norma adotada e dos créditos/pré-requisitos efetivamente perseguidos.",
+    "A orientação consultada é atualizada e inclui referência a v5; este complemento está limitado a BD+C: Data Centers v4 e v4.1 e não importa requisitos v5."
+  ]
+}

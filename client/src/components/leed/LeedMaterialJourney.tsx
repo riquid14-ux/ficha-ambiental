@@ -15,6 +15,7 @@ import {
   type WorkbenchLanguage,
 } from "./leed-material-workbench-text";
 import { LeedElementRequirements } from "./LeedElementRequirements";
+import { LeedMaterialQuickUpload } from "./LeedMaterialQuickUpload";
 import "./leed-material-journey.css";
 
 export function LeedMaterialJourney({
@@ -179,22 +180,31 @@ export function LeedMaterialJourney({
               </p>
             </div>
           </div>
-          <LeedElementRequirements
-            key={`${certificationId}:${selected.id}`}
-            certificationId={certificationId}
-            version={version}
-            area={selected.area}
-            elementId={selected.id}
-            language={language}
-            credits={credits}
-          />
+          <div className="leed-journey-review-panel">
+            <LeedElementRequirements
+              key={`${certificationId}:${selected.id}`}
+              certificationId={certificationId}
+              version={version}
+              area={selected.area}
+              elementId={selected.id}
+              language={language}
+              credits={credits}
+            />
+            <LeedMaterialQuickUpload
+              key={`upload:${certificationId}:${selected.id}`}
+              template={selected}
+              certificationId={certificationId}
+              language={language}
+              onOpen={onOpen}
+            />
+          </div>
           <section className="leed-journey-product">
             <div>
               <h3>{tx("3 · Qual é o produto?", "3 · Which product?")}</h3>
               <p className="lmw-muted">
                 {tx(
-                  "Identifique o fabricante e o modelo antes de anexar a ficha. A biblioteca define o elemento; a ficha comprova o produto.",
-                  "Identify the manufacturer and model before attaching the document. The library defines the component; the document evidences the product."
+                  "Pode começar apenas pela ficha acima ou registar manualmente um produto/conjunto. Uma fachada pode ter várias camadas e espessuras; registe-as no dossiê.",
+                  "Start with just the datasheet above or manually register a product/assembly. A façade may contain several layers and thicknesses; record them in the dossier."
                 )}
               </p>
             </div>

@@ -1,0 +1,71 @@
+{
+  "family": "hvac",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — Applying LEED to data center projects, updated October 14, 2026",
+      "url": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Building Design and Construction Beta Guide, April 9, 2019",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    }
+  ],
+  "checks": [
+    {
+      "id": "hvac-version-status-v4-v41",
+      "title": {
+        "pt": "Registar o estado da versão sem misturar v4/v4.1 com v5",
+        "en": "Record version status without mixing v4/v4.1 with v5"
+      },
+      "condition": {
+        "pt": "A matriz do projeto deve identificar explicitamente LEED BD+C: Data Centers v4 histórico, v4 com atualização energética ou v4.1, além da data de registo e das adendas aplicáveis; a orientação corrente deve ser consultada para confirmar se a equipa está a trabalhar numa versão legada ou na versão atualmente disponibilizada, sem aplicar v5 retroativamente.",
+        "en": "The project matrix must explicitly identify historical LEED BD+C: Data Centers v4, v4 with the energy update, or v4.1, together with registration date and applicable addenda; current guidance should be checked to confirm whether the team is working under a legacy version or the currently available version, without applying v5 retroactively."
+      },
+      "evidence": {
+        "pt": "A orientação USGBC de outubro de 2026 identifica v5 como versão corrente e continua a listar v4/v4.1 para projetos Data Centers conforme o âmbito e a situação de registo. A página também distingue a seleção Data Centers de Core and Shell pelo âmbito concluído.",
+        "en": "USGBC guidance from October 2026 identifies v5 as the current version and continues to list v4/v4.1 for Data Center projects according to scope and registration status. The page also distinguishes Data Centers from Core and Shell selection by completed scope."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "documentary",
+      "sourceUrl": "https://support.usgbc.org/hc/en-us/articles/12154267763987-Applying-LEED-to-data-center-projects",
+      "releaseNote": {
+        "pt": "Complementa o check existente de adaptação e data de registo com o estado editorial corrente; não altera requisitos históricos nem cria elegibilidade automática.",
+        "en": "Complements the existing adaptation and registration-date check with current editorial status; it does not change historical requirements or create automatic eligibility."
+      }
+    },
+    {
+      "id": "hvac-facilities-requirements-operations-plan",
+      "title": {
+        "pt": "Manter requisitos de instalações e plano de operação e manutenção",
+        "en": "Maintain current facilities requirements and an operations and maintenance plan"
+      },
+      "condition": {
+        "pt": "Para o pré-requisito de commissioning, manter um documento corrente de requisitos das instalações e um plano de operação e manutenção que permita operar eficientemente os sistemas mecânicos, incluindo os sistemas AVAC abrangidos, e atualizar o conteúdo quando o projeto, os controlos ou as sequências forem alterados.",
+        "en": "For the commissioning prerequisite, maintain a current facilities-requirements document and an operations and maintenance plan that enables efficient operation of the mechanical systems, including applicable HVAC systems, and update the content when the design, controls, or sequences change."
+      },
+      "evidence": {
+        "pt": "O guia USGBC v4.1 inclui, no commissioning fundamental aplicável a Data Centers, a preparação e manutenção de um plano corrente de requisitos das instalações e operação e manutenção, além de OPR, BOD, plano Cx, testes e relatório final. Isto é evidência documental de processo, não prova de desempenho nem aprovação do crédito.",
+        "en": "The USGBC v4.1 guide includes, in Fundamental Commissioning applicable to Data Centers, preparation and maintenance of a current facilities-requirements and operations-and-maintenance plan, in addition to the OPR, BOD, Cx plan, testing, and final report. This is process documentation, not proof of performance or credit approval."
+      },
+      "versions": [
+        "v4",
+        "v4.1"
+      ],
+      "scope": "documentary",
+      "sourceUrl": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf",
+      "releaseNote": {
+        "pt": "Adiciona uma verificação documental complementar ao commissioning HVAC existente; não substitui ensaios funcionais, TAB, fecho de deficiências ou requisitos específicos da edição.",
+        "en": "Adds a complementary documentary check to the existing HVAC commissioning coverage; it does not replace functional testing, TAB, issue closure, or edition-specific requirements."
+      }
+    }
+  ],
+  "gaps": [
+    "A biblioteca de procurement não possui uma categoria HVAC dedicada: equipamentos AVAC são encaminhados por rotas genéricas de energia e commissioning, pelo que a cobertura continua dependente do texto do crédito e da evidência do projeto.",
+    "As fontes oficiais consultadas não permitem validar conformidade técnica do projeto sem dados de cargas, caudais, seleção de equipamentos, controlos, medições e ensaios; esses elementos permanecem project_spec ou project_credit nos checks existentes.",
+    "O guia v4.1 beta consultado é material histórico/complementar; a edição aplicável, adendas e caminho de registo devem ser confirmados no registo do projeto antes de usar qualquer requisito numérico."
+  ]
+}

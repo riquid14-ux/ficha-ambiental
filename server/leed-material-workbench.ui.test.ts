@@ -426,7 +426,7 @@ describe("LEED material workbench", () => {
     expect(
       screen.getByRole("button", { name: /Criar produto e anexar ficha/ })
     ).toBeTruthy();
-    expect(screen.queryByLabelText("Ficha técnica privada (PDF)")).toBeNull();
+    expect(screen.getByLabelText("Ficha técnica privada (PDF)")).toBeTruthy();
   });
 });
 describe("inventory export and contract guards", () => {

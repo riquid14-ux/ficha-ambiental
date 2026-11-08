@@ -1,0 +1,43 @@
+{
+  "family": "timber-furniture",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC Help Center — LEED requirements and other guidance",
+      "url": "https://support.usgbc.org/hc/en-us/articles/4526830606355-LEED-requirements-and-other-guidance"
+    },
+    {
+      "title": "USGBC — Applying LEED to data center projects",
+      "url": "https://usgbc.my.site.com/support/s/article/Applying-LEED-to-data-center-projects"
+    }
+  ],
+  "checks": [
+    {
+      "id": "data-center-rating-system-and-colocation-scope",
+      "title": {
+        "pt": "Confirmar o sistema BD+C e o âmbito entregue antes de aplicar regras a madeira e mobiliário",
+        "en": "Confirm the BD+C rating system and delivered scope before applying timber and furniture rules"
+      },
+      "condition": {
+        "pt": "O projeto deve documentar que LEED BD+C: Data Centers v4 ou v4.1 é o sistema adequado ao edifício e ao escopo efetivamente completo na certificação; em colocation, confirmar separadamente se a orientação permite uma regra de Core and Shell e limitar essa utilização ao crédito ou tema explicitamente autorizado.",
+        "en": "The project must document that LEED BD+C: Data Centers v4 or v4.1 is appropriate for the building and the scope actually complete at certification; for colocation, separately confirm whether guidance allows a Core and Shell rule and limit that use to the explicitly authorized credit or topic."
+      },
+      "evidence": {
+        "pt": "A orientação USGBC para centros de dados seleciona o sistema pelo escopo entregue e distingue edifícios completos, Core and Shell e interiores. Também afirma que colocation não muda por si só a seleção do sistema e que os limiares menos exigentes de Core and Shell são uma permissão específica para energia. A orientação geral USGBC exige seguir os requisitos em vigor na data de registo, identificar a edição de substituições v4.1 e tratar adendas posteriores como opção quando permitido. Não usar esta permissão energética para alterar automaticamente requisitos MR, EQ, madeira, portas ou mobiliário.",
+        "en": "USGBC data-center guidance selects the rating system by the scope delivered and distinguishes complete buildings, Core and Shell and interiors. It also states that colocation alone does not change system selection and that less stringent Core and Shell thresholds are a specific permission for energy. USGBC's general guidance requires following requirements in effect at registration, identifying the edition of v4.1 substitutions and treating later addenda as optional where allowed. Do not use this energy permission to automatically change MR, EQ, timber, door or furniture requirements."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_spec",
+      "sourceUrl": "https://usgbc.my.site.com/support/s/article/Applying-LEED-to-data-center-projects",
+      "releaseNote": {
+        "pt": "Check complementar acrescentado após confirmação da orientação USGBC de centros de dados e da regra geral de versionamento; não atribui pontos nem substitui a matriz de créditos e adendas do projeto.",
+        "en": "Complementary check added after confirming USGBC data-center guidance and the general versioning rule; it awards no points and does not replace the project's credit and addenda matrix."
+      }
+    }
+  ],
+  "gaps": [
+    "Não foram identificados outros checks documentais independentes em falta na família: FSC/CoC, EPD/ACV, ingredientes, formaldeído, emissões de mobiliário, acabamentos e acústica já estão cobertos.",
+    "A aplicabilidade final continua dependente do sistema escolhido, data de registo, edição/substituição, adendas aplicáveis, opção do crédito e âmbito real dos trabalhos; não é possível concluir conformidade sem documentos e quantidades do projeto.",
+    "A autorização de limiares Core and Shell referida pela USGBC é específica de energia para os casos indicados e não foi convertida em requisito ou benefício para MR/EQ."
+  ]
+}

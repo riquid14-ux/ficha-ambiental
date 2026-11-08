@@ -26,6 +26,8 @@ vi.mock("@/lib/trpc", () => ({
       },
     }),
     leed: {
+      createMaterial: { useMutation: () => ({ mutateAsync: vi.fn() }) },
+      uploadMaterialDocument: { useMutation: () => ({ mutateAsync: vi.fn() }) },
       elementRequirementsWorkspace: {
         useQuery: (input: unknown) => {
           state.query(input);

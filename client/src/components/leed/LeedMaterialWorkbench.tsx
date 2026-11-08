@@ -1,3 +1,4 @@
+import { LeedMaterialAssemblySummary } from "./LeedMaterialAssemblySummary";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Boxes, Download, FileSearch, Plus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -925,6 +926,7 @@ export function LeedMaterialWorkbench({
                 </Button>
               </div>
               <div className="lmw-dossier-layout">
+                <LeedMaterialAssemblySummary value={readLeedMaterialMetadata(selected.metadataJson)?.assembly} language={lang} />
                 <LeedMaterialEvidence
                   key={`${certificationId}:${selected.id}`}
                   material={selected}

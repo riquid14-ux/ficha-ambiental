@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./_core/context";
 const mocks = vi.hoisted(() => ({
+  stored: vi.fn(),
+  createDocument: vi.fn(),
   material: vi.fn(),
   certification: vi.fn(),
   credits: vi.fn(),
@@ -28,6 +30,7 @@ vi.mock("./ai-gateway", () => ({
 }));
 vi.mock("./db", async importOriginal => ({
   ...(await importOriginal<typeof import("./db")>()),
+  createLeedMaterialDocument: mocks.createDocument,
   getLeedMaterialById: mocks.material,
   getLeedCertificationById: mocks.certification,
   getLeedCredits: mocks.credits,
@@ -49,6 +52,10 @@ vi.mock("./leed-material-analysis", async importOriginal => ({
   readLeedStoredPdf: mocks.readPdf,
   extractLeedPdf: mocks.extract,
   analyseLeedMaterialPdf: mocks.analyse,
+}));
+vi.mock("./storage", () => ({ storagePut: mocks.stored }));
+vi.mock("./file-sanitizer", () => ({
+  sanitizeFile: vi.fn(async () => ({ safe: true, threats: [] })),
 }));
 import { appRouter } from "./routers";
 const base = {
@@ -376,5 +383,60 @@ describe("procurement category guard in real API callers", () => {
     ).resolves.toEqual({ success: true });
     expect(mocks.readPdf).not.toHaveBeenCalled();
     expect(mocks.update).toHaveBeenCalledOnce();
+  });
+});
+
+describe("Direct procurement datasheet — private server upload", () => {
+  it("accepts a scoped pending category and saves one private original without a fabricated product identity", async () => {
+    mocks.material.mockResolvedValue({
+      ...base,
+      recordStatus: "to_verify",
+      productName: null,
+      manufacturer: null,
+      metadataJson: JSON.stringify({
+        procurementCategoryId: "facade-panels",
+        identityConfirmed: false,
+        assembly: {
+          layers: [
+            {
+              id: "outer",
+              role: "cladding",
+              categoryId: "facade-panels",
+              thicknessMM: 2.5,
+            },
+            {
+              id: "core",
+              role: "insulation",
+              categoryId: "insulation",
+              thicknessMM: 140,
+            },
+          ],
+        },
+      }),
+    });
+    mocks.stored.mockResolvedValue({
+      key: "leed/materials/31/11/test-private.pdf",
+      url: "/api/storage/object/leed/materials/31/11/test-private.pdf",
+    });
+    mocks.createDocument.mockResolvedValue(42);
+    const result = await caller().leed.uploadMaterialDocument({
+      materialId: 11,
+      documentType: "datasheet",
+      filename: "test-private.pdf",
+      data: Buffer.from("%PDF-1.4\n%%EOF").toString("base64"),
+    });
+    expect(result.id).toBe(42);
+    expect(mocks.stored).toHaveBeenCalledTimes(1);
+    expect(mocks.stored.mock.calls[0][0]).toMatch(/^leed\/materials\/31\/11\//);
+    expect(mocks.createDocument).toHaveBeenCalledWith(
+      expect.objectContaining({
+        materialId: 11,
+        fileKey: "leed/materials/31/11/test-private.pdf",
+        uploadedBy: 999,
+      }),
+      expect.objectContaining({ id: 999 })
+    );
+    expect(mocks.analyse).not.toHaveBeenCalled();
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 });

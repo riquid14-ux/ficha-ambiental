@@ -1,0 +1,43 @@
+{
+  "family": "steel",
+  "reviewedAt": "2026-11-08",
+  "sources": [
+    {
+      "title": "USGBC — LEED v4 Building Design and Construction, July 25, 2019 addenda; Data Centers MR credits",
+      "url": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf"
+    },
+    {
+      "title": "USGBC — LEED v4.1 Building Design and Construction Guide; Data Centers and Materials and Resources updates",
+      "url": "https://www.usgbc.org/sites/default/files/2021-03/LEED%20v4.1%20BD%2BC%20Guide%2004092019.pdf"
+    }
+  ],
+  "checks": [
+    {
+      "id": "project-credit-aggregation",
+      "title": {
+        "pt": "Conciliar o aço com os denominadores e contagens do crédito do projeto",
+        "en": "Reconcile steel with the project's credit denominators and counts"
+      },
+      "condition": {
+        "pt": "Quando o aço for usado para uma alegação de crédito MR, a equipe deve calcular o resultado no nível do projeto usando a versão e a adaptação Data Centers registradas, sem tratar um produto, uma EPD ou um fornecedor isolado como atendimento do crédito. A reconciliação deve separar produtos e fabricantes conforme a regra aplicável e usar o denominador de custo, massa ou impacto exigido pela opção escolhida; percentuais e limiares são dependentes do crédito e do projeto.",
+        "en": "When steel is used in an MR credit claim, the team must calculate the project-level result using the registered Data Centers version and adaptation, without treating one product, EPD or supplier as credit achievement. The reconciliation must separate products and manufacturers as required by the applicable rule and use the cost, mass or impact denominator required by the selected option; percentages and thresholds depend on the credit and project."
+      },
+      "evidence": {
+        "pt": "Matriz de crédito e opção adotada; calculadora ou memória de cálculo do projeto; mapa de produtos, fabricantes, custos, massas e impactos; evidência de que os produtos de aço foram contados uma única vez e de que a base de cálculo corresponde à regra da edição aplicável.",
+        "en": "Credit matrix and selected option; project calculator or calculation record; schedule of products, manufacturers, costs, masses and impacts; evidence that steel products were counted once only and that the calculation basis matches the applicable edition's rule."
+      },
+      "versions": ["v4", "v4.1"],
+      "scope": "project_credit",
+      "sourceUrl": "https://www.usgbc.org/sites/default/files/LEED%20v4%20BDC_07.25.19_current.pdf",
+      "releaseNote": {
+        "pt": "O guia v4 identifica Data Centers nos créditos MR de EPD, origem das matérias-primas e ingredientes, e apresenta opções com bases de contagem/custo; o guia v4.1 informa atualizações de caminhos e limiares dos créditos MR. A fonte não autoriza transportar um limiar entre edições nem atribuir pontos automaticamente.",
+        "en": "The v4 guide identifies Data Centers in the MR credits for EPDs, sourcing of raw materials and material ingredients, and presents options with counting/cost bases; the v4.1 guide reports updated MR credit pathways and thresholds. The source does not authorize carrying a threshold between editions or assigning points automatically."
+      }
+    }
+  ],
+  "gaps": [
+    "A documentação da família está completa para os principais riscos de identidade, cobertura de EPD, origem, ACV, otimização, ingredientes e reconciliação de entregas; não foi identificada outra lacuna documental nova sem duplicar checks existentes.",
+    "A elegibilidade final, os limiares, os denominadores e qualquer contribuição de pontos continuam dependentes do registro, addenda/substituições, opção de crédito e cálculo do projeto; este arquivo não aprova crédito nem fixa números universais para aço.",
+    "O material em racks, equipamentos de TI ou sistemas MEP não foi convertido em aço estrutural elegível; a aplicação permanente na estrutura deve continuar demonstrada pelo projeto."
+  ]
+}

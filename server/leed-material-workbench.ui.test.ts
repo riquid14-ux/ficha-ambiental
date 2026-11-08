@@ -135,14 +135,14 @@ describe("LEED material workbench", () => {
     );
     expect(
       screen
-        .getByRole("button", { name: /1 · Verify a material/ })
+        .getByRole("button", { name: /Verify a material/ })
         .getAttribute("aria-pressed")
     ).toBe("true");
     await user.click(screen.getByRole("button", { name: "Reference library" }));
     expect(screen.getByText("Reference library — not inventory")).toBeTruthy();
     expect(mocks.history).not.toHaveBeenCalled();
     await user.click(
-      screen.getByRole("button", { name: /2 · Dossiers and used materials/ })
+      screen.getByRole("button", { name: /Dossiers and used materials/ })
     );
     expect(screen.getByText("Concrete record")).toBeTruthy();
     expect(screen.getByText("Fixture record")).toBeTruthy();
@@ -402,9 +402,8 @@ describe("LEED material workbench", () => {
       })
     );
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByLabelText("Categoria do material")).toHaveProperty(
-      "value",
-      "concrete"
+    expect(screen.getByRole("status").textContent).toContain(
+      "Betão estrutural"
     );
     expect(mocks.create).not.toHaveBeenCalled();
     expect(onSeedConsumed).toHaveBeenCalledOnce();

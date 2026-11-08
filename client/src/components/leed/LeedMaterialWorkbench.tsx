@@ -462,22 +462,33 @@ export function LeedMaterialWorkbench({
           <p className="lmw-eyebrow">
             {leedSystem} · {submissionText.destination[lang]} #{certificationId}
           </p>
-          <h2 id="leed-workbench-title">{asBuiltText.title[lang]}</h2>
-          <p className="lmw-muted">{asBuiltText.intro[lang]}</p>
+          <h2 id="leed-workbench-title">
+            {lang === "en" ? "Check a material" : "Verificar um material"}
+          </h2>
+          <p className="lmw-muted">
+            {lang === "en"
+              ? "Choose the material, check the conditions and compare its technical sheet."
+              : "Escolha o material, consulte as condições e compare a ficha técnica."}
+          </p>
         </div>
-        <Button
-          type="button"
-          disabled={!!selectedId && !selected}
-          onClick={() => {
-            setTask("verify");
-            setSelectedId(null);
-            setForm(null);
-            setCategoryRequest({ id: "", sequence: ++requestSequence.current });
-          }}
-        >
-          <Plus aria-hidden="true" size={16} />
-          {t("new")}
-        </Button>
+        {task !== "verify" && (
+          <Button
+            type="button"
+            disabled={!!selectedId && !selected}
+            onClick={() => {
+              setTask("verify");
+              setSelectedId(null);
+              setForm(null);
+              setCategoryRequest({
+                id: "",
+                sequence: ++requestSequence.current,
+              });
+            }}
+          >
+            <Plus aria-hidden="true" size={16} />
+            {t("new")}
+          </Button>
+        )}
       </header>
       <nav
         className="lmw-task-nav"
@@ -489,15 +500,13 @@ export function LeedMaterialWorkbench({
           [
             [
               "verify",
-              lang === "en"
-                ? "1 · Verify a material"
-                : "1 · Verificar um material",
+              lang === "en" ? "Verify a material" : "Verificar material",
             ],
             [
               "inventory",
               lang === "en"
-                ? "2 · Dossiers and used materials"
-                : "2 · Dossiês e materiais utilizados",
+                ? "Dossiers and used materials"
+                : "Dossiês e materiais utilizados",
             ],
             [
               "guide",

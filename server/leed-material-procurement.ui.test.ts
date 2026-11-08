@@ -126,6 +126,35 @@ beforeEach(() => {
   mocks.analyse.mockResolvedValue({ review: analysis });
 });
 afterEach(cleanup);
+async function chooseCategory(
+  user: ReturnType<typeof userEvent.setup>,
+  id: string,
+  language: "pt" | "en" = "en"
+) {
+  const change = screen.queryByRole("button", {
+    name: language === "pt" ? "Trocar material" : "Change material",
+  });
+  if (change) await user.click(change);
+  await user.click(
+    screen.getByRole("button", {
+      name:
+        id === "evse"
+          ? language === "pt"
+            ? "Exterior e mobilidade"
+            : "Site and mobility"
+          : language === "pt"
+            ? "Estrutura"
+            : "Structure",
+      exact: true,
+    })
+  );
+  await user.selectOptions(
+    screen.getByLabelText(
+      language === "pt" ? "Categoria do material" : "Material category"
+    ),
+    id
+  );
+}
 describe("procurement category plus private PDF", () => {
   it.each(["pt", "en"] as const)(
     "progresses category to PDF to scan/review with closed details in %s",
@@ -144,19 +173,16 @@ describe("procurement category plus private PDF", () => {
         procurementText[key][language];
       expect(screen.queryByLabelText(p("file"))).toBeNull();
       expect(screen.queryByRole("button", { name: p("start") })).toBeNull();
-      await user.selectOptions(
-        screen.getByLabelText(p("category")),
-        "concrete"
-      );
+      await chooseCategory(user, "concrete", language);
       expect(screen.getByLabelText(p("file"))).toBeTruthy();
-      expect(screen.queryByLabelText(p("consent"))).toBeNull();
-      expect(screen.getByText(p("library")).closest("details")?.open).toBe(
-        false
+      expect(screen.getByLabelText(p("consent"))).toHaveProperty(
+        "disabled",
+        true
       );
-      expect(
-        screen.getByText(new RegExp(p("viewRequirements"))).closest("details")
-          ?.open
-      ).toBe(false);
+      for (const details of globalThis.document.querySelectorAll(
+        ".lmw-requirement-sheet details"
+      ))
+        expect((details as HTMLDetailsElement).open).toBe(false);
       await user.upload(
         screen.getByLabelText(p("file")),
         new File(["%PDF-1.4"], "supplier.pdf", { type: "application/pdf" })
@@ -170,8 +196,11 @@ describe("procurement category plus private PDF", () => {
         "disabled",
         false
       );
-      await user.selectOptions(screen.getByLabelText(p("category")), "evse");
-      expect(screen.queryByLabelText(p("consent"))).toBeNull();
+      await chooseCategory(user, "evse", language);
+      expect(screen.getByLabelText(p("consent"))).toHaveProperty(
+        "disabled",
+        true
+      );
       expect(screen.getByLabelText(p("file"))).toHaveProperty("value", "");
       expect(mocks.create).not.toHaveBeenCalled();
     }
@@ -209,18 +238,12 @@ describe("procurement category plus private PDF", () => {
         onOpen: vi.fn(),
       })
     );
-    await user.selectOptions(
-      screen.getByLabelText("Material category"),
-      "evse"
-    );
+    await chooseCategory(user, "evse");
     expect(screen.getAllByText("Electric Vehicles").length).toBeGreaterThan(0);
     for (const title of scorecard.slice(1).map(row => row.title))
       expect(screen.queryByText(title)).toBeNull();
     expect(
-      screen.getByText(procurementText.contextual.en).closest("details")?.open
-    ).toBe(false);
-    expect(
-      screen.getByText(procurementText.library.en).closest("details")?.open
+      screen.getByText(/Complete technical library/).closest("details")?.open
     ).toBe(false);
     expect(screen.queryByText(/Size and locate bicycle storage/)).toBeNull();
   });
@@ -362,24 +385,10 @@ describe("procurement category plus private PDF", () => {
         onOpen,
       })
     );
-    await user.selectOptions(
-      screen.getByLabelText("Material category"),
-      "concrete"
-    );
+    await chooseCategory(user, "concrete");
     expect(
-      screen.getByText(/Internal library.*not installed material/)
-    ).toBeTruthy();
-    expect(
-      screen
-        .getByText(/Internal library.*not installed material/)
-        .closest("details")?.open
+      screen.getByText(/Complete technical library/).closest("details")?.open
     ).toBe(false);
-    await user.click(screen.getByText(/View registered requirements/));
-    await user.click(
-      screen.getByText("MRc2 Environmental Product Declarations", {
-        selector: "summary",
-      })
-    );
     expect(screen.getAllByText(credit.requirements).length).toBeGreaterThan(0);
     await user.upload(
       screen.getByLabelText("Private technical sheet (PDF)"),
@@ -430,13 +439,8 @@ describe("procurement category plus private PDF", () => {
         onOpen: vi.fn(),
       })
     );
-    await user.selectOptions(
-      screen.getByLabelText("Material category"),
-      "concrete"
-    );
-    expect(
-      screen.getByText(/No concrete applicable requirement identified/)
-    ).toBeTruthy();
+    await chooseCategory(user, "concrete");
+    expect(screen.getByText(/No project limit recorded/)).toBeTruthy();
     await user.upload(
       screen.getByLabelText("Private technical sheet (PDF)"),
       new File(["%PDF-1.4\n%%EOF"], "private.pdf", { type: "application/pdf" })
@@ -473,10 +477,7 @@ describe("procurement category plus private PDF", () => {
         onOpen: vi.fn(),
       })
     );
-    await user.selectOptions(
-      screen.getByLabelText("Material category"),
-      "concrete"
-    );
+    await chooseCategory(user, "concrete");
     expect(screen.getByText(/no verified coverage/)).toBeTruthy();
     await user.upload(
       screen.getByLabelText("Private technical sheet (PDF)"),

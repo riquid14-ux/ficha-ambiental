@@ -10,10 +10,13 @@ import {
 } from "@testing-library/react";
 import {
   emptyMatrixCell,
+  matrixLeedColumnKey,
   type MatrixWorkspace,
 } from "../shared/project-standards-matrix";
 import type { MatrixNumericRequirement } from "../shared/project-standards-constraints";
 import { compileMatrixRowNeeds } from "../shared/project-standards-summary";
+import { matrixGuidanceDraft } from "../shared/project-standards-guidance";
+import { elementRequirementSheet } from "../shared/project-standards-sheet";
 import { elementNextAction } from "../client/src/components/standards/standards-element-workspace-summary";
 
 const mocks = vi.hoisted(() => ({
@@ -175,6 +178,12 @@ const show = () =>
   );
 const selected = () =>
   screen.getByRole("region", { name: "Elemento selecionado" });
+const choose = (id: string) =>
+  fireEvent.change(
+    screen.getByRole("combobox", { name: "Selecionar elemento" }),
+    { target: { value: id } }
+  );
+const sheet = () => within(selected()).getByRole("table");
 beforeEach(() => {
   mocks.workspace = workspace();
   mocks.language = "pt";
@@ -186,7 +195,7 @@ afterEach(() => {
 });
 
 describe("November 8 element-first requirements", () => {
-  it("defaults to one actionable element without dialogs or private-document queries and retains the collapsed legacy matrix", () => {
+  it("starts empty with a compact selector, no cards, dialogs or private-document queries and retains the collapsed matrix", () => {
     const { container } = show();
     expect(
       screen
@@ -200,15 +209,22 @@ describe("November 8 element-first requirements", () => {
     ).toBe(false);
     expect(container.querySelector(".psm-table tbody")).toBeTruthy();
     expect(
-      within(selected()).getByRole("heading", { name: "LED" })
+      within(selected()).getByRole("heading", {
+        name: "Escolha um material ou elemento",
+      })
     ).toBeTruthy();
-    for (const name of [
-      "O que cumprir",
-      "O que entregar",
-      "O que falta",
-      "Próxima ação",
-    ])
-      expect(within(selected()).getByRole("heading", { name })).toBeTruthy();
+    expect(
+      screen
+        .getByRole("combobox", { name: "Selecionar elemento" })
+        .getAttribute("value") ||
+        (
+          screen.getByRole("combobox", {
+            name: "Selecionar elemento",
+          }) as HTMLSelectElement
+        ).value
+    ).toBe("");
+    expect(container.querySelectorAll(".nov8-element-choice")).toHaveLength(0);
+    expect(within(selected()).queryByRole("table")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(mocks.docs).not.toHaveBeenCalled();
     expect(container.querySelectorAll("details[open]")).toHaveLength(0);
@@ -216,7 +232,8 @@ describe("November 8 element-first requirements", () => {
   });
   it("shows the governing numeric limit, exact saved string, measurement basis, source and preparatory documents", () => {
     show();
-    const panel = selected();
+    choose("test-led");
+    const panel = sheet();
     expect(panel.querySelector(".psm-final-number")?.textContent).toContain(
       "Mínimo 100 lm/W"
     );
@@ -236,37 +253,50 @@ describe("November 8 element-first requirements", () => {
         .getByRole("link", { name: "Caderno R2 §100" })
         .getAttribute("href")
     ).toBe("https://example.org/caderno-r2");
-    expect(within(panel).getByText("Ficha técnica da luminária")).toBeTruthy();
     expect(
-      within(panel).getByText(/Não significa que foram entregues/)
+      within(panel).getAllByText("Ficha técnica da luminária").length
+    ).toBeGreaterThan(0);
+    expect(
+      within(selected()).getByText(/Não significa que foram entregues/)
     ).toBeTruthy();
+    for (const name of [
+      "Parâmetro",
+      "Limite / requisito final",
+      "Documento a entregar",
+      "Origem / status",
+    ])
+      expect(within(panel).getByRole("columnheader", { name })).toBeTruthy();
+    expect(panel.textContent).not.toMatch(/Conforme|Aprovado|Verified|Passed/);
   });
   it("selects the correct row and distinguishes actual zero from an unknown limit", () => {
     show();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Selecionar elemento · Betão" })
-    );
-    expect(selected().querySelector(".psm-final-number")?.textContent).toBe(
+    choose("test-concrete");
+    expect(sheet().querySelector(".psm-final-number")?.textContent).toBe(
       "Máximo 0 kg"
     );
     expect(within(selected()).queryByText(/42 W/)).toBeNull();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Selecionar elemento · BMS" })
-    );
-    expect(selected().querySelector(".psm-final-number")).toBeNull();
+    choose("test-bms");
+    expect(sheet().querySelector(".psm-final-number")).toBeNull();
     expect(
       within(selected()).getByText(/Não significa limite zero/)
     ).toBeTruthy();
   });
   it("filters selectable rows by area and search and never leaves a hidden row selected", () => {
     show();
+    choose("test-led");
     fireEvent.change(
       screen.getByRole("combobox", { name: "Área / elemento" }),
       { target: { value: "estrutura" } }
     );
     expect(
-      screen.queryByRole("button", { name: "Selecionar elemento · LED" })
+      screen.queryByRole("option", { name: "LED", exact: true })
     ).toBeNull();
+    expect(
+      within(selected()).getByRole("heading", {
+        name: "Escolha um material ou elemento",
+      })
+    ).toBeTruthy();
+    choose("test-concrete");
     expect(
       within(selected()).getByRole("heading", { name: "Betão" })
     ).toBeTruthy();
@@ -279,8 +309,29 @@ describe("November 8 element-first requirements", () => {
       { target: { value: "BMS" } }
     );
     expect(
+      within(selected()).getByRole("heading", {
+        name: "Escolha um material ou elemento",
+      })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("option", { name: "BMS", exact: true })
+    ).toBeTruthy();
+    choose("test-bms");
+    expect(
       within(selected()).getByRole("heading", { name: "BMS" })
     ).toBeTruthy();
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Procurar LED, BMS, betão…" }),
+      { target: { value: "nothing-found" } }
+    );
+    expect(
+      (
+        screen.getByRole("combobox", {
+          name: "Selecionar elemento",
+        }) as HTMLSelectElement
+      ).disabled
+    ).toBe(true);
+    expect(within(selected()).queryByRole("table")).toBeNull();
   });
   it("toggles matrix intersections on and returns to the default element workspace", () => {
     const { container } = show();
@@ -301,6 +352,12 @@ describe("November 8 element-first requirements", () => {
   });
   it("opens the clicked criterion in a single correct cell with real source and private-document links", () => {
     show();
+    choose("test-led");
+    const process = within(selected()).getByTestId("process-guidance");
+    fireEvent.click(
+      within(process).getByText("Orientações/documentação de processo")
+    );
+    fireEvent.click(within(process).getByText("Verificar potência do sistema"));
     fireEvent.click(
       within(selected()).getByRole("button", {
         name: /LED · Abrir referencial · Caderno R2 · Verificar potência do sistema/,
@@ -345,8 +402,9 @@ describe("November 8 element-first requirements", () => {
     expect(
       screen.queryByRole("button", { name: "Definições da matriz" })
     ).toBeNull();
+    choose("test-led");
     expect(
-      within(selected()).getByRole("heading", { name: "O que cumprir" })
+      within(selected()).getByRole("heading", { name: "Folha de requisitos" })
     ).toBeTruthy();
     expect(screen.queryByLabelText("Valor")).toBeNull();
   });
@@ -359,14 +417,20 @@ describe("November 8 element-first requirements", () => {
     mocks.language = "en";
     show();
     expect(screen.getByRole("button", { name: "By element" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("combobox", { name: "Select element" }), {
+      target: { value: "test-led" },
+    });
     const panel = screen.getByRole("region", { name: "Selected element" });
     expect(panel.querySelector(".psm-final-number")).toBeNull();
     expect(
-      within(panel).getByRole("heading", { name: "What to meet" })
+      within(panel).getByRole("heading", { name: "Requirements sheet" })
     ).toBeTruthy();
     expect(
-      within(panel).getByRole("heading", { name: "Next action" })
+      within(panel).getByText("No confirmed final numeric limit")
     ).toBeTruthy();
+    expect(within(panel).getByRole("table").textContent).toContain(
+      "Does not contribute to the final limit"
+    );
   });
   it("routes conflict resolution to the actual source intersection rather than the first column", () => {
     const ws = workspace();
@@ -390,5 +454,201 @@ describe("November 8 element-first requirements", () => {
     });
     expect(elementNextAction(summary)?.reference.column.id).toBe("test-source");
     expect(elementNextAction(summary)?.reason).toBe("reviewConflict");
+  });
+  it("keeps exact long qualitative saved requirements visible and all generated check text behind closed process guidance", () => {
+    const ws = workspace();
+    const exact =
+      "Entregar declaração do fabricante para o sistema completo, com rastreabilidade do modelo. " +
+      "Preservar todas as opções e ressalvas do projeto; não substituir por um limite genérico. ".repeat(
+        5
+      );
+    ws.cells["test-led:test-source"] = {
+      ...emptyMatrixCell(),
+      requirement: exact,
+    };
+    mocks.workspace = ws;
+    show();
+    choose("test-led");
+    expect(
+      sheet().querySelector(
+        '[data-requirement-kind="recorded"] .nov8-element-preserve'
+      )?.textContent
+    ).toBe(exact);
+    expect(sheet().textContent).not.toContain("Usar potência total do driver");
+    expect(sheet().textContent).not.toContain("Verificar potência do sistema");
+    expect(sheet().textContent).toContain(
+      "Texto registado · não validado aqui"
+    );
+    expect(
+      within(selected()).getByText("Sem limite numérico final confirmado")
+    ).toBeTruthy();
+    const process = within(selected()).getByTestId("process-guidance");
+    expect(process.hasAttribute("open")).toBe(false);
+    fireEvent.click(
+      within(process).getByText("Orientações/documentação de processo")
+    );
+    expect(process.hasAttribute("open")).toBe(true);
+    fireEvent.click(within(process).getByText("Verificar potência do sistema"));
+    expect(
+      within(process).getByText(
+        "Usar potência total do driver e luminária; preservar esta ressalva."
+      )
+    ).toBeTruthy();
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+  it("does not promote a saved generated checklist to a qualitative final requirement", () => {
+    const ws = workspace();
+    const compiled = compileMatrixRowNeeds({
+      row: ws.config.rows[0],
+      columns: ws.config.columns,
+      cells: {},
+      projectCode: "SIN02",
+      leed: null,
+      language: "pt",
+      referenceDefinitions: ws.config.referenceDefinitions,
+    });
+    ws.cells["test-led:test-source"] = {
+      ...emptyMatrixCell(),
+      ...matrixGuidanceDraft(compiled.references[0].guidance),
+    };
+    mocks.workspace = ws;
+    show();
+    choose("test-led");
+    expect(
+      sheet().querySelector('[data-requirement-kind="recorded"]')
+    ).toBeNull();
+    expect(sheet().textContent).toContain("Limite por definir");
+    expect(
+      within(sheet()).getByRole("button", {
+        name: /Verificar potência do sistema/,
+      })
+    ).toBeTruthy();
+    expect(sheet().textContent).toContain(
+      "Orientação de preparação — confirmar aplicação ao projeto"
+    );
+    expect(
+      within(selected()).getByTestId("process-guidance").hasAttribute("open")
+    ).toBe(false);
+    expect(mocks.docs).not.toHaveBeenCalled();
+  });
+  it("identifies ISO as closed process guidance without inventing a product threshold and identifies customer text separately", () => {
+    const ws = workspace();
+    ws.config.rows[0].templateId = "interior-lighting";
+    ws.config.columns.push(
+      {
+        id: "iso-50001",
+        kind: "iso",
+        label: "ISO 50001",
+        standardId: "iso-50001",
+      },
+      { id: "nscale", kind: "client", label: "NSCALE" }
+    );
+    ws.cells["test-led:nscale"] = {
+      ...emptyMatrixCell(),
+      requirement:
+        "Identificar o modelo entregue e anexar a aprovação do cliente.",
+    };
+    mocks.workspace = ws;
+    show();
+    choose("test-led");
+    expect(
+      sheet().querySelectorAll('[data-requirement-kind="numeric"]')
+    ).toHaveLength(1);
+    expect(sheet().textContent).toContain("Cliente · especificação do projeto");
+    expect(sheet().textContent).not.toContain("ISO 50001");
+    const process = within(selected()).getByTestId("process-guidance");
+    expect(process.hasAttribute("open")).toBe(false);
+    fireEvent.click(
+      within(process).getByText("Orientações/documentação de processo")
+    );
+    expect(process.textContent).toContain("ISO · processo / sistema de gestão");
+    expect(process.textContent).toContain("não um limiar universal");
+    const checks = within(process).getAllByText("ISO 50001", { exact: false });
+    expect(checks.length).toBeGreaterThan(0);
+    expect(sheet().querySelector(".psm-final-number")?.textContent).toBe(
+      "Mínimo 100 lm/W"
+    );
+  });
+  it("does not consolidate another customer or an archived LEED system into the selected material", () => {
+    const ws = workspace();
+    ws.config.includeLeed = true;
+    ws.config.columns.push(
+      { id: "orange", kind: "client", label: "Orange" },
+      { id: "nscale", kind: "client", label: "NSCALE" }
+    );
+    ws.leed = {
+      id: 17,
+      name: "Certificação ativa",
+      leedSystem: "LEED BD+C v4.1",
+      status: "in_progress",
+    };
+    ws.cells["test-led:orange"] = {
+      ...emptyMatrixCell(),
+      numericRequirements: [limit(900)],
+    };
+    ws.cells[`test-led:${matrixLeedColumnKey(17, "LEED BD+C v4.1")}`] = {
+      ...emptyMatrixCell(),
+      numericRequirements: [limit(120)],
+    };
+    ws.cells[`test-led:${matrixLeedColumnKey(99, "LEED BD+C v4")}`] = {
+      ...emptyMatrixCell(),
+      numericRequirements: [limit(999)],
+    };
+    mocks.workspace = ws;
+    const view = show();
+    choose("test-led");
+    expect(sheet().querySelector(".psm-final-number")?.textContent).toBe(
+      "Mínimo 120 lm/W"
+    );
+    expect(sheet().textContent).toContain("LEED · certificação do projeto");
+    expect(sheet().textContent).not.toContain("Orange");
+    expect(sheet().textContent).not.toContain("999");
+    view.unmount();
+    ws.leed = { ...ws.leed, leedSystem: "LEED BD+C v5" };
+    mocks.workspace = ws;
+    show();
+    choose("test-led");
+    expect(sheet().querySelector(".psm-final-number")?.textContent).toBe(
+      "Mínimo 100 lm/W"
+    );
+    expect(sheet().textContent).not.toContain("120");
+    expect(sheet().textContent).toContain("Limite por definir");
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+  it("preserves separate measurement scopes and blocking conflicts rather than announcing a final pass", () => {
+    const ws = workspace();
+    ws.cells["test-led:test-source"].numericRequirements = [
+      limit(100),
+      limit(80, { id: "max-80", operator: "max" }),
+      limit(70, { id: "different-scope", scope: "Módulo LED sem driver" }),
+    ];
+    mocks.workspace = ws;
+    show();
+    choose("test-led");
+    const panel = sheet();
+    expect(
+      panel.querySelectorAll('[data-requirement-kind="numeric"]')
+    ).toHaveLength(2);
+    expect(panel.querySelectorAll(".psm-final-number")).toHaveLength(1);
+    expect(panel.querySelector(".psm-final-number")?.textContent).toBe(
+      "Mínimo 70 lm/W"
+    );
+    expect(panel.textContent).toContain("Conflito");
+    expect(panel.textContent).toContain("Âmbitos / bases distintos");
+    expect(panel.textContent).not.toMatch(/Conforme|Aprovado|Passed/);
+    const summary = compileMatrixRowNeeds({
+      row: ws.config.rows[0],
+      columns: ws.config.columns,
+      cells: ws.cells,
+      projectCode: "SIN02",
+      leed: null,
+      language: "pt",
+    });
+    const compiledRows = elementRequirementSheet(summary);
+    expect(
+      compiledRows
+        .filter(row => row.kind === "numeric")
+        .map(row => row.requirement)
+    ).toEqual(summary.numericConstraints.requirements);
   });
 });

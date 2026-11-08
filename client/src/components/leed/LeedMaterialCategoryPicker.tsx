@@ -1,43 +1,72 @@
-import React, { useMemo, useState } from "react";
-import { ArrowRight, Box, Check, Search } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Box, Search } from "lucide-react";
+import "./leed-material-simple.css";
 import { Input } from "@/components/ui/input";
 import { LEED_MATERIAL_LIBRARY } from "@shared/leed-material-library";
 import { materialVisual } from "@shared/leed-material-visuals";
-import { templateLabel, workbenchAreas } from "./leed-material-workbench-text";
+import { templateLabel } from "./leed-material-workbench-text";
 import { procurementText } from "./leed-material-procurement-text";
+const families = [
+  { id: "structure", areas: ["estrutura"], pt: "Estrutura", en: "Structure" },
+  {
+    id: "envelope",
+    areas: ["fachada", "cobertura"],
+    pt: "Fachada e cobertura",
+    en: "Facade and roof",
+  },
+  {
+    id: "interior",
+    areas: ["salas_servidores"],
+    pt: "Interiores e acabamentos",
+    en: "Interiors and finishes",
+  },
+  {
+    id: "electrical",
+    areas: ["eletrico", "conectividade"],
+    pt: "Elétrico e automação",
+    en: "Electrical and automation",
+  },
+  {
+    id: "mechanical",
+    areas: ["arrefecimento", "geradores"],
+    pt: "Arrefecimento e reserva",
+    en: "Cooling and backup",
+  },
+  {
+    id: "water",
+    areas: ["agua"],
+    pt: "Água e sanitários",
+    en: "Water and sanitary fixtures",
+  },
+  {
+    id: "site",
+    areas: ["exterior"],
+    pt: "Exterior e mobilidade",
+    en: "Site and mobility",
+  },
+];
 const copy = {
   pt: {
     search: "Pesquisar material — betão, LED, torneira…",
-    all: "Todos os sistemas",
-    browse: "Escolher por imagem ou pesquisar",
-    choose: "Escolher",
-    illustration:
-      "Imagens ilustrativas da categoria, não do produto fornecido.",
-    none: "Não encontrámos essa categoria. Experimente outra palavra ou o seletor completo.",
-    full: "Catálogo completo",
-    more: "Mostrar mais categorias",
-    less: "Mostrar menos",
+    family: "Escolha uma família",
+    change: "Trocar material",
+    none: "Não encontrámos esse material. Experimente outro nome.",
+    chooseFamily: "Escolha primeiro uma família",
+    next: "Ver mais resultados",
+    previous: "Resultados anteriores",
+    help: "Pesquise pelo nome ou escolha uma família. Só aparece o material que vai verificar.",
   },
   en: {
     search: "Search materials — concrete, LED, faucet…",
-    all: "All systems",
-    browse: "Choose visually or search",
-    choose: "Choose",
-    illustration: "Illustrative category images, not the supplied product.",
-    none: "No matching category. Try another word or the full selector.",
-    full: "Full catalog",
-    more: "Show more categories",
-    less: "Show less",
+    family: "Choose a family",
+    change: "Change material",
+    none: "No matching material. Try another name.",
+    chooseFamily: "Choose a family first",
+    next: "More results",
+    previous: "Previous results",
+    help: "Search by name or choose a family. Only the material you are checking will be shown.",
   },
 };
-const popular = [
-  "concrete",
-  "rebar",
-  "facade-panels",
-  "interior-lighting",
-  "handwash-faucet",
-  "evse",
-];
 const normalize = (s: string) =>
   s
     .normalize("NFD")
@@ -56,138 +85,157 @@ export function LeedMaterialCategoryPicker({
 }) {
   const t = copy[language];
   const [search, setSearch] = useState("");
-  const [area, setArea] = useState("all");
-  const [expanded, setExpanded] = useState(false);
+  const [familyId, setFamilyId] = useState("");
+  const [page, setPage] = useState(0);
+  const selected = LEED_MATERIAL_LIBRARY.find(item => item.id === value);
+  useEffect(() => {
+    if (!selected) return;
+    setFamilyId(families.find(f => f.areas.includes(selected.area))?.id || "");
+    setSearch("");
+    setPage(0);
+  }, [selected?.id]);
+  const family = families.find(f => f.id === familyId);
   const rows = useMemo(
     () =>
-      LEED_MATERIAL_LIBRARY.filter(
-        item =>
-          (area === "all" || item.area === area) &&
-          (!search.trim() ||
-            normalize(
-              `${templateLabel(item, language)} ${item.materialFamily} ${item.materialFamilyEn} ${item.id}`
-            ).includes(normalize(search.trim())))
-      ),
-    [area, search, language]
+      LEED_MATERIAL_LIBRARY.filter(item => {
+        const aliases =
+          item.id === "interior-lighting"
+            ? "LED luz interior"
+            : item.id === "lighting"
+              ? "LED luz exterior"
+              : item.id === "evse"
+                ? "carregador charger"
+                : "";
+        return search.trim()
+          ? normalize(
+              `${templateLabel(item, language)} ${item.materialFamily} ${item.materialFamilyEn} ${item.id} ${aliases}`
+            ).includes(normalize(search.trim()))
+          : !!family?.areas.includes(item.area);
+      }),
+    [familyId, search, language]
   );
-  const shown =
-    !expanded && area === "all" && !search.trim()
-      ? popular
-          .map(id => LEED_MATERIAL_LIBRARY.find(t => t.id === id)!)
-          .filter(Boolean)
-      : rows.slice(0, expanded ? 120 : 12);
-  const selected = LEED_MATERIAL_LIBRARY.find(item => item.id === value);
-  return (
-    <div className="lmw-category-picker">
-      <div className="lmw-category-search">
-        <label>
-          <Search size={18} aria-hidden="true" />
-          <Input
-            type="search"
-            disabled={disabled}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            aria-label={t.search}
-            placeholder={t.search}
-          />
-        </label>
-        <select
-          aria-label={t.all}
-          value={area}
-          disabled={disabled}
-          onChange={e => setArea(e.target.value)}
-        >
-          <option value="all">{t.all}</option>
-          {Object.entries(workbenchAreas).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label[language]}
-            </option>
-          ))}
-        </select>
-      </div>
-      {!value && <p className="lmw-muted">{t.browse}</p>}
-      <div className="lmw-category-grid">
-        {shown.map(item => {
-          const visual = materialVisual(item.id);
-          return (
-            <button
-              type="button"
-              key={item.id}
-              aria-pressed={value === item.id}
-              disabled={disabled}
-              className="lmw-category-card"
-              onClick={() => onChange(item.id)}
-            >
-              <span className="lmw-category-art">
-                {visual ? (
-                  <img
-                    src={visual.src}
-                    alt={visual.label[language]}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <Box size={32} aria-hidden="true" />
-                )}
-                {value === item.id && (
-                  <Check
-                    className="lmw-category-check"
-                    size={18}
-                    aria-hidden="true"
-                  />
-                )}
-              </span>
-              <span>
-                <strong>{templateLabel(item, language)}</strong>
-                <small>{workbenchAreas[item.area]?.[language]}</small>
-              </span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          );
-        })}
-      </div>
-      {!shown.length && (
-        <p role="status" className="lmw-muted">
-          {t.none}
-        </p>
-      )}
-      <div className="lmw-category-footer">
-        <small className="lmw-muted">{t.illustration}</small>
+  if (selected) {
+    const visual = materialVisual(selected.id);
+    return (
+      <div className="lmw-chosen-material" role="status">
+        {visual ? (
+          <img src={visual.src} alt={visual.label[language]} decoding="async" />
+        ) : (
+          <Box size={32} aria-hidden="true" />
+        )}
+        <div>
+          <small>{family?.[language]}</small>
+          <strong>{templateLabel(selected, language)}</strong>
+        </div>
         <button
           type="button"
           disabled={disabled}
-          onClick={() => setExpanded(e => !e)}
+          onClick={() => {
+            onChange("");
+            setSearch("");
+            setPage(0);
+          }}
         >
-          {expanded ? t.less : t.more}
+          {t.change}
         </button>
       </div>
-      <label className="lmw-field lmw-category-full">
-        <span>{procurementText.category[language]}</span>
-        <select
-          value={value}
+    );
+  }
+  return (
+    <div className="lmw-simple-picker">
+      <label className="lmw-simple-search">
+        <Search size={20} aria-hidden="true" />
+        <Input
+          type="search"
+          value={search}
           disabled={disabled}
-          onChange={e => onChange(e.target.value)}
-        >
-          <option value="">{procurementText.choose[language]}</option>
-          {LEED_MATERIAL_LIBRARY.map(item => (
-            <option key={item.id} value={item.id}>
-              {templateLabel(item, language)}
-            </option>
-          ))}
-        </select>
+          aria-label={t.search}
+          placeholder={t.search}
+          onChange={e => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
+        />
       </label>
-      {selected && (
-        <div className="lmw-category-selected" role="status">
-          <Check size={18} aria-hidden="true" />
-          <div>
-            <strong>{templateLabel(selected, language)}</strong>
-            <p>
-              {language === "en"
-                ? selected.descriptionEn
-                : selected.description}
-            </p>
+      {!search.trim() ? (
+        <>
+          <p className="lmw-muted">{t.help}</p>
+          <div
+            className="lmw-family-buttons"
+            role="group"
+            aria-label={t.family}
+          >
+            {families.map(f => (
+              <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={f.id === familyId}
+                key={f.id}
+                onClick={() => {
+                  setFamilyId(f.id);
+                  setPage(0);
+                }}
+              >
+                {f[language]}
+              </button>
+            ))}
           </div>
-        </div>
+          <label className="lmw-field">
+            <span>{procurementText.category[language]}</span>
+            <select
+              value=""
+              disabled={disabled || !family}
+              onChange={e => onChange(e.target.value)}
+            >
+              <option value="">
+                {family ? procurementText.choose[language] : t.chooseFamily}
+              </option>
+              {rows.map(item => (
+                <option key={item.id} value={item.id}>
+                  {templateLabel(item, language)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      ) : (
+        <>
+          <div className="lmw-search-results">
+            {rows.slice(page * 6, page * 6 + 6).map(item => (
+              <button
+                type="button"
+                disabled={disabled}
+                key={item.id}
+                onClick={() => onChange(item.id)}
+              >
+                <strong>{templateLabel(item, language)}</strong>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          {!rows.length && <p role="status">{t.none}</p>}
+          {rows.length > 6 && (
+            <div className="lmw-result-paging">
+              <button
+                type="button"
+                disabled={disabled || page === 0}
+                onClick={() => setPage(v => v - 1)}
+              >
+                {t.previous}
+              </button>
+              <span>
+                {page + 1} / {Math.ceil(rows.length / 6)}
+              </span>
+              <button
+                type="button"
+                disabled={disabled || (page + 1) * 6 >= rows.length}
+                onClick={() => setPage(v => v + 1)}
+              >
+                {t.next}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

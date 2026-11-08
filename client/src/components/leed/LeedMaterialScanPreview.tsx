@@ -1,52 +1,60 @@
-import React, { useState } from "react";
-import { FileSearch, Info } from "lucide-react";
-import { materialScanPreview } from "@shared/leed-material-scan-preview";
+import React from "react";
+import { materialRequirementSheet } from "@shared/leed-material-requirement-sheet";
 import type { ProcurementCredit } from "@shared/leed-material-procurement";
-import { procurementDocumentLabel } from "./leed-material-procurement-text";
 import { safeHttps } from "./leed-material-workbench-text";
+import "./leed-material-simple.css";
 const copy = {
   pt: {
-    title: "O que vamos procurar na ficha",
-    identity: "Produto, fabricante, classe e revisão",
-    identityHelp:
-      "Extração literal com página e citação. A equipa confirma a identidade; a categoria não identifica o produto real.",
-    rules: "Critérios de comparação do projeto",
-    preparatory: "Verificação documental por categoria",
+    title: "O que este material precisa de demonstrar",
+    parameter: "Parâmetro",
+    expected: "Condição / limite a verificar",
+    document: "Evidência necessária",
+    project: "Requisito do projeto",
+    projectRules: "Condições dos créditos ligados",
+    projectScope:
+      "Estas condições pertencem ao crédito do projeto: quotas de produtos/fabricantes/custos não são limites técnicos individuais deste material.",
+    documentary: "Verificação documental",
+    projectSpec: "Conforme especificação",
+    detail: "Requisito completo e fonte",
+    source: "Consultar fonte",
     noRule:
-      "Ainda não há um critério de projeto ligado. Podemos recolher os dados, mas não concluir cumprimento LEED até a equipa definir o requisito aplicável.",
-    criterion: "Requisito registado",
-    parameter: "Dado / verificação",
-    document: "Documento a consultar",
-    detail: "Ver explicação e fonte",
-    source: "Fonte",
-    more: "Ver todas as verificações",
-    less: "Recolher verificações",
-    distinction:
-      "Os critérios do scorecard são comparados com a evidência. A biblioteca abaixo orienta a leitura — não define um limite LEED nem prova instalação. O resultado mostra apoio documental, lacunas e conflitos; a decisão é humana.",
-    missing:
-      "Dados não encontrados ficam em falta — nunca são assumidos como zero ou conformes.",
-    sourceMissing: "Fonte oficial não associada; a equipa tem de a confirmar.",
+      "Sem limite de projeto registado para esta categoria. Podemos extrair os dados; a conformidade fica pendente da definição do requisito.",
+    note: "A análise compara o PDF com estas verificações e indica comprovado, em falta ou conflito — a decisão final é humana.",
+    library: "Biblioteca técnica completa · documentos e fontes",
+    profiles: "Exemplos de limites de COV · confirmar categoria e edição",
+    optional:
+      "Referências opcionais, não limites ativos deste projeto. Não demonstram emissões interiores nem aprovam o produto.",
+    identity: "Identificação do produto",
+    identify:
+      "Fabricante, modelo/formulação, revisão e uso previstos devem corresponder ao produto fornecido.",
+    identityDoc: "Ficha técnica do fabricante",
+    noSource: "Fonte do requisito ainda não associada.",
   },
   en: {
-    title: "What we will look for in the sheet",
-    identity: "Product, manufacturer, grade and revision",
-    identityHelp:
-      "Literal extraction with page and quote. The team confirms identity; the category does not identify the actual product.",
-    rules: "Project comparison criteria",
-    preparatory: "Category documentary checks",
+    title: "What this material needs to demonstrate",
+    parameter: "Parameter",
+    expected: "Condition / limit to check",
+    document: "Required evidence",
+    project: "Project requirement",
+    projectRules: "Linked credit conditions",
+    projectScope:
+      "These conditions belong to the project credit: product/manufacturer/cost quotas are not individual technical limits for this material.",
+    documentary: "Documentary check",
+    projectSpec: "Per project specification",
+    detail: "Full requirement and source",
+    source: "Open source",
     noRule:
-      "No project criterion is linked yet. We can collect data, but cannot conclude LEED compliance until the team defines the applicable requirement.",
-    criterion: "Recorded requirement",
-    parameter: "Data / check",
-    document: "Document to consult",
-    detail: "View explanation and source",
-    source: "Source",
-    more: "Show every check",
-    less: "Collapse checks",
-    distinction:
-      "Scorecard criteria are compared with evidence. The library below guides reading — it does not define a LEED threshold or prove installation. Results show documentary support, gaps and conflicts; a human makes the decision.",
-    missing: "Missing data remains missing — never assumed zero or compliant.",
-    sourceMissing: "Official source not linked; the team must confirm it.",
+      "No project limit recorded for this category. Data can be extracted; compliance remains pending until the requirement is defined.",
+    note: "Analysis compares the PDF with these checks and shows evidence, missing data or conflicts — a human makes the final decision.",
+    library: "Complete technical library · evidence and sources",
+    profiles: "VOC limit examples · confirm category and release",
+    optional:
+      "Optional references, not active project limits. They do not demonstrate indoor emissions or approve the product.",
+    identity: "Product identification",
+    identify:
+      "Manufacturer, model/formulation, revision and intended use must match the supplied product.",
+    identityDoc: "Manufacturer technical sheet",
+    noSource: "Requirement source not yet linked.",
   },
 };
 export function LeedMaterialScanPreview({
@@ -63,122 +71,154 @@ export function LeedMaterialScanPreview({
   language: "pt" | "en";
 }) {
   const t = copy[language];
-  const plan = materialScanPreview(
+  const sheet = materialRequirementSheet(
     categoryId,
     version,
     credits,
     certificationId,
     language
   );
-  const [all, setAll] = useState(false);
-  if (!plan.supportedVersion) return null;
-  const checks = [...plan.preparatory].sort(
-    (a, b) =>
-      Number(a.id.startsWith("guide:epd-carbon:")) -
-      Number(b.id.startsWith("guide:epd-carbon:"))
-  );
+  if (!sheet.supportedVersion) return null;
   return (
-    <section className="lmw-scan-preview" aria-label={t.title}>
-      <h4>
-        <FileSearch size={20} aria-hidden="true" />
-        {t.title}
-      </h4>
-      <div className="lmw-scan-identity">
-        <strong>{t.identity}</strong>
-        <p>{t.identityHelp}</p>
-      </div>
-      <h5>
-        {t.rules} <span>{plan.registered.length}</span>
-      </h5>
-      {!plan.registered.length ? (
-        <p className="lmw-scan-gap">
-          <Info size={16} aria-hidden="true" />
-          {t.noRule}
-        </p>
-      ) : (
-        <div className="lmw-scan-rules">
-          {plan.registered.map(rule => (
-            <article key={rule.id}>
-              <strong>{rule.title}</strong>
-              <p>
-                {rule.requirement.length > 200
-                  ? `${rule.requirement.slice(0, 200).trim()}…`
-                  : rule.requirement}
-              </p>
-              <details>
-                <summary>
-                  {t.criterion} · {t.detail}
-                </summary>
-                <p className="lmw-preserve">{rule.requirement}</p>
-                {safeHttps(rule.sourceUrl) ? (
+    <section className="lmw-requirement-sheet" aria-label={t.title}>
+      <h4>{t.title}</h4>
+      <p className="lmw-sheet-note">{t.note}</p>
+      {sheet.missing.noProjectRequirements && (
+        <p className="lmw-sheet-gap">{t.noRule}</p>
+      )}
+      <table className="lmw-sheet-table">
+        <thead>
+          <tr>
+            <th>{t.parameter}</th>
+            <th>{t.expected}</th>
+            <th>{t.document}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-check-id="product-identity">
+            <td data-label={t.parameter}>
+              <strong>{t.identity}</strong>
+            </td>
+            <td data-label={t.expected}>{t.identify}</td>
+            <td data-label={t.document}>{t.identityDoc}</td>
+          </tr>
+          {sheet.rows
+            .filter(row => row.kind !== "project")
+            .map(row => (
+              <tr key={row.id} data-check-id={row.checkIds.join(" ")}>
+                <td data-label={t.parameter}>
+                  <strong>{row.parameter}</strong>
+                  <small className="lmw-sheet-kind">
+                    {row.kind === "project"
+                      ? t.project
+                      : row.kind === "project_spec"
+                        ? t.projectSpec
+                        : t.documentary}
+                  </small>
+                </td>
+                <td data-label={t.expected}>
+                  {row.expected}
+                  <details>
+                    <summary>{t.detail}</summary>
+                    <p className="lmw-preserve">
+                      {row.fullText || row.expected}
+                    </p>
+                    {safeHttps(row.sourceUrl) ? (
+                      <a
+                        href={safeHttps(row.sourceUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.source}
+                      </a>
+                    ) : row.kind === "project" ? (
+                      <small>{t.noSource}</small>
+                    ) : null}
+                  </details>
+                </td>
+                <td data-label={t.document}>{row.document}</td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      {sheet.hasProjectRequirements && (
+        <details className="lmw-sheet-reference">
+          <summary>
+            {t.projectRules} (
+            {sheet.rows.filter(row => row.kind === "project").length})
+          </summary>
+          <p>{t.projectScope}</p>
+          {sheet.rows
+            .filter(row => row.kind === "project")
+            .map(row => (
+              <article key={row.id}>
+                <strong>{row.parameter}</strong>
+                <p className="lmw-preserve">{row.expected}</p>
+                {safeHttps(row.sourceUrl) ? (
                   <a
-                    className="lmw-link"
-                    href={safeHttps(rule.sourceUrl)}
+                    href={safeHttps(row.sourceUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     {t.source}
                   </a>
                 ) : (
-                  <small>{t.sourceMissing}</small>
+                  <small>{t.noSource}</small>
                 )}
-              </details>
-            </article>
-          ))}
-        </div>
-      )}
-      {!!plan.preparatory.length && (
-        <>
-          <h5>
-            {t.preparatory} <span>{plan.preparatory.length}</span>
-          </h5>
-          <div className="lmw-scan-checks">
-            {(all ? checks : checks.slice(0, 4)).map(check => (
-              <article key={check.id} data-check-id={check.id}>
-                <strong>{check.title}</strong>
-                <span>
-                  {procurementDocumentLabel(
-                    check.documents[0] || "PDF",
-                    language
-                  )}
-                </span>
-                <details>
-                  <summary>{t.detail}</summary>
-                  <p>{check.detail}</p>
-                  <ul>
-                    {check.documents.map(d => (
-                      <li key={d}>{procurementDocumentLabel(d, language)}</li>
-                    ))}
-                  </ul>
-                  {safeHttps(check.sourceUrl) && (
-                    <a
-                      className="lmw-link"
-                      href={safeHttps(check.sourceUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t.source}
-                    </a>
-                  )}{" "}
-                  · {check.revision}
-                </details>
               </article>
             ))}
-          </div>
-          {plan.preparatory.length > 4 && (
-            <button
-              type="button"
-              className="lmw-link"
-              aria-expanded={all}
-              onClick={() => setAll(v => !v)}
-            >
-              {all ? t.less : `${t.more} (${plan.preparatory.length})`}
-            </button>
-          )}
-        </>
+        </details>
       )}
-      <p className="lmw-muted lmw-scan-boundary">{t.distinction}</p>
-      <small className="lmw-muted">{t.missing}</small>
+      {!!sheet.referenceProfiles.length && (
+        <details className="lmw-sheet-reference">
+          <summary>{t.profiles}</summary>
+          <p>{t.optional}</p>
+          {sheet.referenceProfiles.map(profile => (
+            <article key={profile.id}>
+              <strong>
+                {profile.title}: {profile.value} {profile.unit}
+              </strong>
+              <p>{profile.scope}</p>
+              {safeHttps(profile.sourceUrl) && (
+                <a
+                  href={safeHttps(profile.sourceUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.source}
+                </a>
+              )}
+            </article>
+          ))}
+        </details>
+      )}
+      {!!sheet.allChecks.length && (
+        <details className="lmw-sheet-reference">
+          <summary>
+            {t.library} ({sheet.allChecks.length})
+          </summary>
+          {sheet.allChecks.map(check => (
+            <article key={check.id}>
+              <strong>{check.title}</strong>
+              <p className="lmw-preserve">{check.detail}</p>
+              {!!check.documents.length && (
+                <p>
+                  <b>{t.document}:</b> {check.documents.join("; ")}
+                </p>
+              )}
+              {safeHttps(check.sourceUrl) && (
+                <a
+                  href={safeHttps(check.sourceUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t.source}
+                </a>
+              )}
+            </article>
+          ))}
+        </details>
+      )}
     </section>
   );
 }

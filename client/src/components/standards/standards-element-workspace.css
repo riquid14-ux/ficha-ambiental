@@ -1,0 +1,246 @@
+/* Isolated overrides: no changes to the advanced matrix, dialogs or Admin controls. */
+.psm-root .nov8-element-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.psm-root .nov8-element-selector {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 16px 20px;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.nov8-element-select-label {
+  display: grid;
+  gap: 7px;
+  flex: 1;
+  max-width: 640px;
+  min-width: 0;
+  font-weight: 650;
+}
+.psm-root .nov8-element-select-label select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-weight: 400;
+}
+.psm-root .nov8-element-selector .nov8-element-metadata {
+  margin: 0 0 10px;
+}
+.psm-root .nov8-element-selected {
+  padding: clamp(16px, 2vw, 24px);
+}
+.psm-root .nov8-element-heading {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+}
+.nov8-element-empty {
+  padding: clamp(22px, 4vw, 48px) 0;
+  max-width: 600px;
+}
+.nov8-element-empty h2 {
+  font-size: clamp(22px, 2vw, 28px);
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.nov8-element-empty p {
+  color: var(--muted-foreground);
+}
+.psm-root .nov8-element-summary {
+  gap: 14px;
+}
+.nov8-sheet-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.nov8-requirement-sheet {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+.nov8-requirement-sheet th,
+.nov8-requirement-sheet td {
+  padding: 14px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.nov8-requirement-sheet thead th {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 650;
+  font-size: 14px;
+}
+.nov8-requirement-sheet thead th:nth-child(1) {
+  width: 17%;
+}
+.nov8-requirement-sheet thead th:nth-child(2) {
+  width: 31%;
+}
+.nov8-requirement-sheet thead th:nth-child(3) {
+  width: 25%;
+}
+.nov8-requirement-sheet thead th:nth-child(4) {
+  width: 27%;
+}
+.nov8-requirement-sheet tbody th {
+  font-weight: 650;
+}
+.nov8-requirement-sheet tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.nov8-requirement-sheet td:nth-child(2) {
+  background: color-mix(in srgb, var(--psm-teal) 4%, var(--card));
+}
+.nov8-requirement-sheet .psm-final-number {
+  margin-top: 0;
+  font-size: 21px;
+}
+.nov8-requirement-sheet .nov8-element-preserve {
+  margin-top: 0;
+}
+.nov8-requirement-sheet .nov8-element-metadata {
+  font-size: 13px;
+  margin: 5px 0;
+}
+.nov8-sheet-origin {
+  font-size: 13px;
+  font-weight: 650;
+}
+.nov8-sheet-documents {
+  list-style: disc;
+  padding-left: 18px;
+}
+.nov8-sheet-documents li {
+  margin: 0 0 7px;
+}
+.nov8-sheet-more-documents summary,
+.nov8-sheet-check summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 0;
+}
+.nov8-sheet-more-documents {
+  font-size: 13px;
+}
+.nov8-sheet-more-documents summary {
+  color: var(--muted-foreground);
+}
+.nov8-sheet-unknown {
+  background: color-mix(in srgb, var(--psm-warning) 8%, var(--card));
+  color: var(--foreground);
+  border-left: 3px solid var(--psm-warning);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 12px 0 16px;
+}
+.nov8-sheet-unknown strong,
+.nov8-sheet-undefined {
+  color: var(--psm-warning);
+}
+.nov8-sheet-unknown p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+.nov8-sheet-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  padding: 8px 0;
+}
+.psm-root .nov8-element-link {
+  font-size: 14px;
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nov8-sheet-check {
+  border-top: 1px solid var(--border);
+}
+.nov8-element-requirement h4 {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.nov8-sheet-scroll:focus-visible,
+.nov8-element-select-label select:focus-visible,
+.nov8-sheet-more-documents summary:focus-visible,
+.nov8-sheet-check summary:focus-visible,
+.nov8-element-summary a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.nov8-element-summary a {
+  color: var(--psm-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .psm-root .nov8-element-selector {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+  }
+  .psm-root .nov8-element-selector .nov8-element-metadata {
+    margin: 0;
+  }
+  .nov8-element-select-label {
+    max-width: none;
+  }
+  .nov8-requirement-sheet {
+    table-layout: auto;
+  }
+  .nov8-requirement-sheet thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .nov8-requirement-sheet tbody,
+  .nov8-requirement-sheet tr,
+  .nov8-requirement-sheet td,
+  .nov8-requirement-sheet tbody th {
+    display: block;
+    width: 100%;
+  }
+  .nov8-requirement-sheet tbody tr {
+    border-bottom: 2px solid var(--border);
+  }
+  .nov8-requirement-sheet tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .nov8-requirement-sheet tbody th {
+    padding: 12px 14px;
+    background: var(--muted);
+  }
+  .nov8-requirement-sheet td {
+    padding: 10px 14px;
+    border-bottom: 0;
+  }
+  .nov8-requirement-sheet td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--muted-foreground);
+    margin-bottom: 6px;
+  }
+  .nov8-requirement-sheet .psm-final-number {
+    font-size: 22px;
+  }
+  .nov8-sheet-next {
+    display: grid;
+  }
+}

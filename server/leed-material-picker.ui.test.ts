@@ -1,90 +1,93 @@
 // @vitest-environment jsdom
-import React from "react";
-import {
-  cleanup,
-  render,
-  screen,
-  fireEvent,
-  within,
-} from "@testing-library/react";
+import React, { useState } from "react";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LeedMaterialCategoryPicker } from "../client/src/components/leed/LeedMaterialCategoryPicker";
-import { LeedMaterialScanPreview } from "../client/src/components/leed/LeedMaterialScanPreview";
 afterEach(cleanup);
-describe("visual material selection", () => {
+function Picker({ language = "pt" as "pt" | "en", disabled = false }) {
+  const [value, setValue] = useState("");
+  return React.createElement(LeedMaterialCategoryPicker, {
+    value,
+    language,
+    disabled,
+    onChange: setValue,
+  });
+}
+describe("progressive material selection", () => {
   it.each(["pt", "en"] as const)(
-    "selects a visual concrete category without API calls in %s",
+    "starts without a material catalog or automatic selection in %s",
     language => {
-      const onChange = vi.fn();
-      render(
-        React.createElement(LeedMaterialCategoryPicker, {
-          language,
-          value: "",
-          onChange,
+      render(React.createElement(Picker, { language }));
+      expect(screen.queryAllByRole("img")).toHaveLength(0);
+      expect(screen.getAllByRole("button")).toHaveLength(7);
+      const select = screen.getByLabelText(
+        language === "pt" ? "Categoria do material" : "Material category"
+      ) as HTMLSelectElement;
+      expect(select.disabled).toBe(true);
+      expect(select.options).toHaveLength(1);
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: language === "pt" ? "Estrutura" : "Structure",
+          exact: true,
         })
+      );
+      expect(select.disabled).toBe(false);
+      expect(select.options.length).toBeLessThan(15);
+      fireEvent.change(select, { target: { value: "concrete" } });
+      expect(screen.getByRole("status").textContent).toContain(
+        language === "pt" ? "Betão estrutural" : "Structural concrete"
+      );
+      expect(screen.queryByRole("combobox")).toBeNull();
+      expect(screen.getByRole("img").getAttribute("alt")).toMatch(
+        /não do produto|not the installed/
       );
       fireEvent.click(
         screen.getByRole("button", {
-          name:
-            language === "pt"
-              ? /Betão estrutural por classe/
-              : /Structural concrete by grade/,
+          name: language === "pt" ? "Trocar material" : "Change material",
         })
       );
-      expect(onChange).toHaveBeenCalledWith("concrete");
-      expect(screen.getAllByRole("img")[0].getAttribute("alt")).toMatch(
-        /não do produto|not the installed/
-      );
+      expect(screen.getByRole("combobox")).toBeTruthy();
     }
   );
-  it("filters categories without offering unrelated hits and preserves the complete accessible selector", () => {
-    const onChange = vi.fn();
-    render(
-      React.createElement(LeedMaterialCategoryPicker, {
-        language: "pt",
-        value: "",
-        onChange,
-      })
-    );
+  it("searches all categories directly but only shows matching results", () => {
+    render(React.createElement(Picker));
     fireEvent.change(screen.getByRole("searchbox"), {
       target: { value: "torneira" },
     });
-    expect(
-      screen.queryByRole("button", { name: /Betão estrutural/ })
-    ).toBeNull();
-    expect(
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Betão/ })).toBeNull();
+    fireEvent.click(
       screen.getByRole("button", { name: /Torneiras de lavatório/ })
-    ).toBeTruthy();
-    expect(
-      screen.getByLabelText("Categoria do material").querySelectorAll("option")
-        .length
-    ).toBeGreaterThan(50);
-  });
-  it("shows readable supplier data, missing actual project criteria and closed explanations", () => {
-    render(
-      React.createElement(LeedMaterialScanPreview, {
-        categoryId: "concrete",
-        version: "LEED v4 BD+C: Data Centers",
-        certificationId: 1,
-        credits: [],
-        language: "pt",
-      })
     );
-    const preview = screen.getByRole("region", {
-      name: "O que vamos procurar na ficha",
+    expect(screen.getByRole("status").textContent).toContain(
+      "Torneiras de lavatório"
+    );
+  });
+  it("supports an LED alias and no-results feedback", () => {
+    render(React.createElement(Picker));
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "LED" },
     });
     expect(
-      within(preview).getByText("Produto, fabricante, classe e revisão")
+      screen.getByRole("button", { name: /Iluminação interior/ })
     ).toBeTruthy();
-    expect(within(preview).getByText(/Ainda não há um critério/)).toBeTruthy();
-    expect(preview.querySelectorAll("[data-check-id]").length).toBe(4);
-    for (const details of preview.querySelectorAll("details"))
-      expect(details.open).toBe(false);
-    fireEvent.click(
-      within(preview).getByRole("button", { name: /Ver todas as verificações/ })
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "nonexistentxyz" },
+    });
+    expect(screen.getByRole("status").textContent).toContain("Não encontrámos");
+  });
+  it("a model-requested category is clear and cannot be switched while a scan is active", () => {
+    const onChange = vi.fn();
+    render(
+      React.createElement(LeedMaterialCategoryPicker, {
+        value: "evse",
+        language: "pt",
+        disabled: true,
+        onChange,
+      })
     );
-    expect(preview.querySelectorAll("[data-check-id]").length).toBeGreaterThan(
-      4
-    );
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Trocar material" }));
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

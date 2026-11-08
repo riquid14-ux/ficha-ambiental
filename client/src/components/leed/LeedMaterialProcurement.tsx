@@ -348,9 +348,7 @@ export function LeedMaterialProcurement({
       aria-labelledby="leed-procurement-title"
       aria-busy={busy}
     >
-      <p className="lmw-eyebrow">NorthStart · LEED · #{certificationId}</p>
       <h3 id="leed-procurement-title">{t("title")}</h3>
-      <p className="lmw-muted">{t("intro")}</p>
       <ol className="lmw-procurement-steps" aria-label={t("steps")}>
         {(["stepCategory", "stepPdf", "stepReview"] as const).map((key, i) => (
           <li key={key} aria-current={step === i + 1 ? "step" : undefined}>
@@ -366,83 +364,80 @@ export function LeedMaterialProcurement({
         language={language}
       />
       {categoryId && (
-        <>
-          <LeedMaterialScanPreview
-            key={categoryId}
-            categoryId={categoryId}
-            certificationId={certificationId}
-            version={version}
-            credits={credits}
-            language={language}
-          />
-          <details className="lmw-procurement-technical">
-            <summary>
-              {language === "en"
-                ? "Technical references and applicability"
-                : "Referências técnicas e aplicabilidade"}
-            </summary>
-            <LeedMaterialProcurementRequirements
+        <div className="lmw-review-body">
+          <div>
+            {!plan.supportedVersion && (
+              <p className="lmw-sheet-gap">{t("unsupported")}</p>
+            )}
+            <LeedMaterialScanPreview
+              key={categoryId}
               categoryId={categoryId}
               certificationId={certificationId}
               version={version}
               credits={credits}
               language={language}
             />
-          </details>
-          <label className="lmw-field">
-            <span>{t("file")}</span>
-            <Input
-              ref={fileInput}
-              type="file"
-              accept="application/pdf,.pdf"
-              disabled={busy || !!savedId}
-              onChange={event => {
-                const next = event.target.files?.[0];
-                setFile(null);
-                setConsent(false);
-                setError("");
-                if (!next) return;
-                if (
-                  !next.name.toLowerCase().endsWith(".pdf") ||
-                  (next.type && next.type !== "application/pdf") ||
-                  next.size < 1 ||
-                  next.size > 12 * 1024 * 1024
-                ) {
-                  setError(workbenchText.pdfInvalid[language]);
-                  return;
-                }
-                setFile(next);
-              }}
-            />
-          </label>
-          <details className="lmw-procurement-privacy">
-            <summary>{t("privacyTitle")}</summary>
-            <p className="lmw-muted">{t("privacy")}</p>
-          </details>
-        </>
-      )}
-      {file && (
-        <>
-          <label className="lmw-confirm">
-            <input
-              type="checkbox"
-              checked={consent}
-              disabled={busy || !!savedId}
-              onChange={event => setConsent(event.target.checked)}
-            />
-            <span>{t("consent")}</span>
-          </label>
-          <div className="lmw-actions">
+          </div>
+          <aside className="lmw-review-upload">
+            <h4>
+              {language === "en" ? "Upload and compare" : "Carregar e comparar"}
+            </h4>
+            <label className="lmw-field">
+              <span>{t("file")}</span>
+              <Input
+                ref={fileInput}
+                type="file"
+                accept="application/pdf,.pdf"
+                disabled={busy || !!savedId}
+                onChange={event => {
+                  const next = event.target.files?.[0];
+                  setFile(null);
+                  setConsent(false);
+                  setError("");
+                  if (!next) return;
+                  if (
+                    !next.name.toLowerCase().endsWith(".pdf") ||
+                    (next.type && next.type !== "application/pdf") ||
+                    next.size < 1 ||
+                    next.size > 12 * 1024 * 1024
+                  ) {
+                    setError(workbenchText.pdfInvalid[language]);
+                    return;
+                  }
+                  setFile(next);
+                }}
+              />
+            </label>
+            <p className="lmw-muted">
+              {language === "en"
+                ? "Private PDF · up to 12 MB. Results keep pages and quotes."
+                : "PDF privado · até 12 MB. O resultado guarda páginas e citações."}
+            </p>
+            <label className="lmw-confirm">
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={busy || !!savedId || !file}
+                onChange={event => setConsent(event.target.checked)}
+              />
+              <span>{t("consent")}</span>
+            </label>
             <Button
               type="button"
-              disabled={busy || !!savedId || !consent || !plan.supportedVersion}
+              disabled={
+                busy || !!savedId || !file || !consent || !plan.supportedVersion
+              }
               onClick={() => void submit()}
             >
               <FileUp size={16} aria-hidden="true" />
               {t(busy ? "busy" : "start")}
             </Button>
-          </div>
-        </>
+            <details className="lmw-procurement-privacy">
+              <summary>{t("privacyTitle")}</summary>
+              <p className="lmw-muted">{t("privacy")}</p>
+            </details>
+          </aside>
+        </div>
       )}
       {error && (
         <p role="alert" className="lmw-warning">

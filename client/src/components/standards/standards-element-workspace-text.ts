@@ -3,8 +3,8 @@ const text = {
   matrix: ["Matriz", "Matrix"],
   view: ["Vista dos requisitos", "Requirements view"],
   intro: [
-    "Escolha um elemento para saber o que cumprir, preparar e confirmar neste projeto.",
-    "Select an element to see what to meet, prepare and confirm in this project.",
+    "Pesquise ou filtre por área, escolha um material e veja os limites e documentos deste projeto.",
+    "Search or filter by area, select a material and see this project's limits and documents.",
   ],
   select: ["Selecionar elemento", "Select element"],
   elements: ["Elementos do projeto", "Project elements"],
@@ -116,6 +116,95 @@ const text = {
     "Registo de avaliação — só leitura",
     "Assessment record — read only",
   ],
+  chooseMaterial: [
+    "Escolha um material ou elemento",
+    "Choose a material or element",
+  ],
+  emptySelection: [
+    "Use a pesquisa e o filtro de área acima. Só são mostrados requisitos depois de escolher um material.",
+    "Use the search and area filter above. Requirements appear only after you select a material.",
+  ],
+  matchingMaterials: [
+    "materiais / elementos nos resultados",
+    "materials / elements in the results",
+  ],
+  noMatches: [
+    "Sem resultados. Altere a pesquisa ou a área.",
+    "No results. Change the search or area.",
+  ],
+  sheet: ["Folha de requisitos", "Requirements sheet"],
+  parameter: ["Parâmetro", "Parameter"],
+  finalRequirement: ["Limite / requisito final", "Final limit / requirement"],
+  documentColumn: ["Documento a entregar", "Document to deliver"],
+  originStatus: ["Origem / status", "Origin / status"],
+  qualitative: ["Requisito em texto registado", "Recorded text requirement"],
+  limitUndefined: ["Limite por definir", "Limit undefined"],
+  noSourceRequirement: [
+    "Não há limite final registado nesta referência.",
+    "No final limit is recorded in this reference.",
+  ],
+  noConfirmedLimit: [
+    "Sem limite numérico final confirmado",
+    "No confirmed final numeric limit",
+  ],
+  numericStatus: [
+    "Limite consolidado · não é aprovação",
+    "Consolidated limit · not approval",
+  ],
+  pendingStatus: [
+    "Não contribui para o limite final",
+    "Does not contribute to the final limit",
+  ],
+  recordedStatus: [
+    "Texto registado · não validado aqui",
+    "Recorded text · not validated here",
+  ],
+  undefinedStatus: ["Requisito por confirmar", "Requirement to confirm"],
+  documentsSuggested: [
+    "Preparação sugerida por esta referência",
+    "Preparation suggested by this reference",
+  ],
+  documentUnspecified: [
+    "Não definido na referência",
+    "Not defined in the reference",
+  ],
+  sourceDetails: ["Fonte e texto integral", "Source and full text"],
+  processGuidance: [
+    "Orientações/documentação de processo",
+    "Process guidance/documentation",
+  ],
+  guidanceNote: [
+    "Orientações de preparação, não novos limites de produto. Confirme âmbito, edição e documentos na fonte.",
+    "Preparation guidance, not new product limits. Confirm scope, edition and documents against the source.",
+  ],
+  isoProcess: [
+    "ISO · processo / sistema de gestão",
+    "ISO · process / management system",
+  ],
+  isoNote: [
+    "ISO: orientações de processo, não um limiar universal nem certificação deste produto.",
+    "ISO: process guidance, not a universal threshold or certification of this product.",
+  ],
+  leedOrigin: [
+    "LEED · certificação do projeto",
+    "LEED · project certification",
+  ],
+  leedNote: [
+    "Confirmar sistema, versão, crédito e opção. Não atribui elegibilidade nem pontos automaticamente.",
+    "Confirm system, version, credit and option. No automatic eligibility or points.",
+  ],
+  clientOrigin: [
+    "Cliente · especificação do projeto",
+    "Client · project specification",
+  ],
+  standardOrigin: ["Referência técnica", "Technical reference"],
+  directiveOrigin: ["Diretiva / obrigação", "Directive / obligation"],
+  noApproval: [
+    "Compilação de requisitos e preparação documental. Não avalia o produto nem comprova conformidade.",
+    "Compilation of requirements and document preparation. It does not assess the product or prove compliance.",
+  ],
+  unresolvedShort: ["Fonte / âmbito pendentes", "Source / scope pending"],
+  savedGaps: ["Pendências registadas", "Recorded gaps"],
 } as const;
 
 export type ElementWorkspaceTextKey = keyof typeof text;

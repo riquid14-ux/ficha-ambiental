@@ -65,6 +65,8 @@ import {
   projectStandardsText,
   type ProjectStandardsTextKey,
 } from "@/lib/project-standards-text";
+import StandardsElementWorkspace from "./standards-element-workspace";
+import { elementWorkspaceText } from "./standards-element-workspace-text";
 import "./project-standards-matrix.css";
 
 type CellDraft = {
@@ -118,6 +120,8 @@ export default function ProjectStandardsMatrix({
   const tx = (key: ProjectStandardsTextKey) => projectStandardsText(lang, key);
   const cx = (key: Parameters<typeof compactMatrixText>[1]) =>
     compactMatrixText(lang, key);
+  const ex = (key: Parameters<typeof elementWorkspaceText>[1]) =>
+    elementWorkspaceText(lang, key);
   const definitionText = (key: Parameters<typeof projectDefinitionText>[1]) =>
     projectDefinitionText(lang, key);
   const query = trpc.projectStandards.workspace.useQuery(
@@ -126,6 +130,10 @@ export default function ProjectStandardsMatrix({
   );
   const workspace = query.data;
   const [search, setSearch] = useState("");
+  const [view, setView] = useState<"element" | "matrix">("element");
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(
+    null
+  );
   const [area, setArea] = useState("all");
   const [config, setConfig] = useState<MatrixConfig | null>(null);
   const [summaryRow, setSummaryRow] = useState<MatrixRow | null>(null);
@@ -220,6 +228,7 @@ export default function ProjectStandardsMatrix({
     focusCheckId?: string
   ) {
     if (!workspace) return;
+    setSelectedElementId(row.id);
     setSummaryRow(null);
     setConfig(null);
     const saved = cellFor(row, column);
@@ -465,13 +474,14 @@ export default function ProjectStandardsMatrix({
               </Button>
             )}
           </div>
-          <p>{tx("subtitle")}</p>
+          <p>{ex("intro")}</p>
         </div>
         <div className="psm-actions">
           <Button
             variant="outline"
             disabled={!workspace || !!query.error}
             onClick={() => {
+              setView("matrix");
               const table = tableRef.current;
               if (table) {
                 table.scrollTo({ left: table.scrollWidth, behavior: "auto" });
@@ -507,40 +517,72 @@ export default function ProjectStandardsMatrix({
       ) : (
         workspace && (
           <>
-            <div className="psm-overview" aria-label={tx("overviewScope")}>
-              {[
-                {
-                  value: overview.checks,
-                  label: "requirementsCount" as const,
-                  Icon: ClipboardList,
-                },
-                {
-                  value: overview.sources,
-                  label: "sourcesCount" as const,
-                  Icon: FileText,
-                },
-                {
-                  value: overview.pending,
-                  label: "pendingCount" as const,
-                  Icon: AlertTriangle,
-                },
-                {
-                  value: overview.conflicts,
-                  label: "conflictsCount" as const,
-                  Icon: Layers3,
-                },
-              ].map(({ value, label, Icon }) => (
-                <div
-                  className={`psm-overview-card ${label === "conflictsCount" && value > 0 ? "psm-overview-conflict" : ""}`}
-                  key={label}
-                >
-                  <Icon size={21} aria-hidden="true" />
-                  <strong>{value}</strong>
-                  <span>{tx(label)}</span>
-                </div>
-              ))}
+            <div
+              className="nov8-element-view-switch"
+              role="group"
+              aria-label={ex("view")}
+            >
+              <Button
+                type="button"
+                variant={view === "element" ? "default" : "outline"}
+                aria-pressed={view === "element"}
+                onClick={() => setView("element")}
+              >
+                <Blocks size={17} aria-hidden="true" />
+                {ex("byElement")}
+              </Button>
+              <Button
+                type="button"
+                variant={view === "matrix" ? "default" : "outline"}
+                aria-pressed={view === "matrix"}
+                onClick={() => setView("matrix")}
+              >
+                <Layers3 size={17} aria-hidden="true" />
+                {ex("matrix")}
+              </Button>
             </div>
-            <p className="psm-note">{tx("overviewScope")}</p>
+            {view === "matrix" && (
+              <>
+                <div className="psm-overview" aria-label={ex("overview")}>
+                  {[
+                    {
+                      value: overview.checks,
+                      label: "requirementsCount" as const,
+                      Icon: ClipboardList,
+                    },
+                    {
+                      value: overview.sources,
+                      label: "sourcesCount" as const,
+                      Icon: FileText,
+                    },
+                    {
+                      value: overview.pending,
+                      label: "pendingCount" as const,
+                      Icon: AlertTriangle,
+                    },
+                    {
+                      value: overview.conflicts,
+                      label: "conflictsCount" as const,
+                      Icon: Layers3,
+                    },
+                  ].map(({ value, label, Icon }) => (
+                    <div
+                      className={`psm-overview-card ${label === "conflictsCount" && value > 0 ? "psm-overview-conflict" : ""}`}
+                      key={label}
+                    >
+                      <Icon size={21} aria-hidden="true" />
+                      <strong>{value}</strong>
+                      <span>
+                        {label === "requirementsCount"
+                          ? ex("inventory")
+                          : tx(label)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <p className="psm-note">{ex("overview")}</p>
+              </>
+            )}
             <div className="psm-filter">
               <label>
                 <Search size={17} />
@@ -578,115 +620,139 @@ export default function ProjectStandardsMatrix({
             {!workspace.canWrite && (
               <p className="psm-note">{tx("readOnly")}</p>
             )}
-            <div
-              className="psm-table-wrap psm-compact-matrix"
-              ref={tableRef}
-              tabIndex={0}
-              aria-label={tx("scroll")}
+            {view === "element" && (
+              <StandardsElementWorkspace
+                key={projectId}
+                rows={rows}
+                summaries={summaries}
+                language={lang}
+                onOpen={openCell}
+                selectedId={selectedElementId}
+                onSelect={setSelectedElementId}
+              />
+            )}
+            <details
+              className="nov8-element-matrix-panel"
+              open={view === "matrix"}
             >
-              <table className="psm-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{tx("area")}</th>
-                    {columns.map(column => (
-                      <th scope="col" key={column.id}>
-                        <span className={`psm-kind psm-kind-${column.kind}`}>
-                          {column.kind === "iso"
-                            ? "ISO"
-                            : column.kind === "leed"
-                              ? "LEED"
-                              : tx(column.kind)}
-                        </span>
-                        <strong>{column.label}</strong>
-                      </th>
-                    ))}
-                    <th scope="col" className="psm-needs-column">
-                      <strong>{cx("endGoal")}</strong>
-                      <span className="psm-kind">{cx("comparable")}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.keys(MATRIX_AREAS).flatMap(areaId => {
-                    const group = rows.filter(row => row.area === areaId);
-                    if (!group.length) return [];
-                    const AreaIcon = areaIcon(areaId);
-                    return [
-                      <tr className="psm-group" key={`area-${areaId}`}>
-                        <th scope="rowgroup" colSpan={columns.length + 2}>
-                          <AreaIcon size={19} aria-hidden="true" />
-                          {MATRIX_AREAS[areaId][lang]}
-                          <span>{group.length}</span>
-                        </th>
-                      </tr>,
-                      ...group.map(row => (
-                        <tr key={row.id}>
-                          <th scope="row">
-                            <button
-                              type="button"
-                              className="psm-element-trigger"
-                              aria-haspopup="dialog"
-                              aria-label={`${cx("openElement")} · ${matrixRowLabel(row, lang)}`}
-                              onClick={() => setSummaryRow(row)}
-                            >
-                              {matrixRowLabel(row, lang)}
-                            </button>
-                          </th>
-                          {columns.map(column => {
-                            const cell = cellFor(row, column);
-                            return (
-                              <td key={column.id}>
-                                <MatrixRequirementLinks
-                                  rowId={row.templateId || row.id}
-                                  rowLabel={matrixRowLabel(row, lang)}
-                                  column={column}
-                                  cell={cell}
-                                  reference={summaries
-                                    .get(row.id)
-                                    ?.references.find(
-                                      item => item.column.id === column.id
-                                    )}
-                                  language={lang}
-                                  excludedReason={
-                                    summaries
-                                      .get(row.id)
-                                      ?.excluded.find(
-                                        item => item.column.id === column.id
-                                      )?.reason
-                                  }
-                                  onOpen={checkId =>
-                                    openCell(row, column, checkId)
-                                  }
-                                />
-                              </td>
-                            );
-                          })}
-                          <td className="psm-needs-column">
-                            <ProjectStandardsConsolidated
-                              summary={summaries.get(row.id)!}
-                              rowId={row.templateId || row.id}
-                              rowLabel={matrixRowLabel(row, lang)}
-                              language={lang}
-                              onDetails={() => setSummaryRow(row)}
-                              onOpen={(column, checkId) =>
-                                openCell(row, column, checkId)
-                              }
-                            />
-                          </td>
-                        </tr>
-                      )),
-                    ];
-                  })}
-                  {!rows.length && (
+              <summary
+                onClick={event => {
+                  event.preventDefault();
+                  setView(view === "matrix" ? "element" : "matrix");
+                }}
+              >
+                {ex("advanced")}
+              </summary>
+              <div
+                className="psm-table-wrap psm-compact-matrix"
+                ref={tableRef}
+                tabIndex={0}
+                aria-label={tx("scroll")}
+              >
+                <table className="psm-table">
+                  <thead>
                     <tr>
-                      <td colSpan={columns.length + 2}>{tx("noRows")}</td>
+                      <th scope="col">{tx("area")}</th>
+                      {columns.map(column => (
+                        <th scope="col" key={column.id}>
+                          <span className={`psm-kind psm-kind-${column.kind}`}>
+                            {column.kind === "iso"
+                              ? "ISO"
+                              : column.kind === "leed"
+                                ? "LEED"
+                                : tx(column.kind)}
+                          </span>
+                          <strong>{column.label}</strong>
+                        </th>
+                      ))}
+                      <th scope="col" className="psm-needs-column">
+                        <strong>{cx("endGoal")}</strong>
+                        <span className="psm-kind">{cx("comparable")}</span>
+                      </th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <p className="psm-cross-legend">{cx("legend")}</p>
-            <p className="psm-note">{cx("endGoalHelp")}</p>
+                  </thead>
+                  <tbody>
+                    {Object.keys(MATRIX_AREAS).flatMap(areaId => {
+                      const group = rows.filter(row => row.area === areaId);
+                      if (!group.length) return [];
+                      const AreaIcon = areaIcon(areaId);
+                      return [
+                        <tr className="psm-group" key={`area-${areaId}`}>
+                          <th scope="rowgroup" colSpan={columns.length + 2}>
+                            <AreaIcon size={19} aria-hidden="true" />
+                            {MATRIX_AREAS[areaId][lang]}
+                            <span>{group.length}</span>
+                          </th>
+                        </tr>,
+                        ...group.map(row => (
+                          <tr key={row.id}>
+                            <th scope="row">
+                              <button
+                                type="button"
+                                className="psm-element-trigger"
+                                aria-haspopup="dialog"
+                                aria-label={`${cx("openElement")} · ${matrixRowLabel(row, lang)}`}
+                                onClick={() => setSummaryRow(row)}
+                              >
+                                {matrixRowLabel(row, lang)}
+                              </button>
+                            </th>
+                            {columns.map(column => {
+                              const cell = cellFor(row, column);
+                              return (
+                                <td key={column.id}>
+                                  <MatrixRequirementLinks
+                                    rowId={row.templateId || row.id}
+                                    rowLabel={matrixRowLabel(row, lang)}
+                                    column={column}
+                                    cell={cell}
+                                    reference={summaries
+                                      .get(row.id)
+                                      ?.references.find(
+                                        item => item.column.id === column.id
+                                      )}
+                                    language={lang}
+                                    excludedReason={
+                                      summaries
+                                        .get(row.id)
+                                        ?.excluded.find(
+                                          item => item.column.id === column.id
+                                        )?.reason
+                                    }
+                                    onOpen={checkId =>
+                                      openCell(row, column, checkId)
+                                    }
+                                  />
+                                </td>
+                              );
+                            })}
+                            <td className="psm-needs-column">
+                              <ProjectStandardsConsolidated
+                                summary={summaries.get(row.id)!}
+                                rowId={row.templateId || row.id}
+                                rowLabel={matrixRowLabel(row, lang)}
+                                language={lang}
+                                onDetails={() => setSummaryRow(row)}
+                                onOpen={(column, checkId) =>
+                                  openCell(row, column, checkId)
+                                }
+                              />
+                            </td>
+                          </tr>
+                        )),
+                      ];
+                    })}
+                    {!rows.length && (
+                      <tr>
+                        <td colSpan={columns.length + 2}>{tx("noRows")}</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <p className="psm-cross-legend">{cx("legend")}</p>
+              <p className="psm-note">{cx("endGoalHelp")}</p>
+            </details>
             <p className="psm-boundary">{tx("boundary")}</p>
           </>
         )

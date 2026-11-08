@@ -1,4 +1,7 @@
-import { LEED_MATERIAL_LIBRARY, type LeedBuildingArea } from "./leed-material-library";
+import {
+  LEED_MATERIAL_LIBRARY,
+  type LeedBuildingArea,
+} from "./leed-material-library";
 
 export type Vec3 = readonly [number, number, number];
 
@@ -718,24 +721,48 @@ export const BUILDING_PIECES: BuildingPiece[] = [
 
 // Extend documentary associations, not geometry or installed inventory. Every
 // reference material is reachable from an appropriate existing system piece.
-const linkedTemplates = new Set(BUILDING_PIECES.flatMap(piece => piece.templateIds));
+const linkedTemplates = new Set(
+  BUILDING_PIECES.flatMap(piece => piece.templateIds)
+);
 for (const template of LEED_MATERIAL_LIBRARY) {
   if (linkedTemplates.has(template.id)) continue;
-  const areaPieces = BUILDING_PIECES.filter(piece => piece.area === template.area);
+  const areaPieces = BUILDING_PIECES.filter(
+    piece => piece.area === template.area
+  );
   let preferred: string | undefined;
-  if (template.area === "estrutura") preferred = /aluminium|anchors|timber/.test(template.id) ? "steel-frame" : "concrete-foundation";
-  else if (template.area === "fachada") preferred = /frames|doors/.test(template.id) ? "facade-west" : "facade-north";
+  if (template.area === "estrutura")
+    preferred = /aluminium|anchors|timber/.test(template.id)
+      ? "steel-frame"
+      : "concrete-foundation";
+  else if (template.area === "fachada")
+    preferred = /frames|doors/.test(template.id)
+      ? "facade-west"
+      : "facade-north";
   else if (template.area === "cobertura") preferred = "roof-membrane";
-  else if (template.area === "salas_servidores") preferred = /floor|carpet/.test(template.id) ? "hall-raised-floor" : /fire/.test(template.id) ? "hall-racks" : "office-fitout";
-  else if (template.area === "arrefecimento") preferred = /chiller|cooling-tower/.test(template.id) ? "dry-cooler-yard" : /ventilation|ductwork/.test(template.id) ? "hvac-interior" : "mechanical-room";
-  else if (template.area === "agua") preferred = /faucet|showers|wc|urinals|dhw/.test(template.id) ? "sanitary-fitout" : "water-plant";
+  else if (template.area === "salas_servidores")
+    preferred = /floor|carpet/.test(template.id)
+      ? "hall-raised-floor"
+      : /fire/.test(template.id)
+        ? "hall-racks"
+        : "office-fitout";
+  else if (template.area === "arrefecimento")
+    preferred = /chiller|cooling-tower/.test(template.id)
+      ? "dry-cooler-yard"
+      : /ventilation|ductwork/.test(template.id)
+        ? "hvac-interior"
+        : "mechanical-room";
+  else if (template.area === "agua")
+    preferred = /faucet|showers|wc|urinals|dhw/.test(template.id)
+      ? "sanitary-fitout"
+      : "water-plant";
   const piece = areaPieces.find(item => item.id === preferred) || areaPieces[0];
-  if (!piece) throw new Error(`Missing schematic system for material ${template.id}`);
+  if (!piece)
+    throw new Error(`Missing schematic system for material ${template.id}`);
   piece.templateIds.push(template.id);
   linkedTemplates.add(template.id);
 }
 
-/** Fixed, compact site; intentionally no ocean, giant landscape or random trees. */
+/** Fixed, compact site; intentionally no ocean or giant landscape. */
 export const SITE_SOLIDS: BuildingSolid[] = [
   box([0, -0.25, 0], [135, 0.5, 110], "#DCE2DF"),
   box([0, 0.04, -51], [126, 0.08, 5], C.paving),
@@ -748,6 +775,46 @@ export const SITE_SOLIDS: BuildingSolid[] = [
   ...[-40, -20, 0, 20, 40].map(z =>
     box([0, 0.01, z], [124, 0.02, 0.06], "#C9D3D0")
   ),
+];
+
+/** Fixed landscaping, shared by both renderers, outside the explodable pieces.
+ * Illustrative only: no species, irrigation, installed quantity or LEED claim.
+ * Low-poly cylinders and boxes keep the compatible canvas path lightweight.
+ */
+export const LANDSCAPE_SOLIDS: BuildingSolid[] = [
+  box([-30, 0.06, -40], [46, 0.12, 12], "#A1BC83"),
+  box([52, 0.06, -39], [18, 0.12, 15], "#A1BC83"),
+  box([49, 0.06, 39], [22, 0.12, 15], "#AAC48A"),
+  box([-49, 0.06, 40], [20, 0.12, 15], "#AAC48A"),
+  box([-57, 0.06, 0], [4, 0.12, 51], "#A1BC83"),
+  ...(
+    [
+      [-46, -41],
+      [-29, -41],
+      [-12, -41],
+      [52, -39],
+      [45, 39],
+      [55, 42],
+      [-50, 40],
+      [-43, 44],
+    ] as const
+  ).flatMap(([x, z], index) => [
+    // Trunks start on the lawn; canopy tiers touch rather than float.
+    cylinder([x, 1.92, z], 0.46, 3.6, "#89725A"),
+    cylinder([x, 4.02, z], 4.2, 2.6, index % 2 ? "#6F9765" : "#5E895E"),
+    cylinder([x, 5.62, z], 2.8, 1.2, "#82A771"),
+  ]),
+  ...([-21, -7, 7, 21] as const).map(z =>
+    box([-57, 0.65, z], [2.8, 1.06, 3.2], "#789C65")
+  ),
+  ...(
+    [
+      [-38, -36],
+      [-20, -36],
+      [46, -34],
+      [57, 35],
+    ] as const
+  ).map(([x, z]) => cylinder([x, 0.62, z], 2.6, 1, "#88A86F")),
 ];
 
 /** Pure translation: finite values clamp to 0..100; all non-finite input = 0. */

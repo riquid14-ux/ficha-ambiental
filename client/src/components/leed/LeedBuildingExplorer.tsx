@@ -15,7 +15,6 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -28,6 +27,14 @@ import {
   type LeedMaterialTemplate,
 } from "@shared/leed-material-library";
 import { BUILDING_PIECES } from "@shared/leed-building-model";
+import { materialVisual } from "@shared/leed-material-visuals";
+import { buildingExplorerText } from "./leed-building-nov8-text";
+import {
+  buildingMaterialCategoryId,
+  buildingMaterialMetadata,
+  buildingRecordsInScope,
+  type BuildingMaterialRecord,
+} from "./leed-building-nov8-data";
 import type { SceneController, SceneOptions } from "./building-scene";
 import "./leed-building-explorer.css";
 
@@ -109,16 +116,10 @@ type MaterialStats = Partial<
     { total: number; pending: number; documented: number }
   >
 >;
-type Material = {
-  id: number;
-  elementName: string;
-  buildingArea: string;
-  productName?: string | null;
-  technicalStatus: string;
-  creditIdsJson?: string | null;
-};
+type Material = BuildingMaterialRecord;
 type Credit = {
   id: number;
+  certificationId?: number;
   title: string;
   itemCode?: string | null;
   requirements?: string | null;
@@ -132,6 +133,7 @@ type Props = {
   onAreaChange: (area: string) => void;
   materialStats?: MaterialStats;
   onSeedMaterial: (template: LeedMaterialTemplate) => void;
+  certificationId?: number;
   projectCode?: string;
   credits?: Credit[];
   materials?: Material[];
@@ -152,6 +154,7 @@ export function LeedBuildingExplorer({
   onAreaChange,
   materialStats = {},
   onSeedMaterial,
+  certificationId,
   projectCode = "",
   credits = [],
   materials = [],
@@ -159,36 +162,51 @@ export function LeedBuildingExplorer({
   onOpenMaterial,
 }: Props) {
   const { t, language } = useLanguage();
+  const tx = (key: keyof typeof buildingExplorerText) =>
+    buildingExplorerText[key][language];
   const container = useRef<HTMLElement>(null);
+  const inspectorPanel = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState(
     BUILDING_PIECES.find(p => p.area === activeArea)?.id ||
       BUILDING_PIECES[0].id
   );
-  const [explosion, setExplosion] = useState(55);
+  const [explosion, setExplosion] = useState(0);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
   const [isolate, setIsolate] = useState(false);
   const [inspector, setInspector] = useState<
     "pieces" | "materials" | "credits"
-  >("pieces");
+  >("materials");
   const [query, setQuery] = useState("");
   const [controller, setController] = useState<SceneController | null>(null);
   const [mode, setMode] = useState<"webgl" | "canvas" | null>(null);
   const selected =
     BUILDING_PIECES.find(p => p.id === selectedId) || BUILDING_PIECES[0];
+  const selectionRef = useRef(selected);
+  selectionRef.current = selected;
   const area = BUILDING_AREAS.find(a => a.id === selected.area)!;
-  const stats = materialStats[selected.area] || {
-    total: 0,
-    pending: 0,
-    documented: 0,
-  };
+  const scopedMaterials = buildingRecordsInScope(materials, certificationId);
+  const scopedCredits = buildingRecordsInScope(credits, certificationId);
+  const registered = scopedMaterials.filter(
+    m => m.buildingArea === selected.area
+  );
+  const stats =
+    certificationId !== undefined
+      ? { total: registered.length }
+      : materialStats[selected.area] || {
+          total: 0,
+          pending: 0,
+          documented: 0,
+        };
   const name = (piece: typeof selected) =>
     language === "en" ? piece.labelEn : piece.label;
   const templates = LEED_MATERIAL_LIBRARY.filter(m =>
     selected.templateIds.includes(m.id)
   );
-  const registered = materials.filter(m => m.buildingArea === selected.area);
+  const otherRecords = registered.filter(
+    m => !selected.templateIds.includes(buildingMaterialCategoryId(m) || "")
+  );
   const linkedIds = registered.flatMap(m => parseIds(m.creditIdsJson));
-  const linkedCredits = credits.filter(
+  const linkedCredits = scopedCredits.filter(
     c =>
       parseIds(c.buildingAreasJson).includes(selected.area) ||
       linkedIds.includes(c.id)
@@ -215,23 +233,36 @@ export function LeedBuildingExplorer({
   })).filter(a => a.pieces.length);
 
   useEffect(() => {
-    if (selected.area !== activeArea) {
+    if (inspectorPanel.current) inspectorPanel.current.scrollTop = 0;
+  }, [selectedId, inspector, certificationId]);
+  useEffect(() => {
+    // Only external area changes synchronize selection. An echoed area after a
+    // scene pick must not replace a specific piece with the area's first piece.
+    if (selectionRef.current.area !== activeArea) {
       const p = BUILDING_PIECES.find(p => p.area === activeArea);
       if (p) {
         setSelectedId(p.id);
         setHiddenIds(ids => ids.filter(id => id !== p.id));
+        setInspector("materials");
       }
     }
   }, [activeArea]);
+  useEffect(() => {
+    setHiddenIds([]);
+    setIsolate(false);
+    setQuery("");
+    setInspector("materials");
+  }, [certificationId]);
   const pick = useCallback(
     (id: string) => {
       const p = BUILDING_PIECES.find(p => p.id === id);
       if (!p) return;
       setSelectedId(id);
+      setInspector("materials");
       setHiddenIds(ids => ids.filter(i => i !== id));
-      onAreaChange(p.area);
+      if (p.area !== activeArea) onAreaChange(p.area);
     },
-    [onAreaChange]
+    [activeArea, onAreaChange]
   );
   const toggleVisible = (id: string) => {
     setIsolate(false);
@@ -244,7 +275,36 @@ export function LeedBuildingExplorer({
     setIsolate(false);
     controller?.view("iso");
   };
-  const count = isolate ? 1 : BUILDING_PIECES.length - hiddenIds.length;
+  const count = isolate
+    ? Number(!hiddenIds.includes(selectedId))
+    : BUILDING_PIECES.length - hiddenIds.length;
+  const recordLabel = (material: Material) => {
+    if (!material.productName?.trim()) return tx("pendingCategory");
+    return material.recordStatus === "installed" &&
+      buildingMaterialMetadata(material).usedConfirmed === true
+      ? tx("declaredUsed")
+      : tx("pendingProduct");
+  };
+  const renderRecord = (material: Material) => (
+    <button
+      type="button"
+      key={material.id}
+      disabled={!onOpenMaterial}
+      className="leed-explorer-record"
+      onClick={() => onOpenMaterial?.(material)}
+      aria-label={`${tx("openRecord")}: ${material.productName || material.elementName}`}
+    >
+      <span>
+        <span className="block font-medium">
+          {material.productName || material.elementName}
+        </span>
+        <span className="mt-1 block text-[10px] leading-4 text-muted-foreground">
+          {recordLabel(material)}
+        </span>
+      </span>
+      <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+    </button>
+  );
 
   return (
     <section
@@ -325,6 +385,9 @@ export function LeedBuildingExplorer({
                 <p className="mt-1 text-[10px] text-slate-500">
                   {t("Arrastar: rodar · Roda: zoom · Dois dedos: aproximar")}
                 </p>
+                <p className="mt-1 text-[10px] text-slate-500">
+                  {tx("navigation")}
+                </p>
               </div>
               <div className="pointer-events-auto flex flex-col gap-1 rounded-xl border border-white/80 bg-white/90 p-1 shadow-sm">
                 <button
@@ -352,6 +415,25 @@ export function LeedBuildingExplorer({
             </div>
           </div>
           <div className="border-t border-slate-200 bg-white/90 px-4 py-4 sm:px-5">
+            <label className="leed-explorer-piece-select">
+              <span>{tx("selectPiece")}</span>
+              <select
+                value={selectedId}
+                onChange={event => pick(event.target.value)}
+              >
+                {BUILDING_AREAS.map(group => (
+                  <optgroup key={group.id} label={t(group.label)}>
+                    {BUILDING_PIECES.filter(
+                      piece => piece.area === group.id
+                    ).map(piece => (
+                      <option key={piece.id} value={piece.id}>
+                        {name(piece)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs">
                 <Layers3 className="h-4 w-4 text-emerald-700" />
@@ -404,7 +486,12 @@ export function LeedBuildingExplorer({
           </div>
         </div>
         <aside className="leed-explorer-inspector border-border bg-card text-card-foreground">
-          <div className="border-b border-border p-4">
+          <div
+            className="leed-explorer-selection border-b border-border p-4"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-muted-foreground">
               {t("Peça selecionada")}
             </p>
@@ -429,11 +516,28 @@ export function LeedBuildingExplorer({
                 aria-label={t("Isolar peça selecionada")}
                 title={t("Isolar peça selecionada")}
                 className={`rounded-lg border p-2 ${isolate ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}
-                onClick={() => setIsolate(i => !i)}
+                onClick={() => {
+                  setHiddenIds(ids => ids.filter(id => id !== selectedId));
+                  setIsolate(i => !i);
+                }}
               >
                 <Focus className="h-4 w-4" />
               </button>
             </div>
+            {hiddenIds.includes(selectedId) && (
+              <div className="mt-3 rounded-lg border border-border bg-muted/40 p-2 text-[11px]">
+                <p>{tx("hidden")}</p>
+                <button
+                  type="button"
+                  className="mt-1 font-semibold text-primary hover:underline"
+                  onClick={() =>
+                    setHiddenIds(ids => ids.filter(id => id !== selectedId))
+                  }
+                >
+                  {tx("showSelected")}
+                </button>
+              </div>
+            )}
             <div className="mt-3 grid grid-cols-3 gap-2">
               <MiniMetric
                 value={templates.length}
@@ -462,6 +566,7 @@ export function LeedBuildingExplorer({
                 key={id}
                 type="button"
                 role="tab"
+                id={`leed-inspector-tab-${id}`}
                 aria-selected={inspector === id}
                 aria-controls={`leed-inspector-${id}`}
                 className={`rounded-lg px-1 py-2 text-[11px] font-semibold transition-colors ${inspector === id ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"}`}
@@ -472,8 +577,11 @@ export function LeedBuildingExplorer({
             ))}
           </div>
           <div
+            ref={inspectorPanel}
             className="leed-explorer-inspector-body"
             role="tabpanel"
+            tabIndex={0}
+            aria-labelledby={`leed-inspector-tab-${inspector}`}
             id={`leed-inspector-${inspector}`}
           >
             {inspector === "pieces" && (
@@ -484,6 +592,7 @@ export function LeedBuildingExplorer({
                     value={query}
                     onChange={e => setQuery(e.target.value)}
                     className="h-9 pl-8 text-xs"
+                    aria-label={t("Pesquisar peça ou sistema")}
                     placeholder={t("Pesquisar peça ou sistema")}
                   />
                 </div>
@@ -547,73 +656,89 @@ export function LeedBuildingExplorer({
             {inspector === "materials" && (
               <div className="space-y-4">
                 <p className="text-xs leading-5 text-muted-foreground">
-                  {t(
-                    "Escolha um material da peça para iniciar o dossiê ou abrir um produto já registado."
-                  )}
+                  {tx("intro")}
                 </p>
                 {templates.map(template => {
-                  const existing = registered.find(
-                    m =>
-                      m.elementName.toLowerCase() ===
-                      template.elementName.toLowerCase()
+                  const categoryRecords = registered.filter(
+                    m => buildingMaterialCategoryId(m) === template.id
                   );
+                  const visual = materialVisual(template.id);
+                  const templateText = (
+                    field:
+                      | "elementName"
+                      | "description"
+                      | "evidence"
+                      | "leedFocus"
+                  ) =>
+                    language === "en"
+                      ? template[`${field}En`] || t(template[field])
+                      : template[field];
                   return (
                     <article
                       key={template.id}
-                      className="rounded-xl border border-border p-3"
+                      data-category-id={template.id}
+                      className="leed-explorer-material rounded-xl border border-border p-3"
                     >
+                      {visual && (
+                        <MaterialThumbnail
+                          src={visual.src}
+                          label={visual.label[language]}
+                          caption={tx("illustration")}
+                        />
+                      )}
+                      <p className="mb-1 text-[9px] font-semibold uppercase tracking-[.1em] text-muted-foreground">
+                        {tx("reference")}
+                      </p>
                       <h4 className="text-xs font-semibold">
-                        {t(template.elementName)}
+                        {templateText("elementName")}
                       </h4>
                       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-                        {t(template.description)}
-                      </p>
-                      <div className="mt-2 rounded-lg bg-muted/40 p-2 text-[10px] leading-4 text-muted-foreground">
-                        <FileText className="mr-1 inline h-3 w-3 text-primary" />
-                        {t(template.evidence)}
-                      </div>
-                      <p className="mt-2 text-[10px] font-medium text-primary">
-                        {t(template.leedFocus)}
+                        {templateText("description")}
                       </p>
                       <button
                         type="button"
-                        className="mt-3 flex w-full items-center justify-between rounded-lg border border-border px-2.5 py-2 text-[11px] font-semibold transition-colors hover:border-primary/40 hover:bg-primary/5"
-                        onClick={() =>
-                          existing && onOpenMaterial
-                            ? onOpenMaterial(existing)
-                            : onSeedMaterial(template)
-                        }
+                        className="leed-explorer-verify"
+                        onClick={() => onSeedMaterial(template)}
                       >
-                        {existing ? t("Abrir dossiê") : t("Criar dossiê")}
+                        {tx("verify")}
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </button>
+                      <details className="mt-3 rounded-lg bg-muted/40 p-2 text-[10px] leading-4 text-muted-foreground">
+                        <summary className="cursor-pointer font-medium">
+                          <FileText className="mr-1 inline h-3 w-3 text-primary" />
+                          {tx("referenceLibrary")}
+                        </summary>
+                        <p className="mt-2">{templateText("evidence")}</p>
+                        <p className="mt-2 font-medium text-primary">
+                          {templateText("leedFocus")}
+                        </p>
+                      </details>
+                      {categoryRecords.length > 0 && (
+                        <details className="leed-explorer-category-records mt-3 border-t border-border pt-2">
+                          <summary className="cursor-pointer text-[10px] font-semibold">
+                            {tx("categoryRecords")} · {categoryRecords.length}
+                          </summary>
+                          <p className="my-2 text-[10px] leading-4 text-muted-foreground">
+                            {tx("categoryNote")}
+                          </p>
+                          {categoryRecords.map(renderRecord)}
+                        </details>
+                      )}
                     </article>
                   );
                 })}
-                {registered.length > 0 && (
-                  <div>
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.12em] text-muted-foreground">
-                      {t("Produtos registados neste sistema")}
-                    </p>
-                    {registered.map(m => (
-                      <button
-                        type="button"
-                        key={m.id}
-                        className="mb-1 flex w-full items-center justify-between gap-2 rounded-lg p-2 text-left text-xs hover:bg-muted"
-                        onClick={() => onOpenMaterial?.(m)}
-                      >
-                        <span>
-                          <span className="block font-medium">
-                            {m.elementName}
-                          </span>
-                          <span className="mt-1 block text-[10px] text-muted-foreground">
-                            {m.productName || t("Produto por identificar")}
-                          </span>
-                        </span>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0" />
-                      </button>
-                    ))}
-                  </div>
+                {!templates.length && (
+                  <p className="rounded-xl border border-dashed border-border p-3 text-xs leading-5 text-muted-foreground">
+                    {tx("noTemplates")}
+                  </p>
+                )}
+                {otherRecords.length > 0 && (
+                  <details className="rounded-xl border border-border p-3">
+                    <summary className="cursor-pointer text-[10px] font-semibold">
+                      {tx("otherRecords")} · {otherRecords.length}
+                    </summary>
+                    <div className="mt-2">{otherRecords.map(renderRecord)}</div>
+                  </details>
                 )}
               </div>
             )}
@@ -677,6 +802,31 @@ export function LeedBuildingExplorer({
   );
 }
 
+function MaterialThumbnail({
+  src,
+  label,
+  caption,
+}: {
+  src: string;
+  label: string;
+  caption: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <figure className="leed-explorer-material-visual">
+      <img
+        src={src}
+        alt={label}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(true)}
+      />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
 function MiniMetric({ value, label }: { value: number; label: string }) {
   return (
     <div className="rounded-lg bg-muted/40 p-2">
@@ -699,7 +849,7 @@ function SceneCanvas({
   onReady: (controller: SceneController | null) => void;
   onMode: (mode: "webgl" | "canvas") => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const host = useRef<HTMLDivElement>(null),
     controller = useRef<SceneController | null>(null),
     latest = useRef(options),
@@ -713,9 +863,9 @@ function SceneCanvas({
   const [loading, setLoading] = useState(true),
     [failed, setFailed] = useState(false),
     [retry, setRetry] = useState(0);
-  const label = t(
+  const label = `${t(
     "Edifício 3D interativo. Use as setas para rodar e mais ou menos para zoom."
-  );
+  )} ${buildingExplorerText.navigation[language]}`;
   useEffect(() => {
     let cancelled = false;
     setLoading(true);

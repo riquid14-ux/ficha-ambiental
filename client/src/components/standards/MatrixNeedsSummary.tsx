@@ -8,6 +8,7 @@ import type {
 import { MatrixNumericFinal } from "./MatrixNumericRequirements";
 import { compactMatrixGoal } from "./compact-matrix-goal";
 import { compactMatrixText } from "./compact-matrix-text";
+import ElementWorkspaceSummary from "./standards-element-workspace-summary";
 
 export default function MatrixNeedsSummary({
   summary,
@@ -16,6 +17,7 @@ export default function MatrixNeedsSummary({
   onOpen,
   onDetails,
   detail = false,
+  presentation,
 }: {
   summary: MatrixRowSummary;
   rowLabel: string;
@@ -24,11 +26,22 @@ export default function MatrixNeedsSummary({
   onDetails?: () => void;
   expanded?: boolean;
   detail?: boolean;
+  presentation?: "actionable";
 }) {
   const tx = (key: Parameters<typeof projectStandardsText>[1]) =>
     projectStandardsText(language, key);
   const cx = (key: Parameters<typeof compactMatrixText>[1]) =>
     compactMatrixText(language, key);
+  if (presentation === "actionable") {
+    return (
+      <ElementWorkspaceSummary
+        summary={summary}
+        rowLabel={rowLabel}
+        language={language}
+        onOpen={onOpen}
+      />
+    );
+  }
   if (!detail) {
     const goal = compactMatrixGoal(summary, language);
     const open =

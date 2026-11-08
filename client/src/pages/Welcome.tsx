@@ -164,9 +164,9 @@ export default function Welcome() {
         </section>
 
         {/* Original post-login video slot, below the hero and quick commands. */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          <NorthStartWelcomeFilm poster={welcomeHeaderImage.url} className="stand-welcome-video lg:col-span-2" />
-          <Card className="stand-access-rack lg:col-span-3">
+        <div className="stand-welcome-media-row grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <NorthStartWelcomeFilm poster={welcomeHeaderImage.url} className="stand-welcome-video lg:col-span-3" />
+          <Card className="stand-access-rack lg:col-span-2">
             <CardHeader className="stand-rack-header">
               <div>
                 <p className="stand-kicker text-primary">{t("ACESSO POR PERFIL")}</p>

@@ -12,3 +12,12 @@
 .northstart-film h2 { font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--card-foreground); }
 .northstart-film footer small { font-size: 11px; }
 @media (max-width: 640px) { .northstart-film footer { padding: 12px; } }
+
+/* Emphasis stays in the original lower media slot; no change to login/auth/hero. */
+.stand-welcome-media-row { align-items: start; }
+.stand-welcome-media-row .northstart-film { border-top: 3px solid var(--primary); box-shadow: 0 16px 48px color-mix(in srgb, var(--foreground) 8%, transparent); }
+.stand-welcome-media-row .northstart-film h2 { font-size: clamp(1.15rem, 1.3vw, 1.45rem); line-height: 1.3; font-weight: 750; }
+.northstart-film footer .northstart-film-subtitle { font-size: .95rem; line-height: 1.5; color: var(--foreground); margin: 0 0 .25rem; }
+.stand-welcome-media-row .northstart-film footer { padding: 1rem 1.2rem; }
+.northstart-film video:fullscreen { object-fit: contain; background: #000; }
+@media (max-width: 1023px) { .stand-welcome-media-row .northstart-film { width: 100%; } }

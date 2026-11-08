@@ -2,6 +2,7 @@ import * as THREE from "three";
 import {
   BUILDING_PIECES,
   SITE_SOLIDS,
+  LANDSCAPE_SOLIDS,
   pieceOffset,
   type BuildingSolid,
 } from "@shared/leed-building-model";
@@ -182,7 +183,7 @@ export function createBuildingScene(
   }
   const site = new THREE.Group();
   scene.add(site);
-  SITE_SOLIDS.forEach(s => addSolid(s, site, null));
+  [...SITE_SOLIDS, ...LANDSCAPE_SOLIDS].forEach(s => addSolid(s, site, null));
   BUILDING_PIECES.forEach(piece => {
     const group = new THREE.Group();
     groups.set(piece.id, group);
@@ -218,9 +219,10 @@ export function createBuildingScene(
       renderer = null;
       canvas = document.createElement("canvas");
       ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("No compatible building renderer available");
     }
     canvas.style.cssText =
-      "display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none";
+      "display:block;width:100%;height:100%;touch-action:none;cursor:grab";
     canvas.tabIndex = 0;
     canvas.setAttribute("aria-label", accessibleLabel);
     canvas.setAttribute("role", "img");
@@ -354,7 +356,8 @@ export function createBuildingScene(
         const mesh = group.children[i] as THREE.Mesh;
         const mat = mesh.material as THREE.MeshStandardMaterial;
         mat.color.set(solid.color);
-        if (piece.id === options.selectedId) mat.color.lerp(new THREE.Color("#16bc80"), 0.3);
+        if (piece.id === options.selectedId)
+          mat.color.lerp(new THREE.Color("#16bc80"), 0.3);
         mat.emissive.set(
           piece.id === options.selectedId ? "#0b7049" : "#000000"
         );
@@ -380,8 +383,16 @@ export function createBuildingScene(
     // Zoom target stays stable during explosion so camera does not fight gestures.
     updateCamera();
     scene.updateMatrixWorld(true);
-    if (renderer) renderer.render(scene, camera);
-    else drawCanvas();
+    if (renderer) {
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        // Some devices expose WebGL2 but cannot render this scene. Recover with
+        // the same geometry instead of leaving an apparently ready black canvas.
+        switchToCanvas();
+        drawCanvas();
+      }
+    } else drawCanvas();
     const selected = options.selectedId ? groups.get(options.selectedId) : null;
     let anchor: SceneSnapshot["selectedAnchor"] = null;
     if (selected?.visible) {
@@ -538,6 +549,9 @@ export function createBuildingScene(
   }
   function contextLost(event: Event) {
     event.preventDefault();
+    switchToCanvas();
+  }
+  function switchToCanvas() {
     renderer?.dispose();
     renderer = null;
     unbind();
@@ -551,6 +565,9 @@ export function createBuildingScene(
     canvas.setAttribute("role", "img");
     canvas.dataset.leedScene = "true";
     canvas.dataset.renderer = "canvas";
+    pointers.clear();
+    gesture = null;
+    pinchDistance = 0;
     host.append(canvas);
     bind();
     resize();

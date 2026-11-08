@@ -14,6 +14,7 @@ export default function ProjectStandardsConsolidated({
   rowId?: string;
   rowLabel: string;
   expanded?: boolean;
+  presentation?: "actionable";
   onOpen: (column: MatrixColumn, checkId?: string) => void;
   onDetails?: () => void;
 }) {

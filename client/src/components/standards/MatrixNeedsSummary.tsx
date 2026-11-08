@@ -75,6 +75,28 @@ export default function MatrixNeedsSummary({
   );
   return (
     <div className="psm-needs-content psm-needs-expanded">
+      <section className="psm-final-requirement-card">
+        <div>
+          <span className="psm-final-requirement-kicker">
+            {language === "en" ? "FINAL REQUIREMENT" : "REQUISITO FINAL"}
+          </span>
+          <h4>{language === "en" ? "What this element must demonstrate" : "O que este elemento tem de demonstrar"}</h4>
+        </div>
+        {summary.goals.length ? (
+          <ol>
+            {summary.goals.slice(0, 4).map(item => (
+              <li key={item.text}>
+                <span className="psm-final-requirement-number">{summary.goals.indexOf(item) + 1}</span>
+                <span className="psm-preserve-lines">{item.text}</span>
+                <small>{item.columns.join(" · ")}</small>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>{language === "en" ? "No concrete requirement has been recorded yet. Use the cell editor to define the requirement, source and evidence." : "Ainda não existe um requisito concreto guardado. Usa o editor da célula para definir requisito, fonte e evidência."}</p>
+        )}
+        <p className="psm-final-requirement-next"><strong>{language === "en" ? "Next action:" : "Próxima ação:"}</strong> {summary.gaps.length ? (language === "en" ? "resolve the recorded gaps and attach the missing evidence." : "resolver as pendências registadas e anexar a evidência em falta.") : summary.reviewPending ? (language === "en" ? "confirm the source and complete human review." : "confirmar a fonte e concluir a revisão humana.") : (language === "en" ? "keep the evidence and human review linked to the requirement." : "manter a evidência e a revisão humana ligadas ao requisito.")}</p>
+      </section>
       <p className="psm-note">{cx("endGoalHelp")}</p>
       <MatrixNumericFinal
         result={summary.numericConstraints}

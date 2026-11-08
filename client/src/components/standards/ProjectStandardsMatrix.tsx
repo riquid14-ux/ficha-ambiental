@@ -777,8 +777,15 @@ export function LegacyProjectStandardsMatrix({
           </DialogHeader>
           {config && (
             <div className="psm-settings">
+              <div className="psm-settings-intro">
+                <span className="psm-settings-kicker">{lang === "en" ? "ADMIN SETUP" : "CONFIGURAÇÃO ADMIN"}</span>
+                <h3>{lang === "en" ? "Build this project's matrix" : "Constrói a matriz deste projeto"}</h3>
+                <p>{lang === "en" ? "Choose what the team sees, organize the project elements, then define the concrete requirements. Nothing is applied until you save." : "Escolhe o que a equipa vê, organiza os elementos do projeto e depois define os requisitos concretos. Nada é aplicado até guardares."}</p>
+                <div className="psm-settings-steps"><span><b>1</b>{lang === "en" ? "References" : "Referenciais"}</span><span><b>2</b>{lang === "en" ? "Elements" : "Elementos"}</span><span><b>3</b>{lang === "en" ? "Requirements" : "Requisitos"}</span></div>
+                <div className="psm-settings-impact">{config.columns.length} {lang === "en" ? "columns" : "colunas"} · {config.rows.length} {lang === "en" ? "elements" : "elementos"} · {changed ? (lang === "en" ? "unsaved changes" : "alterações por guardar") : (lang === "en" ? "saved version" : "versão guardada")}</div>
+              </div>
               <section>
-                <h3>{tx("iso")}</h3>
+                <h3><span className="psm-settings-step-number">1</span>{tx("iso")}</h3>
                 <p className="psm-note">{tx("isoNote")}</p>
                 <div className="psm-iso-options">
                   {workspace?.isoOptions.map(option => (
@@ -836,7 +843,7 @@ export function LegacyProjectStandardsMatrix({
                 </p>
               </section>
               <section>
-                <h3>{tx("columns")}</h3>
+                <h3><span className="psm-settings-step-number">2</span>{tx("columns")}</h3>
                 {projectMatrixClient(projectCode) && (
                   <p className="psm-note">
                     {tx("projectClientHelp")}:{" "}
@@ -921,7 +928,7 @@ export function LegacyProjectStandardsMatrix({
                 </div>
               </section>
               <section>
-                <h3>{tx("rows")}</h3>
+                <h3><span className="psm-settings-step-number">3</span>{tx("rows")}</h3>
                 {config.rows.map(row => (
                   <div className="psm-config-line" key={row.id}>
                     <Input
@@ -1028,7 +1035,7 @@ export function LegacyProjectStandardsMatrix({
                 </div>
               </section>
               <section>
-                <h3>{definitionText("referenceEditor")}</h3>
+                <h3><span className="psm-settings-step-number">4</span>{lang === "en" ? "Define final requirements" : "Definir requisitos finais"}</h3>
                 <p className="psm-note">{definitionText("referenceHelp")}</p>
                 {changed && (
                   <p className="psm-source-pending">

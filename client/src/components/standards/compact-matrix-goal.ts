@@ -21,6 +21,14 @@ export function compactMatrixGoal(
     }).format(value);
   // Keep the preview to one metric. Additional independent metrics stay in the element dialog.
   const first = comparable[0];
+  const firstGoal = summary.goals[0]?.text
+    ?.replace(/\s+/g, " ")
+    .trim();
+  const shortGoal = firstGoal
+    ? firstGoal.length > 105
+      ? `${firstGoal.slice(0, 102)}…`
+      : firstGoal
+    : "";
   const value = first
     ? `${first.label}: ${
         first.exact !== null
@@ -32,7 +40,9 @@ export function compactMatrixGoal(
               .filter(Boolean)
               .join(" / ")
       }`
-    : cx("noComparableLimit");
+    : shortGoal
+      ? `${language === "en" ? "Meet" : "Cumprir"}: ${shortGoal}`
+      : cx("noComparableLimit");
   const caveats = [
     comparable.length > 1
       ? `+${comparable.length - 1} ${cx("moreIndicators")}`
@@ -45,6 +55,9 @@ export function compactMatrixGoal(
       : "",
     numeric.pending.length || summary.unresolved.length
       ? cx("scopePending")
+      : "",
+    summary.goals.length > (first ? 0 : 1)
+      ? `+${summary.goals.length - (first ? 0 : 1)} ${language === "en" ? "more requirements" : "mais requisitos"}`
       : "",
   ].filter(Boolean);
   return [value, ...caveats].join(" · ");

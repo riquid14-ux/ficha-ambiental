@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
+import { parse as parseCookie } from "cookie";
 import net from "net";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -8,7 +9,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
-import { serveStatic, setupVite } from "./vite";
+import { serveProductionStatic } from "./production-static";
 import { registerUploadRoutes } from "../upload";
 import { registerPdfRoutes } from "../pdf";
 import { registerApiDocs } from "../api-docs";
@@ -23,6 +24,10 @@ import { registerBmsIngestRoutes } from "../bms-ingest";
 import { registerBrandMediaRoutes } from "../brand-media";
 import { assertProductionRuntime } from "../runtime-config";
 import { assertDistributedRateLimitReady } from "../auth-rate-limit";
+import { initializeOutboundProxy, shutdownOutboundProxy } from "../outbound-proxy";
+import { closeDatabasePool } from "../db";
+import { createGracefulShutdown } from "../runtime-shutdown";
+import { warnEmailConfigurationAtStartup } from "../email";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -53,14 +58,17 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
+  initializeOutboundProxy();
   assertProductionRuntime();
   await assertDistributedRateLimitReady();
+  await warnEmailConfigurationAtStartup();
   const app = express();
   const cspScriptSources = process.env.NODE_ENV === "production" ? ["'self'"] : ["'self'", "'unsafe-inline'"];
   // A aplicação corre atrás de um único reverse proxy (Nginx/hosting gerido).
   // Permite ao rate limiter usar com segurança o endereço real do cliente.
   app.set("trust proxy", 1);
   const server = createServer(app);
+  app.use((req, _res, next) => { req.cookies = parseCookie(req.headers.cookie || ""); next(); });
 
   // ─── Security Headers ───────────────────────────────────────────────────
   app.use(helmet({
@@ -83,7 +91,7 @@ async function startServer() {
       },
     },
     crossOriginEmbedderPolicy: false, // Required for ACC iframe
-    frameguard: false, // frame-ancestors CSP limita o embedding a ACC
+    xFrameOptions: false, // frame-ancestors CSP limita o embedding a ACC
     referrerPolicy: { policy: "strict-origin-when-cross-origin" }, // Required for YouTube embeds (no-referrer blocks them)
   }));
 
@@ -169,7 +177,7 @@ async function startServer() {
   registerRdcdMediaRoutes(app);
   registerBrandMediaRoutes(app);
   registerBmsIngestRoutes(app);
-  // Chamadas autenticadas pelos systemd timers do servidor Start Campus.
+  // Chamadas autenticadas pelo Manager interno; timers locais não são necessários.
   app.post("/api/scheduled/weekly-reminder", weeklyReminderHandler);
   app.post("/api/scheduled/deadline-reminder", deadlineReminderHandler);
   // tRPC API
@@ -182,12 +190,14 @@ async function startServer() {
   );
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
+    const { setupVite } = await import("./vite");
     await setupVite(app, server);
   } else {
-    serveStatic(app);
+    serveProductionStatic(app);
   }
 
   const preferredPort = parseInt(process.env.PORT || "3000");
+  if (!Number.isSafeInteger(preferredPort) || preferredPort < 1 || preferredPort > 65535) throw new Error("Invalid listening port");
   const port = process.env.NODE_ENV === "production" ? preferredPort : await findAvailablePort(preferredPort);
 
   if (port !== preferredPort) {
@@ -197,6 +207,10 @@ async function startServer() {
   server.listen(port, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${port}/`);
   });
+  const shutdown = createGracefulShutdown(server, async () => { await closeDatabasePool(); await shutdownOutboundProxy(); });
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
+  server.once("error", () => { console.error("[Startup] Listening failed."); process.exit(1); });
 }
 
-startServer().catch(console.error);
+startServer().catch(() => { console.error("[Startup] Configuration or initialization failed."); process.exit(1); });

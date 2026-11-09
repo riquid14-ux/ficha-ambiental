@@ -248,10 +248,11 @@ describe("material reference roles and LEED navigation", () => {
       ).toBe(true);
     }
   );
-  it.each(["admin", "dono_obra"])(
+  it.each(["admin", "dono_obra", "pm"])(
     "shows LEED only for permitted construction managers (%s)",
     async role => {
       state.role = role;
+      if (role === "pm") state.pmAccessModules = '["documentacao"]';
       mount();
       const panel = await openReferences();
       expect(
@@ -265,7 +266,6 @@ describe("material reference roles and LEED navigation", () => {
     { code: "SIN01", role: "admin", global: false, active: 1, activeId: 2 },
     { code: "SIN02", role: "admin", global: true, active: 1, activeId: 2 },
     { code: "SIN02", role: "raa", global: false, active: 1, activeId: 2 },
-    { code: "SIN02", role: "pm", global: false, active: 1, activeId: 2 },
     { code: "SIN02", role: "admin", global: false, active: 0, activeId: 2 },
     { code: "SIN02", role: "admin", global: false, active: 1, activeId: 3 },
     { code: "SIN08", role: "admin", global: false, active: 1, activeId: 2 },
@@ -306,12 +306,15 @@ describe("material reference roles and LEED navigation", () => {
       expect(screen.queryByText(reference.publisher)).toBeNull();
     }
   );
-  it("respects PM restrictions on the documentary/Standards navigation module", () => {
+  it.each(['["dashboard"]', '[]', '{broken', '["invented"]'])(
+    "respects PM documentary/Standards restrictions and hides LEED (%s)",
+    pmAccessModules => {
     state.role = "pm";
-    state.pmAccessModules = '["dashboard"]';
+    state.pmAccessModules = pmAccessModules;
     mount(false, false);
     expect(
       screen.queryByRole("button", { name: "Referenciais de materiais" })
     ).toBeNull();
+    expect(screen.queryByRole("link", { name: "Ir ao LEED deste projeto" })).toBeNull();
   });
 });

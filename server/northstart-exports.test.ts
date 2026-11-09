@@ -12,31 +12,36 @@ import {
   SITE_REPORT_MODEL_FIELDS,
 } from "../shared/leed-site-reports-templates";
 
-const mocks = vi.hoisted(() => ({ signed: vi.fn(), fetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ object: vi.fn(), signed: vi.fn(), fetch: vi.fn() }));
 vi.mock("./storage", () => ({
+  storageFetchObject: mocks.object,
   storageGetSignedUrl: mocks.signed,
   storageGet: vi.fn(),
 }));
+// Export tests must not reach a database, even via monthly helper imports.
+vi.mock("./db", () => ({ getDb: vi.fn(() => { throw new Error("Unexpected database access in isolated export test"); }) }));
 const institutionalKey = "start_campus_logo_be5e1215.png";
 let png: Buffer;
 beforeEach(async () => {
   vi.resetModules();
   vi.clearAllMocks();
+  mocks.object.mockReset();
+  mocks.signed.mockReset();
+  mocks.fetch.mockReset();
   // Deliberately blank raster fixture, not reconstructed brand artwork.
   png = await sharp({
     create: { width: 794, height: 135, channels: 3, background: "white" },
   })
     .png()
     .toBuffer();
-  mocks.signed.mockImplementation(
-    async key => `https://trusted-storage.example/${key}`
-  );
-  mocks.fetch.mockImplementation(
+  mocks.object.mockImplementation(
     async () =>
       new Response(new Uint8Array(png), {
         headers: { "content-type": "image/png" },
       })
   );
+  mocks.fetch.mockRejectedValue(new Error("Unexpected direct network fetch in isolated test"));
+  mocks.signed.mockRejectedValue(new Error("Unexpected legacy presign in isolated test"));
   vi.stubGlobal("fetch", mocks.fetch);
 });
 afterEach(() => {
@@ -69,7 +74,7 @@ async function unzip(buffer: Buffer): Promise<Map<string, Buffer>> {
 }
 
 const monthly = () => ({
-  project: { id: 12, code: "SIN03", name: "Independent project" },
+  project: { id: 12, code: "NS-TEST-12", name: "Independent project" },
   period: { startMonth: "2026-10", endMonth: "2026-10" },
   months: [],
   missingMonths: [],
@@ -86,7 +91,7 @@ const leed = () => ({
   },
   content: blankSiteReportContent("esq"),
   photos: [],
-  projectName: "SIN03",
+  projectName: "Synthetic project",
   companyName: "Human contractor",
   leedSystem: "LEED v4",
   language: "pt" as const,
@@ -103,17 +108,20 @@ describe("optional fixed report artwork", () => {
     ]);
     expect(first.cobrand?.data.equals(png)).toBe(true);
     expect(first.cobrand).toMatchObject({ width: 794, height: 135 });
+    expect(first.startCampus?.data.equals(png)).toBe(true);
     expect(second).toEqual(first);
-    expect(mocks.signed.mock.calls.map(([key]) => key).sort()).toEqual(
+    expect(mocks.object.mock.calls.map(([key]) => key).sort()).toEqual(
       [NORTHSTART_ASSET_KEYS.cobrandLight, institutionalKey].sort()
     );
-    expect(mocks.fetch).toHaveBeenCalledTimes(2);
-    for (const [, options] of mocks.fetch.mock.calls) {
+    expect(mocks.object).toHaveBeenCalledTimes(2);
+    for (const [, options] of mocks.object.mock.calls) {
       expect(options.redirect).toBe("error");
       expect(options.signal).toBeInstanceOf(AbortSignal);
     }
     await getNorthStartReportBrand();
-    expect(mocks.fetch).toHaveBeenCalledTimes(2);
+    expect(mocks.object).toHaveBeenCalledTimes(2);
+    expect(mocks.signed).not.toHaveBeenCalled();
+    expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
   it("expires successful cache without retaining arbitrary assets", async () => {
@@ -124,11 +132,11 @@ describe("optional fixed report artwork", () => {
     vi.useFakeTimers();
     vi.setSystemTime(Date.now() + 5 * 60 * 1000 + 1);
     await getNorthStartReportBrand();
-    expect(mocks.signed).toHaveBeenCalledTimes(4);
+    expect(mocks.object).toHaveBeenCalledTimes(4);
   });
 
   it("negative-caches missing artwork briefly then retries", async () => {
-    mocks.fetch.mockImplementation(
+    mocks.object.mockImplementation(
       async () => new Response(null, { status: 404 })
     );
     const { getNorthStartReportBrand } = await import(
@@ -139,26 +147,40 @@ describe("optional fixed report artwork", () => {
       startCampus: null,
     });
     await getNorthStartReportBrand();
-    expect(mocks.fetch).toHaveBeenCalledTimes(2);
+    expect(mocks.object).toHaveBeenCalledTimes(2);
     vi.useFakeTimers();
     vi.setSystemTime(Date.now() + 30001);
     await getNorthStartReportBrand();
-    expect(mocks.fetch).toHaveBeenCalledTimes(4);
+    expect(mocks.object).toHaveBeenCalledTimes(4);
   });
 
-  it.each(["presign", "fetch"] as const)(
+  it.each(["storage", "body"] as const)(
     "a hanging %s cannot block exports beyond the total timeout",
     async mode => {
       const { getNorthStartReportBrand, REPORT_BRAND_TIMEOUT_MS } =
         await import("./northstart-report-brand");
-      (mode === "presign" ? mocks.signed : mocks.fetch).mockImplementation(
-        () => new Promise(() => undefined)
-      );
+      const read = vi.fn(() => new Promise(() => undefined));
+      const cancel = vi.fn().mockResolvedValue(undefined);
+      if (mode === "storage") {
+        mocks.object.mockImplementation(() => new Promise(() => undefined));
+      } else {
+        mocks.object.mockResolvedValue({
+          ok: true,
+          headers: new Headers(),
+          body: { getReader: () => ({ read, cancel }) },
+        } as unknown as Response);
+      }
       vi.useFakeTimers();
       const result = getNorthStartReportBrand();
       await vi.advanceTimersByTimeAsync(REPORT_BRAND_TIMEOUT_MS + 1);
       expect(await result).toEqual({ cobrand: null, startCampus: null });
-      if (mode === "presign") expect(mocks.fetch).not.toHaveBeenCalled();
+      expect(mocks.object).toHaveBeenCalledTimes(2);
+      for (const [, options] of mocks.object.mock.calls)
+        expect(options.signal.aborted).toBe(true);
+      if (mode === "storage") expect(read).not.toHaveBeenCalled();
+      else expect(read).toHaveBeenCalledTimes(2);
+      expect(mocks.signed).not.toHaveBeenCalled();
+      expect(mocks.fetch).not.toHaveBeenCalled();
     }
   );
 
@@ -168,13 +190,13 @@ describe("optional fixed report artwork", () => {
     );
     const cancel = vi.fn().mockResolvedValue(undefined);
     const getReader = vi.fn();
-    mocks.fetch.mockResolvedValue({
+    mocks.object.mockResolvedValue({
       ok: true,
       headers: new Headers({
         "content-length": String(REPORT_BRAND_MAX_BYTES + 1),
       }),
       body: { cancel, getReader },
-    });
+    } as unknown as Response);
     expect(await getNorthStartReportBrand()).toEqual({
       cobrand: null,
       startCampus: null,
@@ -194,11 +216,11 @@ describe("optional fixed report artwork", () => {
         done: false,
         value: new Uint8Array(REPORT_BRAND_MAX_BYTES + 1),
       });
-    mocks.fetch.mockResolvedValue({
+    mocks.object.mockResolvedValue({
       ok: true,
       headers: new Headers(),
       body: { getReader: () => ({ read, cancel }) },
-    });
+    } as unknown as Response);
     expect(await getNorthStartReportBrand()).toEqual({
       cobrand: null,
       startCampus: null,
@@ -210,7 +232,7 @@ describe("optional fixed report artwork", () => {
   it.each(["<svg></svg>", "<html>not a logo</html>"])(
     "does not embed non-raster artwork %s",
     async data => {
-      mocks.fetch.mockImplementation(async () => new Response(data));
+      mocks.object.mockImplementation(async () => new Response(data));
       const { getNorthStartReportBrand } = await import(
         "./northstart-report-brand"
       );
@@ -238,7 +260,7 @@ describe("new branded exports preserve original report contents", () => {
       true
     );
     const files = await unzip(Buffer.from(output.base64, "base64"));
-    expect(files.get("docProps/core.xml")?.toString()).toContain("NorthStart");
+    expect(files.get("docProps/core.xml")?.toString()).toContain("North Start");
     const header = files.get("word/header1.xml")!.toString();
     expect(header).toContain("w:drawing");
     expect(header).toContain('cx="2476500"'); // 260 px, untouched aspect ratio.
@@ -251,7 +273,7 @@ describe("new branded exports preserve original report contents", () => {
     expect(files.get("word/document.xml")?.toString()).toContain(
       "Independent project"
     );
-    expect(output.filename).toBe("PAAO_SIN03_2026-10_2026-10_draft.docx");
+    expect(output.filename).toBe("PAAO_NS-TEST-12_2026-10_2026-10_draft.docx");
     expect(output.warnings).toEqual([]);
     expect(JSON.stringify(data)).toBe(before);
     const media = [...files.entries()].filter(
@@ -261,7 +283,7 @@ describe("new branded exports preserve original report contents", () => {
   });
 
   it("monthly and LEED DOCX still export with textual attribution when both sources fail", async () => {
-    mocks.signed.mockRejectedValue(new Error("offline"));
+    mocks.object.mockRejectedValue(new Error("offline"));
     const { exportMonthlyCompilation } = await import(
       "./monthly-inspection-export"
     );
@@ -276,7 +298,7 @@ describe("new branded exports preserve original report contents", () => {
     for (const buffer of documents) {
       const files = await unzip(buffer);
       expect(files.get("word/header1.xml")?.toString()).toContain(
-        "Start Campus · NorthStart"
+        "Start Campus · North Start"
       );
       expect(files.get("word/footer1.xml")?.toString()).toContain(
         NORTHSTART_REPORT_SIGNATURE
@@ -371,7 +393,7 @@ describe("new branded exports preserve original report contents", () => {
     expect(JSON.stringify(input)).toBe(before);
   });
 
-  it("emails use a NorthStart header and SC signature without changing addresses or invitation security", () => {
+  it("emails use a North Start header and SC signature without changing addresses or invitation security", () => {
     const code = readFileSync(new URL("./email.ts", import.meta.url), "utf8");
     expect(code).toContain("${NORTHSTART_NAME}</h2>");
     expect(code).toContain(
@@ -395,8 +417,9 @@ describe("new branded exports preserve original report contents", () => {
       "height:Math.round((width*asset.height)/asset.width)"
     );
     expect(code).toContain(
-      "content: { ...content, chapterBlocks, reportLogos }"
+      "const draftContent = { ...content, chapterBlocks, reportLogos, monthlyPresentation }"
     );
+    expect(code).toContain("content: draftContent");
     expect(code).toContain("const coverLogos = logoRuns()");
     expect(code).not.toContain("START CAMPUS · STAND");
     expect(code).not.toContain("data:image/png;base64");

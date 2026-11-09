@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { callApprovedAi, getApprovedAiConfig, type AiActor } from "./ai-gateway";
-import { storageGetSignedUrl } from "./storage";
+import { storageFetchObject } from "./storage";
 import { isSafeStorageKey } from "./storage-authorization";
 import type { LeedCredit, LeedMaterial, LeedMaterialDocument } from "../drizzle/schema";
 import { getMaterialGuides, type MaterialGuide } from "../shared/leed-material-guides";
@@ -58,8 +58,7 @@ export type LeedDocumentAnalysis = z.infer<typeof leedDocumentAnalysisSchema>;
 /** These URLs are provider-generated from an authorized stored key, never submitted URLs. */
 export async function readLeedStoredPdf(fileKey: string): Promise<Buffer> {
   if (!isSafeStorageKey(fileKey)) throw new TRPCError({ code: "BAD_REQUEST", message: "Chave de documento inválida / Invalid document key." });
-  const url = await storageGetSignedUrl(fileKey);
-  const response = await fetch(url, { signal: AbortSignal.timeout(30000), redirect: "error" });
+  const response = await storageFetchObject(fileKey, { signal: AbortSignal.timeout(30000), redirect: "error" });
   if (!response.ok || !response.body) throw new TRPCError({ code: "BAD_GATEWAY", message: "O documento guardado não está disponível / Stored document unavailable." });
   if (Number(response.headers.get("content-length")) > LEED_PDF_LIMITS.bytes) {
     await response.body.cancel();

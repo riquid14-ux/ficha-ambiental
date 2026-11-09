@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { Readable } from "node:stream";
 import { registerBrandVideoRoutes } from "./brand-video";
 
-import { storageGetSignedUrl } from "./storage";
+import { storageFetchObject } from "./storage";
 import { isPublicBrandingKey, isSafeStorageKey } from "./storage-authorization";
 
 /**
@@ -28,8 +28,7 @@ export function registerBrandMediaRoutes(app: Express) {
     }
 
     try {
-      const signedUrl = await storageGetSignedUrl(key);
-      const upstream = await fetch(signedUrl);
+      const upstream = await storageFetchObject(key);
       if (!upstream.ok || !upstream.body) {
         res.status(502).send("Não foi possível obter a imagem institucional.");
         return;

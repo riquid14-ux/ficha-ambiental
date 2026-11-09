@@ -10,4 +10,8 @@ describe("Standards final objective preview", () => {
     } as any;
     expect(compactMatrixGoal(summary, "pt")).toContain("Cumprir: Instalar sensores de presença");
   });
+  it("preserves a genuine manual English requirement", () => {
+    const summary = { numericConstraints: { requirements: [], pending: [] }, goals: [{ text: "Install occupancy sensors and record functional test evidence", columns: ["ISO 50001"] }], unresolved: [], references: [] } as any;
+    expect(compactMatrixGoal(summary, "en")).toContain("Meet: Install occupancy sensors");
+  });
 });

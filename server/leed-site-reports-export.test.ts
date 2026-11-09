@@ -25,9 +25,9 @@ vi.mock("./northstart-report-brand", async importOriginal => ({
 }));
 vi.mock("./storage", () => ({
   storageGet: vi.fn(),
-  storageGetSignedUrl: vi.fn(),
+  storageFetchObject: vi.fn(),
 }));
-import { storageGet, storageGetSignedUrl } from "./storage";
+import { storageGet, storageFetchObject } from "./storage";
 import {
   buildLeedSiteReportWord,
   SITE_REPORT_PHOTO_MAX_BYTES,
@@ -102,16 +102,17 @@ function photo(change: Partial<SiteReportPhoto> = {}): SiteReportPhoto {
   };
 }
 let fetchMock: ReturnType<typeof vi.fn>;
+const objectFetchMock = vi.mocked(storageFetchObject);
 beforeEach(() => {
   vi.clearAllMocks();
+  objectFetchMock.mockReset();
+  vi.mocked(storageGet).mockReset();
   vi.mocked(storageGet).mockImplementation(async key => ({
     key,
     url: `/api/storage/object/${key}`,
   }));
-  vi.mocked(storageGetSignedUrl).mockResolvedValue(
-    "https://trusted-storage.example/signed-object"
-  );
-  fetchMock = vi.fn();
+  objectFetchMock.mockRejectedValue(new Error("Synthetic original unavailable"));
+  fetchMock = vi.fn().mockRejectedValue(new Error("Unexpected direct network fetch in isolated test"));
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -165,6 +166,7 @@ describe("nine-section LEED contractor Word export", () => {
       expect(xml).toContain("w:tblHeader");
       expect(files.get("word/footer1.xml")!.toString()).toContain("NUMPAGES");
       expect(storageGet).not.toHaveBeenCalled();
+      expect(objectFetchMock).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalled();
       // Genuine blank layout artifacts only, outside the repository and live data.
       if (process.env.SITE_REPORT_LAYOUT_DIR) {
@@ -251,7 +253,7 @@ describe("bounded private image embedding and explicit provenance", () => {
       })
         [format]()
         .toBuffer();
-      fetchMock.mockImplementation(
+      objectFetchMock.mockImplementation(
         async () => new Response(new Uint8Array(original))
       );
       const data = input();
@@ -269,13 +271,13 @@ describe("bounded private image embedding and explicit provenance", () => {
         key => key.startsWith("word/media/") && key.endsWith("/") === false
       );
       expect(media).toHaveLength(1);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(fetchMock.mock.calls[0][0]).toBe(
-        "https://trusted-storage.example/signed-object"
-      );
-      expect(fetchMock.mock.calls[0][1].redirect).toBe("error");
+      expect(objectFetchMock).toHaveBeenCalledTimes(1);
+      expect(objectFetchMock).toHaveBeenCalledWith("files/10/photo.png", {
+        signal: expect.any(AbortSignal),
+        redirect: "error",
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
       expect(storageGet).toHaveBeenCalledWith("files/10/photo.png");
-      expect(storageGetSignedUrl).toHaveBeenCalledWith("files/10/photo.png");
       const text = xmlText(files.get("word/document.xml")!.toString());
       for (const expected of [
         "P001",
@@ -312,6 +314,7 @@ describe("bounded private image embedding and explicit provenance", () => {
     data.photos = [photo({ fileKey })];
     const files = await unzip(await buildLeedSiteReportWord(data));
     expect(storageGet).not.toHaveBeenCalled();
+    expect(objectFetchMock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(xmlText(files.get("word/document.xml")!.toString())).toContain(
       "Original not embedded"
@@ -324,6 +327,7 @@ describe("bounded private image embedding and explicit provenance", () => {
       const data = input();
       data.photos = [photo({ mimeType })];
       const files = await unzip(await buildLeedSiteReportWord(data));
+      expect(objectFetchMock).not.toHaveBeenCalled();
       expect(fetchMock).not.toHaveBeenCalled();
       expect(
         Array.from(files.keys()).filter(
@@ -339,7 +343,7 @@ describe("bounded private image embedding and explicit provenance", () => {
     })
       .jpeg()
       .toBuffer();
-    fetchMock
+    objectFetchMock
       .mockResolvedValueOnce(new Response(new Uint8Array(jpeg)))
       .mockResolvedValueOnce(new Response("not an image"))
       .mockResolvedValueOnce(new Response(null, { status: 404 }));
@@ -362,18 +366,20 @@ describe("bounded private image embedding and explicit provenance", () => {
   });
 
   it("cancels oversized declared image bodies without reading them", async () => {
-    const cancel = vi.fn();
-    fetchMock.mockResolvedValue({
+    const cancel = vi.fn().mockResolvedValue(undefined);
+    const getReader = vi.fn();
+    objectFetchMock.mockResolvedValue({
       ok: true,
-      body: { cancel },
+      body: { cancel, getReader },
       headers: new Headers({
         "content-length": String(SITE_REPORT_PHOTO_MAX_BYTES + 1),
       }),
-    });
+    } as unknown as Response);
     const data = input();
     data.photos = [photo()];
     const files = await unzip(await buildLeedSiteReportWord(data));
     expect(cancel).toHaveBeenCalledOnce();
+    expect(getReader).not.toHaveBeenCalled();
     expect(xmlText(files.get("word/document.xml")!.toString())).toContain(
       "Original not embedded"
     );
@@ -384,11 +390,11 @@ describe("bounded private image embedding and explicit provenance", () => {
     const read = vi
       .fn()
       .mockResolvedValue({ done: false, value: new Uint8Array(1024 * 1024) });
-    fetchMock.mockResolvedValue({
+    objectFetchMock.mockResolvedValue({
       ok: true,
       headers: new Headers(),
       body: { getReader: () => ({ read, cancel }) },
-    });
+    } as unknown as Response);
     const data = input();
     data.photos = [photo()];
     const files = await unzip(await buildLeedSiteReportWord(data));
@@ -405,13 +411,14 @@ describe("bounded private image embedding and explicit provenance", () => {
     })
       .png()
       .toBuffer();
-    fetchMock.mockImplementation(async () => new Response(new Uint8Array(png)));
+    objectFetchMock.mockImplementation(async () => new Response(new Uint8Array(png)));
     const data = input();
     data.photos = Array.from({ length: 121 }, (_, id) =>
       photo({ id, fileKey: `files/10/p${id}.png`, filename: `p${id}.png` })
     );
     const files = await unzip(await buildLeedSiteReportWord(data));
-    expect(fetchMock).toHaveBeenCalledTimes(120);
+    expect(objectFetchMock).toHaveBeenCalledTimes(120);
+    expect(fetchMock).not.toHaveBeenCalled();
     const text = xmlText(files.get("word/document.xml")!.toString());
     expect(text).toContain("P121");
     expect(text).toContain("p120.png");
@@ -430,6 +437,7 @@ describe("bounded private image embedding and explicit provenance", () => {
         report: { ...input().report, periodStart: NaN },
       })
     ).rejects.toThrow("Invalid reporting period");
+    expect(objectFetchMock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

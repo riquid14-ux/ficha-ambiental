@@ -2,12 +2,14 @@ import { PassThrough } from "node:stream";
 import { ZipArchive } from "archiver";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
+  parser: vi.fn(),
   info: vi.fn(),
   text: vi.fn(),
   destroy: vi.fn(),
 }));
 vi.mock("pdf-parse", () => ({
   PDFParse: class {
+    constructor(options: unknown) { mocks.parser(options); }
     getInfo = mocks.info;
     getText = mocks.text;
     destroy = mocks.destroy;
@@ -36,6 +38,28 @@ async function zip(files: Record<string, string>) {
     archive.append(content, { name });
   await archive.finalize();
   return finished;
+}
+// One searchable page, complete objects/xref/trailer and no real document data.
+function syntheticPdf(catalogEntries = "") {
+  const stream = "BT /F1 12 Tf 72 720 Td (Synthetic training fixture) Tj ET\n";
+  const objects = [
+    `<< /Type /Catalog /Pages 2 0 R ${catalogEntries} >>`,
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}endstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let content = "%PDF-1.4\n";
+  const offsets = objects.map((object, index) => {
+    const offset = Buffer.byteLength(content);
+    content += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const xref = Buffer.byteLength(content);
+  content += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  content += offsets.map(offset => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  content += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(content);
 }
 function pptxFiles() {
   return {
@@ -67,11 +91,9 @@ describe("training uploads", () => {
     const upload = {
       fileName: "training.pdf",
       mimeType: "application/pdf",
-      base64: Buffer.from("%PDF-synthetic").toString("base64"),
+      base64: syntheticPdf().toString("base64"),
     };
-    expect(decodeTrainingUpload(upload).bytes.toString()).toBe(
-      "%PDF-synthetic"
-    );
+    expect(decodeTrainingUpload(upload).bytes).toEqual(syntheticPdf());
     for (const change of [
       { fileName: "training.pptx" },
       { fileName: "../training.pdf" },
@@ -185,17 +207,27 @@ describe("safe deterministic XML extraction", () => {
   });
 });
 describe("sanitized PDF extraction", () => {
-  const upload = (text = "%PDF-synthetic") => ({
+  const upload = (bytes = syntheticPdf()) => ({
     fileName: "training.pdf",
     mimeType: "application/pdf",
-    base64: Buffer.from(text).toString("base64"),
+    base64: bytes.toString("base64"),
   });
   it("keeps every paragraph with source page and destroys parser", async () => {
     const result = await extractTrainingPresentation(upload());
-    expect(result.topics).toHaveLength(3);
-    expect(result.topics[2].position).toBe(2);
-    expect(result.topics[0].source).toBe("page");
-    expect(mocks.destroy).toHaveBeenCalled();
+    expect(result.topics).toEqual([
+      { text: "Synthetic page one", source: "page", position: 1 },
+      { text: "Mandatory source content", source: "page", position: 1 },
+      { text: "Synthetic page two", source: "page", position: 2 },
+    ]);
+    expect(result.bytes).toEqual(syntheticPdf());
+    expect(mocks.parser).toHaveBeenCalledWith({
+      data: new Uint8Array(syntheticPdf()),
+      isEvalSupported: false,
+      disableAutoFetch: true,
+      disableStream: true,
+      stopAtErrors: true,
+    });
+    expect(mocks.destroy).toHaveBeenCalledTimes(1);
   });
   it("does not silently truncate source paragraphs exceeding 1000 chars", async () => {
     const text = "x".repeat(1700);
@@ -213,8 +245,23 @@ describe("sanitized PDF extraction", () => {
       "/Launch 1 0 R",
     ])
       await expect(
-        extractTrainingPresentation(upload(`%PDF-1.7\n${active}`))
-      ).rejects.toThrow();
+        extractTrainingPresentation(upload(syntheticPdf(active)))
+      ).rejects.toMatchObject({
+        code: "BAD_REQUEST",
+        message: "PDF protegido ou com conteúdo ativo / Protected PDF or active content.",
+      });
+    expect(mocks.parser).not.toHaveBeenCalled();
+    expect(mocks.info).not.toHaveBeenCalled();
+    expect(mocks.destroy).not.toHaveBeenCalled();
+  });
+  it("rejects incomplete PDFs before constructing the parser", async () => {
+    for (const bytes of [
+      Buffer.from("%PDF-synthetic"),
+      Buffer.from("%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n"),
+    ]) {
+      await expect(extractTrainingPresentation(upload(bytes))).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    }
+    expect(mocks.parser).not.toHaveBeenCalled();
     expect(mocks.info).not.toHaveBeenCalled();
   });
   it("refuses scans, excessive pages/topics and destroys parser on failures", async () => {

@@ -19,7 +19,7 @@ import {
   TextRun,
   WidthType,
 } from "docx";
-import { storageGet, storageGetSignedUrl } from "./storage";
+import { storageGet, storageFetchObject } from "./storage";
 import {
   siteReportContentSchema,
   type SiteReportCadence,
@@ -88,8 +88,7 @@ function safeStorageKey(key: string): boolean {
 async function readOriginal(fileKey: string): Promise<Buffer> {
   if (!safeStorageKey(fileKey)) throw new Error("Invalid storage reference");
   const original = await storageGet(fileKey);
-  const signedUrl = await storageGetSignedUrl(original.key);
-  const response = await fetch(signedUrl, {
+  const response = await storageFetchObject(original.key, {
     signal: AbortSignal.timeout(20000),
     redirect: "error",
   });

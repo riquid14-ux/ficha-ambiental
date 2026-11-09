@@ -8,28 +8,41 @@ import crypto from "node:crypto";
 
 const ADS_AUTH_URL = "https://developer.api.autodesk.com/authentication/v2";
 const ADS_USERINFO_URL = "https://api.aps.autodesk.com/userinfo";
-const ADS_CALLBACK_URL_PATH = "/api/autodesk/callback";
 const ADS_STATE_COOKIE = "__Host-autodesk_oauth_state";
 
-function getCallbackUrl(req: Request): string {
-  if (ENV.adsRedirectUri) return ENV.adsRedirectUri;
-  // Não aceitar Host/X-Forwarded-Host arbitrário no redirect_uri. O fallback
-  // é apenas para desenvolvimento local e deve ser substituído por
-  // ADS_REDIRECT_URI no servidor Start Campus.
-  if (!ENV.isProduction && (req.hostname === "localhost" || req.hostname === "127.0.0.1")) {
-    return `http://${req.headers.host || "localhost:3000"}${ADS_CALLBACK_URL_PATH}`;
+class AutodeskConfigurationError extends Error {}
+
+function getCallbackUrl(): string {
+  const callbackUrl = ENV.adsRedirectUri.trim();
+  if (!callbackUrl) {
+    throw new AutodeskConfigurationError(
+      "A integração Autodesk requer ADS_REDIRECT_URI configurado explicitamente."
+    );
   }
-  return `https://ambientfich.co${ADS_CALLBACK_URL_PATH}`;
+  // Nunca derivar redirect_uri de Host/X-Forwarded-Host nem de um domínio legado.
+  return callbackUrl;
+}
+
+function isAutodeskConfigured(): boolean {
+  return !!(ENV.adsClientId && ENV.adsClientSecret && ENV.adsRedirectUri.trim());
 }
 
 export function registerAutodeskRoutes(app: Express) {
   // ─── Autodesk OAuth: Initiate login ───
   app.get("/api/autodesk/login", (req: Request, res: Response) => {
-    if (!ENV.adsClientId) {
+    if (!ENV.adsClientId || !ENV.adsClientSecret) {
       return res.status(503).json({ error: "A integração Autodesk não está disponível." });
     }
 
-    const callbackUrl = getCallbackUrl(req);
+    let callbackUrl: string;
+    try {
+      callbackUrl = getCallbackUrl();
+    } catch (error) {
+      if (error instanceof AutodeskConfigurationError) {
+        return res.status(503).json({ error: error.message });
+      }
+      throw error;
+    }
     const scopes = "data:read data:write account:read openid";
     const state = crypto.randomBytes(32).toString("base64url");
     res.cookie(ADS_STATE_COOKIE, state, { ...getSessionCookieOptions(req), maxAge: 10 * 60 * 1000 });
@@ -52,7 +65,10 @@ export function registerAutodeskRoutes(app: Express) {
     }
 
     try {
-      const callbackUrl = getCallbackUrl(req);
+      const callbackUrl = getCallbackUrl();
+      if (!ENV.adsClientId || !ENV.adsClientSecret) {
+        return res.status(503).json({ error: "A integração Autodesk não está disponível." });
+      }
       const tokenResponse = await fetch(`${ADS_AUTH_URL}/token`, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -117,6 +133,9 @@ export function registerAutodeskRoutes(app: Express) {
       // Fallback: redirect to dashboard (user will need to login manually)
       res.redirect("/dashboard");
     } catch (error: any) {
+      if (error instanceof AutodeskConfigurationError) {
+        return res.status(503).json({ error: error.message });
+      }
       console.error("[Autodesk] OAuth callback error:", error);
       return res.status(500).json({ error: "Não foi possível concluir a autenticação Autodesk." });
     }
@@ -167,7 +186,7 @@ export function registerAutodeskRoutes(app: Express) {
     const token = req.cookies?.ads_token;
     res.json({
       connected: !!token,
-      configured: !!(ENV.adsClientId && ENV.adsClientSecret),
+      configured: isAutodeskConfigured(),
     });
   });
 
@@ -246,7 +265,7 @@ export function registerAutodeskRoutes(app: Express) {
       status: "ok",
       service: "Ficha de Controlo Ambiental",
       version: "1.0",
-      adsConfigured: !!(ENV.adsClientId && ENV.adsClientSecret),
+      adsConfigured: isAutodeskConfigured(),
     });
   });
 }

@@ -63,6 +63,7 @@ vi.mock("./storage", () => ({
     url: `/api/storage/object/${key}`,
   })),
   storageGetSignedUrl: vi.fn(),
+  storageFetchObject: vi.fn(async () => new Response(null, { status: 404 })),
 }));
 vi.mock("./db", () => ({ getUserById: vi.fn(), insertAuditLog: vi.fn() }));
 import * as data from "./monthly-inspection-data";
@@ -171,8 +172,9 @@ function snapshot(
     evidence: photos,
   };
 }
+// Complete white 1×1 PNG generated from raw synthetic pixels, with valid CRCs.
 const png = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j6WQAAAAASUVORK5CYII=",
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWP4//8/AAX+Av5Y8msOAAAAAElFTkSuQmCC",
   "base64"
 );
 function setup(role: User["role"] = "raa", projectOverride = project) {
@@ -458,6 +460,11 @@ describe("monthly API guards and upload", () => {
       /^monthly-inspection\/12\/51\/[a-f0-9-]+-photo.png$/
     );
     expect(keys[0]).not.toBe(keys[1]);
+    expect(storagePut).toHaveBeenCalledTimes(2);
+    for (const call of vi.mocked(storagePut).mock.calls) {
+      expect(call[1]).toEqual(png);
+      expect(call[2]).toBe("image/png");
+    }
     expect(data.insertMonthlyEvidence).toHaveBeenCalledWith(
       51,
       1,
@@ -465,7 +472,30 @@ describe("monthly API guards and upload", () => {
       8,
       expect.objectContaining({ filename: "photo.png", fileSize: png.length })
     );
-    expect(access.logFileUpload).toHaveBeenCalled();
+    const metadata = vi.mocked(data.insertMonthlyEvidence).mock.calls[0][4];
+    expect(metadata).not.toHaveProperty("base64");
+    expect(metadata).not.toHaveProperty("bytes");
+    expect(access.logFileUpload).toHaveBeenCalledWith(
+      8, "photo.png", "image/png", true, [], "monthly-inspection"
+    );
+  });
+  it("blocks incomplete image content even when the PNG header has valid dimensions", async () => {
+    const { caller, access } = setup();
+    const truncated = png.subarray(0, 33);
+    expect(photoDimensions(truncated, "image/png")).toEqual({ width: 1, height: 1 });
+    await expect(caller.uploadPhoto({
+      reportId: 51,
+      expectedRevision: 1,
+      itemId: 91,
+      filename: "photo.png",
+      mimeType: "image/png",
+      base64: truncated.toString("base64"),
+    })).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Fotografia bloqueada pelo saneamento." });
+    expect(storagePut).not.toHaveBeenCalled();
+    expect(data.insertMonthlyEvidence).not.toHaveBeenCalled();
+    expect(access.logFileUpload).toHaveBeenCalledWith(
+      8, "photo.png", "image/png", false, expect.arrayContaining([expect.any(String)]), "monthly-inspection"
+    );
   });
   it("only selection IDs enter GC attachment; no arbitrary URL/key is used", async () => {
     const { caller } = setup();

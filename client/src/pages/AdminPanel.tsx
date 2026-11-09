@@ -194,7 +194,7 @@ export default function AdminPanel() {
     <AppLayout>
       <div className="space-y-6 pb-8">
         <StandPageHeader
-          eyebrow="NorthStart · GOVERNAÇÃO"
+          eyebrow="North Start · GOVERNAÇÃO"
           title={t("Administração")}
           description={t("Gestão de empresas, utilizadores e submissões")}
           context={activeProject?.code || "Âmbito global"}
@@ -1779,9 +1779,9 @@ function EmailConfigTab() {
   const [smtpHost, setSmtpHost] = useState(settings.email_smtp_host || "");
   const [smtpPort, setSmtpPort] = useState(settings.email_smtp_port || "587");
   const [smtpUser, setSmtpUser] = useState(settings.email_smtp_user || "");
-  const [smtpPass, setSmtpPass] = useState(settings.email_smtp_pass || "");
+  const [smtpPass, setSmtpPass] = useState("");
   const [fromEmail, setFromEmail] = useState(settings.email_from || "apoioamb@startcampus.pt");
-  const [fromName, setFromName] = useState(settings.email_from_name || "Plataforma de Gestão Ambiental - Start Campus");
+  const [fromName, setFromName] = useState(settings.email_from_name || "North Start — Start Campus");
   const [enabled, setEnabled] = useState(settings.email_enabled === "true");
 
   useEffect(() => {
@@ -1790,9 +1790,9 @@ function EmailConfigTab() {
       setSmtpHost(s.email_smtp_host || "");
       setSmtpPort(s.email_smtp_port || "587");
       setSmtpUser(s.email_smtp_user || "");
-      setSmtpPass(s.email_smtp_pass || "");
+      setSmtpPass("");
       setFromEmail(s.email_from || "apoioamb@startcampus.pt");
-      setFromName(s.email_from_name || "Plataforma de Gestão Ambiental - Start Campus");
+      setFromName(s.email_from_name || "North Start — Start Campus");
       setEnabled(s.email_enabled === "true");
     }
   }, [settingsQuery.data]);
@@ -1800,10 +1800,11 @@ function EmailConfigTab() {
   const handleSave = async () => {
     const pairs: [string, string][] = [
       ["email_smtp_host", smtpHost], ["email_smtp_port", smtpPort],
-      ["email_smtp_user", smtpUser], ["email_smtp_pass", smtpPass],
+      ["email_smtp_user", smtpUser],
       ["email_from", fromEmail], ["email_from_name", fromName],
       ["email_enabled", enabled ? "true" : "false"],
     ];
+    if (smtpPass.trim()) pairs.push(["email_smtp_pass", smtpPass]);
     for (const [key, value] of pairs) {
       await updateMutation.mutateAsync({ key, value });
     }

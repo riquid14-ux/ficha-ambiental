@@ -42,7 +42,7 @@ export default function AccessRequests() {
   const input = { requestType, requestedName: name, requestedEmail: email, requestedCompanyName: requestType === "company" ? companyName : undefined, requestedCompanyShortName: requestType === "company" ? shortName : undefined, requestedRole: role, projectIds, reason };
   const valid = accessRequestInput.safeParse(input).success;
   return <AppLayout><div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-    <header><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t("NorthStart · Governação")}</p><h1 className="mt-1 text-2xl font-semibold">{t("Pedidos de acesso")}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t("Peça a entrada de um colega ou de uma nova empresa. O Admin confirma empresa, perfil e projetos antes de enviar o convite.")}</p></header>
+    <header><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t("North Start · Governação")}</p><h1 className="mt-1 text-2xl font-semibold">{t("Pedidos de acesso")}</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{t("Peça a entrada de um colega ou de uma nova empresa. O Admin confirma empresa, perfil e projetos antes de enviar o convite.")}</p></header>
     <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
       <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><ClipboardList className="h-4 w-4" />{t("Novo pedido")}</CardTitle></CardHeader><CardContent>
         <form className="space-y-5" onSubmit={event => { event.preventDefault(); if (valid) create.mutate(input); }}>

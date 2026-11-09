@@ -942,7 +942,7 @@
   line-height: 1.6;
 }
 
-/* Chapter/coverage additions inherit NorthStart Figtree and light/dark tokens. */
+/* Chapter/coverage additions inherit North Start Figtree and light/dark tokens. */
 .gamma-chapters > details > summary,
 .gamma-support-catalogue > details > summary {
   display: flex;

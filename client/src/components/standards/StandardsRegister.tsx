@@ -237,6 +237,7 @@ export function StandardsRegister({
   const canReadMaterialReferences = visiblePaths.includes("/standards");
   const canOpenLeed =
     !isAllProjects &&
+    ["admin", "dono_obra", "pm"].includes(user?.role || "") &&
     !!projectId &&
     activeProject?.id === projectId &&
     activeProject.active === 1 &&
@@ -301,7 +302,7 @@ export function StandardsRegister({
     );
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `NorthStart-register-${projectId || "portfolio"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = `North Start-register-${projectId || "portfolio"}-${new Date().toISOString().slice(0, 10)}.csv`;
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -486,7 +487,7 @@ export function StandardsRegister({
               <header className="register-heading">
                 <div>
                   <p className="standards-kicker text-muted-foreground">
-                    NorthStart ·{" "}
+                    North Start ·{" "}
                     {isAllProjects
                       ? isoText("corporateScope")
                       : activeProject?.code}
@@ -532,7 +533,7 @@ export function StandardsRegister({
             >
               <div>
                 <p className="standards-kicker text-muted-foreground">
-                  NorthStart ·{" "}
+                  North Start ·{" "}
                   {isAllProjects ? text("readOnly") : activeProject?.code}
                 </p>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight">

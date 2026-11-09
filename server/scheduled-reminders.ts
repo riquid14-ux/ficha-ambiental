@@ -3,6 +3,7 @@ import { isAuthorizedSchedulerRequest } from "./scheduled-auth";
 import * as db from "./db";
 import { sendDeadlineReminderEmail, sendOperationalSummaryEmail } from "./email";
 import { daysUntilDeadline, isPlanReminderDay } from "./plan-reminders";
+import { sendSummaryOnce, summaryPeriodKeys, type SummaryStatus } from "./scheduler-summary";
 
 /**
  * Deadline reminder handler - called by Heartbeat cron daily at 08:00 UTC.
@@ -23,6 +24,7 @@ export async function deadlineReminderHandler(req: Request, res: Response) {
       event => event.sourceType !== "kpi_forecast_event"
     );
     const reminders: Array<{ event: string; daysLeft: number; recipient: string }> = [];
+    let remindersUnconfirmed = 0;
 
     for (const event of events) {
       const deadline = event.nextDate || event.firstDate;
@@ -76,7 +78,7 @@ export async function deadlineReminderHandler(req: Request, res: Response) {
           });
           if (!claimed) continue;
           try {
-            await sendDeadlineReminderEmail({
+            const sent = await sendDeadlineReminderEmail({
               to: recipient.email,
               recipientName: recipient.name,
               eventName: event.name,
@@ -85,10 +87,11 @@ export async function deadlineReminderHandler(req: Request, res: Response) {
               projectId: event.projectId,
               category: event.category,
             });
-            reminders.push({ event: event.name, daysLeft, recipient: recipient.email });
+            if (sent) reminders.push({ event: event.name, daysLeft, recipient: recipient.email });
+            else remindersUnconfirmed++;
           } catch (emailErr) {
-            await db.releaseCalendarReminderClaim(event.id, deadline, daysLeft, recipient.email);
-            console.error(`[Deadline Reminder] Failed to send for "${event.name}":`, emailErr);
+            remindersUnconfirmed++;
+            console.error("[Deadline Reminder] Email outcome unconfirmed; automatic replay suppressed.");
           }
         }
       }
@@ -102,27 +105,29 @@ export async function deadlineReminderHandler(req: Request, res: Response) {
       return days > 0 && days <= 7;
     });
 
+    let summaryStatus: SummaryStatus | "not_needed" = "not_needed";
     if (urgentEvents.length > 0) {
-      await sendOperationalSummaryEmail({
-        title: `⚠️ ${urgentEvents.length} prazo(s) a vencer em 7 dias ou menos`,
+      summaryStatus = await sendSummaryOnce(summaryPeriodKeys(now).urgent, () => sendOperationalSummaryEmail({
+        title: `${urgentEvents.length} prazo(s) a vencer em 7 dias ou menos`,
         content: urgentEvents.map((e) => {
           const dl = e.nextDate || e.firstDate;
           const days = daysUntilDeadline(dl!, now);
           return `• ${e.name} — ${days} dia(s) (${new Date(dl!).toLocaleDateString("pt-PT")})`;
         }).join("\n"),
-      });
+      }));
     }
 
-    return res.json({
-      ok: true,
+    return res.status(summaryStatus === "unconfirmed" || remindersUnconfirmed > 0 ? 503 : 200).json({
+      ok: summaryStatus !== "unconfirmed" && remindersUnconfirmed === 0,
       date: now.toISOString(),
       remindersSent: reminders.length,
-      reminders,
+      remindersUnconfirmed,
+      summaryStatus,
       urgentDeadlines: urgentEvents.length,
     });
   } catch (error: any) {
-    console.error("[Deadline Reminder] Error:", error);
-    return res.status(500).json({ error: error.message || "Internal error" });
+    console.error("[Deadline Reminder] Execution failed.");
+    return res.status(500).json({ error: "reminder_failed" });
   }
 }
 
@@ -138,10 +143,9 @@ export async function weeklyReminderHandler(req: Request, res: Response) {
 
     // Get current week info
     const now = new Date();
-    const startOfYear = new Date(now.getFullYear(), 0, 1);
-    const days = Math.floor((now.getTime() - startOfYear.getTime()) / (24 * 60 * 60 * 1000));
-    const weekNumber = Math.ceil((days + startOfYear.getDay() + 1) / 7);
-    const weekYear = now.getFullYear();
+    const period = summaryPeriodKeys(now);
+    const weekNumber = period.week;
+    const weekYear = period.year;
 
     // Get all active companies
     const companies = await db.getAllCompanies();
@@ -151,31 +155,32 @@ export async function weeklyReminderHandler(req: Request, res: Response) {
     const pendingCompanies: string[] = [];
     for (const company of activeCompanies) {
       const submission = await db.getSubmissionForWeek(company.id, weekNumber, weekYear);
-      if (!submission || submission.status !== "submitted") {
+      if (!submission || !["submitted", "reviewed", "approved"].includes(submission.status)) {
         pendingCompanies.push(company.name);
       }
     }
 
+    let summaryStatus: SummaryStatus | "not_needed" = "not_needed";
     if (pendingCompanies.length > 0) {
       // Notify owner about pending submissions
-      await sendOperationalSummaryEmail({
-        title: `⚠️ Fichas Ambientais Pendentes - Semana ${weekNumber}/${weekYear}`,
+      summaryStatus = await sendSummaryOnce(period.weekly, () => sendOperationalSummaryEmail({
+        title: `Fichas Ambientais Pendentes - Semana ${weekNumber}/${weekYear}`,
         content: `As seguintes empresas ainda não submeteram a ficha semanal:\n\n${pendingCompanies.map((c) => `• ${c}`).join("\n")}\n\nTotal: ${pendingCompanies.length} empresa(s) pendente(s) de ${activeCompanies.length} ativa(s).`,
-      });
+      }));
     }
 
-    return res.json({
-      ok: true,
+    return res.status(summaryStatus === "unconfirmed" ? 503 : 200).json({
+      ok: summaryStatus !== "unconfirmed",
       weekNumber,
       weekYear,
       totalActive: activeCompanies.length,
       pending: pendingCompanies.length,
-      pendingCompanies,
+      summaryStatus,
     });
   } catch (error: any) {
-    console.error("[Scheduled Reminder] Error:", error);
+    console.error("[Scheduled Reminder] Execution failed.");
     return res.status(500).json({
-      error: error.message || "Internal error",
+      error: "reminder_failed",
       timestamp: new Date().toISOString(),
     });
   }

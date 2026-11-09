@@ -24,49 +24,35 @@ const t = initTRPC.context<TrpcContext>().create({
 });
 
 export const router = t.router;
-export const publicProcedure = t.procedure;
 
-const requireUser = t.middleware(async opts => {
-  const { ctx, next, type } = opts;
-
-  if (!ctx.user) {
-    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
-  }
-
-  if (type === "mutation") {
-    // O adaptador Express expõe `get`. Chamadores internos (por exemplo, testes
-    // de contrato) não trazem um pedido HTTP e não devem simular uma origem.
-    // Quando existe um pedido de browser, a validação permanece obrigatória.
-    const request = ctx.req as typeof ctx.req & {
-      get?: (name: string) => string | undefined;
-    };
-    if (typeof request.get === "function") {
-      const origin = request.get("origin");
-      const host = request.get("host");
-      if (
-        origin &&
-        !isAllowedMutationOrigin({
-          origin,
-          host,
-          protocol: request.protocol,
-          publicBaseUrl: ENV.publicBaseUrl,
-          corporate: ENV.runtimeMode.trim().toLowerCase() === "corporate",
-        })
-      ) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Origem de pedido não autorizada.",
-        });
+const enforceMutationOrigin = t.middleware(async ({ ctx, next, type }) => {
+  const request = ctx.req;
+  // Internal callers have no HTTP request accessors. Browser and HTTP callers do.
+  if (type !== "mutation" || typeof request.get !== "function") return next();
+  const origin = request.get("origin");
+  let source = origin;
+  if (!source) {
+    try {
+      const referer = request.get("referer");
+      if (referer) {
+        const parsed = new URL(referer);
+        if (!parsed.username && !parsed.password) source = parsed.origin;
       }
-    }
+    } catch { /* Invalid Referer cannot establish an origin. */ }
   }
+  const corporate = ENV.runtimeMode.trim().toLowerCase() === "corporate";
+  if (!source || !isAllowedMutationOrigin({
+    origin: source, host: corporate ? undefined : request.get("host"),
+    protocol: request.protocol, publicBaseUrl: ENV.publicBaseUrl, corporate,
+  })) throw new TRPCError({ code: "FORBIDDEN", message: "Origem de pedido não autorizada." });
+  return next();
+});
 
-  return next({
-    ctx: {
-      ...ctx,
-      user: ctx.user,
-    },
-  });
+// Includes public login/register/reset/2FA mutations, not only protected writes.
+export const publicProcedure = t.procedure.use(enforceMutationOrigin);
+const requireUser = t.middleware(async ({ ctx, next }) => {
+  if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
 const TWO_FACTOR_ENROLLMENT_PATHS = new Set([
@@ -115,7 +101,7 @@ const enforcePasswordChange = t.middleware(async opts => {
   return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
-export const partnerAllowedProcedure = t.procedure
+export const partnerAllowedProcedure = publicProcedure
   .use(requireUser)
   .use(enforceTwoFactorEnrollment)
   .use(enforcePasswordChange);

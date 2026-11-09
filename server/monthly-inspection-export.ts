@@ -16,7 +16,7 @@ import {
   PageNumber,
   AlignmentType,
 } from "docx";
-import { storageGet, storageGetSignedUrl } from "./storage";
+import { storageGet, storageFetchObject } from "./storage";
 import {
   MONTHLY_PHOTO_MAX_BYTES,
   monthKey,
@@ -72,8 +72,7 @@ export async function readMonthlyOriginal(fileKey: string): Promise<Buffer> {
   if (!isMonthlyStorageKey(fileKey))
     throw new Error("Invalid storage reference");
   const original = await storageGet(fileKey);
-  const url = await storageGetSignedUrl(original.key);
-  const response = await fetch(url, {
+  const response = await storageFetchObject(original.key, {
     signal: AbortSignal.timeout(20000),
     redirect: "error",
   });
@@ -81,8 +80,10 @@ export async function readMonthlyOriginal(fileKey: string): Promise<Buffer> {
   if (
     Number(response.headers.get("content-length") ?? 0) >
     MONTHLY_PHOTO_MAX_BYTES
-  )
+  ) {
+    await response.body.cancel().catch(() => {});
     throw new Error("Photo too large");
+  }
   const reader = response.body.getReader();
   const parts: Buffer[] = [];
   let length = 0;

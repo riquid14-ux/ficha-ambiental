@@ -1,6 +1,5 @@
 import type { Express } from "express";
-import { sql } from "drizzle-orm";
-import { getDb } from "./db";
+import { probeDatabaseConnection } from "./db";
 
 export type HealthState = {
   status: "ready" | "not_ready";
@@ -10,9 +9,7 @@ export type HealthState = {
 };
 
 async function probeDatabase(): Promise<void> {
-  const db = await getDb();
-  if (!db) throw new Error("database_unavailable");
-  await db.execute(sql`SELECT 1`);
+  await probeDatabaseConnection();
 }
 
 export async function checkReadiness(

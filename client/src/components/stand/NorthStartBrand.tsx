@@ -27,8 +27,8 @@ export function NorthStartBrand({
         : NORTHSTART_IMAGES.logoDark;
   const alt =
     variant === "by" || variant === "cobrand"
-      ? "NorthStart · Start Campus"
-      : "NorthStart";
+      ? "North Start · Start Campus"
+      : "North Start";
   return (
     <span
       className={`northstart-brand northstart-brand--${variant} ${className}`}

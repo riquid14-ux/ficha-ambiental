@@ -5,7 +5,7 @@ import type { TrpcContext } from "./_core/context";
 import { assertWeeklyEvidenceEditable } from "./evidence-policy";
 import { canEditWeeklyEvidence, weeklyEvidenceCopy } from "../client/src/lib/weekly-evidence-policy";
 
-// Mock total, sem importOriginal: nunca carregar DB/configuração/transportes reais.
+// DB/configuração/transportes isolados; schemas e guards LEED permanecem reais.
 const isolated = vi.hoisted(() => {
   const db = {
     getSubmissionById: vi.fn(), getProjectById: vi.fn(), getUserProjects: vi.fn(),
@@ -52,7 +52,11 @@ vi.mock("./document-library", () => ({ canReadDocumentLibrary: vi.fn() }));
 vi.mock("./health", () => ({ checkReadiness: vi.fn() }));
 vi.mock("./ai-gateway", () => ({ getApprovedAiConfig: isolated.ai, callApprovedAi: isolated.ai }));
 vi.mock("./_core/llm", () => ({ invokeLLM: isolated.ai }));
-vi.mock("./leed-material-analysis", () => ({ analyseLeedMaterialPdf: isolated.ai, assertLeedMaterialConformEvidence: vi.fn(), assertLeedMaterialReviewSnapshot: vi.fn(), buildLeedMaterialUpdate: vi.fn(), currentLeedRequirements: vi.fn(), extractLeedPdf: vi.fn(), LEED_PDF_LIMITS: {}, readLeedStoredPdf: vi.fn(), withLeedAnalysisGuard: vi.fn() }));
+vi.mock("./leed-material-analysis", async importOriginal => {
+  const actual = await importOriginal<typeof import("./leed-material-analysis")>();
+  return { ...actual, analyseLeedMaterialPdf: isolated.ai,
+    extractLeedPdf: isolated.ai, readLeedStoredPdf: isolated.ai };
+});
 // Routers alheios, incluindo T03 em alteração, não são o objeto destes testes.
 vi.mock("./_core/systemRouter", () => ({ systemRouter: {} }));
 vi.mock("./standards-router", () => ({ createStandardsRouter: () => ({}) }));
@@ -78,7 +82,9 @@ type Route = typeof routes[number];
 const closedStates = ["submitted", "under_review", "approved"] as const;
 const effectiveKey = `files/${ids.submission}/T02-fake-effective-unique.png`;
 const privateUrl = `/api/storage/object/${effectiveKey}`;
-const uploadInput = { submissionId: ids.submission, measureId: ids.measure, filename: "T02-fake.png", mimeType: "image/png", data: Buffer.from("T02-fixture-not-a-real-image").toString("base64"), fileSize: 999 };
+// PNG sintético 1×1, sem metadados ou informação pessoal.
+const syntheticPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const uploadInput = { submissionId: ids.submission, measureId: ids.measure, filename: "T02-fake.png", mimeType: "image/png", data: syntheticPng, fileSize: 999 };
 
 function fixture(role: User["role"] = "ee", overrides: Partial<User> = {}): User {
   return {

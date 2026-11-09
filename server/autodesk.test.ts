@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 const BASE_URL = "http://localhost:3000";
 
-describe("Autodesk Integration", () => {
+describe.skipIf(process.env.RUN_AUTODESK_INTEGRATION !== "true")("Autodesk Integration — explicit live acceptance", () => {
   it("should have ADS credentials configured", () => {
     expect(process.env.ADS_CLIENT_ID).toBeTruthy();
     expect(process.env.ADS_CLIENT_SECRET).toBeTruthy();
@@ -16,7 +16,7 @@ describe("Autodesk Integration", () => {
     const data = await response.json();
     expect(data.status).toBe("ok");
     expect(data.adsConfigured).toBe(true);
-    expect(data.service).toBe("Ficha de Controlo Ambiental");
+    expect(data.service).toBe("North Start");
   });
 
   it("should return status with configured=true", async () => {

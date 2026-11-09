@@ -12,9 +12,20 @@ const filmStyles = readFileSync(resolve(process.cwd(), "client/src/components/st
 describe("Bem-vindo — vídeo institucional", () => {
   it("usa player nativo sem depender de autenticação ou mensagens de um fornecedor externo", () => {
     expect(source).toContain("<NorthStartWelcomeFilm");
-    expect(film).toContain("onPlaying=");
-    expect(film).toContain("controls autoPlay={!reducedMotion} muted playsInline");
+    // Formatting is not the contract: every attribute must belong to the same
+    // real video element, whether JSX is written on one line or several.
+    const video = film.match(/<video\b[\s\S]*?\n\s*\/>/)?.[0];
+    expect(video).toBeDefined();
+    expect(video).toMatch(/\bsrc=\{NORTHSTART_WELCOME_FILM_URL\}/);
+    expect(video).toMatch(/\bcontrols\b/);
+    expect(video).toMatch(/\bautoPlay=\{!reducedMotion\}/);
+    expect(video).toMatch(/\bmuted\b/);
+    expect(video).toMatch(/\bplaysInline\b/);
+    expect(video).toMatch(/\bpreload="metadata"/);
+    expect(video).toMatch(/\bonPlaying=/);
+    expect(video).toMatch(/\bonError=/);
     expect(source).not.toContain("<iframe");
+    expect(film).not.toContain("<iframe");
     expect(film).not.toContain("opacity-0");
   });
 

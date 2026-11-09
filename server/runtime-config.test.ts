@@ -12,15 +12,20 @@ const relevantKeys = [
   "DATABASE_URL",
   "JWT_SECRET",
   "APP_BASE_URL",
+  "STORAGE_PROVIDER",
+  "STORAGE_ROOT",
   "S3_BUCKET",
   "S3_REGION",
   "S3_ACCESS_KEY_ID",
   "S3_SECRET_ACCESS_KEY",
   "VALKEY_URL",
   "SCHEDULER_TOKEN",
+  "HTTPS_PROXY",
+  "STORAGE_REQUIRE_MOUNT",
 ] as const;
 
 async function readConfiguration(values: Record<string, string | undefined>) {
+  vi.stubEnv("https_proxy", undefined);
   for (const key of relevantKeys) vi.stubEnv(key, values[key] ?? "");
   vi.resetModules();
   const { validateProductionRuntime } = await import("./runtime-config");
@@ -65,6 +70,7 @@ describe("modo de runtime", () => {
       S3_SECRET_ACCESS_KEY: "service-secret",
       VALKEY_URL: "rediss://valkey",
       SCHEDULER_TOKEN: "a-dedicated-scheduler-token-with-32-characters",
+      HTTPS_PROXY: "http://proxy.invalid:3128",
     });
     expect(result).toEqual({ valid: true, missing: [] });
   });

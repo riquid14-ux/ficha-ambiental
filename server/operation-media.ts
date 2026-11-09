@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { Readable } from "node:stream";
 import { authenticateLocalRequest } from "./auth/session";
 import { assertOperationAccess } from "./routers";
-import { storageGetSignedUrl } from "./storage";
+import { storageFetchObject } from "./storage";
+import { canReadPrivateResources } from "./private-resource-access";
 import * as db from "./db";
 import { sql } from "drizzle-orm";
 
@@ -24,6 +25,7 @@ export function registerOperationMediaRoutes(app: Express) {
     let user;
     try {
       user = await authenticateLocalRequest(req);
+      if (!canReadPrivateResources(user)) throw new Error("Private account gate");
       await assertOperationAccess(user, projectId);
     } catch {
       res.status(403).send("Sem acesso à fotografia de infraestrutura.");
@@ -31,8 +33,7 @@ export function registerOperationMediaRoutes(app: Express) {
     }
 
     try {
-      const signedUrl = await storageGetSignedUrl(NEST_DRONE_IMAGE_KEY);
-      const upstream = await fetch(signedUrl);
+      const upstream = await storageFetchObject(NEST_DRONE_IMAGE_KEY);
       if (!upstream.ok || !upstream.body) {
         res.status(502).send("Não foi possível obter a fotografia de infraestrutura.");
         return;
@@ -45,7 +46,7 @@ export function registerOperationMediaRoutes(app: Express) {
       res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
       Readable.fromWeb(upstream.body as never).pipe(res);
     } catch (error) {
-      console.error("[OperationMedia] Failed to stream NEST drone image", error);
+      console.error("[OperationMedia] Failed to stream NEST drone image");
       if (!res.headersSent) res.status(502).send("Não foi possível obter a fotografia de infraestrutura.");
     }
   });
@@ -59,14 +60,14 @@ export function registerOperationMediaRoutes(app: Express) {
     }
     try {
       const user = await authenticateLocalRequest(req);
+      if (!canReadPrivateResources(user)) throw new Error("Private account gate");
       await assertOperationAccess(user, projectId);
       const database = await db.getDb();
       if (!database) throw new Error("Base de dados indisponível.");
       const result = await database.execute(sql`SELECT cardImageKey FROM operation_infrastructure_points WHERE id = ${pointId} AND projectId = ${projectId} LIMIT 1`);
       const key = (result as any)[0]?.[0]?.cardImageKey;
       if (typeof key !== "string" || !key) { res.status(404).send("Imagem do cartão não configurada."); return; }
-      const signedUrl = await storageGetSignedUrl(key);
-      const upstream = await fetch(signedUrl);
+      const upstream = await storageFetchObject(key);
       if (!upstream.ok || !upstream.body) { res.status(502).send("Não foi possível obter a imagem do cartão."); return; }
       const type = key.endsWith(".png") ? "image/png" : key.endsWith(".jpg") || key.endsWith(".jpeg") ? "image/jpeg" : "image/webp";
       res.status(200);
@@ -77,7 +78,7 @@ export function registerOperationMediaRoutes(app: Express) {
       res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
       Readable.fromWeb(upstream.body as never).pipe(res);
     } catch (error) {
-      console.error("[OperationMedia] Failed to stream infrastructure card image", error);
+      console.error("[OperationMedia] Failed to stream infrastructure card image");
       if (!res.headersSent) res.status(403).send("Sem acesso à imagem de infraestrutura.");
     }
   });

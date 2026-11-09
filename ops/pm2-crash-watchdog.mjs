@@ -4,15 +4,35 @@ import path from "node:path";
 import { evaluateCrashLoop, redactSensitive } from "./resilience-core.mjs";
 
 const appName = process.env.WATCHDOG_APP_NAME || "plataforma-ambiental";
+if (!/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(appName)) {
+  throw new Error("WATCHDOG_APP_NAME inválido");
+}
+const backupEnabledValue = process.env.BACKUP_ENABLED || "true";
+if (!["true", "false"].includes(backupEnabledValue)) {
+  throw new Error("BACKUP_ENABLED deve ser true ou false");
+}
+const backupEnabled = backupEnabledValue === "true";
 const pollMs = Number(process.env.WATCHDOG_POLL_SECONDS || 30) * 1000;
 const windowMs = Number(process.env.WATCHDOG_WINDOW_SECONDS || 300) * 1000;
 const threshold = Number(process.env.WATCHDOG_RESTART_THRESHOLD || 3);
 const cooldownMs = Number(process.env.WATCHDOG_COOLDOWN_SECONDS || 1800) * 1000;
-const stateFile = process.env.WATCHDOG_STATE_FILE || "/var/lib/plataforma-watchdog/state.json";
-const incidentRoot = process.env.INCIDENT_ROOT || "/var/lib/plataforma-watchdog/incidents";
-const backupScript = process.env.BACKUP_SCRIPT || path.resolve("ops/backup-database.sh");
-const notifierScript = process.env.INCIDENT_NOTIFIER || path.resolve("ops/notify-incident.mjs");
-const rollbackScript = process.env.ROLLBACK_SCRIPT || path.resolve("ops/rollback-to-previous.sh");
+for (const [name, value] of Object.entries({ pollMs, windowMs, threshold, cooldownMs })) {
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error(`${name} deve ser um inteiro positivo`);
+}
+// Estado técnico por nó: contadores/janelas de restart, nunca dados de negócio.
+// Pode ser removido com o serviço parado; não precisa de NFS, backup ou replicação.
+const stateDir = process.env.WATCHDOG_STATE_DIR || "/var/lib/plataforma-watchdog";
+const stateFile = process.env.WATCHDOG_STATE_FILE || path.join(stateDir, "state.json");
+const incidentRoot = process.env.INCIDENT_ROOT || path.join(stateDir, "incidents");
+const currentPath = process.env.APP_ROOT ? path.join(process.env.APP_ROOT, "current") : process.cwd();
+const backupScript = process.env.BACKUP_SCRIPT || path.join(currentPath, "ops/backup-database.sh");
+const notifierScript = process.env.INCIDENT_NOTIFIER || path.join(currentPath, "ops/notify-incident.mjs");
+const rollbackScript = process.env.ROLLBACK_SCRIPT || path.join(currentPath, "ops/rollback-to-previous.sh");
+process.env.PM2_HOME ||= "/home/plataforma/.pm2";
+process.env.BACKUP_ROOT ||= "/var/backups/plataforma-ambiental";
+if (process.env.APP_ENV_DIR && !process.env.APP_ENV_FILE) {
+  process.env.APP_ENV_FILE = path.join(process.env.APP_ENV_DIR, "app.env");
+}
 
 fs.mkdirSync(path.dirname(stateFile), { recursive: true, mode: 0o700 });
 fs.mkdirSync(incidentRoot, { recursive: true, mode: 0o700 });
@@ -59,10 +79,16 @@ function captureIncident(processInfo, state, now) {
   const directory = path.join(incidentRoot, incidentId);
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
 
-  const backup = spawnSync("bash", [backupScript], { encoding: "utf8", env: process.env });
-  const backupStatus = backup.status === 0
-    ? `ok:${backup.stdout.trim().split("\n").at(-1)}`
-    : `failed:${redactSensitive(backup.stderr || backup.stdout || "unknown")}`;
+  // Na Start Campus os backups pertencem aos nós da BD. Desligado significa
+  // que nem o script, DATABASE_URL, mysqldump ou BACKUP_ROOT são necessários.
+  const backup = backupEnabled
+    ? spawnSync("bash", [backupScript], { encoding: "utf8", env: process.env })
+    : null;
+  const backupStatus = !backupEnabled
+    ? "disabled"
+    : backup.status === 0
+      ? `ok:${backup.stdout.trim().split("\n").at(-1)}`
+      : `failed:${redactSensitive(backup.stderr || backup.stdout || "unknown")}`;
 
   const describe = command("pm2", ["describe", appName]);
   const recentLogs = command("pm2", ["logs", appName, "--lines", "1000", "--nostream", "--raw"]);
@@ -78,7 +104,7 @@ function captureIncident(processInfo, state, now) {
 
   let recoveryStatus = "not_requested";
   if (process.env.WATCHDOG_AUTO_ROLLBACK === "true") {
-    if (backup.status !== 0) {
+    if (backupEnabled && backup.status !== 0) {
       recoveryStatus = "blocked_backup_failed";
     } else {
       const rollback = spawnSync("bash", [rollbackScript], {

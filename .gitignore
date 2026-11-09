@@ -114,3 +114,7 @@ todo.md
 client/public/__manus__/version.json
 .project-config.json
 dist/
+
+# Laboratory Python cache is not application source
+__pycache__/
+*.py[cod]

@@ -1,0 +1,24 @@
+[Unit]
+Description=North Start - vigia local de crash-loop PM2
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@APP_USER@
+Group=@APP_USER@
+WorkingDirectory=@APP_ROOT@/current
+EnvironmentFile=@APP_ENV_DIR@/watchdog.env
+EnvironmentFile=@APP_ENV_DIR@/watchdog-paths.env
+ExecStart=/usr/bin/node @APP_ROOT@/current/ops/pm2-crash-watchdog.mjs
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@READ_WRITE_PATHS@
+
+[Install]
+WantedBy=multi-user.target

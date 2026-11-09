@@ -11,6 +11,7 @@ const migrationSource = ["0023_tired_wallflower.sql", "0024_hesitant_ken_ellis.s
 const routerSource = readFileSync(join(root, "server/routers.ts"), "utf8");
 const dbSource = readFileSync(join(root, "server/db.ts"), "utf8");
 const remindersSource = readFileSync(join(root, "server/scheduled-reminders.ts"), "utf8");
+const summarySource = readFileSync(join(root, "server/scheduler-summary.ts"), "utf8");
 const uiSource = readFileSync(join(root, "client/src/pages/Planos.tsx"), "utf8");
 const navigationSource = readFileSync(join(root, "client/src/lib/role-navigation.ts"), "utf8");
 const layoutSource = readFileSync(join(root, "client/src/components/AppLayout.tsx"), "utf8");
@@ -38,10 +39,26 @@ describe("Planos — alertas 30/15/7 dias", () => {
     expect(daysUntilDeadline(deadline, late)).toBe(7);
   });
 
-  it("reserva o alerta antes do email e liberta a reserva quando o envio falha", () => {
-    expect(remindersSource).toContain("claimCalendarReminder");
-    expect(remindersSource).toContain("releaseCalendarReminderClaim");
+  it("reserva antes do email e retém a claim quando o resultado SMTP é ambíguo", () => {
+    const claimIndex = remindersSource.indexOf("await db.claimCalendarReminder(");
+    const sendIndex = remindersSource.indexOf("await sendDeadlineReminderEmail(");
+    expect(claimIndex).toBeGreaterThan(-1);
+    expect(sendIndex).toBeGreaterThan(claimIndex);
+    expect(remindersSource).toContain("if (!claimed) continue;");
+    expect(remindersSource).not.toContain("releaseCalendarReminderClaim");
+    expect(remindersSource).toContain("if (sent) reminders.push");
+    expect(remindersSource).toContain("else remindersUnconfirmed++");
+    expect(remindersSource).toContain("remindersUnconfirmed > 0 ? 503 : 200");
     expect(schemaSource).toContain("calendar_reminder_logs_unique");
+  });
+
+  it("deduplica o resumo por período e não liberta reservas após resultado não confirmado", () => {
+    expect(remindersSource).toContain("sendSummaryOnce(summaryPeriodKeys(now).urgent");
+    expect(summarySource).toContain("INSERT IGNORE INTO app_settings");
+    expect(summarySource).toContain("if(!await store.claim(key))return 'already_claimed'");
+    expect(summarySource).toContain("if(await send())status='sent'");
+    expect(summarySource).toContain("await store.finish(key,status)");
+    expect(summarySource).not.toMatch(/\bDELETE\s+FROM\b/i);
   });
 
   it("notifica responsável interno e suporte externo sem exigir conta ao suporte", () => {
@@ -131,7 +148,9 @@ describe("Planos — permissões, calendário e segurança", () => {
     expect(dbSource).toContain('sourceType: "monitoring_plan"');
     expect(dbSource).toContain("sourceKey = `monitoring_plan:${plan.id}`");
     expect(dbSource).toContain("syncMonitoringPlanCalendarEvent");
-    expect(routerSource).toContain("Este prazo é gerido no módulo Planos");
+    expect(routerSource).toContain('sourceType === "monitoring_plan"');
+    expect(routerSource).toContain("if (isModuleManagedCalendarEvent(current?.sourceType))");
+    expect(routerSource).toContain('code: "BAD_REQUEST", message: "Este evento é gerido no módulo de origem. Actualize-o nessa página."');
   });
 
   it("sincroniza o reporte APA como evento separado e mantém os alertas do suporte", () => {

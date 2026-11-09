@@ -2,6 +2,7 @@
 """Builds the operational IT handover Word from the maintained Markdown guides."""
 from __future__ import annotations
 
+import argparse
 import re
 from pathlib import Path
 from docx import Document
@@ -16,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "docs" / "GUIA_IMPLEMENTACAO_IT_START_CAMPUS.docx"
 SOURCES = [
     ROOT / "docs" / "GUIA_PRATICO_FASE_1_START_CAMPUS.md",
-    ROOT / "docs" / "GUIA_IMPLEMENTACAO_IT_START_CAMPUS.md",
-    ROOT / "handover" / "ESTRUTURA_PACOTE_IT.md",
+    ROOT / "docs" / "RESPOSTA_IT_NORTH_START.md",
+    ROOT / "handover" / "RELEASE_OFFLINE.md",
     ROOT / "handover" / "database-fresh-start" / "README.md",
     ROOT / "handover" / "database-fresh-start" / "EXEMPLO_ESTRUTURA_BASE_DADOS.md",
     ROOT / "docs" / "INTEGRACAO_BMS_FASE_2.md",
@@ -88,7 +89,7 @@ def set_default_fonts(document: Document) -> None:
 def add_header_footer(document: Document) -> None:
     section = document.sections[0]
     header = section.header.paragraphs[0]
-    header.text = "STAND  /  START CAMPUS     GUIA DE IMPLEMENTAÇÃO IT"
+    header.text = "NORTH START  /  START CAMPUS     IMPLEMENTAÇÃO IT"
     header.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     header.runs[0].font.name = "Aptos"
     header.runs[0].font.size = Pt(8)
@@ -104,7 +105,7 @@ def add_header_footer(document: Document) -> None:
         run.font.color.rgb = RGBColor.from_string(MUTED)
 
 
-def add_cover(document: Document) -> None:
+def add_cover(document: Document, cover_title: str | None = None) -> None:
     section = document.sections[0]
     section.top_margin = Cm(2.4)
     section.bottom_margin = Cm(2.0)
@@ -114,7 +115,7 @@ def add_cover(document: Document) -> None:
         document.add_paragraph()
     kicker = document.add_paragraph()
     kicker.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = kicker.add_run("START CAMPUS  ·  STAND")
+    run = kicker.add_run("START CAMPUS  ·  NORTH START")
     run.bold = True
     run.font.name = "Aptos"
     run.font.size = Pt(11)
@@ -123,7 +124,7 @@ def add_cover(document: Document) -> None:
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     title.paragraph_format.space_before = Pt(20)
     title.paragraph_format.space_after = Pt(10)
-    run = title.add_run("Guia Prático de Implementação\npara a Equipa de IT")
+    run = title.add_run(cover_title or "Guia Prático de Implementação\npara a Equipa de IT")
     run.bold = True
     run.font.name = "Aptos Display"
     run.font.size = Pt(30)
@@ -131,7 +132,7 @@ def add_cover(document: Document) -> None:
     sub = document.add_paragraph()
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     sub.paragraph_format.space_after = Pt(28)
-    run = sub.add_run("STAND — Plataforma de Governação Ambiental\nFase 1, segurança, integrações e Operação NEST / BMS")
+    run = sub.add_run("North Start — Plataforma de Governação Ambiental\nPGA · NFS · MariaDB Galera · release offline\n9 de novembro de 2026")
     run.font.name = "Aptos"
     run.font.size = Pt(13)
     run.font.color.rgb = RGBColor.from_string(MUTED)
@@ -251,11 +252,18 @@ def add_markdown(document: Document, markdown: str, title_override: str | None =
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", action="append", type=Path)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--title")
+    args = parser.parse_args()
     document = Document()
+    document.core_properties.author = "RmdRicardo"
+    document.core_properties.title = "North Start — implementação IT"
     set_default_fonts(document)
     add_header_footer(document)
-    add_cover(document)
-    for source_index, source in enumerate(SOURCES):
+    add_cover(document, args.title)
+    for source_index, source in enumerate(args.source or SOURCES):
         if source_index:
             document.add_page_break()
         markdown = source.read_text(encoding="utf-8")
@@ -263,15 +271,15 @@ def main() -> None:
         if source.name.startswith("INTEGRACAO"):
             title = "Integração BMS — Fase 2 — SIN01 / NEST"
         elif source.name == "README.md" and source.parent.name == "database-fresh-start":
-            title = "Base de dados STAND — Fresh Start"
+            title = "Base de dados North Start — Fresh Start"
         elif source.name == "EXEMPLO_ESTRUTURA_BASE_DADOS.md":
             title = "Exemplo de estrutura da base de dados"
         elif source.name == "ESTRUTURA_PACOTE_IT.md":
             title = "Estrutura do pacote de implementação IT"
         add_markdown(document, markdown, title)
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    document.save(OUTPUT)
-    print(OUTPUT)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    document.save(args.output)
+    print(args.output)
 
 
 if __name__ == "__main__":

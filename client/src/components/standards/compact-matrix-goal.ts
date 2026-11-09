@@ -21,7 +21,11 @@ export function compactMatrixGoal(
     }).format(value);
   // Keep the preview to one metric. Additional independent metrics stay in the element dialog.
   const first = comparable[0];
-  const firstGoal = summary.goals[0]?.text
+  const previewGoals = language === "en"
+    ? summary.goals.filter(goal => !/^Relacionar este elemento\b/i.test(goal.text.trim()))
+    : summary.goals;
+  // Keep genuine manual English requirements; preserve all originals in the detail.
+  const firstGoal = previewGoals[0]?.text
     ?.replace(/\s+/g, " ")
     .trim();
   const shortGoal = firstGoal

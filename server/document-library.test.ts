@@ -9,6 +9,9 @@ import { getDocumentLibraryView } from "../client/src/lib/document-library-view"
 import { DocumentLibraryReadOnlyContent, type LibraryItem } from "../client/src/pages/DocumentLibrary";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { Writable } from "node:stream";
+import PDFDocument from "pdfkit";
+import * as storage from "./storage";
 
 function callerFor(role: string) {
   const ctx: TrpcContext = {
@@ -41,14 +44,30 @@ function capturePdfRoute() {
 }
 
 function createResponse() {
-  const response = {
+  const chunks: Buffer[] = [];
+  const response = Object.assign(new Writable({
+    write(chunk, _encoding, callback) { chunks.push(Buffer.from(chunk)); callback(); },
+  }), {
+    chunks,
     headersSent: false,
     status: vi.fn(),
     send: vi.fn(),
     setHeader: vi.fn(),
-  };
+  });
   response.status.mockReturnValue(response);
   return response;
+}
+
+function syntheticPdf(): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const pdf = new PDFDocument();
+    const chunks: Buffer[] = [];
+    pdf.on("data", chunk => chunks.push(Buffer.from(chunk)));
+    pdf.on("error", reject);
+    pdf.on("end", () => resolve(Buffer.concat(chunks)));
+    pdf.text("Documento integralmente sintetico para teste North Start.");
+    pdf.end();
+  });
 }
 
 describe("Biblioteca documental — acesso por perfil", () => {
@@ -56,9 +75,10 @@ describe("Biblioteca documental — acesso por perfil", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(db, "getProjectById").mockResolvedValue({ id: projectId, code: "SIN02" } as any);
-    vi.spyOn(db, "getUserProjects").mockResolvedValue([{ projectId }] as any);
+    vi.spyOn(db, "getProjectById").mockResolvedValue({ id: projectId, code: "SIN02", active: 1, enabledModules: null } as any);
+    vi.spyOn(db, "getUserProjects").mockResolvedValue([{ projectId, accessModules: null }] as any);
     vi.spyOn(db, "getProjectsForCompany").mockResolvedValue([{ projectId }] as any);
+    vi.spyOn(storage, "storageFetchObject").mockRejectedValue(new Error("Storage não preparado pela fixture sintética."));
   });
 
   it("aceita apenas os perfis autorizados a consultar documentação", () => {
@@ -66,10 +86,16 @@ describe("Biblioteca documental — acesso por perfil", () => {
     for (const role of ["ee_partner", "rap", "observador", "user"]) expect(canReadDocumentLibrary({ role })).toBe(false);
   });
 
-  it("mantém Documentação como única rota operacional para EE e RAA", async () => {
+  it("mantém EE operacional documental e RAA documental/Standards com serviços universais", async () => {
     const { getVisibleNavigationPaths } = await import("../client/src/lib/role-navigation");
+    const universalPaths = ["/standards-training", "/pedidos-acesso"];
+    expect(getVisibleNavigationPaths({ role: "ee", isAllProjects: false, isOperationOnly: true }))
+      .toEqual(["/welcome", "/documentacao", ...universalPaths]);
+    expect(getVisibleNavigationPaths({ role: "raa", isAllProjects: false, isOperationOnly: true }))
+      .toEqual(["/welcome", "/documentacao", "/standards", ...universalPaths]);
     for (const role of ["ee", "raa"]) {
-      expect(getVisibleNavigationPaths({ role, isAllProjects: false, isOperationOnly: true })).toEqual(["/welcome", "/documentacao"]);
+      const paths = getVisibleNavigationPaths({ role, isAllProjects: false, isOperationOnly: true });
+      for (const forbidden of ["/leed", "/operacao", "/timeline", "/planos", "/kpi", "/residuos", "/ficha"]) expect(paths).not.toContain(forbidden);
     }
   });
 
@@ -159,6 +185,8 @@ describe("Biblioteca documental — acesso por perfil", () => {
 
   it("autoriza a rota privada de PDF para Dono de Obra, PM e RAA antes de obter o ficheiro", async () => {
     const route = capturePdfRoute();
+    const bytes = await syntheticPdf();
+    const fetchSpy = vi.mocked(storage.storageFetchObject).mockImplementation(async () => new Response(bytes, { status: 200 }));
     const documentSpy = vi.spyOn(db, "getDocumentLibraryItemById").mockResolvedValue({
       id: 7171,
       status: "published",
@@ -169,13 +197,45 @@ describe("Biblioteca documental — acesso por perfil", () => {
     vi.spyOn(db, "documentLibraryAppliesToProject").mockResolvedValue(true);
 
     for (const role of ["dono_obra", "pm", "raa"]) {
-      authSpy.mockResolvedValueOnce({ id: 8181, role, companyId: 1 } as any);
+      authSpy.mockResolvedValueOnce({ id: 8181, role, companyId: 1, accountStatus: "active", totpEnabled: 1, mustChangePassword: 0 } as any);
       const response = createResponse();
       await route({ params: { id: "7171" }, query: { projectId: String(projectId) } }, response);
       expect(documentSpy).toHaveBeenCalledWith(7171);
-      expect(response.status).not.toHaveBeenCalledWith(401);
-      expect(response.status).not.toHaveBeenCalledWith(403);
+      expect(response.status).toHaveBeenCalledWith(200);
+      expect(response.status).not.toHaveBeenCalledWith(502);
+      expect(Buffer.concat(response.chunks)).toEqual(bytes);
+      expect(response.setHeader).toHaveBeenCalledWith("Cache-Control", "private, no-store, max-age=0");
+      expect(response.setHeader).toHaveBeenCalledWith("X-Content-Type-Options", "nosniff");
     }
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(fetchSpy).toHaveBeenCalledWith("document-library/referencia-interna.pdf", { signal: expect.any(AbortSignal) });
+  });
+
+  it.each([null, '["dashboard"]', '{broken', '[123]'])(
+    "recusa PDF ao PM sem atribuição ou módulo documental válido (%s) antes dos metadados/bytes",
+    async accessModules => {
+      const route = capturePdfRoute();
+      vi.spyOn(localSession, "authenticateLocalRequest").mockResolvedValue({ id: 8181, role: "pm", accountStatus: "active", totpEnabled: 1 } as any);
+      vi.mocked(db.getUserProjects).mockResolvedValue(accessModules === null ? [] : [{ projectId, accessModules }] as any);
+      const documentSpy = vi.spyOn(db, "getDocumentLibraryItemById");
+      const response = createResponse();
+      await route({ params: { id: "7171" }, query: { projectId: String(projectId) } }, response);
+      expect(response.status).toHaveBeenCalledWith(403);
+      expect(documentSpy).not.toHaveBeenCalled();
+      expect(storage.storageFetchObject).not.toHaveBeenCalled();
+    },
+  );
+
+  it("recusa documentos de projeto inativo antes dos metadados e bytes", async () => {
+    const route = capturePdfRoute();
+    vi.spyOn(localSession, "authenticateLocalRequest").mockResolvedValue({ id: 8181, role: "pm", accountStatus: "active", totpEnabled: 1 } as any);
+    vi.mocked(db.getProjectById).mockResolvedValue({ id: projectId, active: 0 } as any);
+    const documentSpy = vi.spyOn(db, "getDocumentLibraryItemById");
+    const response = createResponse();
+    await route({ params: { id: "7171" }, query: { projectId: String(projectId) } }, response);
+    expect(response.status).toHaveBeenCalledWith(403);
+    expect(documentSpy).not.toHaveBeenCalled();
+    expect(storage.storageFetchObject).not.toHaveBeenCalled();
   });
 
   it("recusa a rota privada de PDF a perfil não autorizado antes de consultar metadados", async () => {

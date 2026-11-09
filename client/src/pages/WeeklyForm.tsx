@@ -491,7 +491,7 @@ export default function WeeklyForm() {
             eyebrow={t("FICHA SEMANAL · CONTROLO DE MEDIDAS")}
             title={t("Ficha de Controlo de Medidas Ambientais")}
             description={t("Registe evidências, acompanhe medidas e submeta o controlo semanal para revisão ambiental.")}
-            context={activeProject?.code || "NorthStart"}
+            context={activeProject?.code || "North Start"}
             tone="operations"
             image={weeklyImage.url}
             imagePosition={weeklyImage.position}

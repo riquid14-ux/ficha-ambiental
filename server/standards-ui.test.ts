@@ -16,8 +16,12 @@ const ui = vi.hoisted(() => ({
   role: "admin",
   isAllProjects: true,
   data: undefined as any,
+  matrixData: undefined as any,
   workspaceQuery: vi.fn(),
+  matrixQuery: vi.fn(),
   registerQuery: vi.fn(),
+  configureMatrix: vi.fn(),
+  saveMatrixCell: vi.fn(),
   saveAssessment: vi.fn(),
   saveEvidence: vi.fn(),
   analyse: vi.fn(),
@@ -82,6 +86,24 @@ vi.mock("@/lib/trpc", () => ({
         useMutation: () => ({ isPending: false, mutateAsync: ui.extractPdf }),
       },
     },
+    projectStandards: {
+      workspace: {
+        useQuery: (...args: unknown[]) => {
+          ui.matrixQuery(...args);
+          return {
+            data: ui.matrixData,
+            isLoading: false,
+            refetch: async () => ({ data: ui.matrixData }),
+          };
+        },
+      },
+      configure: {
+        useMutation: () => ({ isPending: false, mutateAsync: ui.configureMatrix }),
+      },
+      saveCell: {
+        useMutation: () => ({ isPending: false, mutateAsync: ui.saveMatrixCell }),
+      },
+    },
     standardsRegister: {
       workspace: {
         useQuery: (...args: unknown[]) => {
@@ -124,6 +146,7 @@ import {
   evidenceIsCurrent,
   isSafeHttps,
 } from "../client/src/components/standards/StandardsPrimitives";
+import type { MatrixWorkspace } from "../shared/project-standards-matrix";
 
 const standard: StandardDefinition = {
   id: "iso-example",
@@ -190,12 +213,28 @@ const workspace: StandardWorkspace = {
   canWrite: true,
 };
 
+const matrixWorkspace = (): MatrixWorkspace => ({
+  config: {
+    rows: [{ id: "fixture-element", label: "Elemento sintético", area: "agua" }],
+    columns: [],
+    includeLeed: false,
+  },
+  cells: {},
+  revision: 0,
+  canConfigure: false,
+  canWrite: false,
+  leed: null,
+  isoOptions: [],
+  updatedAt: null,
+});
+
 beforeEach(() => {
   vi.stubGlobal("React", React);
   ui.language = "pt";
   ui.role = "admin";
   ui.isAllProjects = true;
   ui.data = workspace;
+  ui.matrixData = matrixWorkspace();
   vi.clearAllMocks();
   ui.analyse.mockResolvedValue({
     summary: "Support found",
@@ -339,6 +378,7 @@ describe("Corporate ISO workspace UI", () => {
       expect(screen.queryByText("Project B")).toBeNull();
       expect(screen.queryByText("Prontidão por projeto e norma")).toBeNull();
       expect(ui.registerQuery).not.toHaveBeenCalled();
+      expect(ui.matrixQuery).not.toHaveBeenCalled();
       await user.click(continueButton);
       expect(
         within(
@@ -361,24 +401,41 @@ describe("Corporate ISO workspace UI", () => {
     }
   );
   it.each(["admin", "dono_obra", "pm", "raa"])(
-    "keeps only the project regulatory register for %s without any ISO requests",
+    "keeps only the project matrix for %s without corporate ISO or register requests",
     role => {
       ui.role = role;
       ui.isAllProjects = false;
+      // Match the real router: only Admin can configure/write project cells.
+      ui.matrixData = {
+        ...matrixWorkspace(),
+        canConfigure: role === "admin",
+        canWrite: role === "admin",
+      };
       const html = renderToStaticMarkup(createElement(Standards));
       expect(ui.workspaceQuery).not.toHaveBeenCalled();
-      expect(ui.registerQuery).toHaveBeenCalledWith(
+      expect(ui.registerQuery).not.toHaveBeenCalled();
+      expect(ui.matrixQuery).toHaveBeenCalledWith(
         { projectId: 1 },
-        expect.any(Object)
+        expect.objectContaining({ staleTime: 30000, retry: 1 })
       );
-      expect(html).toContain("Planeamento");
-      expect(html).toContain("Licenças");
-      expect(html).toContain("Radar regulatório");
+      expect(html).toContain("Matriz de Standards por área");
+      expect(html).toContain("A · Project A");
+      expect(html).toContain("Elemento sintético");
+      expect(html).toContain("Sem limiar comparável");
+      if (role === "admin") expect(html).toContain("Definições da matriz");
+      else expect(html).not.toContain("Definições da matriz");
       expect(html).not.toContain("ISO Example");
+      expect(html).not.toContain("Scope map");
+      expect(html).not.toContain("Project B");
       expect(html).not.toContain("Checkpoints verificados");
       expect(html).not.toContain("Documentos comuns");
       expect(html).not.toContain("Exportar snapshot CSV");
       expect(html).not.toContain("Abrir Normas ISO");
+      expect(ui.configureMatrix).not.toHaveBeenCalled();
+      expect(ui.saveMatrixCell).not.toHaveBeenCalled();
+      expect(ui.saveAssessment).not.toHaveBeenCalled();
+      expect(ui.saveEvidence).not.toHaveBeenCalled();
+      expect(ui.analyse).not.toHaveBeenCalled();
     }
   );
   it.each(["pm", "raa"])(

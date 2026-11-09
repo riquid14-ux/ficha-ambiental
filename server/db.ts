@@ -1,5 +1,11 @@
 import { and, desc, eq, sql, or, isNull, inArray } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
+import {
+  createDatabasePool,
+  type DatabaseStatement,
+  type IdempotentWriteApproval,
+  type ManagedDatabasePool,
+} from "./database-retry";
 import {
   companies,
   auditLog,
@@ -60,18 +66,57 @@ import { leedCertifications, leedCredits, leedMaterials, leedMaterialDocuments, 
 import { ENV } from "./_core/env";
 import type { LeedMaterialActor } from "../shared/leed-material-record";
 
-let _db: ReturnType<typeof drizzle> | null = null;
+let _db: MySql2Database | null = null;
+let _databasePool: ManagedDatabasePool | null = null;
 
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
-    } catch (error) {
-      console.warn("[Database] Failed to connect:", error);
+      const pool = createDatabasePool(process.env.DATABASE_URL);
+      _databasePool = pool;
+      _db = drizzle({ client: pool.pool });
+    } catch {
+      // Never log URL, credentials, SQL parameters or a driver error object.
+      console.warn("[Database] Invalid database pool configuration");
+      if (_databasePool) await _databasePool.close().catch(() => undefined);
+      _databasePool = null;
       _db = null;
     }
   }
   return _db;
+}
+
+/** Approved autonomous SELECT, not a transaction callback or streaming read. */
+export async function databaseRead(statement: DatabaseStatement, values?: unknown[]) {
+  await getDb();
+  if (!_databasePool) throw new Error("database_unavailable");
+  return _databasePool.read(statement, values);
+}
+
+/** Opt-in for ONE statement with fixed values and reviewed durable idempotency. */
+export async function databaseIdempotentWrite(
+  statement: DatabaseStatement,
+  values: unknown[],
+  approval: IdempotentWriteApproval,
+) {
+  await getDb();
+  if (!_databasePool) throw new Error("database_unavailable");
+  return _databasePool.idempotentWrite(statement, values, approval);
+}
+
+/** Hook for readiness: new bounded pool acquisition each call; no sticky failure. */
+export async function probeDatabaseConnection(timeoutMs = 2_000): Promise<void> {
+  await getDb();
+  if (!_databasePool) throw new Error("database_unavailable");
+  await _databasePool.probe(timeoutMs);
+}
+
+/** Graceful shutdown hook; never call on an individual request failure. */
+export async function closeDatabasePool(): Promise<void> {
+  const pool = _databasePool;
+  _databasePool = null;
+  _db = null;
+  if (pool) await pool.close();
 }
 
 // ─── Users ───────────────────────────────────────────────────────────────────

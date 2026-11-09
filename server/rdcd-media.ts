@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { Readable } from "node:stream";
 import { authenticateLocalRequest } from "./auth/session";
-import { storageGetSignedUrl } from "./storage";
+import { storageFetchObject } from "./storage";
+import { canReadPrivateResources } from "./private-resource-access";
 import * as db from "./db";
 
 const DEFAULT_RDCD_LOGO_KEYS = new Set([
@@ -39,7 +40,7 @@ export function registerRdcdMediaRoutes(app: Express) {
 
     try {
       const user = await authenticateLocalRequest(req);
-      if (user.role !== "admin" && user.role !== "dono_obra") {
+      if (!canReadPrivateResources(user) || (user.role !== "admin" && user.role !== "dono_obra")) {
         res.status(403).send("Sem acesso às marcas do RDCD.");
         return;
       }
@@ -55,8 +56,7 @@ export function registerRdcdMediaRoutes(app: Express) {
         res.status(404).send("Logótipo não encontrado.");
         return;
       }
-      const signedUrl = await storageGetSignedUrl(rawKey);
-      const upstream = await fetch(signedUrl);
+      const upstream = await storageFetchObject(rawKey);
       if (!upstream.ok || !upstream.body) {
         res.status(502).send("Não foi possível obter o logótipo.");
         return;
@@ -69,7 +69,7 @@ export function registerRdcdMediaRoutes(app: Express) {
       res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
       Readable.fromWeb(upstream.body as never).pipe(res);
     } catch (error) {
-      console.error("[RDCD] Failed to stream report logo", error);
+      console.error("[RDCD] Failed to stream report logo");
       if (!res.headersSent) res.status(403).send("Sem acesso ao logótipo.");
     }
   });
@@ -101,7 +101,7 @@ export function registerRdcdMediaRoutes(app: Express) {
 
     try {
       const user = await authenticateLocalRequest(req);
-      if (user.role !== "admin" && user.role !== "dono_obra") {
+      if (!canReadPrivateResources(user) || (user.role !== "admin" && user.role !== "dono_obra")) {
         res.status(403).send("Sem acesso às figuras do RDCD.");
         return;
       }
@@ -110,8 +110,7 @@ export function registerRdcdMediaRoutes(app: Express) {
         res.status(404).send("Projeto não encontrado.");
         return;
       }
-      const signedUrl = await storageGetSignedUrl(rawKey);
-      const upstream = await fetch(signedUrl);
+      const upstream = await storageFetchObject(rawKey);
       if (!upstream.ok || !upstream.body) {
         res.status(502).send("Não foi possível obter a figura.");
         return;
@@ -124,7 +123,7 @@ export function registerRdcdMediaRoutes(app: Express) {
       res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
       Readable.fromWeb(upstream.body as never).pipe(res);
     } catch (error) {
-      console.error("[RDCD] Failed to stream editorial figure", error);
+      console.error("[RDCD] Failed to stream editorial figure");
       if (!res.headersSent) res.status(403).send("Sem acesso à figura.");
     }
   });

@@ -11,14 +11,14 @@ const routeModule: Record<string, string> = {
 };
 
 export function parseProjectModules(raw?: string | null): string[] {
-  if (!raw) return [...DEFAULT_PROJECT_MODULES];
+  if (raw === null || raw === undefined || raw === "") return [...DEFAULT_PROJECT_MODULES];
   try {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) && parsed.every(item => typeof item === "string")
-      ? parsed
-      : [...DEFAULT_PROJECT_MODULES];
+      ? parsed.filter(item => DEFAULT_PROJECT_MODULES.includes(item as typeof DEFAULT_PROJECT_MODULES[number]))
+      : [];
   } catch {
-    return [...DEFAULT_PROJECT_MODULES];
+    return [];
   }
 }
 

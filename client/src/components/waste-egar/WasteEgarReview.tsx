@@ -45,7 +45,7 @@ export function WasteEgarReview({ extraction, onApply, onCancel }: {
   return (
     <section aria-label={copy("Revisão da extração e-GAR", "e-GAR extraction review")} className="space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground sm:p-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">NorthStart · e-GAR</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">North Start · e-GAR</p>
         <h2 className="text-lg font-semibold">{copy("Rever antes de preencher", "Review before filling")}</h2>
         <p className="text-sm text-muted-foreground">{copy("Pré-visualização automática de texto PDF. Não valida a guia no SILIAMB, a pesagem ou o tratamento. Nada foi guardado.", "Automatic PDF text preview. Does not verify the guide in SILIAMB, weighing or treatment. Nothing has been saved.")}</p>
         <p className="text-sm text-muted-foreground">{copy("A data de transporte define o período. LER corrigido e quantidade corrigida / recebida prevalecem sobre valores iniciais / estimados apenas quando legíveis e sem conflitos.", "Transport date defines the period. Corrected waste code and corrected / received quantity override initial / estimated values only when readable and unambiguous.")}</p>

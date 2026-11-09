@@ -6,7 +6,7 @@ import "./NorthStartWelcomeFilm.css";
 
 const copy = {
   pt: {
-    title: "NorthStart · uma visão de Sines",
+    title: "North Start · uma visão de Sines",
     subtitle:
       "Mar, biodiversidade e infraestrutura, ligados numa visão cinematográfica do campus.",
     view: "Ver filme",
@@ -18,7 +18,7 @@ const copy = {
     concept: "Visão cinematográfica · não é uma medição ou registo as-built",
   },
   en: {
-    title: "NorthStart · a vision of Sines",
+    title: "North Start · a vision of Sines",
     subtitle:
       "Ocean, biodiversity and infrastructure, connected in a cinematic vision of the campus.",
     view: "Watch film",

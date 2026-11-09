@@ -1,271 +1,133 @@
-# Guia prático de implementação — Fase 1 — STAND / Start Campus
+# North Start — implementação da Fase 1 na Start Campus
 
-**Estado do código:** preparado para uma instalação corporativa com os componentes do diagrama fornecido.  
-**Autor da versão de referência no Git:** `RmdRicardo <rmd@startcampus.pt>`.  
-**Âmbito:** publicação da STAND numa zona DMZ com duas instâncias web, dois nós de aplicação, MariaDB Galera, armazenamento Synology compatível com S3, Valkey, ACC, Microsoft 365 e mecanismos de recuperação.
+O nome público definitivo é **North Start**. A infraestrutura mantém a identificação **PGA**: utilizador `pga`, raiz `/opt/pga`, configuração `/etc/pga`, `PM2_HOME=/var/lib/pga/.pm2` e serviço `pm2-pga`. O domínio de entrada inicial permanece `https://pga.startcampus.pt`, conforme definido pelo IT. O nome público não obriga a alterar contas, hostnames ou o domínio.
 
-> Este guia é um procedimento de implementação. Não contém endereços internos, passwords, chaves, IDs de tenants, certificados nem configuração real de firewall. Esses valores devem ser definidos pelo IT no cofre corporativo e no registo de alterações.
+Este guia substitui as instruções anteriores que exigiam S3 no Synology, Valkey TLS ou acesso dos servidores ao GitHub. Não contém segredos nem dados do ambiente de desenvolvimento.
 
----
+## 1. Arquitetura aceite
 
-## 1. Decisão de arquitetura
+São usados dois App servers Ubuntu 24.04, Node.js 22 e PM2 6, na porta 3000, atrás dos Workers BunkerWeb 1.6.16 e do HAProxy L4. A aplicação confia num único reverse proxy HTTP. O WAF deve eliminar cabeçalhos encaminhados fornecidos pelo cliente e gerar os seus próprios `X-Forwarded-For`, `X-Forwarded-Proto` e `Host`. A porta 3000 não é publicada para a Internet.
 
-A arquitetura proposta **funciona como Fase 1**, com os seguintes princípios já suportados pelo código:
+Os dois nós partilham a mesma release e a mesma política de sessão. As sessões não exigem afinidade: o JWT assinado é revalidado na base de dados, incluindo estado da conta e revogação. A persistência de negócio reside na MariaDB Galera e os ficheiros definitivos na share NFSv4.1 do Synology. O disco local do nó guarda apenas código e estado técnico de monitorização; não é a fonte de documentos ou dados ambientais.
 
-- A aplicação é **stateless**: qualquer um dos dois nós APP pode receber um pedido. A sessão é um JWT assinado localmente e, em cada pedido, é revalidada contra a base de dados por utilizador, estado de conta e `sessionVersion` (revogação).
-- A base de dados é acedida por **um VIP/endpoint único de MariaDB Galera**; os dois nós APP nunca usam discos locais para persistência de negócio.
-- Os ficheiros são entregues por uma rota same-origin da aplicação, com autorização reavaliada. Em produção, a origem é um bucket **S3 compatível no Synology**; o browser não recebe chaves do object storage.
-- Limites de login são comuns aos dois nós através de **Valkey**, evitando que um atacante contorne o limite alternando entre APP node 1 e APP node 2.
-- O BMS é **Fase 2 opcional**: apenas o gateway corporativo inicia conexões HTTPS para a STAND; a aplicação não abre conexões para OT nem envia comandos ao BMS.
-- Fichas semanais, Timeline/DCAPE e RDCD mantêm os seus âmbitos separados: a ficha semanal é um fluxo de construção por GC; a Timeline acompanha obrigações DCAPE no ciclo de vida do projeto; o RDCD consolida fichas aprovadas por medida e período, sem inventar evidência.
+A MariaDB 10.11.14 tem dois nós de dados e um garbd, com acesso por VIP. O Valkey é uma dependência de proteção distribuída, não uma dependência de disponibilidade dos logins: na sua indisponibilidade, mantém-se limitação local por processo. A proteção WAF permanece necessária, porque os limites locais de dois nós não constituem um contador global.
 
-### 1.1 Correspondência com o diagrama
+SharePoint, ACC e Azure só são ativados após configuração e teste. Todas as chamadas HTTPS do servidor a esses serviços passam pelo Squid. O relay Postfix interno usa autenticação e STARTTLS obrigatório na porta 587, com remetente `apoioamb@startcampus.pt`.
 
-| Zona do diagrama           | Papel na Fase 1                               | Configuração STAND exigida                                                                    | Observação de segurança                                                                            |
-| -------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Rede interna               | Utilizadores, IT, RAA, PM, EE, GC e EEP       | DNS interno/externo aponta apenas para o VIP de entrada                                       | Não existe acesso direto a APP, DB, NAS ou Valkey.                                                 |
-| DMZ Web Ingress            | VIP VRRP, HAProxy e dois BunkerWeb workers    | Encaminhar `X-Forwarded-For`, `X-Forwarded-Proto=https`, `Host`; limitar request size a 50 MB | O TLS termina no BunkerWeb/WAF. A aplicação já confia em **um** reverse proxy e aplica CSP/Helmet. |
-| DMZ App Services           | `APP node 1` e `APP node 2`                   | Mesma release, mesmo `/etc/plataforma-ambiental/app.env`, mas segredos injetados pelo cofre   | Cada nó executa uma instância PM2. Não é necessário sticky session.                                |
-| DMZ Data DB                | Dois MariaDB em Galera, acessíveis por VIP DB | `DATABASE_URL` aponta para o VIP, com utilizador de menor privilégio                          | O quorum Galera, backups e restauros são responsabilidade do IT/DBA.                               |
-| Synology NAS               | Object storage privado e destino de backup    | `S3_*` no cofre; bucket privado, versão e retenção                                            | Um NAS isolado é ponto único de falha: usar RAID **não** substitui uma segunda cópia/replicação.   |
-| BunkerWeb Manager + Valkey | Gestão WAF e estado distribuído               | `VALKEY_URL` privado para limites de autenticação                                             | Valkey não é exposto à Internet. Considerar Sentinel/replica em fase de alta disponibilidade.      |
-| Office 365 / Azure OpenAI  | Email e importação PDF, quando configurada    | SMTP com STARTTLS; credenciais Azure apenas nos APP nodes                                     | As saídas partem dos **APP nodes**, não dos workers WAF.                                           |
-| ACC                        | Integração documental                         | App APS técnica, `ADS_*`, mapeamento por projeto                                              | Tokens nunca chegam ao browser nem são commitados.                                                 |
+## 2. Preparar os App servers
 
-## 2. Pré-requisitos e decisões que o IT tem de fechar
+Node 22, PM2 6, utilizador e diretórios já foram preparados pelo IT. Não executar o bootstrap antigo com `git clone`; não é necessário abrir SSH externo nem permitir GitHub nos nós. O pacote de release já contém as dependências de produção.
 
-Antes de criar VMs, devem ser aprovados estes valores no CAB/change record:
+Instalar `poppler-utils`, que fornece `pdfimages` e `pdftotext` para extrair imagens e texto de PDFs. O inventário completo de dependências, com distinção entre runtime e ferramentas de laboratório, acompanha a resposta técnica do pacote. Não instalar Docker, Git, pnpm ou ferramentas de desenvolvimento no nó apenas para executar a release, se não forem necessários à política operacional do IT.
 
-1. **Nome de serviço e DNS:** por exemplo `stand.startcampus.pt`; registar também o URL de staging.
-2. **VIPs internos:** VIP de entrada, VIP DB e endpoint S3 do Synology. O diagrama não fixa endereços, portanto os valores 10.x apresentados em exemplos são meramente ilustrativos.
-3. **TLS:** decidir se o certificado chega por PKI interna ou ACME/Let's Encrypt. Se for ACME HTTP-01, o desafio tem de chegar à zona BunkerWeb e ao VIP; se o domínio não for publicamente resolúvel, usar DNS-01/PKI interna.
-4. **Base de dados:** versão MariaDB suportada, conta `stand_app` de menor privilégio, estratégia de bootstrap Galera, quorum, cópia fora do cluster e prova de restauro.
-5. **Synology:** bucket privado S3, conta de serviço exclusiva da STAND, encriptação, versionamento e lifecycle/retention. Não montar o NAS como disco da aplicação.
-6. **Valkey:** endpoint TLS privado, palavra-passe/certificado e plano de disponibilidade. A STAND falha fechada na autenticação se o Valkey configurado em produção estiver indisponível.
-7. **Correio:** mailbox técnico, SPF/DKIM/DMARC e lista de distribuição para alertas (`ALERT_EMAIL_RECIPIENTS`).
-8. **Identidade e ACC:** OAuth APS é opcional; a autenticação local por email/password e 2FA da STAND continua funcional sem um fornecedor de hosting. Identidade corporativa adicional requer configuração separada e testada.
-9. **Fase 2 BMS:** só ativar depois de Operação, BMS e Segurança aprovarem as métricas, gateway, NTP e HMAC. Não é pré-requisito da Fase 1.
-
-## 3. O que o repositório já entrega
-
-| Artefacto                                               | Finalidade                                                                      | Ação IT                                                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ecosystem.config.cjs`                                  | Processo PM2, backoff, memória e reload                                         | Executar uma instância em **cada** APP node.                                                          |
-| `ops/bootstrap-app-node.sh`                             | Base Ubuntu/Node/pnpm/PM2, utilizador de serviço e diretórios                   | Executar uma vez por APP node com URL da cópia interna do repositório.                                |
-| `ops/app.env.example`                                   | Checklist das variáveis corporativas, sem segredo real                          | Copiar para `/etc/plataforma-ambiental/app.env`, preencher no cofre, permissões 640.                  |
-| `ops/node-readiness-check.sh`                           | Valida binários, `current`, configuração e readiness                            | Executar antes de colocar o nó no balanceador.                                                        |
-| `ops/nginx/stand.conf.example`                          | Referência de proxy de dois nós e cabeçalhos corretos                           | Adaptar ao BunkerWeb/HAProxy existente; não instalar Nginx adicional se BunkerWeb cumprir esse papel. |
-| `ops/backup-database.sh`                                | Dump consistente, gzip, checksum e retenção                                     | Agendar no servidor/serviço autorizado e testar restauro.                                             |
-| `ops/deploy-release.sh` + `ops/rollback-to-previous.sh` | Release imutável, symlink atómico, health check e rollback                      | Usar pelo workflow aprovado, nunca por cópia manual em `current`.                                     |
-| `ops/pm2-crash-watchdog.mjs`                            | Detecta crash-loop, guarda log sanitizado, executa backup e pode pedir rollback | Instalar a unidade `plataforma-watchdog.service`.                                                     |
-| `ops/systemd/plataforma-*-reminder.*`                   | Lembretes semanais e de prazos com timers locais                                | Instalar com `ops/install-schedulers.sh` após configurar token.                                       |
-| `server/bms-ingest.ts`                                  | Endpoint BMS com HMAC, timestamp, allowlist e idempotência                      | Manter inativo até à Fase 2.                                                                          |
-
-## 4. Procedimento de instalação, por ordem
-
-### Passo 1 — Criar uma cópia interna do repositório
-
-O repositório de referência é público apenas para transferência de código e **não deve receber segredos ou configurações de produção**. Antes de começar, o IT deve criar/usar uma cópia interna com `main` protegido:
+A share `/srv/pga/files` tem de estar montada nos dois nós **antes** do arranque. O IT deve validar que se trata da exportação NFS esperada, e não de um diretório local vazio criado quando a montagem falha. O utilizador `pga` precisa de permissão de leitura/escrita. Diretórios criados pela aplicação usam 0750; ficheiros 0640. Alinhar UID/GID entre nós e NAS e validar ACL, root-squash, quotas, backup e retenção no Synology.
 
 ```bash
-git clone https://github.com/riquid14-ux/ficha-ambiental.git stand-platform
-cd stand-platform
-git remote rename origin source-reference
-git remote add origin <URL-DO-REPOSITORIO-INTERNO>
-git push -u origin main --tags
+findmnt --target /srv/pga/files
+sudo -u pga test -r /srv/pga/files
+sudo -u pga test -w /srv/pga/files
+node --version
+pm2 --version
+pdfimages -v
+pdftotext -v
 ```
 
-No repositório interno:
+Configurar a unidade aplicacional com os valores seguintes; os mesmos valores devem estar disponíveis aos scripts de deploy e watchdog:
 
-- exigir pull request e uma revisão independente para `main`;
-- tornar obrigatórios `pnpm check`, `pnpm test`, `pnpm build` e `pnpm audit --prod`;
-- bloquear force-push em `main`;
-- criar ambiente GitHub `production` com aprovador humano;
-- criar deploy key/conta técnica sem acesso pessoal;
-- manter o workflow de triagem de incidentes com permissões mínimas. Uma eventual IA pode criar uma proposta/PR; não pode fazer merge, deploy, alterar secrets ou migrar a base por conta própria.
-
-### Passo 2 — Preparar as VMs
-
-Repetir em `APP node 1` e `APP node 2`, com uma imagem Ubuntu 24.04 atualizada e regras de patching aprovadas:
-
-```bash
-sudo bash ops/bootstrap-app-node.sh <URL-DO-REPOSITORIO-INTERNO> main
-sudoedit /etc/plataforma-ambiental/app.env
-sudoedit /etc/plataforma-ambiental/watchdog.env
-sudoedit /etc/plataforma-ambiental/scheduler.env
+```dotenv
+APP_USER=pga
+APP_ROOT=/opt/pga
+APP_ENV_FILE=/etc/pga/app.env
+APP_ENV_DIR=/etc/pga
+PM2_HOME=/var/lib/pga/.pm2
+WATCHDOG_APP_NAME=pga
+WATCHDOG_STATE_DIR=/var/lib/pga/watchdog
+BACKUP_ENABLED=false
 ```
 
-O script cria o utilizador sem login `plataforma`, `/opt/plataforma-ambiental/{releases,incoming,current}`, e diretórios de incidentes/backups com permissões restritas. **Não iniciar PM2 até os ficheiros de ambiente estarem preenchidos.**
+O IT mantém os backups da base de dados nos nós DB. Desativar o backup local do watchdog não desativa a deteção de crash nem os alertas.
 
-Variáveis mínimas de produção:
+## 3. Configuração corporativa
+
+Usar `ops/app.env.example` como inventário, preenchendo os valores reais apenas em `/etc/pga/app.env` e no cofre corporativo. A conta de serviço deve conseguir ler o ficheiro, mas não alterá-lo. Por exemplo, `root:pga`, modo 0640. Não copiar esse ficheiro para `current`, para o tarball ou para o Git.
 
 ```dotenv
 NODE_ENV=production
 STAND_RUNTIME_MODE=corporate
 PORT=3000
-APP_BASE_URL=https://stand.startcampus.pt
-DATABASE_URL=mysql://stand_app:<segredo>@<vip-db>:3306/stand
-JWT_SECRET=<32+ caracteres aleatórios>
-SESSION_ISSUER=stand-environmental-prod
-STORAGE_PROVIDER=s3
-S3_ENDPOINT=https://<synology-s3-privado>:9000
-S3_REGION=eu-west-1
-S3_BUCKET=stand-private
-S3_ACCESS_KEY_ID=<conta-tecnica>
-S3_SECRET_ACCESS_KEY=<cofre>
-S3_FORCE_PATH_STYLE=true
-VALKEY_URL=rediss://:<segredo>@<valkey-vip>:6379/0
-SCHEDULER_TOKEN=<32+ caracteres aleatórios>
+APP_BASE_URL=https://pga.startcampus.pt
+DATABASE_URL=mysql://pga_app:SEGREDO@VIP_DB:3306/pga
+DB_POOL_SIZE=10
+JWT_SECRET=SEGREDO_ALEATORIO_COM_PELO_MENOS_32_CARACTERES
+SESSION_ISSUER=pga-startcampus-prod
+STORAGE_PROVIDER=filesystem
+STORAGE_ROOT=/srv/pga/files
+VALKEY_URL=redis://pga_app:SEGREDO@VALKEY_INTERNO:6379/2
+SCHEDULER_TOKEN=SEGREDO_ALEATORIO_COM_PELO_MENOS_32_CARACTERES
+SMTP_HOST=RELAY_POSTFIX_INTERNO
+SMTP_PORT=587
+SMTP_USER=CONTA_TECNICA_DA_APLICACAO
+SMTP_PASS=SEGREDO_DO_RELAY
+SMTP_FROM=apoioamb@startcampus.pt
+SMTP_REQUIRE_TLS=true
+HTTPS_PROXY=http://proxy.int.startcampus.pt:3128
+NO_PROXY=localhost,127.0.0.1,::1,.int.startcampus.pt,VIP_DB,VALKEY_INTERNO,RELAY_POSTFIX_INTERNO
 ```
 
-Nas VMs Start Campus, `STAND_RUNTIME_MODE=corporate` ativa a verificação de arranque: a aplicação recusa arrancar sem DB, segredo de sessão, URL pública, object storage S3, Valkey e token do scheduler. Isto evita um deployment corporativo que pareça funcional, mas esteja dependente de memória local ou armazenamento de desenvolvimento. O modo gerido existente não ativa por engano estes pré-requisitos internos.
+Os hosts internos apresentados em maiúsculas são marcadores, não endereços. Completar `NO_PROXY` com os nomes e IPs reais usados na rede. Não desativar a validação de certificados para ultrapassar erros de proxy ou STARTTLS: instalar a cadeia de confiança corporativa adequada. Se necessário, usar `NODE_EXTRA_CA_CERTS` com um ficheiro de CA controlado pelo IT.
 
-### Passo 3 — MariaDB Galera e migrations
+O nome `STAND_RUNTIME_MODE` é uma variável técnica legada e mantém-se por compatibilidade. Não alterar a marca pública para STAND por causa desse identificador.
 
-1. O DBA instala e valida Galera com dois nós **e define o plano de perda de quorum**. Com apenas dois nós, a decisão sobre arbitrator/terceiro voto deve ser explícita; o diagrama apresenta um arbitrator e essa configuração deve ser testada.
-2. Criar `stand_app` com apenas os privilégios necessários sobre a base STAND. A conta de migração pode ser distinta e usada só na janela de mudança.
-3. Para esta passagem, o IT escolheu **fresh start**: criar uma base vazia e aplicar a baseline única em `handover/database-fresh-start/`. Não aplicar o histórico de desenvolvimento em `drizzle/`, que contém transformações de dados e não é o instalador de uma base nova.
-4. O DBA valida primeiro o checksum e a natureza exclusivamente DDL da baseline. Na janela de alteração, executa-a uma única vez contra o VIP DB, a partir de um nó de administração controlado:
+## 4. Base de dados vazia
 
-```bash
-cd /opt/plataforma-ambiental/current
-set -a; source /etc/plataforma-ambiental/app.env; set +a
-node handover/database-fresh-start/validate-baseline.mjs
-pnpm drizzle-kit migrate --config handover/database-fresh-start/drizzle.config.ts
+Aplicar exclusivamente a baseline em `03_BASE_DE_DADOS_FRESH_START/`, que corresponde ao esquema atual. Não carregar dados Dev nem executar todas as migrações históricas de `drizzle/` numa base nova. O número de tabelas e o checksum efetivo estão no relatório de validação desta release, não no pacote antigo de 59 tabelas.
+
+Criar a base com `utf8mb4` e `utf8mb4_unicode_ci`. A aplicação não usa nomes de collation específicos nas comparações aplicacionais. O teste em MariaDB verifica a sintaxe, InnoDB e chave primária em cada tabela de negócio. O utilizador de runtime deve ter apenas os privilégios aplicacionais; DDL e bootstrap são tarefas da conta de instalação/DBA.
+
+```sql
+CREATE DATABASE pga CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-5. A baseline cria 59 tabelas e não cria qualquer utilizador, empresa, submissão, documento, evidência, telemetria, dado demonstrativo ou segredo. Criar o primeiro administrador com `bootstrap-initial-admin.mjs`; se aprovado pela equipa Ambiental, importar o catálogo-modelo SIN02 com `import-catalogue-template.mjs`. O procedimento integral está em [`handover/database-fresh-start/README.md`](../handover/database-fresh-start/README.md).
-6. Só depois de backup, baseline e bootstrap bem-sucedidos, validar `SELECT 1`, 59 tabelas, uma migration baseline e `/api/health/ready`.
+Validar `SCHEMA_BASELINE_SHA256.txt` e usar o procedimento do README da pasta 03. O instalador deve confirmar que a base está vazia e registar a baseline, para não reaplicá-la numa release futura. Nunca lançar migrações destrutivas automaticamente durante um deploy nem executá-las separadamente em cada membro Galera.
 
-> Nunca executar migrações destrutivas automaticamente no deploy. O pipeline publica uma release; a alteração de esquema é uma etapa aprovada e registada. Em Galera, a baseline é executada pelo DBA via VIP uma vez; não é aplicada nó a nó nem através de RSU.
+Criar o primeiro administrador com `bootstrap-initial-admin.mjs`. O segredo é escolhido pelo IT e não vem pré-definido no pacote. Importar `catalogue-template-SIN02.json` através de `import-catalogue-template.mjs` apenas após validação da equipa Ambiental e com o projeto SIN02 correto. O catálogo é um modelo de configuração, não uma importação de fichas, fotografias, pessoas ou evidências Dev.
 
-### Passo 4 — Synology Object Storage / NAS
+Com `DB_POOL_SIZE=10` e uma instância PM2 por App server, o máximo configurado é 10 ligações por nó, 20 no conjunto. Acrescentar separadamente ligações de instalação, monitorização e tarefas auxiliares; não confundir esse total com 10 por cluster. Se o PM2 tiver mais workers, multiplicar o tamanho do pool pelo número de processos.
 
-1. Criar bucket privado `stand-private` (nome ilustrativo), sem acesso anónimo e sem política pública.
-2. Criar uma conta S3 exclusiva, limitada a esse bucket/prefixo.
-3. Ligar versionamento, encriptação e lifecycle conforme a retenção ambiental; ativar cópia/replicação fora do NAS se o NAS for único.
-4. Configurar `S3_*` no cofre de cada APP node. Para endpoints Synology, usar normalmente `S3_FORCE_PATH_STYLE=true`.
-5. Validar upload, leitura autorizada e tentativa de acesso não autorizado. No browser deve surgir uma rota da STAND, não uma chave do object storage.
+## 5. Release offline
 
-### Carga inicial de fotografia institucional
+O laboratório gera um tarball Linux x64 / Node 22 com `dist`, dependências de produção, scripts operacionais, configuração PM2, baseline e metadados `RELEASE`. O nó APP não faz `git clone`, `pnpm install` nem chamadas à Internet durante a instalação. A resposta técnica identifica módulos nativos e as versões efetivamente usadas.
 
-As fotografias não são guardadas em `client/public` nem entregues sem controlo de acesso. Antes de abrir a STAND aos utilizadores, o IT obtém da equipa de Marca os 18 JPGs autorizados (`start-campus-1.jpg`, …, `start-campus-19.jpg`, de acordo com os ficheiros existentes) e executa, num APP node com o ambiente S3 carregado:
+O IT verifica o `.sha256`, transfere o mesmo tarball e checksum para ambos os nós através da rede de administração e usa `ops/deploy-release.sh` conforme `handover/RELEASE_OFFLINE.md`. O script valida checksum, extrai para uma release imutável, troca o symlink `current`, recarrega o PM2 e testa readiness. Se a nova release falhar, tenta voltar à anterior. O rollback de código não desfaz alterações da base de dados nem apaga ficheiros.
 
-```bash
-cd /opt/plataforma-ambiental/current
-set -a; source /etc/plataforma-ambiental/app.env; set +a
-node ops/migrate-brand-assets.mjs /diretorio-restrito/start-campus-brand
-```
+Retirar primeiro um nó do pool WAF, instalar e validar, recolocá-lo; repetir no segundo nó. Não atualizar os dois simultaneamente. Confirmar que `APP_ROOT`, `APP_ENV_FILE`, `PM2_HOME` e `WATCHDOG_APP_NAME` correspondem aos valores PGA antes de executar os scripts.
 
-O script valida que cada ficheiro existe e tem tamanho plausível, usa apenas a conta S3 de serviço e escreve as chaves internas usadas pelo tema. O diretório de importação não é versionado, não é servido pelo Nginx/BunkerWeb e deve ser removido depois da validação visual.
+## 6. Documentos e identidade visual
 
-### Passo 5 — WAF, balanceador e rede
+Os uploads e downloads mantêm a autorização same-origin. `STORAGE_ROOT` nunca aparece no browser. Chaves de ficheiro não são paths arbitrários: são normalizadas e validadas, sem traversal nem caminhos absolutos. A escrita temporária e o rename ocorrem no mesmo diretório NFS.
 
-O diagrama usa HAProxy + BunkerWeb. O código não requer um produto específico de WAF, mas requer que o proxy preserve os cabeçalhos reais e faça health checks.
+Executar `ops/migrate-brand-assets.mjs` com a pasta restrita dos assets aprovados e o ambiente filesystem carregado. Manter as chaves existentes `northstart-*` para preservar os links e a identidade visual. Essas chaves técnicas não alteram o nome público North Start. Não usar este processo para publicar documentos técnicos privados. Os documentos técnicos permanecem nos providers privados e nas fontes corporativas autorizadas.
 
-- Internet/Redes de utilizador → apenas VIP VRRP em 443;
-- HAProxy → BunkerWeb workers; BunkerWeb → `APP node 1:3000` e `APP node 2:3000`;
-- health check de cada APP node: `GET /api/health/live` (processo) e, antes de promoção, `GET /api/health/ready` (DB acessível);
-- permitir `X-Forwarded-For` apenas vindo do proxy confiável; não permitir ao cliente externo escolher esse cabeçalho;
-- os APP nodes aceitam apenas tráfego dos workers WAF; DB, NAS e Valkey aceitam apenas APP nodes;
-- manter o limite do proxy em 50 MB e aplicar regras WAF para uploads, autenticação e APIs;
-- o tráfego SMTP 587 e HTTPS para Azure/APS/Graph sai dos APP nodes via egress controlado.
+Depois da carga, verificar login, boas-vindas, vídeo, fotografias, logos e geração de relatórios em ambos os nós. A ausência de internet no servidor não implica que assets externos no browser estejam disponíveis; preferir os assets corporativos migrados para NFS e fontes locais já incluídas no build.
 
-A configuração de `ops/nginx/stand.conf.example` é uma referência de upstream e cabeçalhos; **não cria um terceiro proxy** quando HAProxy/BunkerWeb já ocupam esse lugar.
+## 7. Manager, WAF e integrações
 
-### Passo 6 — Arranque e entrada no balanceador
+Os lembretes são chamados pelo Manager em apenas um App server de cada vez, com o segundo como fallback. Não instalar os timers locais dos dois nós. As chamadas são `POST /api/scheduled/weekly-reminder` e `POST /api/scheduled/deadline-reminder`, com `Authorization: Bearer <SCHEDULER_TOKEN>` e JSON quando aplicável. Bloquear todo `/api/scheduled/` no ingresso público. A resposta técnica documenta as limitações de deduplicação; não presumir envio exatamente uma vez apenas por haver um nó primário.
 
-Em cada APP node:
+Deixar os erros JSON 4xx da aplicação chegar ao browser: são necessários para validação, permissões, autenticação e rate limiting. Intercetar genericamente esses códigos com páginas HTML do WAF quebra o tratamento de erros da API. Também nas rotas `/api/`, é preferível preservar o formato JSON dos erros 5xx da aplicação; erros gerados pelo próprio WAF/proxy podem ter tratamento operacional separado.
 
-```bash
-cd /opt/plataforma-ambiental/current
-sudo -u plataforma APP_CURRENT_PATH=/opt/plataforma-ambiental/current \
-  APP_ENV_FILE=/etc/plataforma-ambiental/app.env \
-  pm2 startOrReload ecosystem.config.cjs --env production --update-env
-sudo -u plataforma pm2 save
-sudo bash ops/node-readiness-check.sh
-```
+A aplicação define CSP através de Helmet. O BunkerWeb não deve acrescentar uma segunda política conflitante. Validar CSP efetiva, CORS limitado ao ACC, cookies Secure/HttpOnly, HTTPS encaminhado e IP real. Não abrir o backend ao público para resolver problemas de cabeçalhos.
 
-Colocar primeiro um nó no pool BunkerWeb, validar login, uma operação de leitura e upload num projeto de teste. Depois repetir no segundo nó. Finalmente desligar um nó do pool: a sessão existente e a operação do outro nó devem continuar, pois não dependem de afinidade de sessão.
+Usar `ops/check-egress.mjs` para diagnosticar o Squid. Uma ligação TLS/HTTP concluída a um endpoint não comprova permissões Graph, tokens APS ou capacidade do deployment Azure. Fazer depois os testes autenticados de cada integração com credenciais corporativas e documentos de teste. `ADS_REDIRECT_URI` deve corresponder exatamente ao callback registado; não existe fallback para um domínio de demonstração.
 
-### Passo 7 — Lembretes, watchdog e recuperação
+O workflow `incident-triage.yml`, que pode encaminhar logs para IA externa no GitHub, não é requisito da Fase 1 e deve permanecer inativo. A deteção e recuperação locais não dependem dele. A passagem do repositório para infraestrutura privada é uma decisão posterior.
 
-Instalar em ambos os nós apenas se se aceitar a deduplicação de lembretes por base de dados; alternativamente, ativar os timers num nó designado e documentar o failover.
+## 8. Drills de aceitação nas máquinas Start Campus
 
-```bash
-cd /opt/plataforma-ambiental/current
-sudo bash ops/install-schedulers.sh
-sudo install -m 644 ops/systemd/plataforma-watchdog.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now plataforma-watchdog.service
-sudo systemctl status plataforma-watchdog.service --no-pager
-sudo systemctl list-timers 'plataforma-*-reminder.timer'
-```
+O relatório de drills do pacote separa provas de laboratório de testes ainda por executar na infraestrutura real. Não declara validado um VIP Galera, mount NFS remoto, WAF ou relay ao qual o laboratório não teve acesso.
 
-O scheduler usa token próprio, não uma sessão de utilizador. O watchdog, ao identificar crash-loop, guarda logs com permissões restritas, cria backup antes de recuperação e notifica destinatários redundantes. O rollback automático só deve ser ligado (`WATCHDOG_AUTO_ROLLBACK=true`) depois do ensaio em staging.
+Em staging, executar pela ordem seguinte: arranque dos dois nós; login e sessão cruzada; leitura autorizada e não autorizada de documentos; retirada de cada App server; queda e regresso do Valkey sem reiniciar PM2; failover VIP DB com ligações existentes; NFS indisponível e recuperação; relay STARTTLS e receção em caixa controlada; Manager e lembretes; deploy de uma release falhada e rollback; restauro DB e ficheiros num ambiente isolado.
 
-## 5. Testes obrigatórios de aceitação
+A readiness depende da base de dados, não do Valkey ou de serviços externos opcionais. Isso permite recuperar automaticamente após o VIP voltar, mas não significa que uploads funcionem durante uma indisponibilidade NFS. Monitorizar NFS e integrações separadamente.
 
-| Teste              | Procedimento                                                                                   | Critério de aceitação                                                                   |
-| ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Compilação         | `pnpm install --frozen-lockfile && pnpm check && pnpm test && pnpm build && pnpm audit --prod` | Todos os comandos terminam com sucesso.                                                 |
-| Nó 1 / nó 2        | Retirar alternadamente cada APP node do pool durante uma sessão ativa                          | O utilizador continua no outro nó e o serviço responde.                                 |
-| Sessão revogada    | Alterar/resetar password ou revogar sessão e reutilizar token antigo                           | Token é recusado porque `sessionVersion` já não coincide.                               |
-| Limite distribuído | Simular falhas de login alternando os nós                                                      | A limitação é aplicada em ambos pelo Valkey.                                            |
-| S3 protegido       | Carregar evidência; tentar URL/chave sem acesso e com outro projeto                            | Aceder apenas pela rota autorizada; 401/404 sem enumerar objeto.                        |
-| Base de dados      | Parar um membro Galera conforme runbook                                                        | O cluster só se mantém disponível se o quorum estiver preservado; documentar resultado. |
-| Backup/restauro    | Restauro num ambiente isolado                                                                  | Dump, checksum e recuperação validados pelo DBA.                                        |
-| WAF/Proxy          | Upload, CORS ACC, CSP, IP real e 50 MB                                                         | Funcionalidade esperada sem abrir APP diretamente à Internet.                           |
-| Watchdog           | Simular crash-loop em staging                                                                  | Incidente, log sanitizado, backup, alerta e rollback conforme a política.               |
-| BMS Fase 2         | Aplicar os nove testes do documento BMS                                                        | Só ativar após HMAC, idempotência e reconciliação aprovados.                            |
-
-## 6. Integrações aplicacionais
-
-### ACC
-
-Criar uma aplicação APS técnica e configurar `ADS_CLIENT_ID`, `ADS_CLIENT_SECRET` e `ADS_REDIRECT_URI` no cofre. Confirmar o mapeamento explícito **STAND project → ACC project → pasta ambiental**. Falhas ACC não podem apagar a ficha ou evidência interna.
-
-### SharePoint / Graph
-
-O SharePoint continua a ser a fonte documental oficial para documentos aprovados, segundo a política corporativa. Criar uma app Entra dedicada, limitada ao site/biblioteca ambiental, e validar upload, versão, metadados e recuperação. Não usar a base de dados como BLOB store.
-
-### Email
-
-Usar uma mailbox técnica Start Campus com STARTTLS 587. Validar SPF, DKIM e DMARC. O grupo em `ALERT_EMAIL_RECIPIENTS` deve incluir pelo menos uma lista de distribuição e um suplente; não usar o email pessoal de uma única pessoa como ponto de falha.
-
-### BMS — fase 2
-
-O endpoint existe, mas permanece desativado sem `BMS_INGEST_HMAC_SECRET` e `BMS_SERVICE_USER_ID`. Ler [Integração BMS — Fase 2](./INTEGRACAO_BMS_FASE_2.md) antes de configurar o gateway. O gateway envia eventos pequenos, com HMAC e `eventId`; não há controlo remoto de infraestrutura pela STAND.
-
-## 7. Limites e melhorias recomendadas
-
-1. **Dois nós Galera + arbitrator** podem operar, mas a resiliência é inferior a três nós de dados completos. O DBA deve validar quorum, rede e recuperação de split-brain.
-2. **Um Synology NAS único** é um ponto único de falha para object storage e backups. RAID protege discos, não o equipamento/local. Programar replicação, backup offline/imutável ou segundo destino.
-3. **Valkey único** torna-se dependência da autenticação distribuída. Para alta disponibilidade, usar replica + Sentinel/cluster conforme padrão IT.
-4. **BunkerWeb Manager único** é uma dependência do plano de controlo WAF; a indisponibilidade não deve interromper tráfego, mas impede alterações centralizadas. Registar estratégia de backup/configuração.
-5. A STAND tem testes de tipos, regressões funcionais e segurança no repositório. A aceitação da infraestrutura (failover real, WAF, Galera, NAS, certificados, email e BMS) só pode ser declarada concluída depois dos testes acima no ambiente Start Campus.
-
-## 8. Sequência de go-live
-
-1. Staging totalmente configurado, migrations aprovadas e testes de aceitação guardados.
-2. Revisão conjunta Segurança + IT + Ambiente + Operação NEST.
-3. Janela de produção: backup, release, migration aprovada, nó 1, health, nó 2, health, WAF/VIP, teste de login e de ficheiro.
-4. Período de observação acordado: PM2, health, logs, Valkey, Galera, NAS, correio e integrações.
-5. Fecho da alteração: atualizar inventário de segredos, versões, owners, prova de restauro e plano de rollback.
-
----
-
-## Referências técnicas no repositório
-
-- [Guia geral de implementação IT](./GUIA_IMPLEMENTACAO_IT_START_CAMPUS.md)
-- [Fresh start da base de dados](../handover/database-fresh-start/README.md)
-- [Manifesto da entrega IT](../handover/MANIFESTO_ENTREGA_IT.md)
-- [Integração BMS — Fase 2](./INTEGRACAO_BMS_FASE_2.md)
-- [Avaliação da arquitetura Fase 1](./AVALIACAO_ARQUITETURA_FASE_1_STAND.docx)
-- `ops/app.env.example`
-- `ops/bootstrap-app-node.sh`
-- `ops/nginx/stand.conf.example`
-- `ops/deploy-release.sh`
-- `ops/rollback-to-previous.sh`
-- `ops/pm2-crash-watchdog.mjs`
-- `ops/create-it-handover-zip.sh` — cria o ZIP a partir do commit validado, sem ficheiros não versionados ou segredos
+Só fechar a alteração após IT, Segurança e equipa Ambiental registarem os resultados reais, a release instalada, os checksums, os owners, a política de backups e o plano de rollback. A Fase 2 Operação/BMS permanece separada e só é ativada após aprovação da equipa de Operação e Segurança OT.

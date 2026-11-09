@@ -11,6 +11,7 @@ const rdcdCode = fs.readFileSync(`${process.cwd()}/client/src/pages/RDCD.tsx`, "
 const dashboardCode = fs.readFileSync(`${process.cwd()}/client/src/pages/Dashboard.tsx`, "utf-8");
 const projectContextCode = fs.readFileSync(`${process.cwd()}/client/src/contexts/ProjectContext.tsx`, "utf-8");
 const projectInput = { isAllProjects: false, isOperationOnly: false, enabledModules: null };
+const universalPaths = ["/standards-training", "/pedidos-acesso"];
 
 describe("Roles Drill Tests", () => {
 
@@ -31,32 +32,37 @@ describe("Roles Drill Tests", () => {
   describe("Sidebar Visibility", () => {
     it("should restrict EE to the modules visible in its menu", () => {
       expect(getVisibleNavigationPaths({ role: "ee", ...projectInput })).toEqual([
-        "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/dashboard-parceiros", "/pedidos-eep",
+        "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/dashboard-parceiros", "/pedidos-eep", ...universalPaths,
       ]);
+      expect(getVisibleNavigationPaths({ role: "ee", ...projectInput })).toContain("/leed");
     });
 
     it("should keep Planos out of individual RAA project navigation", () => {
       expect(getVisibleNavigationPaths({ role: "raa", ...projectInput })).toEqual([
-        "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao",
+        "/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards", "/relatorio-mensal", ...universalPaths,
       ]);
+      expect(getVisibleNavigationPaths({ role: "raa", ...projectInput })).not.toContain("/planos");
+      expect(getVisibleNavigationPaths({ role: "raa", ...projectInput })).toContain("/leed");
     });
 
-    it("should restrict RAP to Ficha and KPI, without Resíduos", () => {
+    it("should restrict RAP project modules to Ficha and KPI, without Resíduos", () => {
       expect(getVisibleNavigationPaths({ role: "rap", ...projectInput })).toEqual([
-        "/welcome", "/ficha", "/kpi",
+        "/welcome", "/ficha", "/kpi", ...universalPaths,
       ]);
+      expect(getVisibleNavigationPaths({ role: "rap", ...projectInput })).not.toContain("/residuos");
     });
 
-    it("should give Observador only Welcome, Dashboard, Ficha (read-only)", () => {
+    it("should give Observador read-only project modules plus universal services", () => {
       expect(getVisibleNavigationPaths({ role: "observador", ...projectInput })).toEqual([
-        "/welcome", "/dashboard", "/ficha",
+        "/welcome", "/dashboard", "/ficha", ...universalPaths,
       ]);
     });
 
     it("should give Admin individual-project access without the universal Planos", () => {
       expect(getVisibleNavigationPaths({ role: "admin", ...projectInput })).toEqual([
-        "/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao",
+        "/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards", "/relatorio-mensal", "/previsoes-kpi", "/painel-controle", ...universalPaths,
       ]);
+      expect(getVisibleNavigationPaths({ role: "admin", ...projectInput })).not.toContain("/planos");
     });
 
     it("should give PM operational modules only inside assigned projects", () => {
@@ -73,14 +79,18 @@ describe("Roles Drill Tests", () => {
       expect(getVisibleNavigationPaths({ role: "dono_obra", ...projectInput, isAllProjects: true })).toContain("/rdcd");
       expect(getVisibleNavigationPaths({ role: "admin", ...projectInput, isAllProjects: true })).toContain("/planos");
       expect(getVisibleNavigationPaths({ role: "dono_obra", ...projectInput, isAllProjects: true })).toContain("/planos");
-      expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).toEqual([]);
+      expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).toEqual(universalPaths);
+      expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).not.toContain("/rdcd");
+      expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).not.toContain("/planos");
       expect(projectContextCode).toContain('user?.role === "admin" || user?.role === "dono_obra"');
       expect(projectContextCode).not.toMatch(/canSeeAllProjects[^;]*pm/);
     });
 
     it("should block EE, RAP, RAA from seeing all-projects view", () => {
       for (const role of ["ee", "rap", "raa"]) {
-        expect(getVisibleNavigationPaths({ role, ...projectInput, isAllProjects: true })).toEqual([]);
+        expect(getVisibleNavigationPaths({ role, ...projectInput, isAllProjects: true })).toEqual(universalPaths);
+        expect(getVisibleNavigationPaths({ role, ...projectInput, isAllProjects: true })).not.toContain("/rdcd");
+        expect(getVisibleNavigationPaths({ role, ...projectInput, isAllProjects: true })).not.toContain("/planos");
       }
     });
 

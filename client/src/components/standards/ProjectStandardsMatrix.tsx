@@ -443,7 +443,7 @@ export function LegacyProjectStandardsMatrix({
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `NorthStart-${projectCode}-standards.csv`;
+    link.download = `North Start-${projectCode}-standards.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

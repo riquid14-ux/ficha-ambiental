@@ -15,7 +15,7 @@ import {
   type SafeUser,
 } from "./user-projection";
 
-// Sem importOriginal: nenhuma implementação de DB/configuração/integração é carregada.
+// DB/configuração/transportes isolados; schemas e guards LEED permanecem reais.
 const isolated = vi.hoisted(() => {
   const db = {
     getDb: vi.fn(),
@@ -35,7 +35,10 @@ const isolated = vi.hoisted(() => {
   const blockedFetch = vi.fn(() => {
     throw new Error("Rede proibida em T01");
   });
-  return { db, unexpectedDb, blockedFetch };
+  const blockedAi = vi.fn(() => {
+    throw new Error("LLM/PDF proibido em T01");
+  });
+  return { db, unexpectedDb, blockedFetch, blockedAi };
 });
 
 // Mock total, incluindo exports futuros: qualquer helper não autorizado falha fechado.
@@ -87,17 +90,20 @@ vi.mock("./email", () => ({
 }));
 vi.mock("./document-library", () => ({ canReadDocumentLibrary: vi.fn() }));
 vi.mock("./health", () => ({ checkReadiness: vi.fn() }));
-vi.mock("./leed-material-analysis", () => ({
-  analyseLeedMaterialPdf: vi.fn(),
-  assertLeedMaterialConformEvidence: vi.fn(),
-  assertLeedMaterialReviewSnapshot: vi.fn(),
-  buildLeedMaterialUpdate: vi.fn(),
-  currentLeedRequirements: vi.fn(),
-  extractLeedPdf: vi.fn(),
-  LEED_PDF_LIMITS: {},
-  readLeedStoredPdf: vi.fn(),
-  withLeedAnalysisGuard: vi.fn(),
+vi.mock("./ai-gateway", () => ({
+  getApprovedAiConfig: isolated.blockedAi,
+  callApprovedAi: isolated.blockedAi,
 }));
+vi.mock("./_core/llm", () => ({ invokeLLM: isolated.blockedAi }));
+vi.mock("./leed-material-analysis", async importOriginal => {
+  const actual = await importOriginal<typeof import("./leed-material-analysis")>();
+  return {
+    ...actual,
+    analyseLeedMaterialPdf: isolated.blockedAi,
+    extractLeedPdf: isolated.blockedAi,
+    readLeedStoredPdf: isolated.blockedAi,
+  };
+});
 // Estes módulos não pertencem a T01; os handlers testados continuam a ser os reais.
 vi.mock("./_core/systemRouter", () => ({ systemRouter: {} }));
 vi.mock("./standards-router", () => ({ createStandardsRouter: () => ({}) }));
@@ -213,6 +219,7 @@ afterAll(() => {
 
 function assertNoUnexpectedIO(): void {
   expect(isolated.blockedFetch).not.toHaveBeenCalled();
+  expect(isolated.blockedAi).not.toHaveBeenCalled();
   for (const mock of isolated.unexpectedDb.values())
     expect(mock).not.toHaveBeenCalled();
 }
@@ -574,7 +581,26 @@ describe("Standards — prefixo dedicado no router real", () => {
 });
 
 describe("e-GAR scan — caller real sem transportes nem DB", () => {
-  it.each(["pm", "raa", "rap", "observer", "user"] as const)(
+  // PDF sintético pesquisável, com offsets/xref corretos e zero dados reais.
+  const pdfText = "BT /F1 12 Tf 20 40 Td (Documento ficticio T01 sem dados pessoais) Tj ET";
+  const pdfObjects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 100] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${Buffer.byteLength(pdfText)} >>\nstream\n${pdfText}\nendstream`,
+  ];
+  let syntheticPdf = "%PDF-1.4\n";
+  const offsets = [0];
+  pdfObjects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(syntheticPdf));
+    syntheticPdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xrefOffset = Buffer.byteLength(syntheticPdf);
+  syntheticPdf += `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+  syntheticPdf += offsets.slice(1).map(offset => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  syntheticPdf += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  it.each(["pm", "raa", "rap", "observador", "user"] as const)(
     "nega scan ao perfil %s",
     async role => {
       const caller = appRouter.createCaller(context(fixture({ role })));
@@ -582,7 +608,7 @@ describe("e-GAR scan — caller real sem transportes nem DB", () => {
         caller.wasteEgars.scanPdf({
           projectId: 1,
           filename: "synthetic.pdf",
-          data: Buffer.from("%PDF-1.4\n%%EOF").toString("base64"),
+          data: Buffer.from(syntheticPdf).toString("base64"),
         })
       ).rejects.toMatchObject({ code: "FORBIDDEN" });
       expect(isolated.db.getDb).not.toHaveBeenCalled();
@@ -590,6 +616,20 @@ describe("e-GAR scan — caller real sem transportes nem DB", () => {
       assertNoUnexpectedIO();
     }
   );
+  it("nega também o papel desconhecido observer antes de dados ou transportes", async () => {
+    // Valor deliberadamente inválido para preservar o negativo original.
+    const unknownRole = { ...fixture(), role: "observer" } as unknown as User;
+    await expect(
+      appRouter.createCaller(context(unknownRole)).wasteEgars.scanPdf({
+        projectId: 1,
+        filename: "synthetic.pdf",
+        data: Buffer.from(syntheticPdf).toString("base64"),
+      })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(isolated.db.getDb).not.toHaveBeenCalled();
+    expect(isolated.db.getProjectById).not.toHaveBeenCalled();
+    assertNoUnexpectedIO();
+  });
 });
 
 describe("RDCD monthly presentation — real caller round trip", () => {

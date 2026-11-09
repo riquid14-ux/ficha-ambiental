@@ -5,6 +5,7 @@ import { canReadStandardsTrainingObject } from "./standards-training-data";
 import { canReadSin01ProjectDocuments } from "./sin01-certifications-data";
 import { requiresTwoFactorEnrollment } from "../shared/two-factor-policy";
 import { NORTHSTART_ASSET_KEYS } from "../shared/northstart-brand";
+import { canReadPrivateResources, hasConfiguredModule } from "./private-resource-access";
 
 const PUBLIC_BRANDING_KEYS = new Set([
   ...Object.values(NORTHSTART_ASSET_KEYS),
@@ -53,22 +54,8 @@ export function isSafeStorageKey(key: string) {
     Boolean(key) &&
     key.length <= 500 &&
     /^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(key) &&
-    !key.split("/").some(segment => segment === "." || segment === "..")
+    !key.split("/").some(segment => !segment || segment === "." || segment === "..")
   );
-}
-
-function parsePmModules(value: unknown) {
-  if (typeof value !== "string" || !value.trim()) return null;
-  try {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed)
-      ? new Set(
-          parsed.filter((item): item is string => typeof item === "string")
-        )
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 async function canAccessProject(
@@ -77,7 +64,9 @@ async function canAccessProject(
   module: ProjectModule
 ) {
   const project = await db.getProjectById(projectId);
-  if (!project) return false;
+  if (!project || project.active === 0) return false;
+  if (module !== "documentacao" && !hasConfiguredModule(project.enabledModules, module)) return false;
+  if ((user.role === "ee" || user.role === "rap") && !user.companyId) return false;
   if (ADMIN_ROLES.has(user.role)) return true;
 
   const [userProjects, companyProjects] = await Promise.all([
@@ -97,8 +86,7 @@ async function canAccessProject(
   if (!assigned) return false;
 
   if (user.role === "pm") {
-    const modules = parsePmModules(assignment?.accessModules);
-    if (modules && !modules.has(module)) return false;
+    if (!hasConfiguredModule(assignment?.accessModules, module)) return false;
   }
   if (module === "operacao" && project.code !== OPERATION_PROJECT_CODE)
     return false;
@@ -190,7 +178,7 @@ async function canReadSiteReportEvidence(user: User, key: string) {
  * by the application. Unknown, malformed and ambiguous keys are denied.
  */
 export async function authorizeStorageRead(user: User, key: string) {
-  if (!isSafeStorageKey(key)) return false;
+  if (!isSafeStorageKey(key) || !canReadPrivateResources(user)) return false;
 
   if (key.startsWith("sin01-certifications/")) {
     const match = key.match(/^sin01-certifications\/([1-9]\d*)\/(20\d{2}|2100)\/[A-Za-z0-9_-]+\.(pdf|jpg|png|webp)$/);

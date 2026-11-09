@@ -51,14 +51,13 @@ const PM_MODULE_ROUTES: Record<string, string> = {
 const DEFAULT_PM_ACCESS_MODULES = Object.values(PM_MODULE_ROUTES);
 
 function parsePmAccessModules(value?: string | null) {
-  if (!value) return DEFAULT_PM_ACCESS_MODULES;
+  if (value === null || value === undefined || value === "") return DEFAULT_PM_ACCESS_MODULES;
+  if (typeof value !== "string") return [];
   try {
     const parsed = JSON.parse(value);
-    if (Array.isArray(parsed) && parsed.every(module => DEFAULT_PM_ACCESS_MODULES.includes(module))) return parsed as string[];
-  } catch {
-    // Configurações antigas mantêm acesso completo até serem configuradas na Administração.
-  }
-  return DEFAULT_PM_ACCESS_MODULES;
+    if (Array.isArray(parsed) && parsed.every(module => typeof module === "string" && DEFAULT_PM_ACCESS_MODULES.includes(module))) return parsed as string[];
+  } catch { /* Saved malformed ACL: fail closed. */ }
+  return [];
 }
 
 function getCoreVisibleNavigationPaths(input: NavigationInput) {

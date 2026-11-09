@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { Readable } from "node:stream";
 import { NORTHSTART_WELCOME_FILM_KEY } from "../shared/northstart-film";
-import { storageGetSignedUrl } from "./storage";
+import { storageFetchObject } from "./storage";
 
 const MAX_FILM_BYTES = 80 * 1024 * 1024;
 
@@ -35,8 +35,7 @@ export function registerBrandVideoRoutes(app: Express) {
     const onClose = () => controller.abort();
     res.once("close", onClose);
     try {
-      const signedUrl = await storageGetSignedUrl(NORTHSTART_WELCOME_FILM_KEY);
-      const upstream = await fetch(signedUrl, {
+      const upstream = await storageFetchObject(NORTHSTART_WELCOME_FILM_KEY, {
         signal: controller.signal,
         headers: range ? { Range: range } : undefined,
       });

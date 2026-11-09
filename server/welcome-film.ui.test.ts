@@ -19,11 +19,11 @@ vi.mock("@/components/AppLayout", () => ({
     React.createElement("main", null, children),
 }));
 vi.mock("@/_core/hooks/useAuth", () => ({
-  useAuth: () => ({ user: { role: "admin", name: "Utilizador de teste" } }),
+  useAuth: () => ({ user: { id: 1, role: "admin", name: "Utilizador de teste", totpEnabled: 1, mustChangePassword: 0 } }),
 }));
 vi.mock("@/contexts/ProjectContext", () => ({
   useProject: () => ({
-    activeProject: { code: state.projectCode, name: "Projeto de teste" },
+    activeProject: { id: 1, code: state.projectCode, name: "Projeto de teste", enabledModules: null, pmAccessModules: null },
     isAllProjects: state.allProjects,
   }),
 }));
@@ -65,7 +65,7 @@ const mount = () =>
     })
   );
 
-describe("NorthStart post-login film", () => {
+describe("North Start post-login film", () => {
   it("streams the exact film with native controls and never hides it waiting on an external provider", () => {
     const { container } = mount();
     const video = container.querySelector("video")!;
@@ -73,14 +73,31 @@ describe("NorthStart post-login film", () => {
     expect(video.controls).toBe(true);
     expect(video.autoplay).toBe(true);
     expect(video.muted).toBe(true);
+    expect(video.playsInline).toBe(true);
+    expect(video.poster).toContain("/approved-poster.jpg");
     expect(video.preload).toBe("metadata");
     expect(container.querySelector("iframe")).toBeNull();
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
   });
+
+  it("keeps native controls and the page available when a browser rejects autoplay", async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error("Synthetic autoplay blocked"));
+    const { container } = mount();
+    await Promise.resolve();
+    const video = container.querySelector("video")!;
+    expect(video).not.toBeNull();
+    expect(video.controls).toBe(true);
+    expect(video.getAttribute("src")).toBe(NORTHSTART_WELCOME_FILM_URL);
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("button", { name: "Voltar à imagem" })).toBeTruthy();
+    expect(container.querySelector("iframe")).toBeNull();
+  });
+
   it("keeps a usable poster and retry action if the movie fails", () => {
     const { container } = mount();
     fireEvent.error(container.querySelector("video")!);
     expect(container.querySelector("video")).toBeNull();
+    expect(container.querySelector(".northstart-film-poster img")?.getAttribute("src")).toBe("/approved-poster.jpg");
     expect(screen.getByRole("status").textContent).toContain(
       "Não foi possível"
     );
@@ -113,7 +130,7 @@ describe("NorthStart post-login film", () => {
     state.language = "en";
     mount();
     expect(
-      screen.getByRole("heading", { name: "NorthStart · a vision of Sines" })
+      screen.getByRole("heading", { name: "North Start · a vision of Sines" })
     ).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "Return to image" })
@@ -166,8 +183,8 @@ describe("Welcome original video slot", () => {
       expect(film.querySelector(".northstart-film-heading")).toBeNull();
       expect(film.querySelector("footer h2")?.textContent).toBe(
         language === "pt"
-          ? "NorthStart · uma visão de Sines"
-          : "NorthStart · a vision of Sines"
+          ? "North Start · uma visão de Sines"
+          : "North Start · a vision of Sines"
       );
 
       // The move must not replace the rack's existing selection/open behaviour.

@@ -1,118 +1,84 @@
-# Base de dados STAND — fresh start
+# North Start — base de dados fresh start
 
-## Decisão aprovada para esta entrega
+A decisão é criar uma base MariaDB nova, sem transportar utilizadores, palavras-passe, fichas, KPI, e-GAR, relatórios, fotografias, documentos, telemetria ou dados demonstrativos Dev. A baseline é exclusivamente DDL e corresponde ao esquema atual: **86 tabelas aplicacionais**, InnoDB, com chave primária explícita, `utf8mb4_unicode_ci` e sem foreign keys físicas. O instalador acrescenta o journal técnico `__drizzle_migrations`: **87 tabelas no total** após a instalação, antes do bootstrap funcional.
 
-Uma base MariaDB nova é a opção mais limpa para produção: não traz utilizadores, passwords, fichas, KPI, e-GAR, relatórios, evidências, documentação, telemetria ou dados demonstrativos do ambiente de desenvolvimento.
+Não aplicar o histórico de desenvolvimento em `../../drizzle/`. Os nomes de ficheiro legados `0000_stand_schema_baseline.sql` e `drizzle.config.ts` mantêm-se por compatibilidade técnica; o nome público definitivo da aplicação é North Start.
 
-**Não aplicar a pasta histórica `../../drizzle/` numa base nova.** O histórico de desenvolvimento tem transformações de dados e uma cadeia anterior que não deve ser usada como instalador de produção. Esta pasta contém uma nova linhagem com uma única baseline DDL do estado final.
+## Conteúdo da pasta
 
-| Ficheiro | Finalidade |
-| --- | --- |
-| `drizzle/0000_stand_schema_baseline.sql` | Única migration da base nova: apenas `CREATE TABLE`, índices, `UNIQUE`, enums e defaults. |
-| `drizzle/meta/` | Journal e snapshot da nova linhagem Drizzle. |
-| `drizzle.config.ts` | Configuração dedicada para aplicar somente esta baseline. |
-| `SCHEMA_BASELINE_SHA256.txt` | Integridade SHA-256 da baseline. |
-| `validate-baseline.mjs` | Verificação estática: integridade, 59 tabelas, sem DML, `DROP`, `ALTER`, utilizadores ou permissões. |
-| `bootstrap-initial-admin.mjs` | Cria uma única primeira conta administrativa, sem password na linha de comando. |
-| `catalogue-template-SIN02.json` | Catálogo de referência de construção: secções e medidas semanais/DCAPE, sem registos operacionais. |
-| `import-catalogue-template.mjs` | Importador transacional e idempotente do modelo SIN02 opcional. |
-| `EXEMPLO_ESTRUTURA_BASE_DADOS.md` | Mapa lógico e lista de grupos/tabelas para revisão com DBA e IT. |
+`drizzle/0000_stand_schema_baseline.sql` é a baseline única. `drizzle/meta/` contém journal/snapshot. `SCHEMA_BASELINE_SHA256.txt`, `baseline-manifest.json` e `validate-baseline.mjs` verificam o inventário e a integridade. `apply-baseline.mjs` aplica a baseline sem dependências de desenvolvimento, com proteção de base vazia e registo do journal. `drizzle/README-MARIADB.md` contém os detalhes da validação específica MariaDB.
 
-## Pré-condições do DBA
+`bootstrap-initial-admin.mjs` cria a primeira conta administrativa numa sessão interativa. `catalogue-template-SIN02.json` contém só a estrutura de referência e `import-catalogue-template.mjs` importa esse catálogo opcional. `EXEMPLO_ESTRUTURA_BASE_DADOS.md` é um mapa do esquema, não um dump de dados reais.
 
-1. O cluster Galera está em `Primary`, sincronizado e com `wsrep_ready=ON`.
-2. A execução é feita **uma única vez** através do VIP de escrita, por uma conta de migração distinta da conta da aplicação.
-3. A base `stand` (nome ilustrativo) foi criada vazia com `utf8mb4` e a collation aprovada pela equipa DBA.
-4. Foi feito snapshot/backup da base vazia e foi registada a janela de mudança.
-5. `DATABASE_URL` aponta para o VIP e é fornecida pelo cofre/shell protegido, nunca por Git ou linha de comando gravada em histórico.
+## Pré-condições
 
-Exemplo de criação, a adaptar pelo DBA:
+O DBA confirma cluster Galera em Primary, nós sincronizados, `wsrep_ready=ON`, quorum e garbd. A DDL é executada uma única vez através do VIP, numa janela exclusiva de mudança, com os dois App nodes parados. A conta de instalação é diferente da conta de runtime. Não aplicar DDL nó a nó nem executar em paralelo nos dois Apps.
+
+Criar a base vazia:
 
 ```sql
-CREATE DATABASE stand
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE pga CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-## 1 — Validar a baseline antes de escrever na base
+Injetar `DATABASE_URL` a partir do cofre numa sessão protegida, sem a imprimir, usar `set -x`, guardar no histórico ou acrescentar ao pacote. Os scripts não carregam `.env` automaticamente. A release inclui Node 22 e as dependências de produção necessárias (`mysql2`); não é necessário pnpm, Git, Internet ou drizzle-kit para aplicar a baseline.
 
-Na raiz do repositório:
+## 1. Validar sem escrever
+
+Na raiz da release:
 
 ```bash
 node handover/database-fresh-start/validate-baseline.mjs
-sha256sum -c handover/database-fresh-start/SCHEMA_BASELINE_SHA256.txt
+node handover/database-fresh-start/apply-baseline.mjs
 ```
 
-O resultado obrigatório é: **59 tabelas**, sem `INSERT`, `UPDATE`, `DELETE`, `REPLACE`, `DROP`, `ALTER`, `TRUNCATE`, `CREATE USER` ou `GRANT`.
+O primeiro comando valida SQL, SHA e inventário sem ligação DB. O segundo faz preflight exclusivamente por SELECT: versão MariaDB 10.11, charset/collation e ausência de tabelas, views, routines e events. A presença de qualquer objeto, mesmo de uma instalação parcial, impede aplicação. Não existe modo force nem eliminação automática.
 
-## 2 — Aplicar a baseline uma vez
+## 2. Aplicar uma única vez
 
-Carregar a configuração protegida da sessão apenas para este comando e executar:
+Só depois de confirmar os resultados e sob controlo do DBA:
 
 ```bash
-export DATABASE_URL='mysql://<utilizador-migracao>:<segredo>@<vip-db>:3306/stand'
-pnpm drizzle-kit migrate --config handover/database-fresh-start/drizzle.config.ts
-unset DATABASE_URL
+node handover/database-fresh-start/apply-baseline.mjs --apply
 ```
 
-Não executar `pnpm db:push`, não aplicar ficheiros de `../../drizzle/` e não escrever manualmente na tabela de controlo do Drizzle. A baseline cria e regista apenas a migration `0000_stand_schema_baseline`.
+O instalador volta a confirmar a base vazia, executa o DDL validado, verifica engine, PK, collation e inventário, e regista o hash no journal Drizzle. Uma segunda execução é recusada. A DDL MariaDB tem commit implícito: uma falha a meio pode deixar objetos. Corrigir a causa e provisionar outra base vazia mediante autorização do DBA; o script não executa DROP nem tenta reconstruir uma base parcialmente instalada.
 
-Em Galera, não aplicar DDL nó a nó nem com RSU. O DBA deve usar o método de alteração de esquema aprovado para o cluster (normalmente TOI), aguardar sincronização e só depois abrir tráfego dos APP nodes.
+A importação SQL manual serve para diagnóstico num laboratório que o DBA comprovou vazio, mas não grava o journal. Não usar depois `--apply` numa base já importada manualmente nem fabricar stamps para ultrapassar a proteção. Para a instalação da release, usar o aplicador Node.
 
-## 3 — Confirmar a base vazia e o esquema
+## 3. Confirmar o resultado
 
 ```sql
-SELECT COUNT(*) AS tabelas
-FROM information_schema.tables
-WHERE table_schema = 'stand';
-
-SHOW TABLES;
-SHOW CREATE TABLE users;
-SHOW CREATE TABLE weekly_submissions;
-SHOW CREATE TABLE operation_readings;
+SELECT COUNT(*) AS tabelas FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE();
+SELECT ENGINE, TABLE_COLLATION, COUNT(*) AS tabelas
+FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()
+GROUP BY ENGINE, TABLE_COLLATION;
 SELECT COUNT(*) AS migrations FROM __drizzle_migrations;
 ```
 
-O DBA deve validar: 59 tabelas, uma migration de baseline, engine/charset/collation aprovados e zero linhas em todas as tabelas de negócio. A aplicação usa relações lógicas e **não define foreign keys físicas** no estado atual; os índices e `UNIQUE` constam na baseline.
+O resultado esperado é 87 tabelas InnoDB/utf8mb4_unicode_ci e um registo de baseline. As 86 tabelas de negócio estão vazias. A aplicação usa relações lógicas e índices/UNIQUE, não foreign keys físicas. A validação incluiu a PK composta de `standards_training_progress` e os seis IDs INT corrigidos para MariaDB.
 
-## 4 — Criar a primeira conta administrativa
+## 4. Primeiro administrador
 
-A primeira conta é separada da estrutura. Executar numa sessão TTY privada, após a baseline e antes de ligar o balanceador:
+Depois da baseline, numa TTY privada com `DATABASE_URL` protegida já disponível:
 
 ```bash
-export DATABASE_URL='mysql://<utilizador-app>:<segredo>@<vip-db>:3306/stand'
 node handover/database-fresh-start/bootstrap-initial-admin.mjs
-unset DATABASE_URL
 ```
 
-O programa pede email, nome e palavra-passe sem a mostrar. Recusa executar se já existir um administrador ativo. Depois do primeiro login, ativar 2FA e criar os restantes utilizadores através de convites/administração; nunca reutilizar a palavra-passe inicial ou inseri-la em scripts.
+O script pede nome, email e uma palavra-passe pessoal, sem a mostrar nem a colocar em argumentos. Recusa executar se já existir um administrador ativo. Não há conta nem password pré-definida no pacote. Ativar 2FA e usar os fluxos administrativos de convite/pedido de acesso para as restantes pessoas.
 
-## 5 — Configuração funcional inicial (opcional, sem dados de obra)
+## 5. Catálogo SIN02 opcional
 
-Uma base vazia permite entrar com a primeira conta, mas ainda não contém projetos, empresas nem catálogos. Para manter o comportamento de criação de novos projetos de construção, importar o **modelo SIN02** que contém apenas estrutura e texto de medidas aprovadas — sem submissões, evidências, pessoas ou estados:
+Depois de validação pelo responsável Ambiental, importar uma única vez:
 
 ```bash
-export DATABASE_URL='mysql://<utilizador-app>:<segredo>@<vip-db>:3306/stand'
 node handover/database-fresh-start/import-catalogue-template.mjs
-unset DATABASE_URL
 ```
 
-O importador cria unicamente o projeto-modelo `SIN02`, as secções e medidas de âmbito `weekly` e `dcape`. Recusa alterar um projeto que já tenha catálogo. Em seguida, criar os restantes projetos pela Administração: a aplicação clona os dois catálogos do SIN02 sem copiar fichas, respostas, estados, evidências ou auditoria.
+O modelo contém secções/medidas de referência dos âmbitos separados `weekly` e `dcape`. Não importa pessoas, fichas, fotografias, estados de cumprimento, relatórios ou evidências. O importador é transacional e recusa alterar um catálogo existente, em vez de duplicar ou substituir dados. Criar os restantes projetos e as associações pela Administração e configurar empresas, calendários, planos, requisitos, destinatários e Operação pelos fluxos aprovados.
 
-O catálogo é uma referência técnica a validar pelo responsável Ambiental antes de produção. Configurar empresas, associações, utilizadores, planos, calendário, KPI, destinatários, branding e parâmetros de Operação através da administração e dos processos funcionais aprovados.
+## 6. Aceitação e limites
 
-## 6 — Critérios de aceitação
+A baseline e o aplicador passaram numa instância standalone isolada de MariaDB 10.11.14, a versão exata indicada pelo IT. O relatório do pacote contém as provas e checksums finais. Esta prova não valida a replicação/failover real Galera, quorum, VIP, políticas DBA, backups ou restauro na infraestrutura Start Campus.
 
-| Verificação | Resultado obrigatório |
-| --- | --- |
-| Integridade baseline | SHA-256 válido; verificador estático passa. |
-| Esquema | 59 tabelas; uma migration baseline; nenhum DML no SQL. |
-| Sem dados herdados | Zero fichas, users, empresas, sessões, KPI, e-GAR, evidências, telemetria e demo. |
-| Primeiro administrador | Uma conta Admin ativa; password com hash bcrypt; 2FA ativado no primeiro acesso. |
-| Catálogo opcional | SIN02 tem dois âmbitos independentes (`weekly` e `dcape`); sem submissões ou respostas. |
-| Aplicação | `/api/health/ready` responde após o arranque corporativo completo. |
-| Segurança | Segredos apenas no cofre; conta `stand_app` usa privilégio mínimo. |
-
-## Rollback
-
-Antes de qualquer alteração, preservar o snapshot/backup da base vazia. Se a baseline ou bootstrap falhar, o rollback é eliminar/recriar a base de **staging** e reaplicar a baseline validada. Em produção, seguir a decisão do DBA e o runbook Galera; não tentar corrigir o estado executando subconjuntos das migrações históricas.
+O rollback de código não desfaz a base de dados. Não executar migrações destrutivas automaticamente durante um deploy. Um restauro real de DB e NFS deve ser ensaiado pelo IT num ambiente isolado antes do go-live, com RPO/RTO e responsáveis acordados.

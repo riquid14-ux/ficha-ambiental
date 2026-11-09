@@ -82,10 +82,18 @@ describe("compact intersections and contextual end goal", () => {
     );
     expect(screen.queryByText("O que entregar")).toBeNull();
     expect(view.container.querySelector("details")).toBeNull();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Sem limiar comparável/ })
-    );
+    const goal = screen.getByRole("button", {
+      name: /^BMS · Ver detalhe do elemento · Cumprir:/,
+    });
+    const firstRequirement = s.goals[0].text.replace(/\s+/g, " ").trim();
+    expect(goal.textContent).toContain(firstRequirement.slice(0, 102));
+    expect(goal.textContent).toContain(` · +${s.goals.length - 1} mais requisitos`);
+    expect(goal.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(goal.textContent).not.toMatch(/[≥≤=]/);
+    expect(s.numericConstraints).toEqual({ requirements: [], pending: [] });
+    fireEvent.click(goal);
     expect(onDetails).toHaveBeenCalledOnce();
+    expect(onOpen).not.toHaveBeenCalled();
     view.rerender(
       React.createElement(MatrixNeedsSummary, {
         summary: s,
@@ -96,6 +104,14 @@ describe("compact intersections and contextual end goal", () => {
       })
     );
     expect(screen.getByText("O que entregar")).toBeTruthy();
+    expect(screen.getByText("Sem limiar comparável")).toBeTruthy();
+    expect(screen.getByText("O que este elemento tem de demonstrar")).toBeTruthy();
+    for (const requirement of s.goals) {
+      expect(screen.getAllByText(requirement.text, {
+        exact: true,
+        normalizer: text => text,
+      }).length).toBeGreaterThan(0);
+    }
     expect(screen.getAllByText(/lista de pontos/).length).toBeGreaterThan(0);
     expect(view.container.querySelectorAll("details[open]")).toHaveLength(0);
     fireEvent.click(screen.getByText("ISO 50001 · Por definir"));
@@ -104,6 +120,28 @@ describe("compact intersections and contextual end goal", () => {
     );
     expect(onOpen).toHaveBeenCalledWith(column);
     expect(screen.getByText(/não atribui certificação/)).toBeTruthy();
+  });
+  it("keeps the absent-limit notice when neither concrete nor numeric requirements exist", () => {
+    const s = compileMatrixRowNeeds({
+      row,
+      columns: [],
+      cells: {},
+      projectCode: "SIN02",
+      leed: null,
+      language: "en",
+    });
+    const { container } = render(
+      React.createElement(MatrixNeedsSummary, {
+        summary: s,
+        rowLabel: "BMS",
+        language: "en",
+        onOpen: vi.fn(),
+      })
+    );
+    expect(screen.getByRole("button", {
+      name: "BMS · View element detail · No comparable limit",
+    })).toBeTruthy();
+    expect(container.textContent).not.toMatch(/[≥≤=]/);
   });
   it("supports English compact labels without rendering saved Portuguese prose", () => {
     const { container } = render(

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { NORTHSTART_IMAGES } from "../shared/northstart-brand";
+import { NORTHSTART_WELCOME_FILM_URL } from "../shared/northstart-film";
 import { LOGO_URL } from "../client/src/lib/logo";
+import { getVisibleNavigationPaths } from "../client/src/lib/role-navigation";
 
 const ui = vi.hoisted(() => ({
   user: null as any,
@@ -28,11 +30,13 @@ const ui = vi.hoisted(() => ({
   toggleTheme: vi.fn(),
   setLanguage: vi.fn(),
   setProject: vi.fn(),
+  markRead: vi.fn(),
+  invalidateNotifications: vi.fn(),
 }));
 const newTranslations: Record<string, string> = {
   "Uma plataforma Start Campus": "A Start Campus platform",
   "Governação ambiental": "Environmental governance",
-  "Centro de comando NorthStart": "NorthStart command centre",
+  "Centro de comando North Start": "North Start command centre",
   "Expandir navegação": "Expand navigation",
   "Recolher navegação": "Collapse navigation",
 };
@@ -69,6 +73,8 @@ vi.mock("@/hooks/useBrandImage", () => ({
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     appSettings: { getAll: { useQuery: () => ({ data: {} }) } },
+    useUtils: () => ({ notifications: { pending: { invalidate: ui.invalidateNotifications } } }),
+    accessRequests: { markRead: { useMutation: () => ({ mutate: ui.markRead, isPending: false }) } },
     partners: { myAccess: { useQuery: () => ({ data: undefined }) } },
     notifications: { pending: { useQuery: () => ({ data: { items: [], totalCount: 0 } }) } },
     auth: {
@@ -120,19 +126,29 @@ beforeEach(() => {
   ui.logout.mockResolvedValue(undefined);
   localStorage.clear();
   sessionStorage.clear();
+  vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  vi.stubGlobal("fetch", vi.fn(() => { throw new Error("Unexpected network access in shell test"); }));
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 const authenticatedUser = () => ({
-  id: 1, role: "ee", name: "Pessoa teste", email: "pessoa@example.test", twoFactorEnabled: true,
+  id: 1, role: "ee", companyId: 1, name: "Pessoa teste", email: "pessoa@example.test",
+  totpEnabled: 1, accountStatus: "active", mustChangePassword: 0,
+  createdAt: new Date("2025-01-01T00:00:00Z"),
 });
 
-describe("NorthStart — identidade do login e shell", () => {
+describe("North Start — identidade do login e shell", () => {
   it("destaca o logótipo aprovado no formulário, não repete o nome sobre a foto e mantém o proprietário", () => {
     const { container } = render(React.createElement(Login));
     const heading = screen.getByRole("heading", { level: 1 });
     expect(heading.querySelector(`img[src='${NORTHSTART_IMAGES.logoLight}']`)).toBeTruthy();
-    expect(container.querySelector(".stand-login-visual")?.textContent).not.toMatch(/NorthStart|STAND/);
+    expect(container.querySelector(".stand-login-visual")?.textContent).not.toMatch(/North\s*Start|STAND/);
     expect(screen.getByText("Uma plataforma Start Campus")).toBeTruthy();
     expect(container.querySelector("footer img")?.getAttribute("src")).toBe(LOGO_URL);
     expect(container.querySelector(".stand-login-visual img")).toBeTruthy();
@@ -164,7 +180,7 @@ describe("NorthStart — identidade do login e shell", () => {
     expect(screen.queryByLabelText("Email profissional")).toBeNull();
   });
 
-  it("identifica a Home como NorthStart e conserva o CTA para login", () => {
+  it("identifica a Home como North Start e conserva o CTA para login", () => {
     const { container } = render(React.createElement(Home));
     expect(container.querySelector("header .northstart-home-mark img")?.getAttribute("src")).toBe(NORTHSTART_IMAGES.logoLight);
     expect(container.textContent).not.toContain("STAND");
@@ -181,6 +197,22 @@ describe("NorthStart — identidade do login e shell", () => {
     expect(screen.getByRole("button", { name: "Ficha Semanal" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Administração" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Planos" })).toBeNull();
+  });
+
+  it.each(["anonymous", "password-change"])("não renderiza conteúdo protegido para %s", scope => {
+    ui.user = scope === "anonymous" ? null : { ...authenticatedUser(), mustChangePassword: 1 };
+    const { container } = render(React.createElement(AppLayout, null, "Conteúdo protegido sintético"));
+    expect(container.textContent).not.toContain("Conteúdo protegido sintético");
+    expect(container.querySelector(".northstart-sidebar-mark")).toBeNull();
+    expect(ui.navigate).toHaveBeenCalledWith("/login");
+  });
+
+  it("mantém a inscrição MFA obrigatória quando a fixture ultrapassou o prazo sem TOTP", () => {
+    ui.user = { ...authenticatedUser(), totpEnabled: 0 };
+    render(React.createElement(AppLayout, null, "Conteúdo autorizado"));
+    expect(screen.getByText("Autenticação de Dois Fatores Obrigatória")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Configurar 2FA Agora" })).toBeTruthy();
+    expect(ui.setup2FA).not.toHaveBeenCalled();
   });
 
   it("apresenta o ícone de 32px e mantém o controlo de expandir na sidebar recolhida", () => {
@@ -208,22 +240,49 @@ describe("NorthStart — identidade do login e shell", () => {
     const { container } = render(React.createElement(Home));
     expect(screen.getAllByText("A Start Campus platform").length).toBeGreaterThan(0);
     expect(screen.getByText("Environmental governance")).toBeTruthy();
-    expect(container.querySelector(".northstart-home-mark img")?.getAttribute("alt")).toBe("NorthStart");
+    expect(container.querySelector(".northstart-home-mark img")?.getAttribute("alt")).toBe("North Start");
   });
 
   it("preserva a fotografia, autoplay silencioso, fallback e gavetas autorizadas em Welcome", () => {
     ui.user = authenticatedUser();
     const { container } = render(React.createElement(Welcome));
-    expect(screen.getByRole("region", { name: "Centro de comando NorthStart" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Centro de comando North Start" })).toBeTruthy();
     expect(container.querySelector(".northstart-welcome-mark img")?.getAttribute("src")).toBe(NORTHSTART_IMAGES.logoDark);
     expect(container.querySelector(".stand-os-hero-image")?.getAttribute("src")).toBe("https://example.test/welcome.jpg");
-    expect(container.querySelector("iframe")?.getAttribute("src")).toContain("autoplay=1&mute=1");
-    expect(container.textContent).not.toContain("STAND_OS");
-    expect(container.querySelectorAll(".stand-rack-drawer").length).toBeGreaterThan(0);
-    expect(screen.queryByRole("button", { name: /Ver ciclo do projeto/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Voltar à imagem" }));
+    const video = container.querySelector("video")!;
+    expect(video.getAttribute("src")).toBe(NORTHSTART_WELCOME_FILM_URL);
+    expect(video.autoplay).toBe(true);
+    expect(video.muted).toBe(true);
+    expect(video.controls).toBe(true);
+    expect(video.playsInline).toBe(true);
     expect(container.querySelector("iframe")).toBeNull();
-    expect(screen.getByRole("img", { name: "Vista institucional do campus Start Campus" })).toBeTruthy();
+    expect(container.textContent).not.toContain("STAND_OS");
+    const rack = container.querySelector(".stand-access-rack")!;
+    expect(rack.querySelectorAll(".stand-rack-drawer").length).toBeGreaterThan(0);
+    expect(within(rack as HTMLElement).queryByRole("button", { name: /Dashboard$|Timeline|Planos|Administração/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Ver ciclo do projeto/ })).toBeNull();
+    fireEvent.click(within(rack as HTMLElement).getByRole("button", { name: /Ficha Semanal/ }));
+    fireEvent.click(within(rack as HTMLElement).getByRole("button", { name: "Abrir módulo" }));
+    expect(ui.navigate).toHaveBeenCalledWith("/ficha");
+    fireEvent.click(screen.getByRole("button", { name: "Voltar à imagem" }));
+    expect(container.querySelector("video")).toBeNull();
+    expect(container.querySelector(".northstart-film-poster img")?.getAttribute("src")).toBe("https://example.test/welcome.jpg");
+    fireEvent.click(screen.getAllByRole("button", { name: "Ver filme" })[0]);
+    expect(container.querySelector("video")?.getAttribute("src")).toBe(NORTHSTART_WELCOME_FILM_URL);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+  });
+
+  it("envia o CTA principal de Welcome apenas para uma rota autorizada da EE", () => {
+    ui.user = authenticatedUser();
+    const { container } = render(React.createElement(Welcome));
+    const action = container.querySelector(".stand-os-primary-action");
+    expect(action).not.toBeNull();
+    fireEvent.click(action!);
+    const visiblePaths = getVisibleNavigationPaths({
+      role: "ee", isAllProjects: false, isOperationOnly: false, enabledModules: null,
+    });
+    expect(visiblePaths).not.toContain("/dashboard");
+    expect(visiblePaths).toContain(ui.navigate.mock.lastCall?.[0]);
   });
 
   it("define mínimos de marca mobile, Figtree e não acrescenta filtros aos logótipos", () => {

@@ -16,8 +16,11 @@ describe("módulos autorizados por projecto", () => {
     expect(isProjectRouteEnabled(acpModules, "/timeline")).toBe(false);
   });
 
-  it("recupera o conjunto completo quando a configuração persistida for inválida", () => {
-    expect(parseProjectModules("inválido")).toContain("ficha");
+  it("recusa configuração explícita inválida e mantém defaults apenas quando ausente", () => {
+    for (const raw of ["inválido", "{}", '"ficha"', "[123]", " "]) expect(parseProjectModules(raw)).toEqual([]);
+    expect(parseProjectModules('["kpi","map"]')).toEqual(["kpi"]);
+    expect(isProjectRouteEnabled('["kpi","map"]', "/timeline")).toBe(false);
+    expect(parseProjectModules(null)).toContain("ficha");
     expect(parseProjectModules(null)).not.toContain("map");
   });
 

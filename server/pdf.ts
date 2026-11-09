@@ -4,6 +4,7 @@ import { ZipArchive } from "archiver";
 import https from "https";
 import { authenticateLocalRequest } from "./auth/session";
 import * as db from "./db";
+import { canReadPrivateResources, hasConfiguredModule } from "./private-resource-access";
 import { generateWeeklyControlPdfBuffer } from "./weekly-control-pdf";
 
 import {
@@ -154,19 +155,12 @@ function writePdfFooter(doc: any) {
   doc.fillColor("#111827");
 }
 
-const PM_PDF_MODULES = ["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "documentacao"];
-
-function pmHasPdfModule(assignment: any, module: "planos" | "timeline" | "ficha") {
-  if (!assignment?.accessModules) return true;
-  try {
-    const modules = JSON.parse(assignment.accessModules);
-    return Array.isArray(modules) && modules.every(value => PM_PDF_MODULES.includes(value)) && modules.includes(module);
-  } catch {
-    return true;
-  }
-}
-
-async function canExportProjectPdf(user: any, projectId: number, module?: "planos" | "timeline" | "ficha") {
+async function canExportProjectPdf(user: any, projectId: number, module: "planos" | "timeline" | "ficha") {
+  if (!canReadPrivateResources(user) || !["admin", "dono_obra", "pm", "raa", "observador", "ee", "rap"].includes(user.role)) return false;
+  const project = await db.getProjectById(projectId);
+  if (!project || project.active === 0) return false;
+  if (module !== "planos" && !hasConfiguredModule(project.enabledModules, module)) return false;
+  if ((user.role === "ee" || user.role === "rap") && !user.companyId) return false;
   // EEP is deliberately limited to KPI and Waste through tRPC. It never receives
   // exports containing weekly forms, phases, plans or other project evidence.
   if (user.role === "ee_partner") return false;
@@ -175,7 +169,7 @@ async function canExportProjectPdf(user: any, projectId: number, module?: "plano
     db.getUserProjects(user.id),
     user.companyId ? db.getProjectsForCompany(user.companyId) : Promise.resolve([]),
   ]);
-  if (user.role === "pm") return userProjects.some((item: any) => item.projectId === projectId && (!module || pmHasPdfModule(item, module)));
+  if (user.role === "pm") return userProjects.some((item: any) => item.projectId === projectId && hasConfiguredModule(item.accessModules, module));
   return userProjects.some((item: any) => item.projectId === projectId) || companyProjects.some((item: any) => item.projectId === projectId);
 }
 
@@ -340,7 +334,7 @@ export function registerPdfRoutes(app: Express) {
         doc.moveDown(0.6);
       }
       writePdfFooter(doc); doc.end();
-    } catch (error: any) { console.error("[PDF Fases] Error:", error); if (!res.headersSent) res.status(500).json({ error: error.message || "Erro ao gerar relatório de Fases" }); }
+    } catch (error: any) { console.error("[PDF Fases] Error:", error); if (!res.headersSent) res.status(500).json({ error: "Erro ao gerar relatório de Fases" }); }
   });
 
   app.get("/api/pdf/planos/:projectId", async (req: Request, res: Response) => {
@@ -377,7 +371,7 @@ export function registerPdfRoutes(app: Express) {
         doc.moveDown(0.7);
       }
       writePdfFooter(doc); doc.end();
-    } catch (error: any) { console.error("[PDF Planos] Error:", error); if (!res.headersSent) res.status(500).json({ error: error.message || "Erro ao gerar relatório de Planos" }); }
+    } catch (error: any) { console.error("[PDF Planos] Error:", error); if (!res.headersSent) res.status(500).json({ error: "Erro ao gerar relatório de Planos" }); }
   });
 
   // Generate PDF report for a submission
@@ -426,7 +420,7 @@ export function registerPdfRoutes(app: Express) {
     } catch (error: any) {
       console.error("[PDF] Error:", error);
       if (!res.headersSent) {
-        return res.status(500).json({ error: error.message || "Erro ao gerar PDF" });
+        return res.status(500).json({ error: "Erro ao gerar PDF" });
       }
     }
   });
@@ -508,7 +502,7 @@ export function registerPdfRoutes(app: Express) {
     } catch (error: any) {
       console.error("[PDF Batch] Error:", error);
       if (!res.headersSent) {
-        return res.status(500).json({ error: error.message || "Erro ao gerar ZIP de PDFs" });
+        return res.status(500).json({ error: "Erro ao gerar ZIP de PDFs" });
       }
     }
   });
@@ -532,7 +526,7 @@ export function registerPdfRoutes(app: Express) {
       if (!measureIdsParam || !startDate || !endDate || !Number.isInteger(projectId) || projectId < 1) {
         return res.status(400).json({ error: "Parâmetros measureIds, projectId, startDate e endDate são obrigatórios" });
       }
-      if (!await canExportProjectPdf(user, projectId)) return res.status(403).json({ error: "Sem permissão para exportar este projeto" });
+      if (!await canExportProjectPdf(user, projectId, "ficha")) return res.status(403).json({ error: "Sem permissão para exportar este projeto" });
 
       const measureIds = measureIdsParam.split(",").map((id) => parseInt(id.trim())).filter((id) => !isNaN(id));
       if (measureIds.length === 0) {
@@ -569,7 +563,7 @@ export function registerPdfRoutes(app: Express) {
       ];
 
       // EE/RAP can only see their own company's submissions
-      const isFullAccess = user.role === "admin" || user.role === "raa" || user.role === "dono_obra" || user.role === "observador";
+      const isFullAccess = user.role === "admin" || user.role === "raa" || user.role === "dono_obra" || user.role === "observador" || user.role === "pm";
       if (!isFullAccess && user.companyId) {
         conditions.push(eq(wsTbl.companyId, user.companyId));
       }
@@ -646,6 +640,7 @@ export function registerPdfRoutes(app: Express) {
       const doc = new PDFDocument({ size: "A4", margin: 50 });
 
       res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Cache-Control", "private, no-store");
       const filename = measureIds.length === 1
         ? `medida_${selectedMeasures[0]?.number || measureIds[0]}_evolucao.pdf`
         : `medidas_evolucao_${startDate}_${endDate}.pdf`;
@@ -752,7 +747,7 @@ export function registerPdfRoutes(app: Express) {
     } catch (error: any) {
       console.error("[PDF Measure] Error:", error);
       if (!res.headersSent) {
-        return res.status(500).json({ error: error.message || "Erro ao gerar PDF por medida" });
+        return res.status(500).json({ error: "Erro ao gerar PDF por medida" });
       }
     }
   });

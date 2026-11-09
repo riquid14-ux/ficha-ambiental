@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, longtext, mediumtext, timestamp, varchar, bigint, serial, boolean, index, uniqueIndex, json } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, longtext, mediumtext, timestamp, varchar, bigint, boolean, index, uniqueIndex, json, primaryKey } from "drizzle-orm/mysql-core";
 import type { WasteTreatmentStored } from "../shared/waste-treatment";
 /**
  * Core user table backing auth flow.
@@ -353,7 +353,7 @@ export const projects = mysqlTable("projects", {
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   workflowDescription: text("workflowDescription"),
-  enabledModules: varchar("enabledModules", { length: 1000 }).notNull().default('["dashboard","calendar","map","timeline","ficha","residuos","kpi"]'),
+  enabledModules: varchar("enabledModules", { length: 1000 }).notNull().default('["dashboard","calendar","timeline","ficha","residuos","kpi"]'),
   active: int("active").default(1).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow(),
@@ -857,7 +857,7 @@ export type InsertWasteEgar = typeof wasteEgars.$inferInsert;
 
 // User feedback / melhorias
 export const userFeedback = mysqlTable("user_feedback", {
-  id: serial("id").primaryKey(),
+  id: int("id").autoincrement().primaryKey(),
   userId: int("userId"),
   userName: varchar("userName", { length: 255 }),
   userEmail: varchar("userEmail", { length: 255 }),
@@ -873,7 +873,7 @@ export type UserFeedback = typeof userFeedback.$inferSelect;
 
 // Definições de métricas KPI (configuráveis pelo admin)
 export const kpiMetrics = mysqlTable("kpi_metrics", {
-  id: serial("id").primaryKey(),
+  id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 500 }).notNull(),
   nameEn: varchar("nameEn", { length: 500 }),
   unit: varchar("unit", { length: 50 }).notNull(),
@@ -894,7 +894,7 @@ export type InsertKpiMetric = typeof kpiMetrics.$inferInsert;
 
 // Submissões semanais de KPIs por empresa/projeto
 export const kpiSubmissions = mysqlTable("kpi_submissions", {
-  id: serial("id").primaryKey(),
+  id: int("id").autoincrement().primaryKey(),
   projectId: int("projectId").notNull(),
   companyId: int("companyId").notNull(),
   parentCompanyId: int("parentCompanyId"),
@@ -914,7 +914,7 @@ export type InsertKpiSubmission = typeof kpiSubmissions.$inferInsert;
 
 // Valores individuais por métrica por submissão
 export const kpiValues = mysqlTable("kpi_values", {
-  id: serial("id").primaryKey(),
+  id: int("id").autoincrement().primaryKey(),
   submissionId: int("submissionId").notNull(),
   metricId: int("metricId").notNull(),
   value: varchar("value", { length: 255 }),
@@ -926,7 +926,7 @@ export type InsertKpiValue = typeof kpiValues.$inferInsert;
 // Histórico explícito de rascunhos, submissões e correções KPI.
 // Os valores ficam em JSON de auditoria; os valores operacionais continuam em kpi_values.
 export const kpiSubmissionChanges = mysqlTable("kpi_submission_changes", {
-  id: serial("id").primaryKey(),
+  id: int("id").autoincrement().primaryKey(),
   submissionId: int("submissionId").notNull(),
   action: varchar("action", { length: 40 }).notNull(),
   actorId: int("actorId").notNull(),
@@ -942,7 +942,7 @@ export type InsertKpiSubmissionChange = typeof kpiSubmissionChanges.$inferInsert
 
 // KPI Targets (Metas)
 export const kpiTargets = mysqlTable("kpi_targets", {
-  id: serial("id").primaryKey(),
+  id: int("id").autoincrement().primaryKey(),
   metricId: int("metricId").notNull(),
   projectId: int("projectId").notNull(),
   targetType: varchar("targetType", { length: 20 }).notNull().default("monthly"),
@@ -1607,6 +1607,7 @@ export const standardsTrainingProgress = mysqlTable("standards_training_progress
   acknowledgedAt: bigint("acknowledgedAt", { mode: "number" }),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => ({
+  actorVersionPrimary: primaryKey({ columns: [table.userId, table.courseId, table.version], name: "standards_training_progress_actor_version_pk" }),
   actorVersionUnique: uniqueIndex("standards_training_progress_actor_version_uq").on(table.userId, table.courseId, table.version),
 }));
 export const standardsTrainingCompletions = mysqlTable("standards_training_completions", {

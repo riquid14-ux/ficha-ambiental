@@ -23,6 +23,7 @@ import { wasteTreatmentInputSchema, buildWasteTreatmentStored } from "../shared/
 import { createWasteTreatmentProcedures } from "./waste-treatment-router";
 import { assertCurrentProcurementLinks } from "./leed-procurement-policy";
 import { assertGenericSettingAllowed, isDedicatedStandardsSetting } from "./standards-settings-policy";
+import { canReadAppSetting, isAdministrativeAppSetting, isSecretAppSetting } from "./app-settings-policy";
 import { getApprovedAiConfig } from "./ai-gateway";
 import { assertWeeklyEvidenceEditable, assertWeeklyEvidenceRemovalAvailable } from "./evidence-policy";
 import { insertWeeklyEvidenceFileSafely } from "./weekly-evidence-data";
@@ -348,16 +349,13 @@ const DEFAULT_PROJECT_MODULES: ProjectModule[] = ["dashboard", "calendar", "time
 const DEFAULT_PM_ACCESS_MODULES: PmAccessModule[] = ["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "operacao", "documentacao"];
 
 function getEnabledProjectModules(project: any): ProjectModule[] {
-  if (typeof project?.enabledModules !== "string") return DEFAULT_PROJECT_MODULES;
+  if (project?.enabledModules === null || project?.enabledModules === undefined || project?.enabledModules === "") return DEFAULT_PROJECT_MODULES;
+  if (typeof project.enabledModules !== "string") return [];
   try {
     const parsed = JSON.parse(project.enabledModules);
-    if (Array.isArray(parsed) && parsed.every(module => DEFAULT_PROJECT_MODULES.includes(module))) {
-      return parsed as ProjectModule[];
-    }
-  } catch {
-    // Configurações antigas ou inválidas mantêm os módulos completos por compatibilidade.
-  }
-  return DEFAULT_PROJECT_MODULES;
+    if (Array.isArray(parsed) && parsed.every(module => typeof module === "string")) return parsed.filter((module): module is ProjectModule => DEFAULT_PROJECT_MODULES.includes(module as ProjectModule));
+  } catch { /* Explicit invalid configuration never opens omitted modules. */ }
+  return [];
 }
 
 async function assertProjectModuleAccess(user: any, projectId: number, module: ProjectModule) {
@@ -370,14 +368,13 @@ async function assertProjectModuleAccess(user: any, projectId: number, module: P
 }
 
 function parsePmAccessModules(value: unknown): PmAccessModule[] {
-  if (typeof value !== "string" || !value.trim()) return DEFAULT_PM_ACCESS_MODULES;
+  if (value === null || value === undefined || value === "") return DEFAULT_PM_ACCESS_MODULES;
+  if (typeof value !== "string") return [];
   try {
     const parsed = JSON.parse(value);
-    if (Array.isArray(parsed) && parsed.every(module => DEFAULT_PM_ACCESS_MODULES.includes(module))) return parsed as PmAccessModule[];
-  } catch {
-    // Mantém o acesso total dos PM existentes até o administrador guardar uma configuração válida.
-  }
-  return DEFAULT_PM_ACCESS_MODULES;
+    if (Array.isArray(parsed) && parsed.every(module => typeof module === "string" && DEFAULT_PM_ACCESS_MODULES.includes(module as PmAccessModule))) return parsed as PmAccessModule[];
+  } catch { /* A malformed saved ACL never grants full access. */ }
+  return [];
 }
 
 async function assertPmModuleAccess(user: any, projectId: number, module: PmAccessModule) {
@@ -1518,21 +1515,23 @@ export const appRouter = router({
   appSettings: router({
     get: protectedProcedure
       .input(z.object({ key: z.string() }))
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
         assertGenericSettingAllowed(input.key);
+        if (!canReadAppSetting(ctx.user.role, input.key)) throw new TRPCError({ code: "FORBIDDEN" });
         const database = await db.getDb();
         if (!database) return null;
         const rows = await database.execute(sql`SELECT value FROM app_settings WHERE \`key\` = ${input.key}`);
         return (rows as any)?.[0]?.[0]?.value || null;
       }),
     getAll: protectedProcedure
-      .query(async () => {
+      .query(async ({ ctx }) => {
         const database = await db.getDb();
         if (!database) return {};
         const rows = await database.execute(sql`SELECT \`key\`, value FROM app_settings`);
         const result: Record<string, string> = {};
         for (const r of (rows as any)?.[0] || []) {
-          if (!isDedicatedStandardsSetting(r.key)) result[r.key] = r.value;
+          if (r.key === "email_smtp_pass" && ctx.user.role === "admin") result.smtpPasswordConfigured = r.value ? "true" : "false";
+          if (!isDedicatedStandardsSetting(r.key) && canReadAppSetting(ctx.user.role, r.key)) result[r.key] = r.value;
         }
         return result;
       }),
@@ -1540,9 +1539,11 @@ export const appRouter = router({
       .input(z.object({ key: z.string(), value: z.string() }))
       .mutation(async ({ ctx, input }) => {
         assertGenericSettingAllowed(input.key);
+        if (isAdministrativeAppSetting(input.key) && ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
         if (!isAdminOrDono(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
+        if (isSecretAppSetting(input.key) && !input.value.trim()) return { success: true };
         const database = await db.getDb();
         if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
         await database.execute(sql`INSERT INTO app_settings (\`key\`, value) VALUES (${input.key}, ${input.value}) ON DUPLICATE KEY UPDATE value = ${input.value}`);
@@ -1830,7 +1831,7 @@ export const appRouter = router({
       .input(z.object({ userId: z.number() }))
       .mutation(async ({ input, ctx }) => {
         if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
-        const tempPassword = Math.random().toString(36).slice(-8);
+        const tempPassword = (await import("node:crypto")).randomBytes(18).toString("base64url");
         const hash = await bcrypt.hash(tempPassword, 10);
         const database = await db.getDb();
         if (database) {
@@ -2335,17 +2336,30 @@ export const appRouter = router({
 
   // ─── Companies ───────────────────────────────────────────────────────────
   companies: router({
-    list: protectedProcedure.query(async () => {
+    list: protectedProcedure.query(async ({ ctx }) => {
       const [companies, partnerProfiles] = await Promise.all([db.getAllCompanies(), db.getPartnerCompanyProfiles()]);
-      return companies.map(company => {
+      let visible = companies;
+      if (!isAdminOrDono(ctx.user.role)) {
+        const projectIds = ctx.user.role === "user" ? [] : await getAccessibleProjectIds(ctx.user);
+        const projectCompanies = await Promise.all(projectIds.map(id => db.getCompaniesForProject(id)));
+        const allowed = new Set(projectCompanies.flat().map(company => company.id));
+        if (ctx.user.companyId) allowed.add(ctx.user.companyId);
+        visible = companies.filter(company => allowed.has(company.id));
+      }
+      return visible.map(company => {
         const profile = partnerProfiles.find(item => item.companyId === company.id);
-        const parent = profile ? companies.find(item => item.id === profile.parentCompanyId) : null;
+        const parent = profile ? visible.find(item => item.id === profile.parentCompanyId) : null;
         return { ...company, parentCompanyId: profile?.parentCompanyId ?? null, parentCompanyName: parent?.shortName ?? parent?.name ?? null, allowKpi: !!profile?.allowKpi, allowWaste: !!profile?.allowWaste };
       });
     }),
     getById: protectedProcedure
       .input(z.object({ id: z.number() }))
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
+        if (!isAdminOrDono(ctx.user.role) && ctx.user.companyId !== input.id) {
+          const projectIds = ctx.user.role === "user" ? [] : await getAccessibleProjectIds(ctx.user);
+          const companies = await Promise.all(projectIds.map(id => db.getCompaniesForProject(id)));
+          if (!companies.some(rows => rows.some(company => company.id === input.id))) throw new TRPCError({ code: "NOT_FOUND" });
+        }
         return db.getCompanyById(input.id);
       }),
     create: adminProcedure
@@ -3691,10 +3705,14 @@ export const appRouter = router({
       .input(z.object({ companyId: z.number().optional() }).optional())
       .query(async ({ ctx, input }) => {
         if (isAdminOrDono(ctx.user.role) || ctx.user.role === "raa" || ctx.user.role === "observador") {
-          return db.getHistoricalPdfs(input?.companyId);
+          const rows = await db.getHistoricalPdfs(input?.companyId);
+          if (isAdminOrDono(ctx.user.role)) return rows;
+          const projects = new Set(await getAccessibleProjectIds(ctx.user));
+          return rows.filter(row => row.projectId !== null && projects.has(row.projectId));
         }
         if (!ctx.user.companyId) return [];
-        return db.getHistoricalPdfs(ctx.user.companyId);
+        const projects = new Set(await getAccessibleProjectIds(ctx.user));
+        return (await db.getHistoricalPdfs(ctx.user.companyId)).filter(row => row.projectId !== null && projects.has(row.projectId));
       }),
     upload: protectedProcedure
       .input(z.object({
@@ -4014,7 +4032,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const { enabledModules, ...projectData } = input;
-        const resolvedModules = enabledModules || ["dashboard", "calendar", "map", "timeline", "ficha", "residuos", "kpi"];
+        const resolvedModules = enabledModules || ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"];
         const created = await db.createProject({
           ...projectData,
           enabledModules: JSON.stringify(resolvedModules),

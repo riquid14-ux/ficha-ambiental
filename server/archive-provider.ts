@@ -9,7 +9,7 @@
  * is archived here. The local DB only holds in-transit data.
  */
 
-import { storagePut, storageGetSignedUrl } from "./storage";
+import { storagePut, storageFetchObject } from "./storage";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -57,8 +57,7 @@ const INDEX_PREFIX = "archive/index";
 async function getIndex(projectCode: string, year: number): Promise<ArchivedDocument[]> {
   const indexKey = `${INDEX_PREFIX}/${projectCode}/${year}.json`;
   try {
-    const url = await storageGetSignedUrl(indexKey);
-    const resp = await fetch(url);
+    const resp = await storageFetchObject(indexKey);
     if (!resp.ok) return [];
     return await resp.json();
   } catch {
@@ -158,7 +157,7 @@ export async function listArchived(query: ArchiveQuery): Promise<ArchivedDocumen
 export async function getArchivedData(doc: ArchivedDocument): Promise<any> {
   try {
     const key = doc.dataUrl.replace(/^\/api\/storage\/object\//, "");
-    const resp = await fetch(await storageGetSignedUrl(key));
+    const resp = await storageFetchObject(key);
     if (!resp.ok) throw new Error(`Failed to fetch archived data: ${resp.status}`);
     return await resp.json();
   } catch (e) {

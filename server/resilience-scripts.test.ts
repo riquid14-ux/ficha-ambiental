@@ -62,92 +62,11 @@ describe("resilience shell scripts", () => {
     expect(result.stdout).toContain("tentativa 3");
   });
 
-  it("rolls back atomically to the previous validated release", () => {
-    const root = temporaryDirectory();
-    const appRoot = path.join(root, "app");
-    const bin = path.join(root, "bin");
-    const oldRelease = path.join(appRoot, "releases", "old");
-    const currentRelease = path.join(appRoot, "releases", "current-broken");
-    const envFile = path.join(root, "app.env");
-    fs.mkdirSync(path.join(oldRelease, "ops"), { recursive: true });
-    fs.mkdirSync(currentRelease, { recursive: true });
-    fs.writeFileSync(path.join(oldRelease, "ecosystem.config.cjs"), "module.exports={apps:[]};\n");
-    executable(path.join(oldRelease, "ops", "verify-health.sh"), "#!/usr/bin/env bash\nexit 0\n");
-    fs.writeFileSync(envFile, "NODE_ENV=production\n");
-    fs.symlinkSync(currentRelease, path.join(appRoot, "current"));
-    fs.writeFileSync(path.join(appRoot, "previous-stable-release"), `${oldRelease}\n`);
-    fakePm2(bin);
-
-    const result = spawnSync("bash", [path.join(projectRoot, "ops/rollback-to-previous.sh")], {
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        PATH: `${bin}:${process.env.PATH}`,
-        APP_ROOT: appRoot,
-        APP_ENV_FILE: envFile,
-        DEPLOY_HEALTH_URL: "https://health.invalid",
-        ROLLBACK_SKIP_BACKUP: "true",
-      },
-    });
-
-    expect(result.status).toBe(0);
-    expect(fs.realpathSync(path.join(appRoot, "current"))).toBe(fs.realpathSync(oldRelease));
-    expect(fs.readFileSync(path.join(appRoot, "previous-stable-release"), "utf8").trim()).toBe(currentRelease);
-  });
-
-  it("restores the previous release when the new health check fails", () => {
-    const root = temporaryDirectory();
-    const appRoot = path.join(root, "app");
-    const bin = path.join(root, "bin");
-    const oldRelease = path.join(appRoot, "releases", "old");
-    const sourceRelease = path.join(root, "source-release");
-    const archive = path.join(appRoot, "incoming", "release-broken.tar.gz");
-    const envFile = path.join(root, "app.env");
-
-    fs.mkdirSync(path.join(oldRelease, "ops"), { recursive: true });
-    fs.mkdirSync(path.join(sourceRelease, "dist"), { recursive: true });
-    fs.mkdirSync(path.join(sourceRelease, "ops"), { recursive: true });
-    fs.mkdirSync(path.join(sourceRelease, "drizzle"), { recursive: true });
-    fs.mkdirSync(path.dirname(archive), { recursive: true });
-
-    fs.writeFileSync(path.join(oldRelease, "ecosystem.config.cjs"), "module.exports={apps:[]};\n");
-    executable(path.join(oldRelease, "ops", "backup-database.sh"), "#!/usr/bin/env bash\necho /tmp/backup-ok.sql.gz\n");
-    executable(path.join(oldRelease, "ops", "verify-health.sh"), "#!/usr/bin/env bash\nexit 0\n");
-    fs.symlinkSync(oldRelease, path.join(appRoot, "current"));
-    fs.writeFileSync(envFile, "NODE_ENV=production\n");
-
-    fs.writeFileSync(path.join(sourceRelease, "dist", "index.js"), "console.log('release');\n");
-    fs.writeFileSync(path.join(sourceRelease, "package.json"), '{"name":"test","version":"1.0.0"}\n');
-    fs.writeFileSync(path.join(sourceRelease, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
-    fs.writeFileSync(path.join(sourceRelease, "ecosystem.config.cjs"), "module.exports={apps:[]};\n");
-    executable(path.join(sourceRelease, "ops", "verify-health.sh"), "#!/usr/bin/env bash\nexit 1\n");
-    executable(path.join(sourceRelease, "ops", "backup-database.sh"), "#!/usr/bin/env bash\necho /tmp/unused.sql.gz\n");
-    fs.copyFileSync(path.join(projectRoot, "ops/deploy-release.sh"), path.join(sourceRelease, "ops/deploy-release.sh"));
-    fs.chmodSync(path.join(sourceRelease, "ops/deploy-release.sh"), 0o755);
-
-    execFileSync("tar", ["-czf", archive, "-C", sourceRelease, "."]);
-    fakePm2(bin);
-    executable(path.join(bin, "pnpm"), "#!/usr/bin/env bash\nexit 0\n");
-
-    const result = spawnSync(
-      "bash",
-      [path.join(projectRoot, "ops/deploy-release.sh"), archive, "broken-release"],
-      {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          PATH: `${bin}:${process.env.PATH}`,
-          APP_ROOT: appRoot,
-          APP_ENV_FILE: envFile,
-          DEPLOY_HEALTH_URL: "https://health.invalid",
-        },
-      },
-    );
-
-    expect(result.status).not.toBe(0);
-    expect(fs.realpathSync(path.join(appRoot, "current"))).toBe(fs.realpathSync(oldRelease));
-    expect(result.stderr).toContain("a repor");
-  });
+  it("validates offline deploy/rollback/checksum/traversal with the current secure artifact format", () => {
+    const result = spawnSync("bash", [path.join(projectRoot, "ops/tests/release-offline.test.sh")], { encoding: "utf8", timeout: 60000 });
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    expect(result.stdout).toContain("37");
+  }, 65000);
 
   it("captures and sanitizes a PM2 crash-loop before notifying", () => {
     const root = temporaryDirectory();
@@ -280,33 +199,5 @@ esac
     expect(result.stderr).toContain("Nenhum canal de alerta");
   });
 
-  it("rejects a deployment archive containing path traversal", () => {
-    const root = temporaryDirectory();
-    const appRoot = path.join(root, "app");
-    const source = path.join(root, "source");
-    const archive = path.join(root, "malicious.tar.gz");
-    const envFile = path.join(root, "app.env");
-    fs.mkdirSync(source, { recursive: true });
-    fs.mkdirSync(appRoot, { recursive: true });
-    fs.writeFileSync(path.join(source, "payload"), "blocked");
-    fs.writeFileSync(envFile, "NODE_ENV=production\n");
-    execFileSync("tar", ["-czf", archive, "--transform=s,^,../,", "-C", source, "payload"]);
 
-    const result = spawnSync(
-      "bash",
-      [path.join(projectRoot, "ops/deploy-release.sh"), archive, "malicious-release"],
-      {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          APP_ROOT: appRoot,
-          APP_ENV_FILE: envFile,
-        },
-      },
-    );
-
-    expect(result.status).toBe(9);
-    expect(result.stderr).toContain("caminhos fora da release");
-    expect(fs.existsSync(path.join(root, "payload"))).toBe(false);
-  });
 });

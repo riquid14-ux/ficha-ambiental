@@ -94,8 +94,15 @@ export default function Welcome() {
   const roleLabel = t(ROLE_LABELS[userRole] || userRole);
   const projectName = isAllProjects ? t("Todos os Projetos") : (activeProject?.name || projectCode);
   const userName = (user as any)?.name || (user as any)?.email?.split("@")[0] || "";
-  const primaryPath = isNest && visiblePaths.includes("/operacao") ? "/operacao" : "/dashboard";
-  const primaryLabel = isNest ? t("Abrir operação NEST") : t("Abrir centro de controlo");
+  // Choose within the real role/project ACL rather than advertising Dashboard
+  // to EE/RAA/RAP, whose navigation does not grant that route.
+  const fallbackPath = visiblePaths.find(path => path !== "/welcome") || "/welcome";
+  const primaryPath = isNest && visiblePaths.includes("/operacao")
+    ? "/operacao"
+    : visiblePaths.includes("/dashboard") ? "/dashboard" : fallbackPath;
+  const primaryLabel = primaryPath === "/operacao"
+    ? t("Abrir operação NEST")
+    : primaryPath === "/dashboard" ? t("Abrir centro de controlo") : t("Abrir módulo");
   const canSeeProjectLifecycle = visiblePaths.includes("/timeline");
   const canOpenWeeklyControl = visiblePaths.includes("/ficha");
   const quickCommands = features.slice(0, 8);
@@ -111,7 +118,7 @@ export default function Welcome() {
   return (
     <AppLayout>
       <div className="stand-command-shell northstart-welcome space-y-6 pb-8">
-        <section className="stand-os-hero" aria-label={t("Centro de comando NorthStart")}>
+        <section className="stand-os-hero" aria-label={t("Centro de comando North Start")}>
           <img className="stand-os-hero-image" src={welcomeHeaderImage.url} alt="" style={{ objectPosition: welcomeHeaderImage.position }} />
           <div className="stand-os-hero-wash" />
           <div className="stand-os-scanline" aria-hidden="true" />
@@ -150,7 +157,7 @@ export default function Welcome() {
         </section>
 
         <section className="stand-os-command-grid" aria-label={t("Acessos rápidos") }>
-          <button type="button" className="stand-os-visual-command stand-os-visual-command--operations" onClick={() => setLocation(isNest && visiblePaths.includes("/operacao") ? "/operacao" : canOpenWeeklyControl ? "/ficha" : "/dashboard")}>
+          <button type="button" className="stand-os-visual-command stand-os-visual-command--operations" onClick={() => setLocation(isNest && visiblePaths.includes("/operacao") ? "/operacao" : canOpenWeeklyControl ? "/ficha" : primaryPath)}>
             <img src={(isNest && visiblePaths.includes("/operacao") ? operationsImage : welcomeHeaderImage).url} alt="" style={{ objectPosition: (isNest && visiblePaths.includes("/operacao") ? operationsImage : welcomeHeaderImage).position }} />
             <span className="stand-os-command-scrim" />
             <span className="stand-os-command-content"><span className="stand-os-code">{isNest && visiblePaths.includes("/operacao") ? "SYS.01" : "CTL.01"}</span><strong>{isNest && visiblePaths.includes("/operacao") ? t("Edifício, sistemas e eficiência") : canOpenWeeklyControl ? t("Fichas semanais e evidências") : t("Conformidade no seu âmbito")}</strong><small>{isNest && visiblePaths.includes("/operacao") ? t("Da infraestrutura aos sinais de operação") : canOpenWeeklyControl ? t("Preencha apenas as medidas atribuídas à sua entidade") : t("Aceda aos módulos autorizados")}</small></span><span className="stand-os-arrow"><ArrowRight className="size-4" /></span>

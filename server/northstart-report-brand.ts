@@ -7,7 +7,7 @@ import {
   NORTHSTART_REPORT_SIGNATURE,
   NORTHSTART_REPORT_SIGNATURE_EN,
 } from "../shared/northstart-brand";
-import { storageGetSignedUrl } from "./storage";
+import { storageFetchObject } from "./storage";
 
 // Only approved fixed artwork. No caller-supplied URL/key, guide or historical file.
 const REPORT_KEYS = {
@@ -41,9 +41,8 @@ async function loadImage(asset: Asset): Promise<ReportBrandImage | null> {
     }, REPORT_BRAND_TIMEOUT_MS);
   });
   const read = async (): Promise<ReportBrandImage> => {
-    const url = await storageGetSignedUrl(REPORT_KEYS[asset]);
     if (controller.signal.aborted) throw new Error("Report artwork timeout");
-    const response = await fetch(url, {
+    const response = await storageFetchObject(REPORT_KEYS[asset], {
       signal: controller.signal,
       redirect: "error",
     });

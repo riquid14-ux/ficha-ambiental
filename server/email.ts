@@ -7,7 +7,7 @@ const PLATFORM_URL = (
 ).replace(/\/$/, "");
 
 // Email configuration - stored in app_settings, configurable by admin
-// Default: uses a generic SMTP config that IT can replace
+// SMTP credentials stay server-side. app_settings continues to override defaults.
 interface EmailConfig {
   smtpHost: string;
   smtpPort: number;
@@ -18,20 +18,34 @@ interface EmailConfig {
   enabled: boolean;
 }
 
-const DEFAULT_CONFIG: EmailConfig = {
-  smtpHost: process.env.SMTP_HOST || "smtp.gmail.com",
-  smtpPort: Number(process.env.SMTP_PORT) || 587,
-  smtpUser: process.env.SMTP_USER || "",
-  smtpPass: process.env.SMTP_PASS || "",
-  fromEmail: process.env.SMTP_FROM || "apoioamb@startcampus.pt",
-  fromName: `${NORTHSTART_NAME} · ${NORTHSTART_OWNER}`,
-  enabled: !!(process.env.SMTP_HOST && process.env.SMTP_USER),
-};
+const CORPORATE_FROM = "apoioamb@startcampus.pt";
+
+function defaultEmailConfig(): EmailConfig {
+  const smtpHost = (process.env.SMTP_HOST || "").trim();
+  return {
+    smtpHost,
+    smtpPort: Number(process.env.SMTP_PORT || 587),
+    smtpUser: process.env.SMTP_USER || "",
+    smtpPass: process.env.SMTP_PASS || "",
+    fromEmail: process.env.SMTP_FROM || CORPORATE_FROM,
+    fromName: `${NORTHSTART_NAME} · ${NORTHSTART_OWNER}`,
+    enabled: !!(smtpHost && process.env.SMTP_USER && process.env.SMTP_PASS),
+  };
+}
+
+function usableEmailConfig(config: EmailConfig): EmailConfig {
+  return {
+    ...config,
+    smtpHost: config.smtpHost.trim(),
+    enabled: !!(config.enabled && config.smtpHost.trim() && config.smtpUser && config.smtpPass),
+  };
+}
 
 async function getEmailConfig(): Promise<EmailConfig> {
+  const DEFAULT_CONFIG = defaultEmailConfig();
   try {
     const database = await db.getDb();
-    if (!database) return DEFAULT_CONFIG;
+    if (!database) return usableEmailConfig(DEFAULT_CONFIG);
     const { sql } = await import("drizzle-orm");
     const rows = await database.execute(
       sql`SELECT \`key\`, value FROM app_settings WHERE \`key\` LIKE 'email_%'`
@@ -40,25 +54,51 @@ async function getEmailConfig(): Promise<EmailConfig> {
     for (const row of (rows as any)[0] || []) {
       settings[row.key] = row.value;
     }
-    return {
+    return usableEmailConfig({
       smtpHost: settings.email_smtp_host || DEFAULT_CONFIG.smtpHost,
-      smtpPort: Number(settings.email_smtp_port) || DEFAULT_CONFIG.smtpPort,
+      smtpPort: settings.email_smtp_port ? Number(settings.email_smtp_port) : DEFAULT_CONFIG.smtpPort,
       smtpUser: settings.email_smtp_user || DEFAULT_CONFIG.smtpUser,
       smtpPass: settings.email_smtp_pass || DEFAULT_CONFIG.smtpPass,
       fromEmail: settings.email_from || DEFAULT_CONFIG.fromEmail,
       fromName: settings.email_from_name || DEFAULT_CONFIG.fromName,
       enabled: settings.email_enabled === undefined ? DEFAULT_CONFIG.enabled : settings.email_enabled === "true",
-    };
+    });
   } catch {
-    return DEFAULT_CONFIG;
+    return usableEmailConfig(DEFAULT_CONFIG);
   }
 }
 
-function createTransporter(config: EmailConfig) {
-  return nodemailer.createTransport({
+function smtpTransportOptions(config: EmailConfig) {
+  const rawRequireTls = (process.env.SMTP_REQUIRE_TLS || "true").trim().toLowerCase();
+  if (!["true", "false"].includes(rawRequireTls)) throw new Error("SMTP_REQUIRE_TLS deve ser true ou false");
+  const requireTLS = rawRequireTls === "true";
+  const corporate = process.env.STAND_RUNTIME_MODE?.trim().toLowerCase() === "corporate";
+  if (!Number.isInteger(config.smtpPort) || config.smtpPort < 1 || config.smtpPort > 65535) {
+    throw new Error("SMTP_PORT inválido");
+  }
+  if (corporate && (!requireTLS || config.smtpPort !== 587 || process.env.SMTP_SECURE === "true")) {
+    throw new Error("SMTP corporativo exige SMTP_REQUIRE_TLS=true e STARTTLS na porta 587, sem TLS implícito");
+  }
+  if (corporate && config.fromEmail.trim().toLowerCase() !== CORPORATE_FROM) {
+    throw new Error("SMTP corporativo só permite o remetente apoioamb@startcampus.pt");
+  }
+  if (requireTLS && process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
+    throw new Error("SMTP com TLS obrigatório não permite NODE_TLS_REJECT_UNAUTHORIZED=0");
+  }
+  if (![undefined, "", "true", "false"].includes(process.env.SMTP_SECURE)) {
+    throw new Error("SMTP_SECURE deve ser true ou false");
+  }
+  if (process.env.SMTP_SECURE && (process.env.SMTP_SECURE === "true") !== (config.smtpPort === 465)) {
+    throw new Error("SMTP_SECURE incompatível com a porta: usar false para STARTTLS, true apenas para 465");
+  }
+  return {
     host: config.smtpHost,
     port: config.smtpPort,
     secure: config.smtpPort === 465,
+    requireTLS,
+    ignoreTLS: false,
+    opportunisticTLS: false,
+    tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" as const },
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
@@ -66,7 +106,29 @@ function createTransporter(config: EmailConfig) {
       user: config.smtpUser,
       pass: config.smtpPass,
     },
-  });
+  };
+}
+
+function createTransporter(config: EmailConfig) {
+  return nodemailer.createTransport(smtpTransportOptions(config));
+}
+
+/** Called by the startup hook; validates local configuration only, never connects/sends. */
+export async function warnEmailConfigurationAtStartup(): Promise<{ enabled: boolean; reason?: string }> {
+  const config = await getEmailConfig();
+  if (!config.enabled) {
+    const reason = !config.smtpHost ? "smtp_host_missing" : "smtp_disabled_or_incomplete";
+    console.warn("[Email] Email desativado: configure SMTP_HOST, SMTP_USER e SMTP_PASS, ou ative a configuração administrativa.");
+    return { enabled: false, reason };
+  }
+  try {
+    smtpTransportOptions(config);
+    return { enabled: true };
+  } catch (error) {
+    // Policy errors are controlled strings, never SMTP responses or credentials.
+    console.warn("[Email] Configuração SMTP recusada:", (error as Error).message);
+    return { enabled: false, reason: "smtp_policy_rejected" };
+  }
 }
 
 // Base HTML template for all emails
@@ -134,7 +196,7 @@ export async function sendFichaSubmittedNotification(
     );
     return true;
   } catch (err) {
-    console.warn("[Email] Failed to send ficha submitted notification:", err);
+    console.warn("[Email] Failed to send ficha submitted notification; check internal relay configuration.");
     return false;
   }
 }
@@ -180,11 +242,11 @@ export async function sendFichaReviewedNotification(
       html: wrapHtml(subject, body),
     });
     console.log(
-      `[Email] Ficha ${status} notification sent to ${submitterEmail}`
+      `[Email] Ficha ${status} notification sent`
     );
     return true;
   } catch (err) {
-    console.warn("[Email] Failed to send ficha reviewed notification:", err);
+    console.warn("[Email] Failed to send ficha reviewed notification; check internal relay configuration.");
     return false;
   }
 }
@@ -224,10 +286,10 @@ export async function sendInvitationEmail(
       subject,
       html: wrapHtml(subject, body),
     });
-    console.log(`[Email] Invitation sent to ${recipientEmail}`);
+    console.log("[Email] Invitation sent");
     return true;
   } catch (err) {
-    console.warn("[Email] Failed to send invitation email:", err);
+    console.warn("[Email] Failed to send invitation email; check internal relay configuration.");
     return false;
   }
 }
@@ -252,7 +314,7 @@ export async function sendAccessDeniedNotification(
     });
     return true;
   } catch (err) {
-    console.warn("[Email] Failed to send access denied notification:", err);
+    console.warn("[Email] Failed to send access denied notification; check internal relay configuration.");
     return false;
   }
 }
@@ -286,7 +348,7 @@ export async function sendFichaDeletedNotification(
     });
     return true;
   } catch (err) {
-    console.warn("[Email] Failed to send deletion notification:", err);
+    console.warn("[Email] Failed to send deletion notification; check internal relay configuration.");
     return false;
   }
 }
@@ -339,7 +401,7 @@ export async function sendDeadlineReminderEmail(params: {
     });
     return true;
   } catch (err) {
-    console.warn("[Email] Failed to send deadline reminder:", err);
+    console.warn("[Email] Failed to send deadline reminder; check internal relay configuration.");
     return false;
   }
 }
@@ -370,7 +432,7 @@ export async function sendOperationalSummaryEmail(params: {
     });
     return true;
   } catch (error) {
-    console.warn("[Email] Falha no resumo operacional:", error);
+    console.warn("[Email] Falha no resumo operacional; verificar configuração do relay interno.");
     return false;
   }
 }
@@ -381,9 +443,9 @@ export async function sendAccessInvitationEmail(input: { to: string; name: strin
   const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
   const link = `${PLATFORM_URL}/login?invite=${encodeURIComponent(input.token)}&email=${encodeURIComponent(input.to)}`;
   const subject = `[${NORTHSTART_NAME}] O seu acesso foi aprovado`;
-  const html = wrapHtml(subject, `<h3>Convite aprovado</h3><p>Olá ${escape(input.name)},</p><p>A Administração aprovou o seu acesso à NorthStart.</p><p><strong>Empresa:</strong> ${escape(input.company)}<br><strong>Perfil:</strong> ${escape(input.role)}<br><strong>Projetos:</strong> ${escape(input.projectCodes.join(", "))}</p><p>Utilize o botão abaixo para criar a sua conta com este email e uma palavra-passe pessoal. O convite é de uso único e válido durante 7 dias.</p><p><a href="${escape(link)}">Aceitar convite e criar conta</a></p><p>Não partilhe este link nem a sua palavra-passe.</p>`);
+  const html = wrapHtml(subject, `<h3>Convite aprovado</h3><p>Olá ${escape(input.name)},</p><p>A Administração aprovou o seu acesso à ${NORTHSTART_NAME}.</p><p><strong>Empresa:</strong> ${escape(input.company)}<br><strong>Perfil:</strong> ${escape(input.role)}<br><strong>Projetos:</strong> ${escape(input.projectCodes.join(", "))}</p><p>Utilize o botão abaixo para criar a sua conta com este email e uma palavra-passe pessoal. O convite é de uso único e válido durante 7 dias.</p><p><a href="${escape(link)}">Aceitar convite e criar conta</a></p><p>Não partilhe este link nem a sua palavra-passe.</p>`);
   try {
     const info = await createTransporter(config).sendMail({ from: `"${config.fromName}" <${config.fromEmail}>`, to: input.to, subject, html });
     return (info.accepted || []).some((recipient: unknown) => String(recipient).toLowerCase() === input.to.toLowerCase()) ? "sent" : "failed";
-  } catch (error) { console.warn("[Email] Access invitation send failed", error); return "failed"; }
+  } catch (error) { console.warn("[Email] Access invitation send failed; check internal relay configuration."); return "failed"; }
 }

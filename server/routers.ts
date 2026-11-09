@@ -2597,6 +2597,60 @@ export const appRouter = router({
     }),
   }),
 
+  accessRequests: router({
+    mine: protectedProcedure.query(async ({ ctx }) => db.getAccessRequestsByUser(ctx.user.id)),
+    create: protectedProcedure.input(z.object({
+      requestType: z.enum(["colleague", "company"]),
+      requestedName: z.string().trim().min(2).max(255),
+      requestedEmail: z.string().email().optional(),
+      requestedCompanyName: z.string().trim().max(255).optional(),
+      requestedCompanyShortName: z.string().trim().max(50).optional(),
+      requestedRole: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]).optional(),
+      projectIds: z.array(z.number().int().positive()).min(1).max(50),
+      reason: z.string().trim().min(20).max(4000),
+    })).mutation(async ({ ctx, input }) => {
+      if (input.requestType === "colleague" && (!input.requestedEmail || !input.requestedRole)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Indique o email e o perfil pretendido para o colega." });
+      }
+      if (input.requestType === "company" && (!input.requestedCompanyName || !input.requestedCompanyShortName)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Indique o nome e a sigla da nova empresa." });
+      }
+      const allowedProjectIds = await getAccessibleProjectIds(ctx.user);
+      if (!isAdminOrDono(ctx.user.role) && input.projectIds.some(projectId => !allowedProjectIds.includes(projectId))) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Só pode pedir acesso a projectos que já estão no seu âmbito." });
+      }
+      const normalizedEmail = input.requestedEmail?.toLowerCase().trim() || null;
+      if (normalizedEmail) {
+        const users = await db.getAllUsers();
+        const invitations = await db.getAllInvitations();
+        if (users.some(user => user.email?.toLowerCase() === normalizedEmail) || invitations.some(invite => invite.email.toLowerCase() === normalizedEmail && invite.status === "pending")) {
+          throw new TRPCError({ code: "CONFLICT", message: "Este email já tem conta ou convite pendente." });
+        }
+      }
+      const requestId = await db.createAccessRequest({
+        requestedByUserId: ctx.user.id,
+        requestType: input.requestType,
+        requestedName: input.requestedName,
+        requestedEmail: normalizedEmail,
+        requestedCompanyName: input.requestedCompanyName || null,
+        requestedCompanyShortName: input.requestedCompanyShortName?.toUpperCase() || null,
+        requestedRole: input.requestedRole || null,
+        projectIdsJson: JSON.stringify(input.projectIds),
+        reason: input.reason,
+      });
+      await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "access_request_created", "access_requests", requestId, null, JSON.stringify({ ...input, requestedEmail: normalizedEmail }));
+      return { success: true, requestId };
+    }),
+    list: adminProcedure.query(async () => db.getAllGenericAccessRequests()),
+    decide: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["approved", "rejected"]), notes: z.string().trim().max(2000).optional() })).mutation(async ({ ctx, input }) => {
+      const request = await db.getGenericAccessRequestById(input.id);
+      if (!request || request.status !== "pending") throw new TRPCError({ code: "BAD_REQUEST", message: "Pedido inexistente ou já decidido." });
+      const changed = await db.decideGenericAccessRequest(input.id, input.status, ctx.user.id, input.notes?.trim() || null);
+      if (!changed) throw new TRPCError({ code: "CONFLICT", message: "O pedido já foi decidido." });
+      await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), `access_request_${input.status}`, "access_requests", input.id, "pending", input.status);
+      return { success: true };
+    }),
+  }),
   // ─── Invitations ────────────────────────────────────────────────────────────
   invitations: router({
     list: adminProcedure.query(async ({ ctx }) => {

@@ -1754,26 +1754,16 @@ function EepRequestsAdminTab() {
 function PendingAccountsTab() {
   const { t } = useLanguage();
   const pendingQuery = trpc.auth.pendingAccounts.useQuery();
+  const accessQuery = trpc.accessRequests.list.useQuery();
+  const decideAccess = trpc.accessRequests.decide.useMutation({ onSuccess: () => accessQuery.refetch(), onError: error => toast.error(error.message) });
   const approveMutation = trpc.auth.approveAccount.useMutation({
     onSuccess: () => { pendingQuery.refetch(); },
   });
   const pending = (pendingQuery.data || []) as any[];
-  if (pending.length === 0) return <div className="text-center py-8 text-muted-foreground">Nenhum pedido de acesso pendente.</div>;
   return (
-    <div className="space-y-3">
-      <h3 className="text-lg font-semibold">Pedidos de Acesso Pendentes</h3>
-      {pending.map((p: any) => (
-        <div key={p.id} className="flex items-center justify-between p-4 border rounded-lg">
-          <div>
-            <p className="font-medium">{p.name}</p>
-            <p className="text-sm text-muted-foreground">{p.email}</p>
-          </div>
-          <div className="flex gap-2">
-            <button className="px-3 py-1 bg-primary text-[#0A3638] rounded text-sm hover:bg-primary" onClick={() => approveMutation.mutate({ userId: p.id, approve: true })}>{t("Aprovar")}</button>
-            <button className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700" onClick={() => approveMutation.mutate({ userId: p.id, approve: false })}>{t("Rejeitar")}</button>
-          </div>
-        </div>
-      ))}
+    <div className="space-y-6">
+      <div><h3 className="text-lg font-semibold">Pedidos de contas pendentes</h3>{pending.length === 0 ? <p className="py-4 text-sm text-muted-foreground">Nenhum pedido de conta pendente.</p> : pending.map((p: any) => <div key={p.id} className="flex items-center justify-between p-4 border rounded-lg"><div><p className="font-medium">{p.name}</p><p className="text-sm text-muted-foreground">{p.email}</p></div><div className="flex gap-2"><button className="px-3 py-1 bg-primary text-[#0A3638] rounded text-sm hover:bg-primary" onClick={() => approveMutation.mutate({ userId: p.id, approve: true })}>{t("Aprovar")}</button><button className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700" onClick={() => approveMutation.mutate({ userId: p.id, approve: false })}>{t("Rejeitar")}</button></div></div>)}</div>
+      <div className="space-y-3"><div><h3 className="text-lg font-semibold">Pedidos de colegas e empresas</h3><p className="text-sm text-muted-foreground">A decisão regista a análise. Depois de aprovar, crie o convite e atribua empresa, função e projetos na área de Utilizadores.</p></div>{(accessQuery.data || []).map(request => { let projectIds: number[] = []; try { projectIds = JSON.parse(request.projectIdsJson); } catch {} return <Card key={request.id}><CardContent className="p-4"><div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"><div className="space-y-2"><div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{request.requestType === "company" ? "Nova empresa" : "Novo colega"}</Badge><Badge variant={request.status === "approved" ? "default" : request.status === "rejected" ? "destructive" : "secondary"}>{request.status === "pending" ? "Pendente" : request.status === "approved" ? "Aprovado" : "Rejeitado"}</Badge></div><p className="font-semibold">{request.requestType === "company" ? `${request.requestedCompanyName} (${request.requestedCompanyShortName})` : request.requestedName}</p><p className="text-sm text-muted-foreground">{request.requestedEmail || "Sem email"} · perfil: {request.requestedRole || "a definir"}</p><p className="rounded-lg bg-muted/60 p-3 text-sm leading-6">{request.reason}</p><p className="text-xs text-muted-foreground">IDs de projetos indicados: {projectIds.join(", ") || "—"}</p>{request.reviewNotes && <p className="text-xs text-muted-foreground">Nota: {request.reviewNotes}</p>}</div>{request.status === "pending" && <div className="flex shrink-0 gap-2"><Button size="sm" disabled={decideAccess.isPending} onClick={() => decideAccess.mutate({ id: request.id, status: "approved" })}><CheckCircle2 className="mr-1 h-4 w-4" />Registar aprovação</Button><Button size="sm" variant="destructive" disabled={decideAccess.isPending} onClick={() => { const notes = prompt("Motivo da rejeição:"); if (notes?.trim()) decideAccess.mutate({ id: request.id, status: "rejected", notes: notes.trim() }); }}><XCircle className="mr-1 h-4 w-4" />Rejeitar</Button></div>}</div></CardContent></Card>; })}{accessQuery.data?.length === 0 && <p className="py-4 text-sm text-muted-foreground">Ainda não existem pedidos de colegas ou empresas.</p>}</div>
     </div>
   );
 }

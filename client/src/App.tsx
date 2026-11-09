@@ -35,6 +35,7 @@ import MIRR from "./pages/MIRR";
 import KPI from "./pages/KPI";
 import Operation from "./pages/Operation";
 import EepRequests from "./pages/EepRequests";
+import AccessRequests from "./pages/AccessRequests";
 import PartnerDashboard from "./pages/PartnerDashboard";
 import Welcome from "./pages/Welcome";
 import DocumentLibrary from "./pages/DocumentLibrary";
@@ -66,6 +67,7 @@ function Router() {
         <Route path="/previsoes-kpi" component={KpiForecast} />
         <Route path="/operacao" component={Operation} />
         <Route path="/pedidos-eep" component={EepRequests} />
+        <Route path="/pedidos-acesso" component={AccessRequests} />
         <Route path="/dashboard-parceiros" component={PartnerDashboard} />
         <Route path="/certificacoes" component={Certifications} />
         <Route path="/leed" component={Leed} />

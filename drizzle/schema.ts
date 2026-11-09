@@ -307,6 +307,31 @@ export const invitations = mysqlTable("invitations", {
 export type Invitation = typeof invitations.$inferSelect;
 export type InsertInvitation = typeof invitations.$inferInsert;
 
+/** Pedido de acesso iniciado por uma equipa; nunca altera permissões sem decisão Admin. */
+export const accessRequests = mysqlTable("access_requests", {
+  id: int("id").autoincrement().primaryKey(),
+  requestedByUserId: int("requestedByUserId").notNull(),
+  requestType: mysqlEnum("requestType", ["colleague", "company"]).notNull(),
+  requestedName: varchar("requestedName", { length: 255 }).notNull(),
+  requestedEmail: varchar("requestedEmail", { length: 320 }),
+  requestedCompanyName: varchar("requestedCompanyName", { length: 255 }),
+  requestedCompanyShortName: varchar("requestedCompanyShortName", { length: 50 }),
+  requestedRole: mysqlEnum("requestedRole", ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]),
+  projectIdsJson: text("projectIdsJson").notNull(),
+  reason: text("reason").notNull(),
+  status: mysqlEnum("status", ["pending", "approved", "rejected", "cancelled"]).default("pending").notNull(),
+  reviewNotes: text("reviewNotes"),
+  reviewedBy: int("reviewedBy"),
+  reviewedAt: timestamp("reviewedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => ({
+  requesterIdx: index("access_requests_requester_idx").on(table.requestedByUserId),
+  statusIdx: index("access_requests_status_idx").on(table.status),
+}));
+export type AccessRequest = typeof accessRequests.$inferSelect;
+export type InsertAccessRequest = typeof accessRequests.$inferInsert;
+
 /**
  * Projects (obras/projetos: SIN02, SIN03, etc.)
  */

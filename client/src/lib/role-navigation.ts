@@ -102,5 +102,5 @@ export function getVisibleNavigationPaths(input: NavigationInput) {
   }
   const reportingPaths = input.role === "admin" ? [...paths, "/painel-controle"] : paths;
   const trainingRoles = ["admin", "dono_obra", "pm", "ee", "ee_partner", "raa", "rap", "observador", "user"];
-  return trainingRoles.includes(input.role) ? [...reportingPaths, "/standards-training"] : reportingPaths;
+  return trainingRoles.includes(input.role) ? [...reportingPaths, "/standards-training", "/pedidos-acesso"] : [...reportingPaths, "/pedidos-acesso"];
 }

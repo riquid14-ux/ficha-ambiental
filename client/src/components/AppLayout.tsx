@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/sidebar";
 
 import { useIsMobile } from "@/hooks/useMobile";
-import { ClipboardList, History, LayoutDashboard, LogOut, PanelLeft, Shield, FileSearch, UserCircle, FolderKanban, MessageSquare, AlertTriangle, KeyRound } from "lucide-react";
+import { ClipboardList, History, LayoutDashboard, LogOut, PanelLeft, Shield, FileSearch, UserCircle, FolderKanban, MessageSquare, AlertTriangle, KeyRound, UserPlus } from "lucide-react";
 import { Grid3X3, FileText, CalendarDays, Settings2, FileBarChart } from "lucide-react";
 import { BookOpen, Layers, GitBranch, Heart } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
@@ -111,6 +111,7 @@ const reviewMenuItems: typeof projectMenuItems = [
 const eeAdditionalMenuItems = [
   { icon: BarChart3, label: "Dashboard Parceiros", path: "/dashboard-parceiros" },
   { icon: ClipboardList, label: "Pedidos EEP", path: "/pedidos-eep" },
+  { icon: UserPlus, label: "Pedidos de acesso", path: "/pedidos-acesso" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -237,7 +238,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
     { label: t("Visão"), items: allItems.filter(item => ["Bem-vindo", "Dashboard", "Dashboard Parceiros", "Painel de Controlo"].includes(item.label)) },
     { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "Relatório Mensal", "RDCD", "Fases", "Certificações", "LEED", "Standards"].includes(item.label)) },
     { label: t("Desempenho e Monitorização Ambiental"), items: allItems.filter(item => ["Operação", "Gestão de Resíduos", "MIRR", "KPI's", "Previsões KPI"].includes(item.label)) },
-    { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Administração"].includes(item.label)) },
+    { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Pedidos de acesso", "Administração"].includes(item.label)) },
   ].filter(group => group.items.length > 0);
 
   // NAV-01 FIX: Route guard — when project mode changes, if current route is not

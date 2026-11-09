@@ -17,7 +17,7 @@ import {
 } from "../drizzle/schema";
 import { historicalPdfs, InsertHistoricalPdf, InsertReviewComment, reviewComments } from "../drizzle/schema";
 import { measureReviews, InsertMeasureReview } from "../drizzle/schema";
-import { invitations, InsertInvitation } from "../drizzle/schema";
+import { invitations, InsertInvitation, accessRequests, InsertAccessRequest } from "../drizzle/schema";
 import { projects, projectCompanies, projectUsers, InsertProject, InsertProjectCompany, InsertProjectUser } from "../drizzle/schema";
 import { evidenceFiles, InsertEvidenceFile } from "../drizzle/schema";
 import {
@@ -818,7 +818,37 @@ export async function deleteInvitation(id: number) {
   if (!db) return;
   await db.delete(invitations).where(eq(invitations.id, id));
 }
-
+// ─── Generic access requests ───────────────────────────────────────────────
+export async function createAccessRequest(data: InsertAccessRequest) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  const result = await database.insert(accessRequests).values(data);
+  return Number(result[0].insertId);
+}
+export async function getAccessRequestsByUser(userId: number) {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(accessRequests).where(eq(accessRequests.requestedByUserId, userId)).orderBy(desc(accessRequests.createdAt));
+}
+export async function getAllGenericAccessRequests() {
+  const database = await getDb();
+  if (!database) return [];
+  return database.select().from(accessRequests).orderBy(desc(accessRequests.createdAt));
+}
+export async function getGenericAccessRequestById(id: number) {
+  const database = await getDb();
+  if (!database) return undefined;
+  const result = await database.select().from(accessRequests).where(eq(accessRequests.id, id)).limit(1);
+  return result[0];
+}
+export async function decideGenericAccessRequest(id: number, status: "approved" | "rejected", reviewedBy: number, reviewNotes: string | null) {
+  const database = await getDb();
+  if (!database) return false;
+  const result = await database.update(accessRequests)
+    .set({ status, reviewedBy, reviewedAt: new Date(), reviewNotes })
+    .where(and(eq(accessRequests.id, id), eq(accessRequests.status, "pending")));
+  return Number(result[0].affectedRows || 0) > 0;
+}
 // ─── Projects ───────────────────────────────────────────────────────────────
 
 export async function getAllProjects() {

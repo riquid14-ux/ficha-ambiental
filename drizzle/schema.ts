@@ -299,10 +299,14 @@ export const invitations = mysqlTable("invitations", {
   companyId: int("companyId").notNull(),
   role: mysqlEnum("role", ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]).default("ee").notNull(),
   invitedBy: int("invitedBy").notNull(),
+  projectIdsJson: text("projectIdsJson"),
+  accessRequestId: int("accessRequestId"),
+  tokenHash: varchar("tokenHash", { length: 64 }),
+  tokenExpiresAt: bigint("tokenExpiresAt", { mode: "number" }),
   status: mysqlEnum("status", ["pending", "accepted", "expired"]).default("pending").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   acceptedAt: timestamp("acceptedAt"),
-});
+}, (table) => ({ accessRequestUnique: uniqueIndex("invitations_access_request_unique").on(table.accessRequestId) }));
 
 export type Invitation = typeof invitations.$inferSelect;
 export type InsertInvitation = typeof invitations.$inferInsert;
@@ -311,6 +315,7 @@ export type InsertInvitation = typeof invitations.$inferInsert;
 export const accessRequests = mysqlTable("access_requests", {
   id: int("id").autoincrement().primaryKey(),
   requestedByUserId: int("requestedByUserId").notNull(),
+  requesterCompanyId: int("requesterCompanyId"),
   requestType: mysqlEnum("requestType", ["colleague", "company"]).notNull(),
   requestedName: varchar("requestedName", { length: 255 }).notNull(),
   requestedEmail: varchar("requestedEmail", { length: 320 }),
@@ -323,6 +328,13 @@ export const accessRequests = mysqlTable("access_requests", {
   reviewNotes: text("reviewNotes"),
   reviewedBy: int("reviewedBy"),
   reviewedAt: timestamp("reviewedAt"),
+  approvedCompanyId: int("approvedCompanyId"),
+  approvedRole: varchar("approvedRole", { length: 30 }),
+  approvedProjectIdsJson: text("approvedProjectIdsJson"),
+  invitationId: int("invitationId"),
+  emailStatus: mysqlEnum("emailStatus", ["not_sent", "sending", "sent", "failed", "disabled"]).default("not_sent").notNull(),
+  emailAttemptAt: bigint("emailAttemptAt", { mode: "number" }),
+  notificationReadAt: bigint("notificationReadAt", { mode: "number" }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => ({

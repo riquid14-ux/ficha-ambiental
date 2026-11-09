@@ -37,7 +37,7 @@ async function getEmailConfig(): Promise<EmailConfig> {
       sql`SELECT \`key\`, value FROM app_settings WHERE \`key\` LIKE 'email_%'`
     );
     const settings: Record<string, string> = {};
-    for (const row of rows as any[]) {
+    for (const row of (rows as any)[0] || []) {
       settings[row.key] = row.value;
     }
     return {
@@ -47,7 +47,7 @@ async function getEmailConfig(): Promise<EmailConfig> {
       smtpPass: settings.email_smtp_pass || DEFAULT_CONFIG.smtpPass,
       fromEmail: settings.email_from || DEFAULT_CONFIG.fromEmail,
       fromName: settings.email_from_name || DEFAULT_CONFIG.fromName,
-      enabled: settings.email_enabled === "true" || DEFAULT_CONFIG.enabled,
+      enabled: settings.email_enabled === undefined ? DEFAULT_CONFIG.enabled : settings.email_enabled === "true",
     };
   } catch {
     return DEFAULT_CONFIG;
@@ -59,6 +59,9 @@ function createTransporter(config: EmailConfig) {
     host: config.smtpHost,
     port: config.smtpPort,
     secure: config.smtpPort === 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user: config.smtpUser,
       pass: config.smtpPass,
@@ -370,4 +373,17 @@ export async function sendOperationalSummaryEmail(params: {
     console.warn("[Email] Falha no resumo operacional:", error);
     return false;
   }
+}
+
+export async function sendAccessInvitationEmail(input: { to: string; name: string; company: string; role: string; projectCodes: string[]; token: string }): Promise<"sent" | "failed" | "disabled"> {
+  const config = await getEmailConfig();
+  if (!config.enabled || !config.smtpHost || !config.smtpUser || !config.smtpPass) return "disabled";
+  const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
+  const link = `${PLATFORM_URL}/login?invite=${encodeURIComponent(input.token)}&email=${encodeURIComponent(input.to)}`;
+  const subject = `[${NORTHSTART_NAME}] O seu acesso foi aprovado`;
+  const html = wrapHtml(subject, `<h3>Convite aprovado</h3><p>Olá ${escape(input.name)},</p><p>A Administração aprovou o seu acesso à NorthStart.</p><p><strong>Empresa:</strong> ${escape(input.company)}<br><strong>Perfil:</strong> ${escape(input.role)}<br><strong>Projetos:</strong> ${escape(input.projectCodes.join(", "))}</p><p>Utilize o botão abaixo para criar a sua conta com este email e uma palavra-passe pessoal. O convite é de uso único e válido durante 7 dias.</p><p><a href="${escape(link)}">Aceitar convite e criar conta</a></p><p>Não partilhe este link nem a sua palavra-passe.</p>`);
+  try {
+    const info = await createTransporter(config).sendMail({ from: `"${config.fromName}" <${config.fromEmail}>`, to: input.to, subject, html });
+    return (info.accepted || []).some((recipient: unknown) => String(recipient).toLowerCase() === input.to.toLowerCase()) ? "sent" : "failed";
+  } catch (error) { console.warn("[Email] Access invitation send failed", error); return "failed"; }
 }

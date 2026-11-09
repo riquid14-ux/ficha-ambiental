@@ -1,3 +1,7 @@
+import { createAccessRequestRouter } from "./access-request-router";
+import { validAccessInvitationToken } from "./access-invitation-token";
+import { applyApprovedAccessInvitation } from "./access-request-service";
+import { accessDecisionLabel } from "../shared/access-request";
 import { readLeedMaterialMetadata } from "../shared/leed-material-record";
 import type { LeedBuildingArea } from "../shared/leed-material-library";
 import { attachConfirmedElementRequirements } from "../shared/leed-element-requirements";
@@ -1715,13 +1719,14 @@ export const appRouter = router({
 
     // ─── Register (creates pending account) ─────────────────────────────────
     register: publicProcedure
-      .input(z.object({ email: z.string().email(), password: z.string().min(8), name: z.string().min(1), companyName: z.string().optional() }))
+      .input(z.object({ email: z.string().email(), password: z.string().min(8), name: z.string().min(1), companyName: z.string().optional(), inviteToken: z.string().regex(/^[a-f0-9]{64}$/).optional() }))
       .mutation(async ({ input }) => {
         const email = input.email.toLowerCase().trim();
         const existingUsers = await db.getAllUsers();
         if (existingUsers.find((u) => u.email?.toLowerCase().trim() === email)) {
           return { success: true, message: "Conta criada com sucesso. Aguarde aprovação do administrador." };
         }
+        if (input.inviteToken && !validAccessInvitationToken(await db.getPendingInvitationByEmail(email), input.inviteToken)) throw new TRPCError({ code: "BAD_REQUEST", message: "Convite inválido, expirado ou já utilizado. Contacte o administrador." });
         const crypto = await import("crypto");
         const openId = `email_${crypto.randomBytes(24).toString("hex")}`;
         const passwordHash = await bcrypt.hash(input.password, 10);
@@ -1731,6 +1736,10 @@ export const appRouter = router({
         const database = await db.getDb();
         if (database) {
           await database.execute(sql`UPDATE users SET passwordHash = ${passwordHash}, mustChangePassword = 0, accountStatus = "pending" WHERE openId = ${openId}`);
+        }
+        if (input.inviteToken && registeredUser) {
+          await applyApprovedAccessInvitation(registeredUser.id, email, input.inviteToken);
+          return { success: true, message: "Convite aceite. A sua conta está ativa; já pode entrar." };
         }
         return { success: true, message: "Conta criada com sucesso. Aguarde aprovação do administrador." };
       }),
@@ -2597,60 +2606,7 @@ export const appRouter = router({
     }),
   }),
 
-  accessRequests: router({
-    mine: protectedProcedure.query(async ({ ctx }) => db.getAccessRequestsByUser(ctx.user.id)),
-    create: protectedProcedure.input(z.object({
-      requestType: z.enum(["colleague", "company"]),
-      requestedName: z.string().trim().min(2).max(255),
-      requestedEmail: z.string().email().optional(),
-      requestedCompanyName: z.string().trim().max(255).optional(),
-      requestedCompanyShortName: z.string().trim().max(50).optional(),
-      requestedRole: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]).optional(),
-      projectIds: z.array(z.number().int().positive()).min(1).max(50),
-      reason: z.string().trim().min(20).max(4000),
-    })).mutation(async ({ ctx, input }) => {
-      if (input.requestType === "colleague" && (!input.requestedEmail || !input.requestedRole)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Indique o email e o perfil pretendido para o colega." });
-      }
-      if (input.requestType === "company" && (!input.requestedCompanyName || !input.requestedCompanyShortName)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Indique o nome e a sigla da nova empresa." });
-      }
-      const allowedProjectIds = await getAccessibleProjectIds(ctx.user);
-      if (!isAdminOrDono(ctx.user.role) && input.projectIds.some(projectId => !allowedProjectIds.includes(projectId))) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "Só pode pedir acesso a projectos que já estão no seu âmbito." });
-      }
-      const normalizedEmail = input.requestedEmail?.toLowerCase().trim() || null;
-      if (normalizedEmail) {
-        const users = await db.getAllUsers();
-        const invitations = await db.getAllInvitations();
-        if (users.some(user => user.email?.toLowerCase() === normalizedEmail) || invitations.some(invite => invite.email.toLowerCase() === normalizedEmail && invite.status === "pending")) {
-          throw new TRPCError({ code: "CONFLICT", message: "Este email já tem conta ou convite pendente." });
-        }
-      }
-      const requestId = await db.createAccessRequest({
-        requestedByUserId: ctx.user.id,
-        requestType: input.requestType,
-        requestedName: input.requestedName,
-        requestedEmail: normalizedEmail,
-        requestedCompanyName: input.requestedCompanyName || null,
-        requestedCompanyShortName: input.requestedCompanyShortName?.toUpperCase() || null,
-        requestedRole: input.requestedRole || null,
-        projectIdsJson: JSON.stringify(input.projectIds),
-        reason: input.reason,
-      });
-      await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "access_request_created", "access_requests", requestId, null, JSON.stringify({ ...input, requestedEmail: normalizedEmail }));
-      return { success: true, requestId };
-    }),
-    list: adminProcedure.query(async () => db.getAllGenericAccessRequests()),
-    decide: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["approved", "rejected"]), notes: z.string().trim().max(2000).optional() })).mutation(async ({ ctx, input }) => {
-      const request = await db.getGenericAccessRequestById(input.id);
-      if (!request || request.status !== "pending") throw new TRPCError({ code: "BAD_REQUEST", message: "Pedido inexistente ou já decidido." });
-      const changed = await db.decideGenericAccessRequest(input.id, input.status, ctx.user.id, input.notes?.trim() || null);
-      if (!changed) throw new TRPCError({ code: "CONFLICT", message: "O pedido já foi decidido." });
-      await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), `access_request_${input.status}`, "access_requests", input.id, "pending", input.status);
-      return { success: true };
-    }),
-  }),
+  accessRequests: createAccessRequestRouter(getAccessibleProjectIds),
   // ─── Invitations ────────────────────────────────────────────────────────────
   invitations: router({
     list: adminProcedure.query(async ({ ctx }) => {
@@ -6893,10 +6849,10 @@ export const appRouter = router({
 
   // In-app notification counts
   notifications: router({
-    pending: protectedProcedure.query(async ({ ctx }) => {
+    pending: partnerAllowedProcedure.query(async ({ ctx }) => {
       const user = ctx.user;
       const role = user.role || "user";
-      const items: { type: string; count: number; label: string; path: string }[] = [];
+      const items: { type: string; count: number; label: string; path: string; requestId?: number }[] = [];
 
       // Get all submissions
       const allSubs = await db.getAllSubmissions();
@@ -6941,6 +6897,13 @@ export const appRouter = router({
         }
       }
 
+      if (role === "admin") {
+        const count = (await db.getAllGenericAccessRequests()).filter(request => request.status === "pending").length;
+        if (count) items.push({ type: "access", count, label: "Pedidos de acesso para aprovação", path: "/admin?tab=pedidos" });
+      }
+      for (const request of await db.getAccessRequestsByUser(user.id)) {
+        if (["approved", "rejected"].includes(request.status) && !request.notificationReadAt) items.push({ type: request.status === "rejected" ? "rejected" : "access", count: 1, label: accessDecisionLabel(request.status, request.emailStatus), path: "/pedidos-acesso", requestId: request.id });
+      }
       const totalCount = items.reduce((sum, i) => sum + i.count, 0);
       return { items, totalCount };
     }),

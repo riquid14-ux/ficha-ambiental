@@ -21,6 +21,7 @@ export default function Login() {
   const { user, loading, logout } = useAuth();
   const [, setLocation] = useLocation();
   const searchString = useSearch();
+  const inviteToken = new URLSearchParams(searchString).get("invite") || undefined;
   const [viewMode, setViewMode] = useState<ViewMode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -100,6 +101,13 @@ export default function Login() {
     }
   }, [user?.mustChangePassword]);
 
+  useEffect(() => {
+    if (inviteToken) {
+      setViewMode("register");
+      setEmail(new URLSearchParams(searchString).get("email") || "");
+    }
+  }, [inviteToken, searchString]);
+
   // ACC auto-login (iframe detection)
   useEffect(() => {
     const params = new URLSearchParams(searchString);
@@ -166,9 +174,9 @@ export default function Login() {
     setError(""); setSuccess("");
     if (!registerName.trim()) { setError("Introduza o seu nome"); return; }
     if (!email.trim()) { setError("Introduza o seu email"); return; }
-    if (password.length < 6) { setError("A palavra-passe deve ter pelo menos 6 caracteres"); return; }
+    if (password.length < 8) { setError(t("A palavra-passe deve ter pelo menos 8 caracteres")); return; }
     if (password !== confirmPassword) { setError("As palavras-passe não coincidem"); return; }
-    registerMutation.mutate({ email: email.trim(), password, name: registerName.trim(), companyName: registerCompany.trim() || undefined });
+    registerMutation.mutate({ email: email.trim(), password, name: registerName.trim(), companyName: registerCompany.trim() || undefined, inviteToken });
   };
 
   const handleAutodeskLogin = () => { window.location.href = "/api/autodesk/login"; };
@@ -334,10 +342,10 @@ export default function Login() {
               <Input type="password" placeholder={t("Confirmar palavra-passe")} value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setError(""); }} className="pl-10 h-12" />
             </div>
             <Button type="submit" size="lg" className="w-full h-12" disabled={registerMutation.isPending}>
-              {registerMutation.isPending ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("A criar...")}</>) : t("Solicitar Acesso")}
+              {registerMutation.isPending ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("A criar...")}</>) : t(inviteToken ? "Aceitar convite e criar conta" : "Solicitar Acesso")}
             </Button>
             <button type="button" className="text-sm text-muted-foreground hover:underline w-full text-center" onClick={() => { setViewMode("login"); setError(""); setSuccess(""); }}>{t("Já tenho conta — Entrar")}</button>
-            <p className="text-xs text-muted-foreground text-center mt-2">{t("Após criar conta, o administrador irá aprovar o seu acesso.")}</p>
+            <p className="text-xs text-muted-foreground text-center mt-2">{t(inviteToken ? "O seu acesso já foi aprovado. Defina uma palavra-passe pessoal para aceitar o convite." : "Após criar conta, o administrador irá aprovar o seu acesso.")}</p>
           </form>
         )}
 

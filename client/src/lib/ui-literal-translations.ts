@@ -1483,32 +1483,31 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Abrir obrigações desta fase": "Open obligations for this phase",
   "Art. 12.º da Diretiva (UE) 2023/1791. Aplica-se a centros de dados com potência TI ≥ 500 kW. Submissão anual à DGEG até 15 de maio.": "Article 12 of Directive (EU) 2023/1791. Applies to data centres with IT capacity of at least 500 kW. Annual submission to DGEG by 15 May.",
   "obrigações": "obligations",
-  "Sem progresso regulamentar disponível para os projetos acessíveis.": "No regulatory progress is available for the accessible projects."
-  ,"EE/RAP preenche a ficha semanal": "EE/RAP completes the weekly form"
-  ,"Submeta atempadamente para evitar alertas.": "Submit on time to avoid alerts."
-  ,"Reveja e forneça feedback detalhado.": "Review and provide detailed feedback."
-  ,"NEST · Operação": "NEST · Operations"
-  ,"Medidas sem atividade registada": "Measures with no recorded activity"
-  ,"Pré-licenciamento": "Pre-licensing"
-  ,"Pré-construção": "Pre-construction"
-  ,"Fase de construção": "Construction phase"
-  ,"Fase final da construção": "Final construction phase"
-  ,"Fase de exploração": "Operational phase"
-  ,"Fase de desativação": "Decommissioning phase"
-  ,"obrigações associadas": "linked obligations"
-  ,"elementos documentais": "documentary items"
-  ,"Responsável, suporte e atualizações de estado são definidos individualmente em cada medida.": "Responsible person, support and status updates are defined individually for each measure."
-  ,"Planeamento": "Planning"
-  ,"PDF desta fase": "Phase PDF"
-  ,"Nova Medida": "New measure"
-  ,"Suporte": "Support"
-  ,"Acompanhamento das medidas ambientais por fase do ciclo de vida": "Environmental measure tracking by lifecycle phase"
-  ,"Gerir em Planos": "Manage in Plans"
-  ,"Outros Planos/Projetos": "Other plans/projects"
-  ,"Arqueologia": "Archaeology"
-  ,"associadas": "associated"
-  ,"Suporte:": "Support:"
-  ,
+  "Sem progresso regulamentar disponível para os projetos acessíveis.": "No regulatory progress is available for the accessible projects.",
+  "EE/RAP preenche a ficha semanal": "EE/RAP completes the weekly form",
+  "Submeta atempadamente para evitar alertas.": "Submit on time to avoid alerts.",
+  "Reveja e forneça feedback detalhado.": "Review and provide detailed feedback.",
+  "NEST · Operação": "NEST · Operations",
+  "Medidas sem atividade registada": "Measures with no recorded activity",
+  "Pré-licenciamento": "Pre-licensing",
+  "Pré-construção": "Pre-construction",
+  "Fase de construção": "Construction phase",
+  "Fase final da construção": "Final construction phase",
+  "Fase de exploração": "Operational phase",
+  "Fase de desativação": "Decommissioning phase",
+  "obrigações associadas": "linked obligations",
+  "elementos documentais": "documentary items",
+  "Responsável, suporte e atualizações de estado são definidos individualmente em cada medida.": "Responsible person, support and status updates are defined individually for each measure.",
+  "Planeamento": "Planning",
+  "PDF desta fase": "Phase PDF",
+  "Nova Medida": "New measure",
+  "Suporte": "Support",
+  "Acompanhamento das medidas ambientais por fase do ciclo de vida": "Environmental measure tracking by lifecycle phase",
+  "Gerir em Planos": "Manage in Plans",
+  "Outros Planos/Projetos": "Other plans/projects",
+  "Arqueologia": "Archaeology",
+  "associadas": "associated",
+  "Suporte:": "Support:",
   "A fotografia aérea mantém a orientação espacial. O estado operacional calculado encontra-se acima; clique num ponto para abrir informação técnica, métricas, gráficos e documentação.": "The aerial photograph preserves spatial orientation. The calculated operational state is shown above; select a point to open technical information, metrics, charts and documentation.",
   "Água e WUE": "Water and WUE",
   "Água medida e WUE": "Measured water and WUE",
@@ -1763,602 +1762,602 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Histórico de reportes e validação do responsável técnico.": "Reporting history and validation by the technical owner.",
   "Programa de trabalhos em vigor ou referência documental controlada.": "Current works programme or controlled document reference.",
   "Registo de contactos do período, confirmado antes da emissão.": "Period contact record, confirmed before issue.",
-  "Síntese técnica sujeita a revisão e aprovação humana.": "Technical summary subject to human review and approval."
-  ,"FONTE DO CAPÍTULO 5": "CHAPTER 5 SOURCE"
-  ,"Fichas semanais aprovadas": "Approved weekly forms"
-  ,"Scorecard LEED e seleção de materiais": "LEED scorecard and material selection"
-  ,"Explore o edifício, selecione cada sistema e consulte os materiais, requisitos e evidências para o projeto.": "Explore the building, select each system, and review the project's materials, requirements, and evidence."
-  ,"Modelo Standard por projeto": "Project Standard model"
-  ,"A consola original mantém o modelo 3D, materiais, camadas e modo de desmontagem.": "The original console preserves the 3D model, materials, layers, and exploded view."
-  ,"Os requisitos técnicos são uma base de trabalho Standard e devem ser validados pela equipa responsável antes de aprovação.": "The technical requirements are a Standard working baseline and must be validated by the responsible team before approval."
-  ,"Abrir em ecrã completo": "Open full screen"
-  ,"Start Campus Standard — exploração 3D": "Start Campus Standard — 3D exploration"
-  ,"Avalie os créditos por projeto, ligue cada decisão a evidências e verifique se os materiais cumprem os requisitos definidos.": "Assess credits by project, link each decision to evidence, and check whether materials meet the defined requirements."
-  ,"Âmbito de avaliação": "Assessment scope"
-  ,"Os dados de cada SIN ficam separados. SIN01 mantém o fluxo de Operação e certificações existente.": "Each SIN keeps a separate dataset. SIN01 retains the existing Operations and certifications workflow."
-  ,"Pontos confirmados": "Confirmed points"
-  ,"evidência considerada suficiente": "evidence considered sufficient"
-  ,"potencial ainda não confirmado": "potential not yet confirmed"
-  ,"Potencial do scorecard": "Scorecard potential"
-  ,"pontos monitorizados neste espaço": "points monitored in this workspace"
-  ,"Materiais prontos": "Materials ready"
-  ,"famílias com documentação": "families with documentation"
-  ,"Créditos e pré-requisitos": "Credits and prerequisites"
-  ,"Clique no estado para avançar entre por iniciar, em revisão e confirmado. A confirmação final continua dependente da evidência e da equipa responsável.": "Click the status to cycle through not started, under review, and confirmed. Final confirmation still depends on evidence and the responsible team."
-  ,"Evidência:": "Evidence:"
-  ,"Verificador de materiais": "Material verifier"
-  ,"Registe o produto proposto e valide EPD, ingredientes e conteúdo reciclado antes de o considerar elegível para o scorecard.": "Record the proposed product and validate its EPD, ingredients, and recycled content before considering it eligible for the scorecard."
-  ,"Produto por definir": "Product to be defined"
-  ,"Apto para revisão LEED": "Ready for LEED review"
-  ,"Documentação pendente": "Documentation pending"
-  ,"Produto": "Product"
-  ,"Nome do produto / referência": "Product name / reference"
-  ,"Fabricante": "Manufacturer"
-  ,"EPD disponível": "EPD available"
-  ,"Ingredientes declarados": "Ingredients disclosed"
-  ,"Conteúdo reciclado": "Recycled content"
-  ,"Notas, fonte ou ligação para a evidência...": "Notes, source, or evidence link..."
-  ,"Apto para revisão LEED não significa certificação automática: a equipa deve confirmar a versão aplicável, o âmbito do projeto e a evidência documental antes de submeter.": "Ready for LEED review does not mean automatic certification: the team must confirm the applicable version, project scope, and documentary evidence before submission."
-  ,"Comparar SIN": "Compare SIN projects"
-  ,"Comparação entre projetos": "Project comparison"
-  ,"Use esta visão para identificar onde uma decisão de materiais ou evidência pode ser replicada, sem misturar os scorecards.": "Use this view to identify where a material decision or evidence can be replicated without mixing scorecards."
-  ,"pontos confirmados neste dispositivo": "confirmed points on this device"
-  ,"Ciclo de vida": "Lifecycle"
-  ,"Ciclo de vida e desmantelamento": "Lifecycle and decommissioning"
-  ,"Checklist de desmantelamento": "Decommissioning checklist"
-  ,"Marque apenas controlos com evidência documental; o estado é um rascunho por projeto.": "Only mark controls with documentary evidence; the status is a project draft."
-  ,"controlos prontos": "controls ready"
-  ,"Pronto": "Ready"
-  ,"Plano de desligamento e segurança aprovado": "Approved shutdown and safety plan"
-  ,"Inventário de equipamentos e ativos atualizado": "Equipment and asset inventory updated"
-  ,"Apagamento seguro e retenção de dados confirmados": "Secure erasure and data retention confirmed"
-  ,"Gases fluorados, óleos e combustíveis encaminhados": "Fluorinated gases, oils and fuels routed"
-  ,"REEE, baterias, metais e RCD rastreados": "WEEE, batteries, metals and C&D waste tracked"
-  ,"Área entregue, inspeccionada e encerrada": "Area handed over, inspected and closed"
-  ,"PM / Operações": "PM / Operations"
-  ,"IT / Facilities": "IT / Facilities"
-  ,"IT / Segurança": "IT / Security"
-  ,"Facilities": "Facilities"
-  ,"Gestão Ambiental": "Environmental Management"
-  ,"Plano, autorizações e matriz de risco": "Plan, permits and risk matrix"
-  ,"Inventário, números de série e cadeia de custódia": "Inventory, serial numbers and chain of custody"
-  ,"Certificado de apagamento e registo de exceções": "Erasure certificate and exceptions register"
-  ,"Guias, operador autorizado e quantidades": "Consignment notes, authorised operator and quantities"
-  ,"e-GAR, LER, quantidades e destino": "e-GAR, LER, quantities and destination"
-  ,"Auto de entrega, fotografias e pendências fechadas": "Handover record, photographs and closed actions"
-  ,"Esta checklist é uma base de trabalho: não substitui o plano de desmantelamento, os requisitos legais, a avaliação de riscos nem a validação do operador autorizado.": "This checklist is a working baseline: it does not replace the decommissioning plan, legal requirements, risk assessment, or authorised operator validation."
-  ,"Área preparada para ligar requisitos de materiais ao ciclo de vida do projeto e à checklist de desmantelamento.": "Workspace prepared to connect material requirements to the project lifecycle and decommissioning checklist."
-  ,"Pré-projeto": "Pre-design"
-  ,"Desmantelamento": "Decommissioning"
-  ,"Requisitos, evidências e responsáveis a validar no âmbito do projeto.": "Requirements, evidence, and owners to validate within the project scope."
-  ,"Este capítulo só usa respostas submetidas e aprovadas nas fichas semanais do período. Medidas sem resposta não são apresentadas nem entram no relatório.": "This chapter only uses responses submitted and approved in weekly forms for the period. Measures without a response are not shown and do not enter the report."
-  ,"fichas aprovadas no período": "approved forms in the period"
-  ,"Não existem fichas aprovadas neste período": "There are no approved forms in this period"
-  ,"O RDCD não cria dados em falta. Altere o período ou volte quando as fichas semanais estiverem aprovadas.": "The RDCD does not create missing data. Change the period or return when the weekly forms are approved."
-  ,"Incluídas automaticamente como fonte rastreável.": "Automatically included as a traceable source."
-  ,"Medidas cumpridas": "Compliant measures"
-  ,"Com estado Conforme ou Implementada.": "With Compliant or Implemented status."
-  ,"Não conformidades": "Non-conformities"
-  ,"A rever no seguimento técnico.": "To review in technical follow-up."
-  ,"Medidas com registo": "Measures with records"
-  ,"Apenas as medidas efetivamente preenchidas.": "Only measures that were actually completed."
-  ,"Fichas de controlo que alimentam o relatório": "Control forms feeding the report"
-  ,"Abra cada ficha para verificar a origem das medidas, os estados e as observações antes de escolher o que entra no capítulo 5.": "Open each form to verify the origin of measures, statuses and observations before choosing what enters chapter 5."
-  ,"Fichas com respostas": "forms with responses"
-  ,"Ficha": "Form"
-  ,"medidas registadas": "measures recorded"
-  ,"Observação": "Observation"
-  ,"CURADORIA DO CAPÍTULO 5": "CHAPTER 5 CURATION"
-  ,"Escolha semanas, fotografias e notas a incluir": "Choose weeks, photographs and notes to include"
-  ,"Cada medida apresenta exclusivamente as semanas em que foi respondida numa ficha aprovada. Pode escolher semanas diferentes para cada medida e reduzir a seleção fotográfica ao essencial.": "Each measure only shows the weeks in which it was answered in an approved form. You can choose different weeks for each measure and reduce photo selection to the essentials."
-  ,"Selecionar todas as semanas disponíveis": "Select all available weeks"
-  ,"medidas com registo nas fichas aprovadas": "measures with records in approved forms"
-  ,"Semanas respondidas nesta medida": "Weeks answered for this measure"
-  ,"Fotografias disponíveis nas semanas selecionadas": "Photographs available in the selected weeks"
-  ,"Síntese técnica": "Technical summary"
-  ,"Escreva a interpretação técnica do capítulo. Esta síntese será colocada no corpo do Word, sem alterar qualquer registo de origem.": "Write the chapter's technical interpretation. This summary will be placed in the Word body without changing any source record."
-  ,"Pontos-chave": "Key points"
-  ,"Estruture a leitura do capítulo em conclusões, decisões ou factos verificáveis.": "Structure the chapter around conclusions, decisions or verifiable facts."
-  ,"Ainda não foram adicionados pontos-chave.": "No key points have been added yet."
-  ,"Ex.: alteração relevante, decisão ou conclusão a destacar": "E.g. relevant change, decision or conclusion to highlight"
-  ,"Fontes e referências": "Sources and references"
-  ,"Registe as fontes documentais, fichas ou decisões que suportam este capítulo.": "Record the documentary sources, forms or decisions supporting this chapter."
-  ,"Usar fichas aprovadas": "Use approved forms"
-  ,"Usar medidas selecionadas": "Use selected measures"
-  ,"Usar e-GARs": "Use e-GARs"
-  ,"medidas selecionadas para o capítulo 5": "measures selected for chapter 5"
-  ,"no período": "in the period"
-  ,"Ainda não foram registadas fontes para este capítulo.": "No sources have been recorded for this chapter yet."
-  ,"Referência documental, ficheiro, decisão ou registo": "Document, file, decision or record reference"
-  ,"Ações, responsabilidades e prazos": "Actions, responsibilities and deadlines"
-  ,"Inclua ações de seguimento apenas quando forem confirmadas. A tabela segue para o capítulo e permite revisão antes da emissão.": "Include follow-up actions only when confirmed. The table follows the chapter and allows review before issue."
-  ,"Adicionar ação": "Add action"
-  ,"Não existem ações ou prazos registados neste capítulo.": "No actions or deadlines are recorded in this chapter."
-  ,"Ação de seguimento": "Follow-up action"
-  ,"Prazo": "Deadline"
-  ,"Entidade ou pessoa": "Organisation or person"
-  ,"Ex.: em curso": "E.g. in progress"
-  ,"Selecione um projeto antes de alterar os logótipos.": "Select a project before changing logos."
-  ,"O logótipo deve ser PNG ou JPG.": "The logo must be PNG or JPG."
-  ,"Logótipo atualizado para este RDCD.": "Logo updated for this RDCD."
-  ,"Não foi possível atualizar o logótipo.": "Could not update the logo."
-  ,"Base de identidades": "Identity baseline"
-  ,"A base repõe os logótipos predefinidos; pode depois personalizar cada entidade apenas para este relatório.": "The baseline resets the default logos; each entity can then be customised for this report only."
-  ,"Logótipos deste RDCD": "Logos for this RDCD"
-  ,"Altere o nome ou substitua o logótipo de cada entidade. As alterações ficam apenas neste rascunho e são auditadas.": "Change the name or replace each entity's logo. Changes apply only to this draft and are audited."
-  ,"Entidade": "Entity"
-  ,"Substituir logótipo": "Replace logo"
-  ,"Nova entidade": "New entity"
-  ,"Adicionar entidade": "Add entity"
-  ,"Selecione Todos os Projetos para exportar o relatório de transição.": "Select All Projects to export the transition report."
-  ,"RELATÓRIO DE TRANSIÇÃO ENTRE FASES": "PHASE TRANSITION REPORT"
-  ,"Pendências DCAPE, responsáveis e último estado por projeto": "DCAPE outstanding obligations, owners and latest status by project"
-  ,"Emitido em": "Issued on"
-  ,"N.º": "No."
-  ,"Obrigação pendente": "Outstanding obligation"
-  ,"Fase em fecho": "Phase being closed"
-  ,"pendências": "outstanding obligations"
-  ,"Próxima fase": "Next phase"
-  ,"Sem fase seguinte aplicável": "No applicable next phase"
-  ,"Não existem obrigações pendentes nas fases aplicáveis deste projeto.": "There are no outstanding obligations in this project's applicable phases."
-  ,"Fonte: acompanhamento de fases e medidas da plataforma; o relatório não altera registos nem substitui validação humana.": "Source: platform phase and measure tracking; this report does not amend records or replace human validation."
-  ,"Relatório de transição exportado": "Transition report exported"
-  ,"Não foi possível gerar o relatório de transição": "Could not generate the transition report"
-  ,"Transição de Fases": "Phase transition"
-  ,"Não existem projetos com acompanhamento de fases para exportar.": "There are no projects with phase tracking to export."
-  ,"Reportado por": "Reported by"
-  ,"Control room APA": "APA control room"
-  ,"Receção, reporte e entrega à APA": "Receipt, reporting and submission to APA"
-  ,"A regra de ouro aplica três meses civis entre a receção do plano e o limite de envio à APA. RDCD e Relatório Anual DCAPE surgem no calendário global como eventos próprios.": "The golden rule applies three calendar months between plan receipt and the deadline for submission to APA. RDCD and Annual DCAPE Reports appear as separate events in the global calendar."
-  ,"Regra de ouro": "Golden rule"
-  ,"Receção do plano + 3 meses = limite máximo APA": "Plan receipt + 3 months = maximum APA deadline"
-  ,"Ainda não existem ciclos APA configurados": "No APA reporting cycles have been configured yet"
-  ,"Selecione um plano abaixo para registar a data de receção; o limite de três meses é calculado automaticamente.": "Select a plan below to record the receipt date; the three-month deadline is calculated automatically."
-  ,"Em preparação": "In preparation"
-  ,"Receção do plano": "Plan receipt"
-  ,"Limite de envio APA": "APA submission deadline"
-  ,"Envio efetivo à APA": "Actual submission to APA"
-  ,"Configurar ciclo APA": "Configure APA cycle"
-  ,"Pode editar diretamente os campos ou arrastar os marcadores da timeline. O servidor não permite ultrapassar o limite de três meses.": "You can edit the fields directly or drag the timeline markers. The server does not allow the three-month limit to be exceeded."
-  ,"Consulta disponível; apenas Administradores podem alterar este calendário.": "Viewing is available; only Administrators can change this schedule."
-  ,"Só leitura": "Read-only"
-  ,"Plano": "Plan"
-  ,"Reporte": "Report"
-  ,"Relatório Anual DCAPE": "Annual DCAPE Report"
-  ,"Outro reporte APA": "Other APA report"
-  ,"Limite APA": "APA deadline"
-  ,"Envio efetivo APA": "Actual APA submission"
-  ,"Limite legal calculado": "Calculated legal deadline"
-  ,"Guardar ciclo APA": "Save APA cycle"
-  ,"Ciclo de reporte APA atualizado": "APA reporting cycle updated"
-  ,"Prazo vencido": "Deadline overdue"
-  ,"Enviado à APA": "Submitted to APA"
-  ,"Calendário de": "Calendar for"
-  ,"Responsável por definir": "Responsible person to be defined"
-  ,"Control room APA conectada": "Connected APA control room"
-  ,"Ciclos RDCD, planos agrupados e entrega à APA": "RDCD cycles, grouped plans and APA submission"
-  ,"A timeline usa os eventos RDCD já existentes no calendário global. Em cada ocorrência, indique a receção, agrupe os planos aplicáveis e o limite máximo APA é calculado a três meses civis.": "The timeline uses RDCD events already recorded in the global calendar. For each occurrence, record receipt, group the applicable plans and calculate the maximum APA deadline as three calendar months."
-  ,"Receção do reporte + 3 meses civis = limite máximo APA": "Report receipt + 3 calendar months = maximum APA deadline"
-  ,"Timeline anual de reporte": "Annual reporting timeline"
-  ,"Navegue entre anos para antecipar janelas de receção e limites APA.": "Move between years to anticipate receipt windows and APA deadlines."
-  ,"Ano anterior": "Previous year"
-  ,"Ano seguinte": "Next year"
-  ,"Não existem eventos RDCD ou Relatório Anual DCAPE no calendário deste ano": "There are no RDCD or Annual DCAPE Report events in this year's calendar"
-  ,"Registe o evento no Calendário de Reporting; ele aparecerá automaticamente nesta timeline anual.": "Register the event in the Reporting Calendar; it will appear automatically in this annual timeline."
-  ,"Timeline anual de reporte APA": "Annual APA reporting timeline"
-  ,"planos agrupados": "grouped plans"
-  ,"Recebido": "Received"
-  ,"Enviado": "Submitted"
-  ,"Selecione para iniciar o ciclo de reporte": "Select to start the reporting cycle"
-  ,"Em preparação para APA": "Preparing for APA"
-  ,"Ocorrência RDCD no calendário": "RDCD occurrence in calendar"
-  ,"Ciclo selecionado": "Selected cycle"
-  ,"Os planos selecionados partilham um único evento de entrega APA, que é visível também no Calendário de Reporting.": "Selected plans share one APA submission event, also visible in the Reporting Calendar."
-  ,"Receção do reporte": "Report receipt"
-  ,"Entrega máxima APA": "Maximum APA submission"
-  ,"Pode antecipar, mas não ultrapassar esta data.": "You may bring the submission forward, but cannot exceed this date."
-  ,"Planos a integrar nesta emissão": "Plans to include in this submission"
-  ,"Selecione todos os planos que serão consolidados no mesmo RDCD ou reporte anual.": "Select every plan that will be consolidated into this RDCD or annual report."
-  ,"selecionados": "selected"
-  ,"Guardar ciclo RDCD / APA": "Save RDCD / APA cycle"
-  ,"Ciclo RDCD e APA atualizado": "RDCD and APA cycle updated"
-  ,"A carregar medidas OPS, responsáveis e atualizações...": "Loading OPS measures, owners and updates..."
-  ,"A origem é o acompanhamento DCAPE da exploração: estado, responsável, suporte e último status update. O período apenas delimita o RDCD; não transforma estas medidas em fichas semanais.": "The source is DCAPE exploration tracking: status, owner, support and latest status update. The period only bounds the RDCD; it does not turn these measures into weekly forms."
-  ,"Ainda sem atualização": "No update yet"
-  ,"Catálogo DCAPE de exploração do SIN01.": "SIN01 DCAPE exploration catalogue."
-  ,"Dados lidos do cockpit operacional no período selecionado.": "Data read from the operations cockpit for the selected period."
-  ,"Estado de acompanhamento concluído.": "Tracking status completed."
-  ,"Evidências fotográficas disponíveis": "Available photographic evidence"
-  ,"Evidências OPS": "OPS evidence"
-  ,"Existem dados demonstrativos neste período; devem ser identificados e validados antes da emissão.": "This period contains demonstration data; identify and validate it before issuing the report."
-  ,"Fotografias disponíveis para seleção editorial.": "Photographs available for editorial selection."
-  ,"Inclui medidas não concluídas e bloqueadas.": "Includes incomplete and blocked measures."
-  ,"Incluída no RDCD OPS": "Included in the OPS RDCD"
-  ,"Indicadores de operação disponíveis para contextualização": "Operational indicators available for context"
-  ,"medidas OPS no período": "OPS measures in the period"
-  ,"Não existem medidas OPS disponíveis": "No OPS measures are available"
-  ,"Nota editorial sobre o estado OPS desta medida": "Editorial note on the OPS status of this measure"
-  ,"O relatório operacional só é iniciado quando o catálogo OPS do SIN01 estiver disponível no módulo Fases.": "The operational report can only start once the SIN01 OPS catalogue is available in the Phases module."
-  ,"obrigações de exploração registadas": "recorded exploration obligations"
-  ,"Selecione medidas, evidências e notas para o relatório operacional": "Select measures, evidence and notes for the operational report"
-  ,"Último update": "Latest update"
-  ,"Medidas OPS — Operação DCAPE SIN01": "OPS measures — SIN01 DCAPE operation"
-  ,"Este capítulo usa exclusivamente as medidas OPS do SIN01, os responsáveis, status updates e evidências registadas no período. Não usa fichas semanais de obra.": "This chapter only uses SIN01 OPS measures, owners, status updates and evidence recorded in the period. It does not use construction weekly forms."
-  ,"Incluir todas as medidas OPS": "Include all OPS measures"
-  ,"Incluir no RDCD OPS": "Include in OPS RDCD"
-  ,"Medidas OPS": "OPS measures"
-  ,"Reportadas": "Reported"
-  ,"Em acompanhamento": "Under tracking"
-  ,"CURADORIA OPS": "OPS CURATION"
-  ,"modelo OPS": "OPS model"
-  ,"modelo de obra": "construction model"
-  ,"Indique o período operacional a incluir no relatório OPS. As medidas permanecem ligadas ao seu acompanhamento DCAPE, não a fichas semanais de obra.": "Set the operational period for the OPS report. Measures remain linked to their DCAPE tracking, not to construction weekly forms."
-  ,"OPS — Medidas de Operação DCAPE SIN01": "OPS — SIN01 DCAPE operational measures"
-  ,"Relatório de Demonstração do Cumprimento — Operação": "Demonstration of Compliance Report — Operations"
-  ,"Operação do NEST": "NEST operation"
-  ,"Medidas OPS, responsáveis, status updates e evidências da Fase de Exploração": "OPS measures, owners, status updates and evidence from the Exploration Phase"
-  ,"Estado detalhado das medidas OPS DCAPE": "Detailed status of OPS DCAPE measures"
-  ,"Este relatório não usa fichas semanais de obra. Compila exclusivamente as medidas OPS do SIN01, os respetivos responsáveis, updates e evidências do período.": "This report does not use construction weekly forms. It compiles only SIN01 OPS measures, their owners, updates and evidence for the period."
-  ,"RDCD SIN02 — modelo institucional de construção": "SIN02 RDCD — institutional construction model"
-  ,"Relatório de Demonstração do Cumprimento da Decisão (DCAPE)": "Report Demonstrating Compliance with the Decision (DCAPE)"
-  ,"Fichas semanais aprovadas, evidências, planos de monitorização e e-GARs": "Approved weekly forms, evidence, monitoring plans and e-GARs"
-  ,"Compilação das fichas semanais aprovadas": "Compilation of approved weekly forms"
-  ,"O modelo SIN02 pré-preenche apenas o enquadramento institucional confirmado no template. A emissão mantém revisão técnica humana obrigatória.": "The SIN02 model pre-fills only the institutional context confirmed in the template. Issuance remains subject to mandatory human technical review."
-  ,"Este RDCD é independente do SIN02. Confirme e introduza os elementos legais e institucionais próprios do projeto antes de emitir o Word.": "This RDCD is independent from SIN02. Confirm and enter the project-specific legal and institutional details before issuing the Word document."
-  ,"Passo": "Step"
-  ,"Conteúdo": "Content"
-  ,"Acompanhamento de monitorização": "Monitoring tracking"
-  ,"Anexo de resíduos opcional": "Optional waste annex"
-  ,"Apenas respostas aprovadas no período": "Only approved responses in the period"
-  ,"Configuração específica do SIN01/NEST": "SIN01/NEST-specific configuration"
-  ,"DADOS DE CONTEXTO": "CONTEXT DATA"
-  ,"Dados do cockpit": "Cockpit data"
-  ,"Disponíveis no acompanhamento das medidas": "Available in measure tracking"
-  ,"Estes indicadores são apenas de leitura. Use-os para sustentar a redação, sem alterar os registos de origem.": "These indicators are read-only. Use them to support the narrative without altering source records."
-  ,"Fonte exclusiva do capítulo 5": "Exclusive source for Chapter 5"
-  ,"Fontes disponíveis para este capítulo": "Sources available for this chapter"
-  ,"Modelo do relatório": "Report model"
-  ,"Separada da redação editorial": "Separate from editorial writing"
-  ,"Adicionar modelo como fonte": "Add model as source"
-  ,"Cumprido": "Completed"
-  ,"1. Introdução": "1. Introduction"
-  ,"3. Ponto de Situação do Desenvolvimento da Obra": "3. Construction Development Status"
-  ,"6. Ações Corretivas e Seguimento": "6. Corrective Actions and Follow-up"
-  ,"8. Questões em Aberto de Períodos Anteriores": "8. Open Issues from Previous Periods"
-  ,"9. Programa de Trabalhos": "9. Works Programme"
-  ,"10. Reclamações e Contactos com o Público": "10. Complaints and Public Contacts"
-  ,"11. Conclusões": "11. Conclusions"
-  ,"Figuras": "Figures"
-  ,"Tabelas": "Tables"
-  ,"Fase da obra reportada": "Reported construction phase"
-  ,"Elaborado por": "Prepared by"
-  ,"A autenticar via Autodesk...": "Authenticating through Autodesk..."
-  ,"Acesso auditado": "Audited access"
-  ,"MFA obrigatório": "MFA required"
-  ,"Introduza as suas credenciais para aceder": "Enter your credentials to sign in"
-  ,"Crie uma conta para solicitar acesso": "Create an account to request access"
-  ,"Introduza o código do Authenticator": "Enter the Authenticator code"
-  ,"Introduza a sua palavra-passe para continuar": "Enter your password to continue"
-  ,"Recuperação de palavra-passe": "Password recovery"
-  ,"Entrar com Autodesk": "Sign in with Autodesk"
-  ,"ou": "or"
-  ,"Email profissional": "Work email"
-  ,"Palavra-passe": "Password"
-  ,"A verificar...": "Verifying..."
-  ,"Criar conta": "Create account"
-  ,"SESSÃO PROTEGIDA": "SECURE SESSION"
-  ,"Acesso auditado e sujeito a permissões": "Audited, permission-based access"
-  ,"Abrir centro de controlo": "Open control centre"
-  ,"Configurar 2FA Agora": "Set up 2FA now"
-  ,"1. Digitalize com o Google/Microsoft Authenticator:": "1. Scan with Google/Microsoft Authenticator:"
-  ,"Chave:": "Key:"
-  ,"Deixar Feedback": "Leave feedback"
-  ,"Anexar fotografias (opcional)": "Attach photographs (optional)"
-  ,"Obrigado pelo feedback!": "Thank you for your feedback!"
-  ,"Erro ao enviar.": "Unable to send."
-  ,"projetos": "projects"
-  ,"Em Incumprimento": "Non-compliant"
-  ,"Próximos 60 dias": "Next 60 days"
-  ,"Verificar": "Verify"
-  ,"Voltar ao login": "Back to sign in"
-  ,"A criar...": "Creating..."
-  ,"Solicitar Acesso": "Request access"
-  ,"Introduza a palavra-passe": "Enter your password"
-  ,"Confirmar": "Confirm"
-  ,"Introduza o seu email": "Enter your email"
-  ,"A enviar...": "Sending..."
-  ,"Solicitar Recuperação": "Request recovery"
-  ,"NEST · GÉMEO OPERACIONAL": "NEST · OPERATIONAL TWIN"
-  ,"Modelo de sistemas do edifício em operação": "Operational building systems model"
-  ,"O gémeo lê sinais operacionais, limites e qualidade de dados para revelar o estado da cadeia energética e térmica do NEST. A fotografia aérea abaixo mantém-se como vista de infraestrutura; esta camada é a sua réplica operacional rastreável.": "The twin reads operational signals, limits and data quality to show the condition of NEST's energy and thermal chain. The aerial photograph below remains the infrastructure view; this layer is its traceable operational replica."
-  ,"A requerer atenção": "Requiring attention"
-  ,"Cobertura válida": "Valid coverage"
-  ,"CAMADAS DO EDIFÍCIO": "BUILDING LAYERS"
-  ,"Carbono e eficiência": "Carbon and efficiency"
-  ,"Os estados só são conclusivos com limites e leituras válidas.": "Statuses are conclusive only where limits and readings are valid."
-  ,"Topologia operacional do edifício": "Operational building topology"
-  ,"INSPEÇÃO ATIVA": "ACTIVE INSPECTION"
-  ,"Limites aplicáveis": "Applicable limits"
-  ,"Este sistema é acompanhado por métricas de eficiência; os limites podem ser definidos na Administração.": "This system is tracked through efficiency metrics; limits can be configured in Administration."
-  ,"Distinção de vistas": "View distinction"
-  ,"Topologia = sistemas, sinais e regras. Vista de infraestrutura = fotografia aérea, equipamentos e pontos configuráveis.": "Topology = systems, signals and rules. Infrastructure view = aerial photograph, equipment and configurable points."
-  ,"Portefólio visual Start Campus": "Start Campus visual portfolio"
-  ,"Edifício, sistemas e eficiência": "Building, systems and efficiency"
-  ,"Explore a visão operacional": "Explore the operational view"
-  ,"Fases, equipas e evidências": "Phases, teams and evidence"
-  ,"Acompanhe o cumprimento por projeto": "Track compliance by project"
-  ,"Fotografia institucional, dados com origem": "Institutional photography, data with provenance"
-  ,"As imagens pertencem à identidade Start Campus; indicadores e estados mantêm a sua fonte auditável.": "Images belong to the Start Campus identity; indicators and statuses retain their auditable source."
-  ,"Sistemas normais": "Normal systems"
-  ,"4 camadas ligadas por telemetria e regras administrativas": "4 layers linked by telemetry and administrative rules"
-  ,"Ver última telemetria": "View latest telemetry"
-  ,"O período selecionado não contém leituras operacionais": "The selected period contains no operational readings"
-  ,"A última telemetria importada permanece disponível e pode ser aberta sem alterar ou estimar qualquer dado.": "The latest imported telemetry remains available and can be opened without changing or estimating any data."
-  ,"Abrir último período com dados": "Open latest period with data"
-  ,"Rede e salas TI": "Grid and IT halls"
-  ,"Fluxo operacional monitorizado": "Monitored operational flow"
-  ,"Leitura": "Reading"
-  ,"Centro de comando ambiental": "Environmental command centre"
-  ,"Sessão protegida": "Protected session"
-  ,"A sustentabilidade ganha posição.": "Sustainability takes its position."
-  ,"Uma consola única para projetos, conformidade, evidências e decisões ambientais — sem perder a origem de cada dado.": "One console for projects, compliance, evidence and environmental decisions — without losing the origin of any data."
-  ,"Abrir operação NEST": "Open NEST operations"
-  ,"Ver ciclo do projeto": "View project cycle"
-  ,"Ambiente de trabalho": "Work environment"
-  ,"Controlo de acesso": "Access control"
-  ,"RBAC ativo": "RBAC active"
-  ,"Fotografia institucional Start Campus": "Start Campus institutional photography"
-  ,"Acesso auditado por papel, empresa e projeto": "Access audited by role, company and project"
-  ,"Dados e evidências com origem rastreável": "Data and evidence with traceable origin"
-  ,"Acessos rápidos": "Quick access"
-  ,"Da infraestrutura aos sinais de operação": "From infrastructure to operational signals"
-  ,"Cumprimento DCAPE ponto a ponto": "DCAPE compliance point by point"
-  ,"Uma plataforma de conformidade que se comporta como um sistema de missão crítica.": "A compliance platform that behaves like a mission-critical system."
-  ,"Permissões, histórico e fontes visíveis": "Visible permissions, history and sources"
-  ,"Abrir módulo": "Open module"
-  ,"Autenticação, permissões e atividade sujeitas a controlo de segurança.": "Authentication, permissions and activity are subject to security controls."
-  ,"Bem-vindo de volta": "Welcome back"
-  ,"Cada ficha é submetida, revista e decidida no mesmo percurso rastreável — sem aprovações cruzadas.": "Each form is submitted, reviewed and decided through the same traceable journey — with no cross-approvals."
-  ,"Cada registo liga a operação, a conformidade e decisões ambientais mais conscientes.": "Each record connects operations, compliance and more informed environmental decisions."
-  ,"Módulos autorizados": "Authorised modules"
-  ,"SEQUÊNCIA CONTROLADA": "CONTROLLED SEQUENCE"
-  ,"Só são apresentadas gavetas autorizadas pelo seu perfil, empresa e projeto.": "Only drawers authorised for your role, company and project are shown."
-  ,"Selecione um projeto antes de adicionar uma figura.": "Select a project before adding a figure."
-  ,"A figura deve ser PNG ou JPG.": "The figure must be a PNG or JPG."
-  ,"Não foi possível adicionar a figura.": "Unable to add the figure."
-  ,"Gráfico inserido no capítulo": "Chart inserted in the chapter"
-  ,"Imagem inserida no capítulo": "Image inserted in the chapter"
-  ,"Não foi possível copiar a fotografia selecionada para o capítulo.": "Unable to copy the selected photograph into the chapter."
-  ,"PRÉ-VISUALIZAÇÃO VIVA": "LIVE PREVIEW"
-  ,"PONTO 5 · FICHA SEMANAL": "SECTION 5 · WEEKLY FORM"
-  ,"Excerto que será composto no Word": "Excerpt to be composed in Word"
-  ,"Selecione uma semana nesta medida.": "Select a week for this measure."
-  ,"Fotografias no excerto": "Photographs in the excerpt"
-  ,"Nenhuma fotografia foi selecionada para esta medida.": "No photograph has been selected for this measure."
-  ,"Texto editorial da medida": "Measure editorial text"
-  ,"Edite aqui a nota que acompanhará esta medida no capítulo 5.": "Edit the note that will accompany this measure in section 5."
-  ,"Pré-visualização editorial: os registos aprovados, evidências e estados de origem não são alterados.": "Editorial preview: approved records, evidence and source statuses are not changed."
-  ,"Selecione uma medida à esquerda para compor e rever o respetivo excerto.": "Select a measure on the left to compose and review its excerpt."
-  ,"Figuras, fotografias e gráficos": "Figures, photographs and charts"
-  ,"Inclua imagens de contexto ou um gráfico preparado pela equipa, sempre com legenda editorial.": "Include contextual images or a chart prepared by the team, always with an editorial caption."
-  ,"Inserir imagem": "Insert image"
-  ,"Inserir gráfico": "Insert chart"
-  ,"Fotografias já selecionadas no capítulo 5": "Photographs already selected in section 5"
-  ,"Inserir no capítulo atual": "Insert in current chapter"
-  ,"Fotografia da medida": "Measure photograph"
-  ,"Ainda não foram inseridas figuras neste capítulo.": "No figures have been inserted in this chapter yet."
-  ,"Figura do RDCD": "RDCD figure"
-  ,"Tipo de figura": "Figure type"
-  ,"Imagem": "Image"
-  ,"Gráfico": "Chart"
-  ,"Remover figura": "Remove figure"
-  ,"Legenda da figura": "Figure caption"
-  ,"Tabelas do capítulo": "Chapter tables"
-  ,"Construa quadros simples de acompanhamento; a tabela é composta no Word exatamente com estes campos.": "Build simple tracking tables; the table is composed in Word with exactly these fields."
-  ,"Tabela de acompanhamento": "Tracking table"
-  ,"Indicador": "Indicator"
-  ,"Valor": "Value"
-  ,"Adicionar tabela": "Add table"
-  ,"Ainda não foram adicionadas tabelas a este capítulo.": "No tables have been added to this chapter yet."
-  ,"Título da tabela": "Table title"
-  ,"Remover tabela": "Remove table"
-  ,"Coluna": "Column"
-  ,"Linha": "Row"
-  ,"Página em composição": "Page being composed"
-  ,"A síntese técnica deste capítulo aparecerá aqui enquanto é redigida.": "The technical summary of this chapter will appear here as it is drafted."
-  ,"Sem legenda": "No caption"
-  ,"tabela composta": "table composed"
-  ,"tabelas compostas": "tables composed"
-  ,"Selecionar todos": "Select all"
-  ,"Desselecionar todos": "Clear all"
-  ,"planos selecionados para o RDCD.": "plans selected for the RDCD."
-  ,"de": "of"  ,"Calendário de comunicação APA": "APA communication calendar"
-  ,"Do plano ao RDCD, com uma janela APA clara": "From plan to RDCD, with a clear APA window"
-  ,"Cada entrega prevista abre uma janela de três meses. Os RDCD e relatórios anuais já existentes no Calendário aparecem como oportunidades para agrupar planos; quando não existe uma comunicação no intervalo, o plano é assinalado para submissão autónoma.": "Each forecast delivery opens a three-month window. RDCDs and annual reports already in the Calendar appear as opportunities to group plans; where there is no communication in the interval, the plan is flagged for standalone submission."
-  ,"Receção do plano ou reporte + 3 meses civis = limite máximo APA": "Plan or report receipt + 3 calendar months = maximum APA deadline"
-  ,"Ocorrências RDCD / anuais": "RDCD / annual occurrences"
-  ,"Fontes já registadas no Calendário": "Sources already recorded in the Calendar"
-  ,"Janelas APA configuradas": "Configured APA windows"
-  ,"Receção e limite máximo definidos": "Receipt and maximum deadline defined"
-  ,"Planos com janela a preparar": "Plans with window to prepare"
-  ,"Existe ocorrência, falta configurar a janela": "An occurrence exists; the window still needs configuration"
-  ,"Submissão autónoma a avaliar": "Standalone submission to assess"
-  ,"Sem comunicação calendarizada nos três meses": "No communication scheduled within three months"
-  ,"Linha anual de comunicação": "Annual communication timeline"
-  ,"A barra começa na receção configurada e termina no limite APA. Sem receção, o marcador mostra apenas a ocorrência que já existe no Calendário.": "The bar starts on the configured receipt date and ends at the APA deadline. Without a receipt date, the marker only shows the occurrence already in the Calendar."
-  ,"Comunicação": "Communication"
-  ,"Janela APA ativa": "Active APA window"
-  ,"Receção por confirmar": "Receipt pending confirmation"
-  ,"Configure a receção para abrir a janela": "Set the receipt date to open the window"
-  ,"Ocorrência já prevista": "Scheduled occurrence"
-  ,"Janela a preparar": "Window to prepare"
-  ,"Entrega APA confirmada": "APA submission confirmed"
-  ,"Prazo vencido ou submissão autónoma": "Deadline overdue or standalone submission"
-  ,"Planos sem comunicação APA no intervalo": "Plans without APA communication in the interval"
-  ,"No ano em vista, não existe ocorrência RDCD ou Relatório Anual DCAPE entre a entrega prevista e o respetivo limite de três meses. Estes planos devem ser avaliados para submissão autónoma ou para criar uma comunicação no Calendário.": "In the year shown, there is no RDCD or Annual DCAPE Report occurrence between the forecast delivery and its three-month deadline. These plans should be assessed for standalone submission or for creating a Calendar communication."
-  ,"Agrupamentos possíveis ainda por configurar": "Possible groupings still to configure"
-  ,"Existe uma ocorrência RDCD ou anual dentro dos três meses seguintes à entrega prevista. Abra a ocorrência abaixo, registe a receção e integre o plano se a equipa confirmar que a comunicação é aplicável.": "An RDCD or annual occurrence exists within the three months following the forecast delivery. Open the occurrence below, record receipt and include the plan if the team confirms that the communication applies."
-  ,"Janela de submissão selecionada": "Selected submission window"
-  ,"A receção abre o período de três meses. Selecione apenas os planos confirmados para este RDCD ou relatório anual; a app cria um único evento APA rastreável.": "Receipt opens the three-month period. Select only plans confirmed for this RDCD or annual report; the app creates one traceable APA event."
-  ,"Receção confirmada": "Receipt confirmed"
-  ,"Limite máximo APA": "Maximum APA deadline"
-  ,"Janela calculada": "Calculated window"
-  ,"Os planos sugeridos são apenas previsões de calendário; a integração exige confirmação administrativa.": "Suggested plans are calendar forecasts only; inclusion requires administrative confirmation."
-  ,"Sugerido": "Suggested"
-  ,"Entrega prevista": "Forecast delivery"
-  ,"As palavras-passe não coincidem.": "Passwords do not match."
-  ,"Nova palavra-passe (mín. 8 caracteres)": "New password (min. 8 characters)"
-  ,"Por segurança, defina agora uma nova palavra-passe para continuar.": "For security, set a new password before continuing."
-  ,"Governança ambiental, com rigor em cada decisão.": "Environmental governance, engineered for every decision."
-
-  ,"A página acompanha a medida selecionada, as semanas, as evidências e a nota editorial sem alterar as fichas aprovadas de origem.": "The page follows the selected measure, weeks, evidence and editorial note without changing the approved source forms."
-  ,"Ações e seguimento": "Actions and follow-up"
-  ,"CAPÍTULO 5 · FICHAS SEMANAIS APROVADAS": "SECTION 5 · APPROVED WEEKLY FORMS"
-  ,"CAPÍTULO EM COMPOSIÇÃO": "SECTION IN COMPOSITION"
-  ,"Emissão Word sujeita a revisão humana": "Word issue subject to human review"
-  ,"Pré-visualização viva do documento": "Live document preview"
-  ,"RELATÓRIO DE DEMONSTRAÇÃO DE CUMPRIMENTO": "COMPLIANCE DEMONSTRATION REPORT"
-  ,"Selecione uma medida à esquerda para compor o respetivo excerto.": "Select a measure on the left to compose its excerpt."
-  ,"Sem conteúdo técnico redigido neste capítulo.": "No technical content has been drafted for this section."
-  ,"Sem registos selecionados nesta medida.": "No records selected for this measure."
-  ,"WORD · CAPÍTULO 5": "WORD · SECTION 5"
-  ,"WORD · EM COMPOSIÇÃO": "WORD · IN COMPOSITION"
-  ,"Semanas selecionadas": "Selected weeks"
-  ,"Nota editorial": "Editorial note"
-  ,"Sem nota editorial adicional.": "No additional editorial note."
-  ,"Pré-visualização integral": "Full document preview"
-  ,"Página em atualização": "Page updating"
-  ,"WORD · DOCUMENTO COMPLETO": "WORD · FULL DOCUMENT"
-  ,"Visualização contínua do Word": "Continuous Word preview"
-  ,"A página em edição fica assinalada; a composição mostra capa, índice, capítulos e anexos sem simular conteúdo técnico ausente.": "The page being edited is highlighted; the composition shows the cover, contents, chapters and annexes without simulating missing technical content."
-  ,"CORPO DO RELATÓRIO": "REPORT BODY"
-  ,"Capítulo em edição": "Chapter being edited"
-  ,"Capítulo editorial": "Editorial chapter"
-  ,"Conteúdo técnico por completar antes da emissão.": "Technical content to be completed before issue."
-  ,"Rascunho de trabalho": "Working draft"
-  ,"Revisão humana obrigatória": "Human review required"
-  ,"Rascunho para revisão técnica": "Draft for technical review"
-  ,"ÍNDICE": "CONTENTS"
-  ,"Estrutura do Word": "Word structure"
-  ,"Índice e fontes": "Contents and sources"
-  ,"em edição": "being edited"
-  ,"redigido": "drafted"
-  ,"por completar": "to be completed"
-  ,"Anexos técnicos e rastreabilidade": "Technical annexes and traceability"
-  ,"automático": "automatic"
-  ,"Documento completo": "Full document"
-  ,"Enquadramento do projeto no TUA": "Project framework in the TUA"
-  ,"Compilação das fichas semanais selecionadas": "Compilation of selected weekly forms"
-  ,"Relatórios de monitorização": "Monitoring reports"
-  ,"ENQUADRAMENTO": "FRAMEWORK"
-  ,"CAPÍTULO 2": "SECTION 2"
-  ,"Referências institucionais, TUA e licenças devem ser confirmados pelo responsável técnico antes da emissão.": "Institutional references, TUA and licences must be confirmed by the technical owner before issue."
-  ,"Página 2": "Page 2"
-  ,"MEDIDAS DCAPE": "DCAPE MEASURES"
-  ,"CAPÍTULO 4": "SECTION 4"
-  ,"Resumo do estado das medidas DCAPE": "Summary of DCAPE measure status"
-  ,"OPS SIN01": "SIN01 OPS"
-  ,"Curadoria por medida e semana": "Curation by measure and week"
-  ,"Seguimento técnico": "Technical follow-up"
-  ,"Dados rastreáveis": "Traceable data"
-  ,"Página 4": "Page 4"
-  ,"Compilação de origem aprovada": "Approved source compilation"
-  ,"semanas selecionadas": "selected weeks"
-  ,"fotografias selecionadas": "selected photographs"
-  ,"Nenhuma medida foi selecionada para este capítulo.": "No measure has been selected for this section."
-  ,"Apenas fontes aprovadas": "Approved sources only"
-  ,"Capítulo 5": "Section 5"
-  ,"MONITORIZAÇÃO": "MONITORING"
-  ,"CAPÍTULO 7": "SECTION 7"
-  ,"Periodicidade": "Frequency"
-  ,"Entregue": "Delivered"
-  ,"Não existem planos selecionados para este relatório.": "No plans have been selected for this report."
-  ,"Página 7": "Page 7"
-  ,"ANEXOS": "ANNEXES"
-  ,"Fontes que acompanham a emissão": "Sources accompanying the issue"
-  ,"Anexo I · Fichas aprovadas": "Annex I · Approved forms"
-  ,"Anexo II · Registo fotográfico": "Annex II · Photographic record"
-  ,"Anexo III · Resíduos e-GAR": "Annex III · e-GAR waste"
-  ,"não selecionado": "not selected"
-  ,"A pré-visualização organiza fontes e composição. A emissão Word e a validação de conteúdo continuam sujeitas a revisão humana.": "The preview organises sources and composition. Word issue and content validation remain subject to human review."
-  ,"Fim do rascunho": "End of draft"
-  ,"Comparação de submissões, desempenho e resíduos entre a entidade executante e as suas parceiras autorizadas.": "Comparison of submissions, performance and waste between the executing entity and its authorised partners."
-  ,"ÂMBITO DE LEITURA": "READING SCOPE"
-  ,"Comparação autorizada por entidade": "Authorised comparison by entity"
-  ,"Use o filtro para analisar uma entidade ou comparar a EE com todas as EEP do projeto.": "Use the filter to analyse one entity or compare the EE with all EEPs in the project."
-  ,"LEITURA COMPARATIVA": "COMPARATIVE VIEW"
-  ,"Desempenho por entidade e semana": "Performance by entity and week"
-  ,"Cada entidade tem uma série própria e uma legenda persistente; os valores exatos aparecem no tooltip.": "Each entity has its own series and a persistent legend; exact values appear in the tooltip."
-  ,"entidades comparáveis": "comparable entities"
-  ,"valores": "values"
-  ,"Evolução por entidade": "Evolution by entity"
-  ,"Métrica por selecionar": "Metric to select"
-  ,"uma linha por entidade com permissão": "one line per authorised entity"
-  ,"Sem métricas disponíveis para comparação.": "No metrics are available for comparison."
-  ,"Métrica comparada": "Compared metric"
-  ,"Selecione uma métrica": "Select a metric"
-  ,"O filtro de entidade mantém o mesmo controlo de acesso da EE e das EEP.": "The entity filter retains the same access control for the EE and EEPs."
-  ,"Combustível": "Fuel"
-  ,"Evolução semanal consolidada.": "Consolidated weekly trend."
-  ,"Consumo semanal consolidado.": "Consolidated weekly consumption."
-  ,"Contributo por fonte no período.": "Contribution by source during the period."
-  ,"Soma de emissões calculadas no período.": "Sum of calculated emissions in the period."
-  ,"Submissões registadas e aprovadas por semana, no âmbito ativo.": "Submissions recorded and approved by week in the active scope."
-  ,"Quadro de acompanhamento": "Tracking schedule"
-  ,"Fontes registadas": "Recorded sources"
-  ,"Implementada": "Implemented"
-  ,"Conforme": "Compliant"
-  ,"N.A.": "N/A"
-  ,"Em curso": "In progress"
-  ,"Parcial": "Partial"
-  ,"fichas com respostas": "forms with responses"
-  ,"Acompanhamento Semanal": "Weekly monitoring"
-  ,"MEDIDAS": "MEASURES"
-  ,"RESPONDIDAS": "RESPONDED"
-  ,"CONFORMES": "COMPLIANT"
-  ,"NÃO CONFORMES": "NON-COMPLIANT"
-  ,"MEDIDAS A AVALIAR": "MEASURES TO ASSESS"
-  ,"Disponíveis nesta ficha": "Available in this form"
-  ,"Com estado de avaliação": "With an assessment status"
-  ,"Implementadas ou conformes": "Implemented or compliant"
-  ,"Exigem acompanhamento": "Require follow-up"
-  ,"Semana": "Week"
-  ,"Ano": "Year"
-  ,"Eliminar": "Delete"
-  ,"Guardar": "Save"
-  ,"Resp. Acomp. Patrimonial": "Heritage monitoring lead"
-  ,"Resp. Acomp. Ambiental": "Environmental monitoring lead"
-  ,"Fichas semanais e evidências": "Weekly forms and evidence"
-  ,"Preencha apenas as medidas atribuídas à sua entidade": "Complete only the measures assigned to your entity"
-  ,"Conformidade no seu âmbito": "Compliance within your scope"
-  ,"Aceda aos módulos autorizados": "Access the authorised modules"
-  ,"Selecionar semana": "Select week"  ,"Uma referência viva para decidir materiais, sistemas, desempenho e fim de vida do campus.": "A living reference for deciding materials, systems, performance, and end-of-life across the campus."
-  ,"Standard por projeto": "Project Standard"
-  ,"Selecione uma peça no modelo para abrir os materiais, camadas, metas e critérios LEED.": "Select a model component to open its materials, layers, targets, and LEED criteria."
-  ,"Admin · DO · PM": "Admin · Owner · PM"
-  ,"Explorar edifício": "Explore building"
-  ,"Níveis Standard": "Standard levels"
-  ,"Desmontado": "Exploded"
-  ,"Montado": "Assembled"
-  ,"Clique numa área para explorar": "Click an area to explore"
-  ,"Modelo visual do edifício Start Campus": "Visual model of the Start Campus building"
-  ,"Exploração de sistemas": "Systems exploration"
-  ,"Estrutura, energia, arrefecimento, conectividade e espaços de apoio.": "Structure, power, cooling, connectivity, and support spaces."
-  ,"Montar edifício": "Assemble building"
-  ,"Desmontar edifício": "Explode building"
-  ,"Toque numa peça do edifício": "Tap a building component"
-  ,"Escolha uma área para consultar o que é, o que deve cumprir e como pode ser demonstrado.": "Choose an area to see what it is, what it must meet, and how it can be evidenced."
-  ,"carbono indicativo": "indicative carbon"
-  ,"Camadas": "Layers"
-  ,"Meta técnica": "Technical target"
-  ,"Ligação LEED v5": "LEED v5 link"
-  ,"Scorecard do projeto": "Project scorecard"
-  ,"Em avaliação": "Under assessment"
-  ,"Por iniciar": "Not started"
-  ,"A classificação do campus é determinada pela área mais fraca; os requisitos podem ser ligados a evidências na aplicação.": "The campus rating is determined by its weakest area; requirements can be linked to evidence in the application."
-  ,"O edifício é pensado como um conjunto de camadas, componentes e materiais rastreáveis. Esta sequência transforma o fim de vida num processo auditável e reutilizável.": "The building is designed as a set of traceable layers, components, and materials. This sequence turns end of life into an auditable, reusable process."
-  ,"Os requisitos Standard são uma base técnica e devem ser validados pela equipa responsável antes de aprovação ou contratação.": "The Standard requirements are a technical baseline and must be validated by the responsible team before approval or procurement."
-,
+  "Síntese técnica sujeita a revisão e aprovação humana.": "Technical summary subject to human review and approval.",
+  "FONTE DO CAPÍTULO 5": "CHAPTER 5 SOURCE",
+  "Fichas semanais aprovadas": "Approved weekly forms",
+  "Scorecard LEED e seleção de materiais": "LEED scorecard and material selection",
+  "Explore o edifício, selecione cada sistema e consulte os materiais, requisitos e evidências para o projeto.": "Explore the building, select each system, and review the project's materials, requirements, and evidence.",
+  "Modelo Standard por projeto": "Project Standard model",
+  "A consola original mantém o modelo 3D, materiais, camadas e modo de desmontagem.": "The original console preserves the 3D model, materials, layers, and exploded view.",
+  "Os requisitos técnicos são uma base de trabalho Standard e devem ser validados pela equipa responsável antes de aprovação.": "The technical requirements are a Standard working baseline and must be validated by the responsible team before approval.",
+  "Abrir em ecrã completo": "Open full screen",
+  "Start Campus Standard — exploração 3D": "Start Campus Standard — 3D exploration",
+  "Avalie os créditos por projeto, ligue cada decisão a evidências e verifique se os materiais cumprem os requisitos definidos.": "Assess credits by project, link each decision to evidence, and check whether materials meet the defined requirements.",
+  "Âmbito de avaliação": "Assessment scope",
+  "Os dados de cada SIN ficam separados. SIN01 mantém o fluxo de Operação e certificações existente.": "Each SIN keeps a separate dataset. SIN01 retains the existing Operations and certifications workflow.",
+  "Pontos confirmados": "Confirmed points",
+  "evidência considerada suficiente": "evidence considered sufficient",
+  "potencial ainda não confirmado": "potential not yet confirmed",
+  "Potencial do scorecard": "Scorecard potential",
+  "pontos monitorizados neste espaço": "points monitored in this workspace",
+  "Materiais prontos": "Materials ready",
+  "famílias com documentação": "families with documentation",
+  "Créditos e pré-requisitos": "Credits and prerequisites",
+  "Clique no estado para avançar entre por iniciar, em revisão e confirmado. A confirmação final continua dependente da evidência e da equipa responsável.": "Click the status to cycle through not started, under review, and confirmed. Final confirmation still depends on evidence and the responsible team.",
+  "Evidência:": "Evidence:",
+  "Verificador de materiais": "Material verifier",
+  "Registe o produto proposto e valide EPD, ingredientes e conteúdo reciclado antes de o considerar elegível para o scorecard.": "Record the proposed product and validate its EPD, ingredients, and recycled content before considering it eligible for the scorecard.",
+  "Produto por definir": "Product to be defined",
+  "Apto para revisão LEED": "Ready for LEED review",
+  "Documentação pendente": "Documentation pending",
+  "Produto": "Product",
+  "Nome do produto / referência": "Product name / reference",
+  "Fabricante": "Manufacturer",
+  "EPD disponível": "EPD available",
+  "Ingredientes declarados": "Ingredients disclosed",
+  "Conteúdo reciclado": "Recycled content",
+  "Notas, fonte ou ligação para a evidência...": "Notes, source, or evidence link...",
+  "Apto para revisão LEED não significa certificação automática: a equipa deve confirmar a versão aplicável, o âmbito do projeto e a evidência documental antes de submeter.": "Ready for LEED review does not mean automatic certification: the team must confirm the applicable version, project scope, and documentary evidence before submission.",
+  "Comparar SIN": "Compare SIN projects",
+  "Comparação entre projetos": "Project comparison",
+  "Use esta visão para identificar onde uma decisão de materiais ou evidência pode ser replicada, sem misturar os scorecards.": "Use this view to identify where a material decision or evidence can be replicated without mixing scorecards.",
+  "pontos confirmados neste dispositivo": "confirmed points on this device",
+  "Ciclo de vida": "Lifecycle",
+  "Ciclo de vida e desmantelamento": "Lifecycle and decommissioning",
+  "Checklist de desmantelamento": "Decommissioning checklist",
+  "Marque apenas controlos com evidência documental; o estado é um rascunho por projeto.": "Only mark controls with documentary evidence; the status is a project draft.",
+  "controlos prontos": "controls ready",
+  "Pronto": "Ready",
+  "Plano de desligamento e segurança aprovado": "Approved shutdown and safety plan",
+  "Inventário de equipamentos e ativos atualizado": "Equipment and asset inventory updated",
+  "Apagamento seguro e retenção de dados confirmados": "Secure erasure and data retention confirmed",
+  "Gases fluorados, óleos e combustíveis encaminhados": "Fluorinated gases, oils and fuels routed",
+  "REEE, baterias, metais e RCD rastreados": "WEEE, batteries, metals and C&D waste tracked",
+  "Área entregue, inspeccionada e encerrada": "Area handed over, inspected and closed",
+  "PM / Operações": "PM / Operations",
+  "IT / Facilities": "IT / Facilities",
+  "IT / Segurança": "IT / Security",
+  "Facilities": "Facilities",
+  "Gestão Ambiental": "Environmental Management",
+  "Plano, autorizações e matriz de risco": "Plan, permits and risk matrix",
+  "Inventário, números de série e cadeia de custódia": "Inventory, serial numbers and chain of custody",
+  "Certificado de apagamento e registo de exceções": "Erasure certificate and exceptions register",
+  "Guias, operador autorizado e quantidades": "Consignment notes, authorised operator and quantities",
+  "e-GAR, LER, quantidades e destino": "e-GAR, LER, quantities and destination",
+  "Auto de entrega, fotografias e pendências fechadas": "Handover record, photographs and closed actions",
+  "Esta checklist é uma base de trabalho: não substitui o plano de desmantelamento, os requisitos legais, a avaliação de riscos nem a validação do operador autorizado.": "This checklist is a working baseline: it does not replace the decommissioning plan, legal requirements, risk assessment, or authorised operator validation.",
+  "Área preparada para ligar requisitos de materiais ao ciclo de vida do projeto e à checklist de desmantelamento.": "Workspace prepared to connect material requirements to the project lifecycle and decommissioning checklist.",
+  "Pré-projeto": "Pre-design",
+  "Desmantelamento": "Decommissioning",
+  "Requisitos, evidências e responsáveis a validar no âmbito do projeto.": "Requirements, evidence, and owners to validate within the project scope.",
+  "Este capítulo só usa respostas submetidas e aprovadas nas fichas semanais do período. Medidas sem resposta não são apresentadas nem entram no relatório.": "This chapter only uses responses submitted and approved in weekly forms for the period. Measures without a response are not shown and do not enter the report.",
+  "fichas aprovadas no período": "approved forms in the period",
+  "Não existem fichas aprovadas neste período": "There are no approved forms in this period",
+  "O RDCD não cria dados em falta. Altere o período ou volte quando as fichas semanais estiverem aprovadas.": "The RDCD does not create missing data. Change the period or return when the weekly forms are approved.",
+  "Incluídas automaticamente como fonte rastreável.": "Automatically included as a traceable source.",
+  "Medidas cumpridas": "Compliant measures",
+  "Com estado Conforme ou Implementada.": "With Compliant or Implemented status.",
+  "Não conformidades": "Non-conformities",
+  "A rever no seguimento técnico.": "To review in technical follow-up.",
+  "Medidas com registo": "Measures with records",
+  "Apenas as medidas efetivamente preenchidas.": "Only measures that were actually completed.",
+  "Fichas de controlo que alimentam o relatório": "Control forms feeding the report",
+  "Abra cada ficha para verificar a origem das medidas, os estados e as observações antes de escolher o que entra no capítulo 5.": "Open each form to verify the origin of measures, statuses and observations before choosing what enters chapter 5.",
+  "Fichas com respostas": "forms with responses",
+  "Ficha": "Form",
+  "medidas registadas": "measures recorded",
+  "Observação": "Observation",
+  "CURADORIA DO CAPÍTULO 5": "CHAPTER 5 CURATION",
+  "Escolha semanas, fotografias e notas a incluir": "Choose weeks, photographs and notes to include",
+  "Cada medida apresenta exclusivamente as semanas em que foi respondida numa ficha aprovada. Pode escolher semanas diferentes para cada medida e reduzir a seleção fotográfica ao essencial.": "Each measure only shows the weeks in which it was answered in an approved form. You can choose different weeks for each measure and reduce photo selection to the essentials.",
+  "Selecionar todas as semanas disponíveis": "Select all available weeks",
+  "medidas com registo nas fichas aprovadas": "measures with records in approved forms",
+  "Semanas respondidas nesta medida": "Weeks answered for this measure",
+  "Fotografias disponíveis nas semanas selecionadas": "Photographs available in the selected weeks",
+  "Síntese técnica": "Technical summary",
+  "Escreva a interpretação técnica do capítulo. Esta síntese será colocada no corpo do Word, sem alterar qualquer registo de origem.": "Write the chapter's technical interpretation. This summary will be placed in the Word body without changing any source record.",
+  "Pontos-chave": "Key points",
+  "Estruture a leitura do capítulo em conclusões, decisões ou factos verificáveis.": "Structure the chapter around conclusions, decisions or verifiable facts.",
+  "Ainda não foram adicionados pontos-chave.": "No key points have been added yet.",
+  "Ex.: alteração relevante, decisão ou conclusão a destacar": "E.g. relevant change, decision or conclusion to highlight",
+  "Fontes e referências": "Sources and references",
+  "Registe as fontes documentais, fichas ou decisões que suportam este capítulo.": "Record the documentary sources, forms or decisions supporting this chapter.",
+  "Usar fichas aprovadas": "Use approved forms",
+  "Usar medidas selecionadas": "Use selected measures",
+  "Usar e-GARs": "Use e-GARs",
+  "medidas selecionadas para o capítulo 5": "measures selected for chapter 5",
+  "no período": "in the period",
+  "Ainda não foram registadas fontes para este capítulo.": "No sources have been recorded for this chapter yet.",
+  "Referência documental, ficheiro, decisão ou registo": "Document, file, decision or record reference",
+  "Ações, responsabilidades e prazos": "Actions, responsibilities and deadlines",
+  "Inclua ações de seguimento apenas quando forem confirmadas. A tabela segue para o capítulo e permite revisão antes da emissão.": "Include follow-up actions only when confirmed. The table follows the chapter and allows review before issue.",
+  "Adicionar ação": "Add action",
+  "Não existem ações ou prazos registados neste capítulo.": "No actions or deadlines are recorded in this chapter.",
+  "Ação de seguimento": "Follow-up action",
+  "Prazo": "Deadline",
+  "Entidade ou pessoa": "Organisation or person",
+  "Ex.: em curso": "E.g. in progress",
+  "Selecione um projeto antes de alterar os logótipos.": "Select a project before changing logos.",
+  "O logótipo deve ser PNG ou JPG.": "The logo must be PNG or JPG.",
+  "Logótipo atualizado para este RDCD.": "Logo updated for this RDCD.",
+  "Não foi possível atualizar o logótipo.": "Could not update the logo.",
+  "Base de identidades": "Identity baseline",
+  "A base repõe os logótipos predefinidos; pode depois personalizar cada entidade apenas para este relatório.": "The baseline resets the default logos; each entity can then be customised for this report only.",
+  "Logótipos deste RDCD": "Logos for this RDCD",
+  "Altere o nome ou substitua o logótipo de cada entidade. As alterações ficam apenas neste rascunho e são auditadas.": "Change the name or replace each entity's logo. Changes apply only to this draft and are audited.",
+  "Entidade": "Entity",
+  "Substituir logótipo": "Replace logo",
+  "Nova entidade": "New entity",
+  "Adicionar entidade": "Add entity",
+  "Selecione Todos os Projetos para exportar o relatório de transição.": "Select All Projects to export the transition report.",
+  "RELATÓRIO DE TRANSIÇÃO ENTRE FASES": "PHASE TRANSITION REPORT",
+  "Pendências DCAPE, responsáveis e último estado por projeto": "DCAPE outstanding obligations, owners and latest status by project",
+  "Emitido em": "Issued on",
+  "N.º": "No.",
+  "Obrigação pendente": "Outstanding obligation",
+  "Fase em fecho": "Phase being closed",
+  "pendências": "outstanding obligations",
+  "Próxima fase": "Next phase",
+  "Sem fase seguinte aplicável": "No applicable next phase",
+  "Não existem obrigações pendentes nas fases aplicáveis deste projeto.": "There are no outstanding obligations in this project's applicable phases.",
+  "Fonte: acompanhamento de fases e medidas da plataforma; o relatório não altera registos nem substitui validação humana.": "Source: platform phase and measure tracking; this report does not amend records or replace human validation.",
+  "Relatório de transição exportado": "Transition report exported",
+  "Não foi possível gerar o relatório de transição": "Could not generate the transition report",
+  "Transição de Fases": "Phase transition",
+  "Não existem projetos com acompanhamento de fases para exportar.": "There are no projects with phase tracking to export.",
+  "Reportado por": "Reported by",
+  "Control room APA": "APA control room",
+  "Receção, reporte e entrega à APA": "Receipt, reporting and submission to APA",
+  "A regra de ouro aplica três meses civis entre a receção do plano e o limite de envio à APA. RDCD e Relatório Anual DCAPE surgem no calendário global como eventos próprios.": "The golden rule applies three calendar months between plan receipt and the deadline for submission to APA. RDCD and Annual DCAPE Reports appear as separate events in the global calendar.",
+  "Regra de ouro": "Golden rule",
+  "Receção do plano + 3 meses = limite máximo APA": "Plan receipt + 3 months = maximum APA deadline",
+  "Ainda não existem ciclos APA configurados": "No APA reporting cycles have been configured yet",
+  "Selecione um plano abaixo para registar a data de receção; o limite de três meses é calculado automaticamente.": "Select a plan below to record the receipt date; the three-month deadline is calculated automatically.",
+  "Em preparação": "In preparation",
+  "Receção do plano": "Plan receipt",
+  "Limite de envio APA": "APA submission deadline",
+  "Envio efetivo à APA": "Actual submission to APA",
+  "Configurar ciclo APA": "Configure APA cycle",
+  "Pode editar diretamente os campos ou arrastar os marcadores da timeline. O servidor não permite ultrapassar o limite de três meses.": "You can edit the fields directly or drag the timeline markers. The server does not allow the three-month limit to be exceeded.",
+  "Consulta disponível; apenas Administradores podem alterar este calendário.": "Viewing is available; only Administrators can change this schedule.",
+  "Só leitura": "Read-only",
+  "Plano": "Plan",
+  "Reporte": "Report",
+  "Relatório Anual DCAPE": "Annual DCAPE Report",
+  "Outro reporte APA": "Other APA report",
+  "Limite APA": "APA deadline",
+  "Envio efetivo APA": "Actual APA submission",
+  "Limite legal calculado": "Calculated legal deadline",
+  "Guardar ciclo APA": "Save APA cycle",
+  "Ciclo de reporte APA atualizado": "APA reporting cycle updated",
+  "Prazo vencido": "Deadline overdue",
+  "Enviado à APA": "Submitted to APA",
+  "Calendário de": "Calendar for",
+  "Responsável por definir": "Responsible person to be defined",
+  "Control room APA conectada": "Connected APA control room",
+  "Ciclos RDCD, planos agrupados e entrega à APA": "RDCD cycles, grouped plans and APA submission",
+  "A timeline usa os eventos RDCD já existentes no calendário global. Em cada ocorrência, indique a receção, agrupe os planos aplicáveis e o limite máximo APA é calculado a três meses civis.": "The timeline uses RDCD events already recorded in the global calendar. For each occurrence, record receipt, group the applicable plans and calculate the maximum APA deadline as three calendar months.",
+  "Receção do reporte + 3 meses civis = limite máximo APA": "Report receipt + 3 calendar months = maximum APA deadline",
+  "Timeline anual de reporte": "Annual reporting timeline",
+  "Navegue entre anos para antecipar janelas de receção e limites APA.": "Move between years to anticipate receipt windows and APA deadlines.",
+  "Ano anterior": "Previous year",
+  "Ano seguinte": "Next year",
+  "Não existem eventos RDCD ou Relatório Anual DCAPE no calendário deste ano": "There are no RDCD or Annual DCAPE Report events in this year's calendar",
+  "Registe o evento no Calendário de Reporting; ele aparecerá automaticamente nesta timeline anual.": "Register the event in the Reporting Calendar; it will appear automatically in this annual timeline.",
+  "Timeline anual de reporte APA": "Annual APA reporting timeline",
+  "planos agrupados": "grouped plans",
+  "Recebido": "Received",
+  "Enviado": "Submitted",
+  "Selecione para iniciar o ciclo de reporte": "Select to start the reporting cycle",
+  "Em preparação para APA": "Preparing for APA",
+  "Ocorrência RDCD no calendário": "RDCD occurrence in calendar",
+  "Ciclo selecionado": "Selected cycle",
+  "Os planos selecionados partilham um único evento de entrega APA, que é visível também no Calendário de Reporting.": "Selected plans share one APA submission event, also visible in the Reporting Calendar.",
+  "Receção do reporte": "Report receipt",
+  "Entrega máxima APA": "Maximum APA submission",
+  "Pode antecipar, mas não ultrapassar esta data.": "You may bring the submission forward, but cannot exceed this date.",
+  "Planos a integrar nesta emissão": "Plans to include in this submission",
+  "Selecione todos os planos que serão consolidados no mesmo RDCD ou reporte anual.": "Select every plan that will be consolidated into this RDCD or annual report.",
+  "selecionados": "selected",
+  "Guardar ciclo RDCD / APA": "Save RDCD / APA cycle",
+  "Ciclo RDCD e APA atualizado": "RDCD and APA cycle updated",
+  "A carregar medidas OPS, responsáveis e atualizações...": "Loading OPS measures, owners and updates...",
+  "A origem é o acompanhamento DCAPE da exploração: estado, responsável, suporte e último status update. O período apenas delimita o RDCD; não transforma estas medidas em fichas semanais.": "The source is DCAPE exploration tracking: status, owner, support and latest status update. The period only bounds the RDCD; it does not turn these measures into weekly forms.",
+  "Ainda sem atualização": "No update yet",
+  "Catálogo DCAPE de exploração do SIN01.": "SIN01 DCAPE exploration catalogue.",
+  "Dados lidos do cockpit operacional no período selecionado.": "Data read from the operations cockpit for the selected period.",
+  "Estado de acompanhamento concluído.": "Tracking status completed.",
+  "Evidências fotográficas disponíveis": "Available photographic evidence",
+  "Evidências OPS": "OPS evidence",
+  "Existem dados demonstrativos neste período; devem ser identificados e validados antes da emissão.": "This period contains demonstration data; identify and validate it before issuing the report.",
+  "Fotografias disponíveis para seleção editorial.": "Photographs available for editorial selection.",
+  "Inclui medidas não concluídas e bloqueadas.": "Includes incomplete and blocked measures.",
+  "Incluída no RDCD OPS": "Included in the OPS RDCD",
+  "Indicadores de operação disponíveis para contextualização": "Operational indicators available for context",
+  "medidas OPS no período": "OPS measures in the period",
+  "Não existem medidas OPS disponíveis": "No OPS measures are available",
+  "Nota editorial sobre o estado OPS desta medida": "Editorial note on the OPS status of this measure",
+  "O relatório operacional só é iniciado quando o catálogo OPS do SIN01 estiver disponível no módulo Fases.": "The operational report can only start once the SIN01 OPS catalogue is available in the Phases module.",
+  "obrigações de exploração registadas": "recorded exploration obligations",
+  "Selecione medidas, evidências e notas para o relatório operacional": "Select measures, evidence and notes for the operational report",
+  "Último update": "Latest update",
+  "Medidas OPS — Operação DCAPE SIN01": "OPS measures — SIN01 DCAPE operation",
+  "Este capítulo usa exclusivamente as medidas OPS do SIN01, os responsáveis, status updates e evidências registadas no período. Não usa fichas semanais de obra.": "This chapter only uses SIN01 OPS measures, owners, status updates and evidence recorded in the period. It does not use construction weekly forms.",
+  "Incluir todas as medidas OPS": "Include all OPS measures",
+  "Incluir no RDCD OPS": "Include in OPS RDCD",
+  "Medidas OPS": "OPS measures",
+  "Reportadas": "Reported",
+  "Em acompanhamento": "Under tracking",
+  "CURADORIA OPS": "OPS CURATION",
+  "modelo OPS": "OPS model",
+  "modelo de obra": "construction model",
+  "Indique o período operacional a incluir no relatório OPS. As medidas permanecem ligadas ao seu acompanhamento DCAPE, não a fichas semanais de obra.": "Set the operational period for the OPS report. Measures remain linked to their DCAPE tracking, not to construction weekly forms.",
+  "OPS — Medidas de Operação DCAPE SIN01": "OPS — SIN01 DCAPE operational measures",
+  "Relatório de Demonstração do Cumprimento — Operação": "Demonstration of Compliance Report — Operations",
+  "Operação do NEST": "NEST operation",
+  "Medidas OPS, responsáveis, status updates e evidências da Fase de Exploração": "OPS measures, owners, status updates and evidence from the Exploration Phase",
+  "Estado detalhado das medidas OPS DCAPE": "Detailed status of OPS DCAPE measures",
+  "Este relatório não usa fichas semanais de obra. Compila exclusivamente as medidas OPS do SIN01, os respetivos responsáveis, updates e evidências do período.": "This report does not use construction weekly forms. It compiles only SIN01 OPS measures, their owners, updates and evidence for the period.",
+  "RDCD SIN02 — modelo institucional de construção": "SIN02 RDCD — institutional construction model",
+  "Relatório de Demonstração do Cumprimento da Decisão (DCAPE)": "Report Demonstrating Compliance with the Decision (DCAPE)",
+  "Fichas semanais aprovadas, evidências, planos de monitorização e e-GARs": "Approved weekly forms, evidence, monitoring plans and e-GARs",
+  "Compilação das fichas semanais aprovadas": "Compilation of approved weekly forms",
+  "O modelo SIN02 pré-preenche apenas o enquadramento institucional confirmado no template. A emissão mantém revisão técnica humana obrigatória.": "The SIN02 model pre-fills only the institutional context confirmed in the template. Issuance remains subject to mandatory human technical review.",
+  "Este RDCD é independente do SIN02. Confirme e introduza os elementos legais e institucionais próprios do projeto antes de emitir o Word.": "This RDCD is independent from SIN02. Confirm and enter the project-specific legal and institutional details before issuing the Word document.",
+  "Passo": "Step",
+  "Conteúdo": "Content",
+  "Acompanhamento de monitorização": "Monitoring tracking",
+  "Anexo de resíduos opcional": "Optional waste annex",
+  "Apenas respostas aprovadas no período": "Only approved responses in the period",
+  "Configuração específica do SIN01/NEST": "SIN01/NEST-specific configuration",
+  "DADOS DE CONTEXTO": "CONTEXT DATA",
+  "Dados do cockpit": "Cockpit data",
+  "Disponíveis no acompanhamento das medidas": "Available in measure tracking",
+  "Estes indicadores são apenas de leitura. Use-os para sustentar a redação, sem alterar os registos de origem.": "These indicators are read-only. Use them to support the narrative without altering source records.",
+  "Fonte exclusiva do capítulo 5": "Exclusive source for Chapter 5",
+  "Fontes disponíveis para este capítulo": "Sources available for this chapter",
+  "Modelo do relatório": "Report model",
+  "Separada da redação editorial": "Separate from editorial writing",
+  "Adicionar modelo como fonte": "Add model as source",
+  "Cumprido": "Completed",
+  "1. Introdução": "1. Introduction",
+  "3. Ponto de Situação do Desenvolvimento da Obra": "3. Construction Development Status",
+  "6. Ações Corretivas e Seguimento": "6. Corrective Actions and Follow-up",
+  "8. Questões em Aberto de Períodos Anteriores": "8. Open Issues from Previous Periods",
+  "9. Programa de Trabalhos": "9. Works Programme",
+  "10. Reclamações e Contactos com o Público": "10. Complaints and Public Contacts",
+  "11. Conclusões": "11. Conclusions",
+  "Figuras": "Figures",
+  "Tabelas": "Tables",
+  "Fase da obra reportada": "Reported construction phase",
+  "Elaborado por": "Prepared by",
+  "A autenticar via Autodesk...": "Authenticating through Autodesk...",
+  "Acesso auditado": "Audited access",
+  "MFA obrigatório": "MFA required",
+  "Introduza as suas credenciais para aceder": "Enter your credentials to sign in",
+  "Crie uma conta para solicitar acesso": "Create an account to request access",
+  "Introduza o código do Authenticator": "Enter the Authenticator code",
+  "Introduza a sua palavra-passe para continuar": "Enter your password to continue",
+  "Recuperação de palavra-passe": "Password recovery",
+  "Entrar com Autodesk": "Sign in with Autodesk",
+  "ou": "or",
+  "Email profissional": "Work email",
+  "Palavra-passe": "Password",
+  "A verificar...": "Verifying...",
+  "Criar conta": "Create account",
+  "SESSÃO PROTEGIDA": "SECURE SESSION",
+  "Acesso auditado e sujeito a permissões": "Audited, permission-based access",
+  "Abrir centro de controlo": "Open control centre",
+  "Configurar 2FA Agora": "Set up 2FA now",
+  "1. Digitalize com o Google/Microsoft Authenticator:": "1. Scan with Google/Microsoft Authenticator:",
+  "Chave:": "Key:",
+  "Deixar Feedback": "Leave feedback",
+  "Anexar fotografias (opcional)": "Attach photographs (optional)",
+  "Obrigado pelo feedback!": "Thank you for your feedback!",
+  "Erro ao enviar.": "Unable to send.",
+  "projetos": "projects",
+  "Em Incumprimento": "Non-compliant",
+  "Próximos 60 dias": "Next 60 days",
+  "Verificar": "Verify",
+  "Voltar ao login": "Back to sign in",
+  "A criar...": "Creating...",
+  "Solicitar Acesso": "Request access",
+  "Introduza a palavra-passe": "Enter your password",
+  "Confirmar": "Confirm",
+  "Introduza o seu email": "Enter your email",
+  "A enviar...": "Sending...",
+  "Solicitar Recuperação": "Request recovery",
+  "NEST · GÉMEO OPERACIONAL": "NEST · OPERATIONAL TWIN",
+  "Modelo de sistemas do edifício em operação": "Operational building systems model",
+  "O gémeo lê sinais operacionais, limites e qualidade de dados para revelar o estado da cadeia energética e térmica do NEST. A fotografia aérea abaixo mantém-se como vista de infraestrutura; esta camada é a sua réplica operacional rastreável.": "The twin reads operational signals, limits and data quality to show the condition of NEST's energy and thermal chain. The aerial photograph below remains the infrastructure view; this layer is its traceable operational replica.",
+  "A requerer atenção": "Requiring attention",
+  "Cobertura válida": "Valid coverage",
+  "CAMADAS DO EDIFÍCIO": "BUILDING LAYERS",
+  "Carbono e eficiência": "Carbon and efficiency",
+  "Os estados só são conclusivos com limites e leituras válidas.": "Statuses are conclusive only where limits and readings are valid.",
+  "Topologia operacional do edifício": "Operational building topology",
+  "INSPEÇÃO ATIVA": "ACTIVE INSPECTION",
+  "Limites aplicáveis": "Applicable limits",
+  "Este sistema é acompanhado por métricas de eficiência; os limites podem ser definidos na Administração.": "This system is tracked through efficiency metrics; limits can be configured in Administration.",
+  "Distinção de vistas": "View distinction",
+  "Topologia = sistemas, sinais e regras. Vista de infraestrutura = fotografia aérea, equipamentos e pontos configuráveis.": "Topology = systems, signals and rules. Infrastructure view = aerial photograph, equipment and configurable points.",
+  "Portefólio visual Start Campus": "Start Campus visual portfolio",
+  "Edifício, sistemas e eficiência": "Building, systems and efficiency",
+  "Explore a visão operacional": "Explore the operational view",
+  "Fases, equipas e evidências": "Phases, teams and evidence",
+  "Acompanhe o cumprimento por projeto": "Track compliance by project",
+  "Fotografia institucional, dados com origem": "Institutional photography, data with provenance",
+  "As imagens pertencem à identidade Start Campus; indicadores e estados mantêm a sua fonte auditável.": "Images belong to the Start Campus identity; indicators and statuses retain their auditable source.",
+  "Sistemas normais": "Normal systems",
+  "4 camadas ligadas por telemetria e regras administrativas": "4 layers linked by telemetry and administrative rules",
+  "Ver última telemetria": "View latest telemetry",
+  "O período selecionado não contém leituras operacionais": "The selected period contains no operational readings",
+  "A última telemetria importada permanece disponível e pode ser aberta sem alterar ou estimar qualquer dado.": "The latest imported telemetry remains available and can be opened without changing or estimating any data.",
+  "Abrir último período com dados": "Open latest period with data",
+  "Rede e salas TI": "Grid and IT halls",
+  "Fluxo operacional monitorizado": "Monitored operational flow",
+  "Leitura": "Reading",
+  "Centro de comando ambiental": "Environmental command centre",
+  "Sessão protegida": "Protected session",
+  "A sustentabilidade ganha posição.": "Sustainability takes its position.",
+  "Uma consola única para projetos, conformidade, evidências e decisões ambientais — sem perder a origem de cada dado.": "One console for projects, compliance, evidence and environmental decisions — without losing the origin of any data.",
+  "Abrir operação NEST": "Open NEST operations",
+  "Ver ciclo do projeto": "View project cycle",
+  "Ambiente de trabalho": "Work environment",
+  "Controlo de acesso": "Access control",
+  "RBAC ativo": "RBAC active",
+  "Fotografia institucional Start Campus": "Start Campus institutional photography",
+  "Acesso auditado por papel, empresa e projeto": "Access audited by role, company and project",
+  "Dados e evidências com origem rastreável": "Data and evidence with traceable origin",
+  "Acessos rápidos": "Quick access",
+  "Da infraestrutura aos sinais de operação": "From infrastructure to operational signals",
+  "Cumprimento DCAPE ponto a ponto": "DCAPE compliance point by point",
+  "Uma plataforma de conformidade que se comporta como um sistema de missão crítica.": "A compliance platform that behaves like a mission-critical system.",
+  "Permissões, histórico e fontes visíveis": "Visible permissions, history and sources",
+  "Abrir módulo": "Open module",
+  "Autenticação, permissões e atividade sujeitas a controlo de segurança.": "Authentication, permissions and activity are subject to security controls.",
+  "Bem-vindo de volta": "Welcome back",
+  "Cada ficha é submetida, revista e decidida no mesmo percurso rastreável — sem aprovações cruzadas.": "Each form is submitted, reviewed and decided through the same traceable journey — with no cross-approvals.",
+  "Cada registo liga a operação, a conformidade e decisões ambientais mais conscientes.": "Each record connects operations, compliance and more informed environmental decisions.",
+  "Módulos autorizados": "Authorised modules",
+  "SEQUÊNCIA CONTROLADA": "CONTROLLED SEQUENCE",
+  "Só são apresentadas gavetas autorizadas pelo seu perfil, empresa e projeto.": "Only drawers authorised for your role, company and project are shown.",
+  "Selecione um projeto antes de adicionar uma figura.": "Select a project before adding a figure.",
+  "A figura deve ser PNG ou JPG.": "The figure must be a PNG or JPG.",
+  "Não foi possível adicionar a figura.": "Unable to add the figure.",
+  "Gráfico inserido no capítulo": "Chart inserted in the chapter",
+  "Imagem inserida no capítulo": "Image inserted in the chapter",
+  "Não foi possível copiar a fotografia selecionada para o capítulo.": "Unable to copy the selected photograph into the chapter.",
+  "PRÉ-VISUALIZAÇÃO VIVA": "LIVE PREVIEW",
+  "PONTO 5 · FICHA SEMANAL": "SECTION 5 · WEEKLY FORM",
+  "Excerto que será composto no Word": "Excerpt to be composed in Word",
+  "Selecione uma semana nesta medida.": "Select a week for this measure.",
+  "Fotografias no excerto": "Photographs in the excerpt",
+  "Nenhuma fotografia foi selecionada para esta medida.": "No photograph has been selected for this measure.",
+  "Texto editorial da medida": "Measure editorial text",
+  "Edite aqui a nota que acompanhará esta medida no capítulo 5.": "Edit the note that will accompany this measure in section 5.",
+  "Pré-visualização editorial: os registos aprovados, evidências e estados de origem não são alterados.": "Editorial preview: approved records, evidence and source statuses are not changed.",
+  "Selecione uma medida à esquerda para compor e rever o respetivo excerto.": "Select a measure on the left to compose and review its excerpt.",
+  "Figuras, fotografias e gráficos": "Figures, photographs and charts",
+  "Inclua imagens de contexto ou um gráfico preparado pela equipa, sempre com legenda editorial.": "Include contextual images or a chart prepared by the team, always with an editorial caption.",
+  "Inserir imagem": "Insert image",
+  "Inserir gráfico": "Insert chart",
+  "Fotografias já selecionadas no capítulo 5": "Photographs already selected in section 5",
+  "Inserir no capítulo atual": "Insert in current chapter",
+  "Fotografia da medida": "Measure photograph",
+  "Ainda não foram inseridas figuras neste capítulo.": "No figures have been inserted in this chapter yet.",
+  "Figura do RDCD": "RDCD figure",
+  "Tipo de figura": "Figure type",
+  "Imagem": "Image",
+  "Gráfico": "Chart",
+  "Remover figura": "Remove figure",
+  "Legenda da figura": "Figure caption",
+  "Tabelas do capítulo": "Chapter tables",
+  "Construa quadros simples de acompanhamento; a tabela é composta no Word exatamente com estes campos.": "Build simple tracking tables; the table is composed in Word with exactly these fields.",
+  "Tabela de acompanhamento": "Tracking table",
+  "Indicador": "Indicator",
+  "Valor": "Value",
+  "Adicionar tabela": "Add table",
+  "Ainda não foram adicionadas tabelas a este capítulo.": "No tables have been added to this chapter yet.",
+  "Título da tabela": "Table title",
+  "Remover tabela": "Remove table",
+  "Coluna": "Column",
+  "Linha": "Row",
+  "Página em composição": "Page being composed",
+  "A síntese técnica deste capítulo aparecerá aqui enquanto é redigida.": "The technical summary of this chapter will appear here as it is drafted.",
+  "Sem legenda": "No caption",
+  "tabela composta": "table composed",
+  "tabelas compostas": "tables composed",
+  "Selecionar todos": "Select all",
+  "Desselecionar todos": "Clear all",
+  "planos selecionados para o RDCD.": "plans selected for the RDCD.",
+  "de": "of",
+  "Calendário de comunicação APA": "APA communication calendar",
+  "Do plano ao RDCD, com uma janela APA clara": "From plan to RDCD, with a clear APA window",
+  "Cada entrega prevista abre uma janela de três meses. Os RDCD e relatórios anuais já existentes no Calendário aparecem como oportunidades para agrupar planos; quando não existe uma comunicação no intervalo, o plano é assinalado para submissão autónoma.": "Each forecast delivery opens a three-month window. RDCDs and annual reports already in the Calendar appear as opportunities to group plans; where there is no communication in the interval, the plan is flagged for standalone submission.",
+  "Receção do plano ou reporte + 3 meses civis = limite máximo APA": "Plan or report receipt + 3 calendar months = maximum APA deadline",
+  "Ocorrências RDCD / anuais": "RDCD / annual occurrences",
+  "Fontes já registadas no Calendário": "Sources already recorded in the Calendar",
+  "Janelas APA configuradas": "Configured APA windows",
+  "Receção e limite máximo definidos": "Receipt and maximum deadline defined",
+  "Planos com janela a preparar": "Plans with window to prepare",
+  "Existe ocorrência, falta configurar a janela": "An occurrence exists; the window still needs configuration",
+  "Submissão autónoma a avaliar": "Standalone submission to assess",
+  "Sem comunicação calendarizada nos três meses": "No communication scheduled within three months",
+  "Linha anual de comunicação": "Annual communication timeline",
+  "A barra começa na receção configurada e termina no limite APA. Sem receção, o marcador mostra apenas a ocorrência que já existe no Calendário.": "The bar starts on the configured receipt date and ends at the APA deadline. Without a receipt date, the marker only shows the occurrence already in the Calendar.",
+  "Comunicação": "Communication",
+  "Janela APA ativa": "Active APA window",
+  "Receção por confirmar": "Receipt pending confirmation",
+  "Configure a receção para abrir a janela": "Set the receipt date to open the window",
+  "Ocorrência já prevista": "Scheduled occurrence",
+  "Janela a preparar": "Window to prepare",
+  "Entrega APA confirmada": "APA submission confirmed",
+  "Prazo vencido ou submissão autónoma": "Deadline overdue or standalone submission",
+  "Planos sem comunicação APA no intervalo": "Plans without APA communication in the interval",
+  "No ano em vista, não existe ocorrência RDCD ou Relatório Anual DCAPE entre a entrega prevista e o respetivo limite de três meses. Estes planos devem ser avaliados para submissão autónoma ou para criar uma comunicação no Calendário.": "In the year shown, there is no RDCD or Annual DCAPE Report occurrence between the forecast delivery and its three-month deadline. These plans should be assessed for standalone submission or for creating a Calendar communication.",
+  "Agrupamentos possíveis ainda por configurar": "Possible groupings still to configure",
+  "Existe uma ocorrência RDCD ou anual dentro dos três meses seguintes à entrega prevista. Abra a ocorrência abaixo, registe a receção e integre o plano se a equipa confirmar que a comunicação é aplicável.": "An RDCD or annual occurrence exists within the three months following the forecast delivery. Open the occurrence below, record receipt and include the plan if the team confirms that the communication applies.",
+  "Janela de submissão selecionada": "Selected submission window",
+  "A receção abre o período de três meses. Selecione apenas os planos confirmados para este RDCD ou relatório anual; a app cria um único evento APA rastreável.": "Receipt opens the three-month period. Select only plans confirmed for this RDCD or annual report; the app creates one traceable APA event.",
+  "Receção confirmada": "Receipt confirmed",
+  "Limite máximo APA": "Maximum APA deadline",
+  "Janela calculada": "Calculated window",
+  "Os planos sugeridos são apenas previsões de calendário; a integração exige confirmação administrativa.": "Suggested plans are calendar forecasts only; inclusion requires administrative confirmation.",
+  "Sugerido": "Suggested",
+  "Entrega prevista": "Forecast delivery",
+  "As palavras-passe não coincidem.": "Passwords do not match.",
+  "Nova palavra-passe (mín. 8 caracteres)": "New password (min. 8 characters)",
+  "Por segurança, defina agora uma nova palavra-passe para continuar.": "For security, set a new password before continuing.",
+  "Governança ambiental, com rigor em cada decisão.": "Environmental governance, engineered for every decision.",
+  "A página acompanha a medida selecionada, as semanas, as evidências e a nota editorial sem alterar as fichas aprovadas de origem.": "The page follows the selected measure, weeks, evidence and editorial note without changing the approved source forms.",
+  "Ações e seguimento": "Actions and follow-up",
+  "CAPÍTULO 5 · FICHAS SEMANAIS APROVADAS": "SECTION 5 · APPROVED WEEKLY FORMS",
+  "CAPÍTULO EM COMPOSIÇÃO": "SECTION IN COMPOSITION",
+  "Emissão Word sujeita a revisão humana": "Word issue subject to human review",
+  "Pré-visualização viva do documento": "Live document preview",
+  "RELATÓRIO DE DEMONSTRAÇÃO DE CUMPRIMENTO": "COMPLIANCE DEMONSTRATION REPORT",
+  "Selecione uma medida à esquerda para compor o respetivo excerto.": "Select a measure on the left to compose its excerpt.",
+  "Sem conteúdo técnico redigido neste capítulo.": "No technical content has been drafted for this section.",
+  "Sem registos selecionados nesta medida.": "No records selected for this measure.",
+  "WORD · CAPÍTULO 5": "WORD · SECTION 5",
+  "WORD · EM COMPOSIÇÃO": "WORD · IN COMPOSITION",
+  "Semanas selecionadas": "Selected weeks",
+  "Nota editorial": "Editorial note",
+  "Sem nota editorial adicional.": "No additional editorial note.",
+  "Pré-visualização integral": "Full document preview",
+  "Página em atualização": "Page updating",
+  "WORD · DOCUMENTO COMPLETO": "WORD · FULL DOCUMENT",
+  "Visualização contínua do Word": "Continuous Word preview",
+  "A página em edição fica assinalada; a composição mostra capa, índice, capítulos e anexos sem simular conteúdo técnico ausente.": "The page being edited is highlighted; the composition shows the cover, contents, chapters and annexes without simulating missing technical content.",
+  "CORPO DO RELATÓRIO": "REPORT BODY",
+  "Capítulo em edição": "Chapter being edited",
+  "Capítulo editorial": "Editorial chapter",
+  "Conteúdo técnico por completar antes da emissão.": "Technical content to be completed before issue.",
+  "Rascunho de trabalho": "Working draft",
+  "Revisão humana obrigatória": "Human review required",
+  "Rascunho para revisão técnica": "Draft for technical review",
+  "ÍNDICE": "CONTENTS",
+  "Estrutura do Word": "Word structure",
+  "Índice e fontes": "Contents and sources",
+  "em edição": "being edited",
+  "redigido": "drafted",
+  "por completar": "to be completed",
+  "Anexos técnicos e rastreabilidade": "Technical annexes and traceability",
+  "automático": "automatic",
+  "Documento completo": "Full document",
+  "Enquadramento do projeto no TUA": "Project framework in the TUA",
+  "Compilação das fichas semanais selecionadas": "Compilation of selected weekly forms",
+  "Relatórios de monitorização": "Monitoring reports",
+  "ENQUADRAMENTO": "FRAMEWORK",
+  "CAPÍTULO 2": "SECTION 2",
+  "Referências institucionais, TUA e licenças devem ser confirmados pelo responsável técnico antes da emissão.": "Institutional references, TUA and licences must be confirmed by the technical owner before issue.",
+  "Página 2": "Page 2",
+  "MEDIDAS DCAPE": "DCAPE MEASURES",
+  "CAPÍTULO 4": "SECTION 4",
+  "Resumo do estado das medidas DCAPE": "Summary of DCAPE measure status",
+  "OPS SIN01": "SIN01 OPS",
+  "Curadoria por medida e semana": "Curation by measure and week",
+  "Seguimento técnico": "Technical follow-up",
+  "Dados rastreáveis": "Traceable data",
+  "Página 4": "Page 4",
+  "Compilação de origem aprovada": "Approved source compilation",
+  "semanas selecionadas": "selected weeks",
+  "fotografias selecionadas": "selected photographs",
+  "Nenhuma medida foi selecionada para este capítulo.": "No measure has been selected for this section.",
+  "Apenas fontes aprovadas": "Approved sources only",
+  "Capítulo 5": "Section 5",
+  "MONITORIZAÇÃO": "MONITORING",
+  "CAPÍTULO 7": "SECTION 7",
+  "Periodicidade": "Frequency",
+  "Entregue": "Delivered",
+  "Não existem planos selecionados para este relatório.": "No plans have been selected for this report.",
+  "Página 7": "Page 7",
+  "ANEXOS": "ANNEXES",
+  "Fontes que acompanham a emissão": "Sources accompanying the issue",
+  "Anexo I · Fichas aprovadas": "Annex I · Approved forms",
+  "Anexo II · Registo fotográfico": "Annex II · Photographic record",
+  "Anexo III · Resíduos e-GAR": "Annex III · e-GAR waste",
+  "não selecionado": "not selected",
+  "A pré-visualização organiza fontes e composição. A emissão Word e a validação de conteúdo continuam sujeitas a revisão humana.": "The preview organises sources and composition. Word issue and content validation remain subject to human review.",
+  "Fim do rascunho": "End of draft",
+  "Comparação de submissões, desempenho e resíduos entre a entidade executante e as suas parceiras autorizadas.": "Comparison of submissions, performance and waste between the executing entity and its authorised partners.",
+  "ÂMBITO DE LEITURA": "READING SCOPE",
+  "Comparação autorizada por entidade": "Authorised comparison by entity",
+  "Use o filtro para analisar uma entidade ou comparar a EE com todas as EEP do projeto.": "Use the filter to analyse one entity or compare the EE with all EEPs in the project.",
+  "LEITURA COMPARATIVA": "COMPARATIVE VIEW",
+  "Desempenho por entidade e semana": "Performance by entity and week",
+  "Cada entidade tem uma série própria e uma legenda persistente; os valores exatos aparecem no tooltip.": "Each entity has its own series and a persistent legend; exact values appear in the tooltip.",
+  "entidades comparáveis": "comparable entities",
+  "valores": "values",
+  "Evolução por entidade": "Evolution by entity",
+  "Métrica por selecionar": "Metric to select",
+  "uma linha por entidade com permissão": "one line per authorised entity",
+  "Sem métricas disponíveis para comparação.": "No metrics are available for comparison.",
+  "Métrica comparada": "Compared metric",
+  "Selecione uma métrica": "Select a metric",
+  "O filtro de entidade mantém o mesmo controlo de acesso da EE e das EEP.": "The entity filter retains the same access control for the EE and EEPs.",
+  "Combustível": "Fuel",
+  "Evolução semanal consolidada.": "Consolidated weekly trend.",
+  "Consumo semanal consolidado.": "Consolidated weekly consumption.",
+  "Contributo por fonte no período.": "Contribution by source during the period.",
+  "Soma de emissões calculadas no período.": "Sum of calculated emissions in the period.",
+  "Submissões registadas e aprovadas por semana, no âmbito ativo.": "Submissions recorded and approved by week in the active scope.",
+  "Quadro de acompanhamento": "Tracking schedule",
+  "Fontes registadas": "Recorded sources",
+  "Implementada": "Implemented",
+  "Conforme": "Compliant",
+  "N.A.": "N/A",
+  "Em curso": "In progress",
+  "Parcial": "Partial",
+  "fichas com respostas": "forms with responses",
+  "Acompanhamento Semanal": "Weekly monitoring",
+  "MEDIDAS": "MEASURES",
+  "RESPONDIDAS": "RESPONDED",
+  "CONFORMES": "COMPLIANT",
+  "NÃO CONFORMES": "NON-COMPLIANT",
+  "MEDIDAS A AVALIAR": "MEASURES TO ASSESS",
+  "Disponíveis nesta ficha": "Available in this form",
+  "Com estado de avaliação": "With an assessment status",
+  "Implementadas ou conformes": "Implemented or compliant",
+  "Exigem acompanhamento": "Require follow-up",
+  "Semana": "Week",
+  "Ano": "Year",
+  "Eliminar": "Delete",
+  "Guardar": "Save",
+  "Resp. Acomp. Patrimonial": "Heritage monitoring lead",
+  "Resp. Acomp. Ambiental": "Environmental monitoring lead",
+  "Fichas semanais e evidências": "Weekly forms and evidence",
+  "Preencha apenas as medidas atribuídas à sua entidade": "Complete only the measures assigned to your entity",
+  "Conformidade no seu âmbito": "Compliance within your scope",
+  "Aceda aos módulos autorizados": "Access the authorised modules",
+  "Selecionar semana": "Select week",
+  "Uma referência viva para decidir materiais, sistemas, desempenho e fim de vida do campus.": "A living reference for deciding materials, systems, performance, and end-of-life across the campus.",
+  "Standard por projeto": "Project Standard",
+  "Selecione uma peça no modelo para abrir os materiais, camadas, metas e critérios LEED.": "Select a model component to open its materials, layers, targets, and LEED criteria.",
+  "Admin · DO · PM": "Admin · Owner · PM",
+  "Explorar edifício": "Explore building",
+  "Níveis Standard": "Standard levels",
+  "Desmontado": "Exploded",
+  "Montado": "Assembled",
+  "Clique numa área para explorar": "Click an area to explore",
+  "Modelo visual do edifício Start Campus": "Visual model of the Start Campus building",
+  "Exploração de sistemas": "Systems exploration",
+  "Estrutura, energia, arrefecimento, conectividade e espaços de apoio.": "Structure, power, cooling, connectivity, and support spaces.",
+  "Montar edifício": "Assemble building",
+  "Desmontar edifício": "Explode building",
+  "Toque numa peça do edifício": "Tap a building component",
+  "Escolha uma área para consultar o que é, o que deve cumprir e como pode ser demonstrado.": "Choose an area to see what it is, what it must meet, and how it can be evidenced.",
+  "carbono indicativo": "indicative carbon",
+  "Camadas": "Layers",
+  "Meta técnica": "Technical target",
+  "Ligação LEED v5": "LEED v5 link",
+  "Scorecard do projeto": "Project scorecard",
+  "Em avaliação": "Under assessment",
+  "Por iniciar": "Not started",
+  "A classificação do campus é determinada pela área mais fraca; os requisitos podem ser ligados a evidências na aplicação.": "The campus rating is determined by its weakest area; requirements can be linked to evidence in the application.",
+  "O edifício é pensado como um conjunto de camadas, componentes e materiais rastreáveis. Esta sequência transforma o fim de vida num processo auditável e reutilizável.": "The building is designed as a set of traceable layers, components, and materials. This sequence turns end of life into an auditable, reusable process.",
+  "Os requisitos Standard são uma base técnica e devem ser validados pela equipa responsável antes de aprovação ou contratação.": "The Standard requirements are a technical baseline and must be validated by the responsible team before approval or procurement.",
   ",": ",",
   "A análise identifica apenas evidência explícita, lacunas, referências e confiança.": "A análise identifica apenas evidência explícita, lacunas, referências e confiança.",
   "A aplicação separa rigorosamente o estado de entrega do scorecard da conformidade do produto. A IA extrai afirmações dos PDFs; a decisão final é sempre registada por uma pessoa autorizada.": "A aplicação separa rigorosamente o estado de entrega do scorecard da conformidade do produto. A IA extrai afirmações dos PDFs; a decisão final é sempre registada por uma pessoa autorizada.",
@@ -3799,5 +3798,69 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Rever fichas": "Review forms",
   "Agenda": "Schedule",
   "Todos os destinos": "All destinations",
-  "Todos os operadores": "All operators"
+  "Todos os operadores": "All operators",
+  "NorthStart · Governação": "NorthStart · Governance",
+  "Pedidos de acesso": "Access requests",
+  "Novo pedido": "New request",
+  "Colega": "Colleague",
+  "Nova empresa": "New company",
+  "Pessoa de contacto": "Contact person",
+  "Perfil pretendido": "Requested role",
+  "Projetos a que deve ter acesso": "Requested projects",
+  "Os meus pedidos": "My requests",
+  "Porque é necessário?": "Why is access needed?",
+  "Peça a entrada de um colega ou de uma nova empresa. O Admin confirma empresa, perfil e projetos antes de enviar o convite.": "Request access for a colleague or a new company. The Admin confirms the company, role and projects before sending the invitation.",
+  "Sigla / identificação curta": "Abbreviation / short name",
+  "O pedido indica apenas o âmbito para análise. Não altera permissões antes da aprovação.": "The request proposes a scope for review. It does not change permissions before approval.",
+  "Explique a responsabilidade e a necessidade de acesso (mínimo 20 caracteres).": "Explain the responsibility and need for access (at least 20 characters).",
+  "Esta justificação fica no histórico para a decisão e auditoria.": "This justification is retained for the decision and audit trail.",
+  "Pedido enviado para validação da Administração.": "Request sent for Admin review.",
+  "Enviar pedido para aprovação": "Submit request for approval",
+  "A enviar…": "Sending…",
+  "Nota da Administração:": "Admin note:",
+  "Ainda não submeteu pedidos.": "You have not submitted any requests yet.",
+  "Não foi possível carregar os pedidos.": "The requests could not be loaded.",
+  "Pedido aceite": "Request approved",
+  "Marcar aviso como lido": "Mark notification as read",
+  "O estado enviado confirma aceitação pelo servidor de email, não leitura ou chegada à caixa de entrada.": "Sent means accepted by the email server, not inbox delivery or reading.",
+  "Pedido por": "Requested by",
+  "Perfil aprovado": "Approved role",
+  "Projetos aprovados": "Approved projects",
+  "Pedidos de colegas e empresas": "Colleague and company requests",
+  "Reveja empresa, perfil e projetos. Ao aprovar, o convite é criado e o envio de email é tentado automaticamente.": "Review the company, role and projects. Approval creates the invitation and automatically attempts to send the email.",
+  "Pedido aprovado e email enviado": "Request approved and email sent",
+  "Pedido rejeitado; autor notificado na app": "Request rejected; requester notified in the app",
+  "Pedido aprovado; verifique o estado do email": "Request approved; check the email status",
+  "Rever e aprovar": "Review and approve",
+  "Tentar envio novamente": "Retry email sending",
+  "Ainda não existem pedidos de colegas ou empresas.": "There are no colleague or company requests yet.",
+  "Aprovar acesso e enviar convite": "Approve access and send invitation",
+  "Rejeitar pedido de acesso": "Reject access request",
+  "Selecionar empresa": "Select company",
+  "Criar a empresa solicitada": "Create the requested company",
+  "Para EEP, selecione uma empresa já ligada à EE principal com os módulos autorizados.": "For an EEP, select a company already linked to its main contractor with authorised modules.",
+  "Motivo da rejeição": "Reason for rejection",
+  "Nota para quem pediu (opcional)": "Note to the requester (optional)",
+  "A processar…": "Processing…",
+  "Confirmar aprovação e enviar convite": "Confirm approval and send invitation",
+  "Confirmar rejeição": "Confirm rejection",
+  "Aceitar convite e criar conta": "Accept invitation and create account",
+  "O seu acesso já foi aprovado. Defina uma palavra-passe pessoal para aceitar o convite.": "Your access has already been approved. Set a personal password to accept the invitation.",
+  "A palavra-passe deve ter pelo menos 8 caracteres": "The password must contain at least 8 characters",
+  "Convite aceite. A sua conta está ativa; já pode entrar.": "Invitation accepted. Your account is active; you can now sign in.",
+  "Email por enviar": "Email not sent yet",
+  "Envio em curso": "Sending in progress",
+  "Email aceite pelo servidor de envio": "Email accepted by the sending server",
+  "Falha no envio do email": "Email sending failed",
+  "Serviço de email desativado": "Email service disabled",
+  "Pedidos de acesso para aprovação": "Access requests awaiting approval",
+  "Pedido de acesso rejeitado": "Access request rejected",
+  "Pedido aceite — convite enviado por email": "Request approved — invitation sent by email",
+  "Pedido aceite — email por enviar": "Request approved — email not sent yet",
+  "RAA — Acompanhamento Ambiental": "RAA — Environmental Supervision",
+  "RAP — Acompanhamento Patrimonial": "RAP — Heritage Supervision",
+  "EE — Entidade Executante": "EE — Main Contractor",
+  "EEP — Entidade Executante Parceira": "EEP — Partner Contractor",
+  "Observador": "Observer",
+  "Cancelado": "Cancelled"
 };

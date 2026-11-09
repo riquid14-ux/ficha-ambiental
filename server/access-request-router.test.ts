@@ -1,0 +1,34 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+vi.mock("./db", () => ({ getAccessRequestsByUser: vi.fn(async () => []), getAllGenericAccessRequests: vi.fn(async () => []), getAllUsers: vi.fn(async () => []), getAllInvitations: vi.fn(async () => []), getAllCompanies: vi.fn(async () => []), createAccessRequest: vi.fn(async () => 42), insertAuditLog: vi.fn(async () => undefined), getPartnerAccessProfile: vi.fn(async () => ({ active: true, parentCompanyId: 3 })), getPartnerAllowedProjectIds: vi.fn(async () => [2]) }));
+vi.mock("./access-request-service", () => ({ decideAccessAndCreateInvite: vi.fn(async () => ({ invitationId: 8 })), sendApprovedAccessInvite: vi.fn(async () => ({ emailStatus: "disabled" })), markAccessDecisionRead: vi.fn(async () => undefined) }));
+import * as db from "./db";
+import * as service from "./access-request-service";
+import { createAccessRequestRouter } from "./access-request-router";
+import { accessDecisionInput, accessRequestInput, readAccessProjectIds, accessDecisionLabel } from "../shared/access-request";
+const ctx = (role = "ee", id = 1) => ({ user: { id, role, name: "Test", email: "test@example.invalid", companyId: 1, totpEnabled: true, mustChangePassword: false, accountStatus: "active" }, req: { headers: {}, protocol: "https" }, res: {} }) as any;
+const caller = (role = "ee") => createAccessRequestRouter(async () => [2]).createCaller(ctx(role));
+const request = { requestType: "colleague" as const, requestedName: "Test colleague", requestedEmail: "test@example.invalid", requestedRole: "ee" as const, projectIds: [2], reason: "Necessário para acompanhar a obra." };
+beforeEach(() => vi.clearAllMocks());
+describe("access request contracts", () => {
+  it("requires an email for colleague and company contacts", () => { expect(accessRequestInput.safeParse({ ...request, requestedEmail: "" }).success).toBe(false); expect(accessRequestInput.safeParse({ ...request, requestType: "company", requestedEmail: undefined }).success).toBe(false); });
+  it("normalises emails and project scope", () => { const input = accessRequestInput.parse({ ...request, requestedEmail: " TEST@EXAMPLE.INVALID ", projectIds: [2,2] }); expect(input.requestedEmail).toBe("test@example.invalid"); expect(input.projectIds).toEqual([2]); });
+  it("does not accept admin escalation", () => { expect(accessRequestInput.safeParse({ ...request, requestedRole: "admin" }).success).toBe(false); });
+  it("requires company, role and scope on approval", () => { expect(accessDecisionInput.safeParse({ id: 1, status: "approved" }).success).toBe(false); });
+  it("requires rejection reasons", () => { expect(accessDecisionInput.safeParse({ id: 1, status: "rejected", notes: "" }).success).toBe(false); });
+  it("requires name and shortname for new companies", () => { expect(accessRequestInput.safeParse({ ...request, requestType: "company" }).success).toBe(false); });
+  it("handles corrupt scope safely", () => { expect(readAccessProjectIds("null")).toEqual([]); expect(readAccessProjectIds('["2"]')).toEqual([]); });
+  it("never claims email sent when disabled", () => { expect(accessDecisionLabel("approved", "disabled")).toContain("por enviar"); });
+});
+describe("access request RBAC and notifications", () => {
+  it("rejects unauthenticated submissions", async () => { const c = createAccessRequestRouter(async () => [2]).createCaller({ ...ctx(), user: null }); await expect(c.create(request)).rejects.toMatchObject({ code: "UNAUTHORIZED" }); });
+  it("restricts requests to the requester's projects", async () => { await expect(caller().create({ ...request, projectIds: [99] })).rejects.toMatchObject({ code: "FORBIDDEN" }); expect(db.createAccessRequest).not.toHaveBeenCalled(); });
+  it("submitting a request does not create a grant or invitation", async () => { await caller().create(request); expect(db.createAccessRequest).toHaveBeenCalledOnce(); expect(service.decideAccessAndCreateInvite).not.toHaveBeenCalled(); expect(service.sendApprovedAccessInvite).not.toHaveBeenCalled(); });
+  it("allows EEP to request inside its explicitly allowed scope", async () => { await caller("ee_partner").create(request); expect(db.getPartnerAllowedProjectIds).toHaveBeenCalled(); });
+  it("rejects non-admin approval and request listing", async () => { await expect(caller().list()).rejects.toMatchObject({ code: "FORBIDDEN" }); await expect(caller().decide({ id: 2, status: "rejected", notes: "Fora de âmbito" })).rejects.toMatchObject({ code: "FORBIDDEN" }); });
+  it("DO cannot issue invitations through this workflow", async () => { await expect(caller("dono_obra").decide({ id: 2, status: "rejected", notes: "Fora de âmbito" })).rejects.toMatchObject({ code: "FORBIDDEN" }); });
+  it("approval creates the invitation before attempting email", async () => { const result = await caller("admin").decide({ id: 2, status: "approved", companyId: 3, role: "ee", projectIds: [2] }); expect(service.decideAccessAndCreateInvite).toHaveBeenCalledOnce(); expect(service.sendApprovedAccessInvite).toHaveBeenCalledWith(2); expect(result.emailStatus).toBe("disabled"); });
+  it("rejection never emails the unregistered colleague", async () => { await caller("admin").decide({ id: 2, status: "rejected", notes: "Não necessário" }); expect(service.sendApprovedAccessInvite).not.toHaveBeenCalled(); });
+  it("never attempts email after a failed decision", async () => { vi.mocked(service.decideAccessAndCreateInvite).mockRejectedValueOnce(new Error("conflict")); await expect(caller("admin").decide({ id: 2, status: "approved", companyId: 3, role: "ee", projectIds: [2] })).rejects.toThrow(); expect(service.sendApprovedAccessInvite).not.toHaveBeenCalled(); });
+  it("only the requesting user's read state is marked", async () => { await caller().markRead({ id: 50 }); expect(service.markAccessDecisionRead).toHaveBeenCalledWith(1,50); });
+  it("only admin can retry email", async () => { await expect(caller().retryEmail({ id: 2 })).rejects.toMatchObject({ code: "FORBIDDEN" }); });
+});

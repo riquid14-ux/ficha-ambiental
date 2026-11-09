@@ -299,7 +299,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
               {(!isCollapsed || isMobile) && (
                 <div className="northstart-sidebar-brandblock flex-1 min-w-0">
                   <NorthStartBrand onDark className="northstart-sidebar-mark" />
-                  <div className="flex items-center justify-between gap-2"><span className="northstart-sidebar-owner">Start Campus</span>{userRole !== "ee_partner" && <NotificationBell />}</div>
+                  <div className="flex items-center justify-between gap-2"><span className="northstart-sidebar-owner">Start Campus</span>{<NotificationBell />}</div>
                 </div>
               )}
               <button
@@ -528,6 +528,8 @@ function NotificationBell() {
     refetchInterval: 60000, // refresh every 60s
     staleTime: 30000,
   });
+  const utils = trpc.useUtils();
+  const markRead = trpc.accessRequests.markRead.useMutation({ onSuccess: () => utils.notifications.pending.invalidate() });
   const items = notifQuery.data?.items || [];
   const total = notifQuery.data?.totalCount || 0;
 
@@ -568,7 +570,7 @@ function NotificationBell() {
               const ItemIcon = typeIcons[item.type] || Bell;
               return <button
                 key={i}
-                onClick={() => setLocation(item.path)}
+                onClick={() => { if (item.requestId) markRead.mutate({ id: item.requestId }); setLocation(item.path); }}
                 className="w-full text-left px-3 py-3 hover:bg-accent/50 transition-colors border-b last:border-b-0 flex items-center gap-3"
               >
                 <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted ${typeColors[item.type] || "text-muted-foreground"}`}><ItemIcon className="h-4 w-4" /></span>

@@ -164,6 +164,12 @@ export async function upsertUser(user: InsertUser): Promise<void> {
               if (projectIds.length > 0) await db.insert(projectUsers).values(projectIds.map(projectId => ({ projectId, userId: dbUser.id })));
             }
           }
+          if (invitation.accessRequestId && invitation.projectIdsJson) {
+            const scope = JSON.parse(invitation.projectIdsJson) as number[];
+            await db.delete(projectUsers).where(eq(projectUsers.userId, dbUser.id));
+            if (scope.length) await db.insert(projectUsers).values(scope.map(projectId => ({ projectId, userId: dbUser.id })));
+            await db.update(users).set({ accountStatus: "active" }).where(eq(users.id, dbUser.id));
+          }
           // Auto-assigned user to company
         }
       }

@@ -16,12 +16,12 @@ import { incidentSmtpOptions, notifyIncident, sendIncidentEmail } from "../ops/n
 const input = { to: "invite@example.invalid", name: "<img src=x>", company: "A & B", role: "ee", projectCodes: ["SIN02"], token: "a".repeat(64) };
 const smtpEnv = {
   SMTP_HOST: "relay.example.invalid", SMTP_USER: "synthetic-user", SMTP_PASS: "synthetic-password",
-  SMTP_FROM: "apoioamb@startcampus.pt", SMTP_PORT: "587", SMTP_REQUIRE_TLS: "true",
+  SMTP_FROM: "no-reply.northstart.mailrelay@startcampus.pt", SMTP_PORT: "587", SMTP_REQUIRE_TLS: "true",
   STAND_RUNTIME_MODE: "corporate", INCIDENT_EMAIL_RECIPIENTS: "one@example.invalid,two@example.invalid",
 };
 const incident = { appName: "pga", incidentId: "synthetic-incident", detectedAt: new Date(0).toISOString(), pm2Status: "errored", restartCount: 3, backupStatus: "managed_by_it", recoveryStatus: "not_requested", incidentDirectory: "/tmp/synthetic", logExcerpt: "synthetic failure, no personal data" };
 function settings(overrides: Record<string, string> = {}) {
-  const base = { email_enabled: "true", email_smtp_host: "admin-relay.example.invalid", email_smtp_port: "587", email_smtp_user: "admin-synthetic-user", email_smtp_pass: "admin-synthetic-password", email_from: "apoioamb@startcampus.pt", email_from_name: "Synthetic App", ...overrides };
+  const base = { email_enabled: "true", email_smtp_host: "admin-relay.example.invalid", email_smtp_port: "587", email_smtp_user: "admin-synthetic-user", email_smtp_pass: "admin-synthetic-password", email_from: "no-reply.northstart.mailrelay@startcampus.pt", email_from_name: "Synthetic App", ...overrides };
   return [Object.entries(base).map(([key, value]) => ({ key, value })), []];
 }
 
@@ -69,7 +69,7 @@ describe("07 email: disabled by default and admin compatibility", () => {
     expect(mocks.createTransport).not.toHaveBeenCalled();
     expect(await sendAccessInvitationEmail(input)).toBe("sent");
     expect(mocks.createTransport).toHaveBeenCalledWith(expect.objectContaining({ host: "admin-relay.example.invalid", auth: { user: "admin-synthetic-user", pass: "admin-synthetic-password" } }));
-    expect(mocks.sendMail.mock.calls[0][0].from).toBe('"Synthetic App" <apoioamb@startcampus.pt>');
+    expect(mocks.sendMail.mock.calls[0][0].from).toBe('"Synthetic App" <no-reply.northstart.mailrelay@startcampus.pt>');
   });
   it("admin disabled setting takes precedence over fully configured environment", async () => {
     for (const [key, value] of Object.entries(smtpEnv)) vi.stubEnv(key, value);
@@ -145,7 +145,7 @@ describe("07 incidents: same SMTP policy and no corporate external dispatch", ()
     expect(incidentSmtpOptions(env)).toMatchObject({ port: 587, secure: false, requireTLS: true, ignoreTLS: false, opportunisticTLS: false, tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" } });
     mocks.sendMail.mockResolvedValue({ accepted: ["one@example.invalid", "two@example.invalid"] });
     expect(await sendIncidentEmail(incident, env)).toEqual({ sent: true });
-    expect(mocks.sendMail.mock.calls[0][0].from).toBe("apoioamb@startcampus.pt");
+    expect(mocks.sendMail.mock.calls[0][0].from).toBe("no-reply.northstart.mailrelay@startcampus.pt");
     expect(mocks.close).toHaveBeenCalledOnce();
   });
   it.each([

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import nodemailer from "nodemailer";
 
-const CORPORATE_FROM = "apoioamb@startcampus.pt";
+const CORPORATE_FROM = "no-reply.northstart.mailrelay@startcampus.pt";
 
 /** Local policy validation only. No network access or disclosure of credentials. */
 export function incidentSmtpOptions(env = process.env) {
@@ -20,7 +20,7 @@ export function incidentSmtpOptions(env = process.env) {
   }
   const from = env.SMTP_FROM || CORPORATE_FROM;
   if (corporate && from.trim().toLowerCase() !== CORPORATE_FROM) {
-    throw new Error("SMTP corporativo só permite o remetente apoioamb@startcampus.pt");
+    throw new Error("SMTP corporativo só permite o remetente no-reply.northstart.mailrelay@startcampus.pt");
   }
   if (requireTLS && env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
     throw new Error("SMTP com TLS obrigatório não permite NODE_TLS_REJECT_UNAUTHORIZED=0");

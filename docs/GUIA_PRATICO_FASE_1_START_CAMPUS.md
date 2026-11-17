@@ -12,7 +12,7 @@ Os dois nós partilham a mesma release e a mesma política de sessão. As sessõ
 
 A MariaDB 10.11.14 tem dois nós de dados e um garbd, com acesso por VIP. O Valkey é uma dependência de proteção distribuída, não uma dependência de disponibilidade dos logins: na sua indisponibilidade, mantém-se limitação local por processo. A proteção WAF permanece necessária, porque os limites locais de dois nós não constituem um contador global.
 
-SharePoint, ACC e Azure só são ativados após configuração e teste. Todas as chamadas HTTPS do servidor a esses serviços passam pelo Squid. O relay Postfix interno usa autenticação e STARTTLS obrigatório na porta 587, com remetente `apoioamb@startcampus.pt`.
+SharePoint, ACC e Azure só são ativados após configuração e teste. Todas as chamadas HTTPS do servidor a esses serviços passam pelo Squid. O relay Postfix interno usa autenticação e STARTTLS obrigatório na porta 587, com remetente `no-reply.northstart.mailrelay@startcampus.pt`.
 
 ## 2. Preparar os App servers
 
@@ -68,7 +68,7 @@ SMTP_HOST=RELAY_POSTFIX_INTERNO
 SMTP_PORT=587
 SMTP_USER=CONTA_TECNICA_DA_APLICACAO
 SMTP_PASS=SEGREDO_DO_RELAY
-SMTP_FROM=apoioamb@startcampus.pt
+SMTP_FROM=no-reply.northstart.mailrelay@startcampus.pt
 SMTP_REQUIRE_TLS=true
 HTTPS_PROXY=http://proxy.int.startcampus.pt:3128
 NO_PROXY=localhost,127.0.0.1,::1,.int.startcampus.pt,VIP_DB,VALKEY_INTERNO,RELAY_POSTFIX_INTERNO

@@ -18,7 +18,7 @@ interface EmailConfig {
   enabled: boolean;
 }
 
-const CORPORATE_FROM = "apoioamb@startcampus.pt";
+const CORPORATE_FROM = "no-reply.northstart.mailrelay@startcampus.pt";
 
 function defaultEmailConfig(): EmailConfig {
   const smtpHost = (process.env.SMTP_HOST || "").trim();
@@ -80,7 +80,7 @@ function smtpTransportOptions(config: EmailConfig) {
     throw new Error("SMTP corporativo exige SMTP_REQUIRE_TLS=true e STARTTLS na porta 587, sem TLS implícito");
   }
   if (corporate && config.fromEmail.trim().toLowerCase() !== CORPORATE_FROM) {
-    throw new Error("SMTP corporativo só permite o remetente apoioamb@startcampus.pt");
+    throw new Error("SMTP corporativo só permite o remetente no-reply.northstart.mailrelay@startcampus.pt");
   }
   if (requireTLS && process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
     throw new Error("SMTP com TLS obrigatório não permite NODE_TLS_REJECT_UNAUTHORIZED=0");

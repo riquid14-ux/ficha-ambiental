@@ -50,7 +50,7 @@ Sem backup local não cria/exige a pasta, cliente MariaDB ou script de dump no A
 
 ## 7. SMTP
 
-Retirado o host Gmail por omissão. Sem configuração efetiva de host/conta, email fica desativado e o arranque avisa sem tentar enviar mensagens. Corporate exige porta 587, autenticação, STARTTLS, certificado válido e remetente `apoioamb@startcampus.pt`. `SMTP_REQUIRE_TLS=true`, `SMTP_SECURE=false` para upgrade STARTTLS; não significa autenticação em claro. O notificador aplica a mesma política. Configuração administrativa gravada pode sobrepor o env, pelo que limpar apenas o env não apaga settings existentes.
+Retirado o host Gmail por omissão. Sem configuração efetiva de host/conta, email fica desativado e o arranque avisa sem tentar enviar mensagens. Corporate exige porta 587, autenticação, STARTTLS, certificado válido e remetente `no-reply.northstart.mailrelay@startcampus.pt`. `SMTP_REQUIRE_TLS=true`, `SMTP_SECURE=false` para upgrade STARTTLS; não significa autenticação em claro. O notificador aplica a mesma política. Configuração administrativa gravada pode sobrepor o env, pelo que limpar apenas o env não apaga settings existentes.
 
 O segredo SMTP nunca é devolvido pelo backend, nem ao Admin. O campo no frontend fica vazio e só envia nova password não vazia; vazio conserva a anterior. Há um indicador de configuração, não uma máscara regravável. SMTP é direto ao relay interno, não via Squid. CA corporativa, se necessária, é fornecida por `NODE_EXTRA_CA_CERTS` antes de arrancar Node/PM2/watchdog. Nunca usar `NODE_TLS_REJECT_UNAUTHORIZED=0`. Os drills STARTTLS reais locais não enviaram MAIL/RCPT/DATA nem mensagens; entrega Postfix real é um teste de aceitação separado.
 

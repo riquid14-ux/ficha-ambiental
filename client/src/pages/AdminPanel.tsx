@@ -1780,7 +1780,7 @@ function EmailConfigTab() {
   const [smtpPort, setSmtpPort] = useState(settings.email_smtp_port || "587");
   const [smtpUser, setSmtpUser] = useState(settings.email_smtp_user || "");
   const [smtpPass, setSmtpPass] = useState("");
-  const [fromEmail, setFromEmail] = useState(settings.email_from || "apoioamb@startcampus.pt");
+  const [fromEmail, setFromEmail] = useState(settings.email_from || "no-reply.northstart.mailrelay@startcampus.pt");
   const [fromName, setFromName] = useState(settings.email_from_name || "North Start — Start Campus");
   const [enabled, setEnabled] = useState(settings.email_enabled === "true");
 
@@ -1791,7 +1791,7 @@ function EmailConfigTab() {
       setSmtpPort(s.email_smtp_port || "587");
       setSmtpUser(s.email_smtp_user || "");
       setSmtpPass("");
-      setFromEmail(s.email_from || "apoioamb@startcampus.pt");
+      setFromEmail(s.email_from || "no-reply.northstart.mailrelay@startcampus.pt");
       setFromName(s.email_from_name || "North Start — Start Campus");
       setEnabled(s.email_enabled === "true");
     }
@@ -1844,7 +1844,7 @@ function EmailConfigTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1"><Label className="text-xs">{t("Servidor")}</Label><Input value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.office365.com" className="h-9" /></div>
             <div className="space-y-1"><Label className="text-xs">{t("Porta")}</Label><Input value={smtpPort} onChange={(e) => setSmtpPort(e.target.value)} placeholder="587" className="h-9" /></div>
-            <div className="space-y-1"><Label className="text-xs">{t("Utilizador")}</Label><Input value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="apoioamb@startcampus.pt" className="h-9" /></div>
+            <div className="space-y-1"><Label className="text-xs">{t("Utilizador")}</Label><Input value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="no-reply.northstart.mailrelay@startcampus.pt" className="h-9" /></div>
             <div className="space-y-1"><Label className="text-xs">{t("Palavra-passe")}</Label><Input type="password" value={smtpPass} onChange={(e) => setSmtpPass(e.target.value)} placeholder="••••••••" className="h-9" /></div>
           </div>
         </CardContent>
@@ -1857,7 +1857,7 @@ function EmailConfigTab() {
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1"><Label className="text-xs">{t("Email de envio")}</Label><Input value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="apoioamb@startcampus.pt" className="h-9" /></div>
+            <div className="space-y-1"><Label className="text-xs">{t("Email de envio")}</Label><Input value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} placeholder="no-reply.northstart.mailrelay@startcampus.pt" className="h-9" /></div>
             <div className="space-y-1"><Label className="text-xs">{t("Nome do remetente")}</Label><Input value={fromName} onChange={(e) => setFromName(e.target.value)} placeholder={t("Plataforma de Gestão Ambiental")} className="h-9" /></div>
           </div>
         </CardContent>

@@ -2,7 +2,7 @@
 
 **9 de novembro de 2026 · Uso interno Start Campus**
 
-O nome público definitivo é **North Start**. Mantemos **PGA/pga** na infraestrutura: `pga.startcampus.pt`, utilizador `pga`, `/opt/pga`, `/etc/pga`, `PM2_HOME=/var/lib/pga/.pm2` e serviço `pm2-pga`. Não renomeamos chaves de storage, nomes técnicos de variáveis ou namespaces só por causa da marca. O arranque será com uma base nova, sem importar dados, contas, documentos ou evidências do ambiente Dev.
+O nome público definitivo é **North Start** em `northstart.startcampus.pt`. Mantemos **PGA/pga** apenas na infraestrutura: utilizador `pga`, `/opt/pga`, `/etc/pga`, `PM2_HOME=/var/lib/pga/.pm2` e serviço `pm2-pga`. `pga.startcampus.pt` fica apenas como origem transitória para redirecionamento 301. Não renomeamos chaves de storage, nomes técnicos de variáveis ou namespaces só por causa da marca. O arranque será com uma base nova, sem importar dados, contas, documentos ou evidências do ambiente Dev.
 
 Esta resposta acompanha código de Fase 1 e Fase 2, guia atualizado, baseline, pacote ZIP e primeira release offline. O resultado final dos testes/build e o commit da release constam de `DRILLS_NORTH_START_IT.md` e dos metadados `RELEASE` do tarball; não devem ser confundidos com as provas iniciais, que identificaram defeitos antes das correções. **Os drills locais não substituem a aceitação na infraestrutura real.**
 
@@ -50,7 +50,7 @@ Sem backup local não cria/exige a pasta, cliente MariaDB ou script de dump no A
 
 ## 7. SMTP
 
-Retirado o host Gmail por omissão. Sem configuração efetiva de host/conta, email fica desativado e o arranque avisa sem tentar enviar mensagens. Corporate exige porta 587, autenticação, STARTTLS, certificado válido e remetente `no-reply.northstart.mailrelay@startcampus.pt`. `SMTP_REQUIRE_TLS=true`, `SMTP_SECURE=false` para upgrade STARTTLS; não significa autenticação em claro. O notificador aplica a mesma política. Configuração administrativa gravada pode sobrepor o env, pelo que limpar apenas o env não apaga settings existentes.
+Retirado o host Gmail por omissão. Sem `SMTP_HOST` ou `SMTP_FROM`, o email fica desativado e o arranque avisa sem tentar enviar mensagens. O relay corporativo `mailrelay.int.startcampus.pt` usa porta 587, STARTTLS, certificado válido e confiança pela rede de origem, sem utilizador nem password; se forem fornecidas credenciais, o transporte autenticado continua suportado. O remetente é configurado por `SMTP_FROM` como `no-reply.northstart.mailrelay@startcampus.pt`. `SMTP_REQUIRE_TLS=true`, `SMTP_SECURE=false` para upgrade STARTTLS. O notificador aplica a mesma política. Configuração administrativa gravada vazia não substitui valores válidos do ambiente.
 
 O segredo SMTP nunca é devolvido pelo backend, nem ao Admin. O campo no frontend fica vazio e só envia nova password não vazia; vazio conserva a anterior. Há um indicador de configuração, não uma máscara regravável. SMTP é direto ao relay interno, não via Squid. CA corporativa, se necessária, é fornecida por `NODE_EXTRA_CA_CERTS` antes de arrancar Node/PM2/watchdog. Nunca usar `NODE_TLS_REJECT_UNAUTHORIZED=0`. Os drills STARTTLS reais locais não enviaram MAIL/RCPT/DATA nem mensagens; entrega Postfix real é um teste de aceitação separado.
 

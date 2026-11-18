@@ -63,6 +63,18 @@ describe("07 email: disabled by default and admin compatibility", () => {
     expect(await sendAccessInvitationEmail(input)).toBe("sent");
     expect(mocks.createTransport).toHaveBeenCalledWith(expect.objectContaining({ host: smtpEnv.SMTP_HOST, port: 587, secure: false, requireTLS: true }));
   });
+  it("activates the internal relay without SMTP credentials and omits auth", async () => {
+    mocks.getDb.mockResolvedValue(null);
+    vi.stubEnv("SMTP_HOST", "mailrelay.int.startcampus.pt");
+    vi.stubEnv("SMTP_FROM", "no-reply.northstart.mailrelay@startcampus.pt");
+    vi.stubEnv("SMTP_PORT", "587");
+    vi.stubEnv("SMTP_REQUIRE_TLS", "true");
+    vi.stubEnv("STAND_RUNTIME_MODE", "corporate");
+    expect(await sendAccessInvitationEmail(input)).toBe("sent");
+    const options = mocks.createTransport.mock.calls[0][0];
+    expect(options).toMatchObject({ host: "mailrelay.int.startcampus.pt", port: 587, secure: false, requireTLS: true, tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" } });
+    expect(options).not.toHaveProperty("auth");
+  });
   it("keeps admin app_settings usable even without an environment relay", async () => {
     corporateConfig();
     expect(await warnEmailConfigurationAtStartup()).toEqual({ enabled: true });
@@ -77,11 +89,30 @@ describe("07 email: disabled by default and admin compatibility", () => {
     expect(await sendAccessInvitationEmail(input)).toBe("disabled");
     expect(mocks.createTransport).not.toHaveBeenCalled();
   });
-  it.each(["email_smtp_host", "email_smtp_user", "email_smtp_pass"])("missing %s disables all senders, including legacy notifications", async key => {
-    mocks.execute.mockResolvedValue(settings({ [key]: "" }));
+  it("missing SMTP host disables all senders, including legacy notifications", async () => {
+    mocks.execute.mockResolvedValue(settings({ email_smtp_host: "" }));
     expect(await sendAccessInvitationEmail(input)).toBe("disabled");
     expect(await sendAccessDeniedNotification("synthetic@example.invalid")).toBe(false);
     expect(mocks.createTransport).not.toHaveBeenCalled();
+  });
+  it("empty DB credentials do not override a configured environment relay", async () => {
+    vi.stubEnv("SMTP_HOST", "mailrelay.int.startcampus.pt");
+    vi.stubEnv("SMTP_FROM", "no-reply.northstart.mailrelay@startcampus.pt");
+    mocks.execute.mockResolvedValue(settings({ email_smtp_host: "", email_smtp_user: "", email_smtp_pass: "", email_from: "" }));
+    expect(await sendAccessInvitationEmail(input)).toBe("sent");
+    expect(mocks.createTransport.mock.calls[0][0]).not.toHaveProperty("auth");
+  });
+  it("missing SMTP_FROM rejects an otherwise configured relay", async () => {
+    vi.stubEnv("SMTP_HOST", "mailrelay.int.startcampus.pt");
+    vi.stubEnv("SMTP_FROM", "");
+    mocks.execute.mockResolvedValue(settings({ email_smtp_host: "", email_from: "" }));
+    expect(await sendAccessInvitationEmail(input)).toBe("disabled");
+  });
+  it("missing SMTP credentials still sends through the relay", async () => {
+    mocks.execute.mockResolvedValue(settings({ email_smtp_user: "", email_smtp_pass: "" }));
+    expect(await sendAccessInvitationEmail(input)).toBe("sent");
+    expect(await sendAccessDeniedNotification("synthetic@example.invalid")).toBe(true);
+    expect(mocks.createTransport.mock.calls[0][0]).not.toHaveProperty("auth");
   });
 });
 
@@ -104,11 +135,11 @@ describe("07 email: SMTP security and invitation result contract", () => {
     expect(await sendAccessInvitationEmail(input)).toBe("failed");
     expect(mocks.createTransport).not.toHaveBeenCalled();
   });
-  it("blocks an unauthorized admin From without modifying persisted settings", async () => {
-    corporateConfig({ email_from: "other@example.invalid" });
-    expect(await sendAccessInvitationEmail(input)).toBe("failed");
-    expect(mocks.createTransport).not.toHaveBeenCalled();
-    expect(mocks.execute.mock.calls[0][0].queryChunks).toBeDefined();
+  it("allows a configured corporate From without a hard-coded address policy", async () => {
+    corporateConfig({ email_from: "northstart-relay@example.invalid" });
+    expect(await sendAccessInvitationEmail(input)).toBe("sent");
+    expect(mocks.createTransport).toHaveBeenCalled();
+    expect(mocks.sendMail.mock.calls[0][0].from).toContain("northstart-relay@example.invalid");
   });
   it("allows explicit opportunistic TLS opt-out only outside corporate mode", async () => {
     mocks.execute.mockResolvedValue(settings()); vi.stubEnv("SMTP_REQUIRE_TLS", "false");
@@ -141,15 +172,29 @@ describe("07 incidents: same SMTP policy and no corporate external dispatch", ()
     expect(mocks.createTransport).not.toHaveBeenCalled();
   });
   it("defaults to authenticated STARTTLS 587 with the approved From", async () => {
-    const env = { ...smtpEnv }; delete (env as any).SMTP_PORT; delete (env as any).SMTP_REQUIRE_TLS; delete (env as any).SMTP_FROM;
+    const env = { ...smtpEnv }; delete (env as any).SMTP_PORT; delete (env as any).SMTP_REQUIRE_TLS;
     expect(incidentSmtpOptions(env)).toMatchObject({ port: 587, secure: false, requireTLS: true, ignoreTLS: false, opportunisticTLS: false, tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" } });
     mocks.sendMail.mockResolvedValue({ accepted: ["one@example.invalid", "two@example.invalid"] });
     expect(await sendIncidentEmail(incident, env)).toEqual({ sent: true });
     expect(mocks.sendMail.mock.calls[0][0].from).toBe("no-reply.northstart.mailrelay@startcampus.pt");
     expect(mocks.close).toHaveBeenCalledOnce();
   });
+  it("supports incident alerts through the internal relay without auth", async () => {
+    const env = {
+      SMTP_HOST: "mailrelay.int.startcampus.pt",
+      SMTP_FROM: "no-reply.northstart.mailrelay@startcampus.pt",
+      SMTP_PORT: "587",
+      SMTP_REQUIRE_TLS: "true",
+      STAND_RUNTIME_MODE: "corporate",
+      INCIDENT_EMAIL_RECIPIENTS: "one@example.invalid,two@example.invalid",
+    };
+    mocks.sendMail.mockResolvedValue({ accepted: env.INCIDENT_EMAIL_RECIPIENTS.split(",") });
+    expect(await sendIncidentEmail(incident, env)).toEqual({ sent: true });
+    expect(mocks.createTransport.mock.calls[0][0]).not.toHaveProperty("auth");
+    expect(mocks.sendMail.mock.calls[0][0].from).toBe(env.SMTP_FROM);
+  });
   it.each([
-    ["SMTP_REQUIRE_TLS", "false"], ["SMTP_REQUIRE_TLS", "invalid"], ["SMTP_PORT", "465"], ["SMTP_PORT", "abc"], ["SMTP_SECURE", "true"], ["SMTP_FROM", "other@example.invalid"], ["NODE_TLS_REJECT_UNAUTHORIZED", "0"],
+    ["SMTP_REQUIRE_TLS", "false"], ["SMTP_REQUIRE_TLS", "invalid"], ["SMTP_PORT", "465"], ["SMTP_PORT", "abc"], ["SMTP_SECURE", "true"], ["NODE_TLS_REJECT_UNAUTHORIZED", "0"],
   ])("blocks incident %s=%s locally", (key, value) => {
     expect(() => incidentSmtpOptions({ ...smtpEnv, [key]: value })).toThrow();
     expect(mocks.createTransport).not.toHaveBeenCalled();

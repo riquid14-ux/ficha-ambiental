@@ -2,13 +2,12 @@ import fs from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import nodemailer from "nodemailer";
 
-const CORPORATE_FROM = "no-reply.northstart.mailrelay@startcampus.pt";
-
 /** Local policy validation only. No network access or disclosure of credentials. */
 export function incidentSmtpOptions(env = process.env) {
   const host = (env.SMTP_HOST || "").trim();
   if (!host) return null;
-  if (!env.SMTP_USER || !env.SMTP_PASS) return null;
+  const from = (env.SMTP_FROM || "").trim();
+  if (!from) throw new Error("SMTP_FROM é obrigatório quando o email está ativo");
   const port = Number(env.SMTP_PORT || 587);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("SMTP_PORT inválido");
   const rawRequireTls = (env.SMTP_REQUIRE_TLS || "true").trim().toLowerCase();
@@ -17,10 +16,6 @@ export function incidentSmtpOptions(env = process.env) {
   const corporate = env.STAND_RUNTIME_MODE?.trim().toLowerCase() === "corporate";
   if (corporate && (!requireTLS || port !== 587 || env.SMTP_SECURE === "true")) {
     throw new Error("SMTP corporativo exige SMTP_REQUIRE_TLS=true e STARTTLS na porta 587, sem TLS implícito");
-  }
-  const from = env.SMTP_FROM || CORPORATE_FROM;
-  if (corporate && from.trim().toLowerCase() !== CORPORATE_FROM) {
-    throw new Error("SMTP corporativo só permite o remetente no-reply.northstart.mailrelay@startcampus.pt");
   }
   if (requireTLS && env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
     throw new Error("SMTP com TLS obrigatório não permite NODE_TLS_REJECT_UNAUTHORIZED=0");
@@ -31,7 +26,7 @@ export function incidentSmtpOptions(env = process.env) {
   if (env.SMTP_SECURE && (env.SMTP_SECURE === "true") !== (port === 465)) {
     throw new Error("SMTP_SECURE incompatível com a porta: usar false para STARTTLS, true apenas para 465");
   }
-  return {
+  const options = {
     host,
     port,
     secure: port === 465,
@@ -42,8 +37,9 @@ export function incidentSmtpOptions(env = process.env) {
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
-    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
   };
+  if (env.SMTP_USER) return { ...options, auth: { user: env.SMTP_USER, pass: env.SMTP_PASS || "" } };
+  return options;
 }
 
 export async function sendIncidentEmail(incident, env = process.env) {
@@ -62,13 +58,13 @@ export async function sendIncidentEmail(incident, env = process.env) {
   }
   const options = incidentSmtpOptions(env);
   if (!options) {
-    console.warn("[incident] SMTP incompleto: configure SMTP_USER e SMTP_PASS");
+    console.warn("[incident] SMTP incompleto: configure SMTP_FROM");
     return { sent: false, reason: "smtp_not_configured" };
   }
   const transporter = nodemailer.createTransport(options);
   try {
     const info = await transporter.sendMail({
-      from: env.SMTP_FROM || CORPORATE_FROM,
+      from: env.SMTP_FROM,
       to: recipients,
       subject: `[CRÍTICO] Crash-loop ${incident.appName} — ${incident.incidentId}`,
       text: [

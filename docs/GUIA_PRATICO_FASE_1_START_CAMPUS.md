@@ -1,6 +1,6 @@
 # North Start — implementação da Fase 1 na Start Campus
 
-O nome público definitivo é **North Start**. A infraestrutura mantém a identificação **PGA**: utilizador `pga`, raiz `/opt/pga`, configuração `/etc/pga`, `PM2_HOME=/var/lib/pga/.pm2` e serviço `pm2-pga`. O domínio de entrada inicial permanece `https://pga.startcampus.pt`, conforme definido pelo IT. O nome público não obriga a alterar contas, hostnames ou o domínio.
+O nome público definitivo é **North Start**. A infraestrutura mantém a identificação **PGA**: utilizador `pga`, raiz `/opt/pga`, configuração `/etc/pga`, `PM2_HOME=/var/lib/pga/.pm2` e serviço `pm2-pga`. O domínio público é `https://northstart.startcampus.pt`; `pga.startcampus.pt` mantém-se apenas como origem transitória para redirecionamento durante a migração. O nome público não obriga a alterar contas, hostnames ou paths internos.
 
 Este guia substitui as instruções anteriores que exigiam S3 no Synology, Valkey TLS ou acesso dos servidores ao GitHub. Não contém segredos nem dados do ambiente de desenvolvimento.
 
@@ -12,7 +12,7 @@ Os dois nós partilham a mesma release e a mesma política de sessão. As sessõ
 
 A MariaDB 10.11.14 tem dois nós de dados e um garbd, com acesso por VIP. O Valkey é uma dependência de proteção distribuída, não uma dependência de disponibilidade dos logins: na sua indisponibilidade, mantém-se limitação local por processo. A proteção WAF permanece necessária, porque os limites locais de dois nós não constituem um contador global.
 
-SharePoint, ACC e Azure só são ativados após configuração e teste. Todas as chamadas HTTPS do servidor a esses serviços passam pelo Squid. O relay Postfix interno usa autenticação e STARTTLS obrigatório na porta 587, com remetente `no-reply.northstart.mailrelay@startcampus.pt`.
+SharePoint, ACC e Azure só são ativados após configuração e teste. Todas as chamadas HTTPS do servidor a esses serviços passam pelo Squid. O relay interno `mailrelay.int.startcampus.pt` usa STARTTLS obrigatório na porta 587, certificado validado e confiança pela rede de origem, sem autenticação SMTP, com remetente `no-reply.northstart.mailrelay@startcampus.pt`.
 
 ## 2. Preparar os App servers
 
@@ -55,7 +55,7 @@ Usar `ops/app.env.example` como inventário, preenchendo os valores reais apenas
 NODE_ENV=production
 STAND_RUNTIME_MODE=corporate
 PORT=3000
-APP_BASE_URL=https://pga.startcampus.pt
+APP_BASE_URL=https://northstart.startcampus.pt
 DATABASE_URL=mysql://pga_app:SEGREDO@VIP_DB:3306/pga
 DB_POOL_SIZE=10
 JWT_SECRET=SEGREDO_ALEATORIO_COM_PELO_MENOS_32_CARACTERES

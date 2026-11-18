@@ -9,7 +9,7 @@ const releaseGuide = readFileSync(resolve(root, "handover/RELEASE_OFFLINE.md"), 
 describe("guia prático de implementação", () => {
   it("cobre a arquitetura aceite de Fase 1 com nome público e identificadores técnicos separados", () => {
     expect(guide).toMatch(/^# North Start — implementação da Fase 1 na Start Campus/);
-    for (const component of ["HAProxy L4", "BunkerWeb 1.6.16", "MariaDB Galera", "Synology", "NFSv4.1", "Valkey", "SharePoint", "Postfix", "ACC", "Squid", "BMS"]) {
+    for (const component of ["HAProxy L4", "BunkerWeb 1.6.16", "MariaDB Galera", "Synology", "NFSv4.1", "Valkey", "SharePoint", "relay interno", "ACC", "Squid", "BMS"]) {
       expect(guide).toContain(component);
     }
     for (const setting of ["APP_USER=pga", "APP_ROOT=/opt/pga", "APP_ENV_FILE=/etc/pga/app.env", "PM2_HOME=/var/lib/pga/.pm2", "STAND_RUNTIME_MODE=corporate", "STORAGE_PROVIDER=filesystem", "STORAGE_ROOT=/srv/pga/files"]) {

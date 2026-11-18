@@ -77,7 +77,7 @@ async function laboratoryRelay(mode: "no-starttls" | "starttls") {
 }
 
 function laboratoryOptions(port: number, trustCertificate = false): SMTPTransport.Options {
-  const policy = incidentSmtpOptions({ STAND_RUNTIME_MODE: "corporate", SMTP_HOST: "127.0.0.1", SMTP_USER: "synthetic-user", SMTP_PASS: "synthetic-password" });
+  const policy = incidentSmtpOptions({ STAND_RUNTIME_MODE: "corporate", SMTP_HOST: "127.0.0.1", SMTP_USER: "synthetic-user", SMTP_PASS: "synthetic-password", SMTP_FROM: "synthetic-relay@example.invalid" });
   // Only the laboratory port is overridden; production policy requires 587.
   return { ...policy, port, connectionTimeout: 2000, greetingTimeout: 2000, socketTimeout: 2000, tls: { ...policy.tls, ...(trustCertificate ? { ca: cert } : {}) } };
 }

@@ -1,7 +1,7 @@
 # /etc/nginx/conf.d/stand.conf
 # A zona DMZ termina TLS/WAF. Os destinos abaixo são a rede de serviços, nunca
 # expostos diretamente à Internet. Definir IPs/VIPs reais com o IT.
-# Exemplo legado alternativo; Fase 1 aceite usa BunkerWeb/HAProxy e domínio PGA.
+# Exemplo legado alternativo; Fase 1 aceite usa BunkerWeb/HAProxy e domínio North Start.
 # Não instalar este exemplo em conjunto como um segundo proxy HTTP de confiança.
 upstream stand_app_nodes {
     least_conn;
@@ -17,7 +17,7 @@ map $http_upgrade $connection_upgrade {
 
 server {
     listen 443 ssl http2;
-    server_name pga.startcampus.pt;
+    server_name northstart.startcampus.pt;
 
     # Certificado gerido pela PKI/ACME corporativa; caminhos são exemplos.
     ssl_certificate     /etc/nginx/tls/stand.fullchain.pem;

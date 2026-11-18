@@ -3,7 +3,7 @@ import * as db from "./db";
 import { NORTHSTART_NAME, NORTHSTART_OWNER } from "../shared/northstart-brand";
 
 const PLATFORM_URL = (
-  process.env.APP_BASE_URL || "https://stand.startcampus.pt"
+  process.env.APP_BASE_URL || "https://northstart.startcampus.pt"
 ).replace(/\/$/, "");
 
 // Email configuration - stored in app_settings, configurable by admin
@@ -18,18 +18,19 @@ interface EmailConfig {
   enabled: boolean;
 }
 
-const CORPORATE_FROM = "no-reply.northstart.mailrelay@startcampus.pt";
-
 function defaultEmailConfig(): EmailConfig {
   const smtpHost = (process.env.SMTP_HOST || "").trim();
+  const smtpUser = (process.env.SMTP_USER || "").trim();
+  const smtpPass = process.env.SMTP_PASS || "";
+  const fromEmail = (process.env.SMTP_FROM || "").trim();
   return {
     smtpHost,
     smtpPort: Number(process.env.SMTP_PORT || 587),
-    smtpUser: process.env.SMTP_USER || "",
-    smtpPass: process.env.SMTP_PASS || "",
-    fromEmail: process.env.SMTP_FROM || CORPORATE_FROM,
+    smtpUser,
+    smtpPass,
+    fromEmail,
     fromName: `${NORTHSTART_NAME} · ${NORTHSTART_OWNER}`,
-    enabled: !!(smtpHost && process.env.SMTP_USER && process.env.SMTP_PASS),
+    enabled: !!(smtpHost && fromEmail),
   };
 }
 
@@ -37,7 +38,7 @@ function usableEmailConfig(config: EmailConfig): EmailConfig {
   return {
     ...config,
     smtpHost: config.smtpHost.trim(),
-    enabled: !!(config.enabled && config.smtpHost.trim() && config.smtpUser && config.smtpPass),
+    enabled: !!(config.enabled && config.smtpHost.trim() && config.fromEmail.trim()),
   };
 }
 
@@ -79,8 +80,8 @@ function smtpTransportOptions(config: EmailConfig) {
   if (corporate && (!requireTLS || config.smtpPort !== 587 || process.env.SMTP_SECURE === "true")) {
     throw new Error("SMTP corporativo exige SMTP_REQUIRE_TLS=true e STARTTLS na porta 587, sem TLS implícito");
   }
-  if (corporate && config.fromEmail.trim().toLowerCase() !== CORPORATE_FROM) {
-    throw new Error("SMTP corporativo só permite o remetente no-reply.northstart.mailrelay@startcampus.pt");
+  if (!config.fromEmail.trim()) {
+    throw new Error("SMTP_FROM é obrigatório quando o email está ativo");
   }
   if (requireTLS && process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0") {
     throw new Error("SMTP com TLS obrigatório não permite NODE_TLS_REJECT_UNAUTHORIZED=0");
@@ -91,7 +92,7 @@ function smtpTransportOptions(config: EmailConfig) {
   if (process.env.SMTP_SECURE && (process.env.SMTP_SECURE === "true") !== (config.smtpPort === 465)) {
     throw new Error("SMTP_SECURE incompatível com a porta: usar false para STARTTLS, true apenas para 465");
   }
-  return {
+  const options = {
     host: config.smtpHost,
     port: config.smtpPort,
     secure: config.smtpPort === 465,
@@ -102,11 +103,11 @@ function smtpTransportOptions(config: EmailConfig) {
     connectionTimeout: 10000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
-    auth: {
-      user: config.smtpUser,
-      pass: config.smtpPass,
-    },
   };
+  if (config.smtpUser) {
+    return { ...options, auth: { user: config.smtpUser, pass: config.smtpPass } };
+  }
+  return options;
 }
 
 function createTransporter(config: EmailConfig) {
@@ -118,7 +119,7 @@ export async function warnEmailConfigurationAtStartup(): Promise<{ enabled: bool
   const config = await getEmailConfig();
   if (!config.enabled) {
     const reason = !config.smtpHost ? "smtp_host_missing" : "smtp_disabled_or_incomplete";
-    console.warn("[Email] Email desativado: configure SMTP_HOST, SMTP_USER e SMTP_PASS, ou ative a configuração administrativa.");
+    console.warn("[Email] Email desativado: configure SMTP_HOST e SMTP_FROM, ou ative uma configuração administrativa completa.");
     return { enabled: false, reason };
   }
   try {
@@ -439,7 +440,7 @@ export async function sendOperationalSummaryEmail(params: {
 
 export async function sendAccessInvitationEmail(input: { to: string; name: string; company: string; role: string; projectCodes: string[]; token: string }): Promise<"sent" | "failed" | "disabled"> {
   const config = await getEmailConfig();
-  if (!config.enabled || !config.smtpHost || !config.smtpUser || !config.smtpPass) return "disabled";
+  if (!config.enabled || !config.smtpHost || !config.fromEmail) return "disabled";
   const escape = (value: string) => value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
   const link = `${PLATFORM_URL}/login?invite=${encodeURIComponent(input.token)}&email=${encodeURIComponent(input.to)}`;
   const subject = `[${NORTHSTART_NAME}] O seu acesso foi aprovado`;

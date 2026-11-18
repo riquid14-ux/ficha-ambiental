@@ -401,7 +401,7 @@ describe("new branded exports preserve original report contents", () => {
     );
     expect(code).toContain("defina uma palavra-passe pessoal");
     expect(code).toContain("apoioamb@startcampus.pt");
-    expect(code).toContain("https://stand.startcampus.pt");
+    expect(code).toContain("https://northstart.startcampus.pt");
     expect(code).not.toContain("[Plataforma de Gestão Ambiental]");
   });
 

@@ -58,7 +58,7 @@ cat > "$P/00_LEIA_PRIMEIRO/COMECE_AQUI.md" <<EOF
 
 Commit: $COMMIT
 Nome público definitivo: North Start. Infraestrutura: PGA/pga, /opt/pga, /etc/pga.
-Domínio inicial: https://pga.startcampus.pt.
+Domínio público: https://northstart.startcampus.pt. O domínio pga.startcampus.pt permanece apenas para redirecionamento 301 durante a transição.
 
 1. Ler RESPOSTA_IT_NORTH_START e os resultados/limites dos drills na pasta 06.
 2. Usar o guia Fase 1 atualizado: NFS, MariaDB10.11, fallback Valkey, Squid e Postfix STARTTLS.

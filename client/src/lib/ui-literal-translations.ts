@@ -3900,5 +3900,9 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Cada projeto tem um contexto principal: Construção ou Operação. As visualizações são atribuídas por projeto, sem retirar acessos existentes.": "Each project has a primary context: Construction or Operation. Views are assigned per project without removing existing access.",
   "Capítulos de gestão e subcapítulos operacionais.": "Management chapters and operational subchapters.",
   "Contexto do projeto": "Project context",
-  "Fichas, DCAPE, resíduos, LEED e standards.": "Forms, DCAPE, waste, LEED and standards."
+  "Fichas, DCAPE, resíduos, LEED e standards.": "Forms, DCAPE, waste, LEED and standards.",
+  "Âmbito global": "Global scope",
+  "Todos os projetos / Portefólio": "All projects / Portfolio",
+  "Não é uma obra nem deve ser criado como projeto. É a visão transversal para comparar projetos, consultar standards corporativos, acompanhar KPIs agregados, Forecast de construção e pendências globais.": "It is not a worksite and must not be created as a project. It is the cross-project view for comparing projects, consulting corporate standards, tracking aggregate KPIs, construction Forecast and global open items.",
+  "Visão transversal": "Cross-project view"
 };

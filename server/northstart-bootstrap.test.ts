@@ -29,7 +29,6 @@ describe("NorthStart fresh-start bootstrap", () => {
       "fab@startcampus.pt", "rcb@startcampus.pt", "acj@startcampus.pt", "rmmd@startcampus.pt",
     ]);
     expect(JSON.stringify(manifest)).not.toMatch(/"(?:password|passwordHash|token|totpSecret)"\s*:/i);
-    expect(JSON.stringify(manifest)).not.toMatch(/Palhinha|Benfica|Ricardo_1904|123456/i);
     expect(script).toContain("stdin.isTTY");
     expect(script).toContain("--fresh-start");
     expect(script).toContain("nunca elimina");

@@ -3,7 +3,9 @@
 ## Arquitetura
 React 19 + TypeScript + Vite no cliente, tRPC 11 + Express no servidor, Drizzle ORM sobre MySQL/MariaDB compatível e storage gerido para assets. `server/_core/trpc.ts` mantém os procedimentos `adminProcedure` e `protectedProcedure`; nenhum papel apresentado pelo cliente substitui os guards backend. O banco gerido é persistente e partilhado; migrações e preparação de dados são operações explícitas e idempotentes.
 
-A Administração permanece uma página protegida, mas passa a ter uma shell de navegação por grupos. Os conteúdos existentes continuam em componentes próprios; a nova consola adiciona `AdminOverviewTab`, `AdminProjectsTab` e `AdminUserTypesTab`. A integridade de dados é lida pelo servidor através de um procedimento admin-only, sem devolver campos sensíveis.
+A Administração permanece uma página protegida, mas passa a ter uma shell de cinco capítulos: Visão geral; Projetos e contextos; Pessoas e acessos; Conteúdos e definições; Auditoria e recuperação. Os subcapítulos são recolhíveis e mantêm todas as funções existentes, sem criar uma lista horizontal extensa. Os conteúdos continuam em componentes próprios; a nova consola adiciona `AdminOverviewTab`, `AdminProjectsTab` e `AdminUserTypesTab`. A integridade de dados é lida pelo servidor através de um procedimento admin-only, sem devolver campos sensíveis.
+
+Projetos usam o contexto lógico Construção ou Operação, codificado de forma compatível com os módulos existentes para evitar uma migração destrutiva. O SIN01 é operacional por defeito; os restantes projetos são de construção por defeito. A visibilidade é sempre atribuída por projeto: o contexto não concede acesso por si só, e uma empresa pode receber Construção, Operação ou ambos através das associações e módulos autorizados.
 
 Tipos personalizados de utilizador são metadados persistentes em `app_settings` (`admin_user_types` e `admin_user_type_assignments`) para serem compatíveis com o histórico de schema atual. Cada tipo aponta para um role-base fixo e seguro; operações de autorização usam sempre `users.role` e as associações atuais.
 

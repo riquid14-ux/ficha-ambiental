@@ -3895,5 +3895,10 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Tipos configuráveis, segurança fixa": "Configurable types, fixed security",
   "Última verificação:": "Last checked:",
   "empresas/projetos.": "companies/projects.",
-  "Rever": "Review"
+  "Rever": "Review",
+  "BMS, KPI, desempenho, PUE/WUE e relatórios operacionais.": "BMS, KPI, performance, PUE/WUE and operational reports.",
+  "Cada projeto tem um contexto principal: Construção ou Operação. As visualizações são atribuídas por projeto, sem retirar acessos existentes.": "Each project has a primary context: Construction or Operation. Views are assigned per project without removing existing access.",
+  "Capítulos de gestão e subcapítulos operacionais.": "Management chapters and operational subchapters.",
+  "Contexto do projeto": "Project context",
+  "Fichas, DCAPE, resíduos, LEED e standards.": "Forms, DCAPE, waste, LEED and standards."
 };

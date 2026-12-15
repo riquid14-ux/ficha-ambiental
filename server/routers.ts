@@ -4051,9 +4051,11 @@ export const appRouter = router({
       if (role === "ee_partner") {
         const profile = await getActivePartnerProfile(ctx.user);
         const allowedIds = new Set(await db.getPartnerAllowedProjectIds(ctx.user.id, profile!.parentCompanyId));
-        return allProjects.filter(project => allowedIds.has(project.id) && project.code !== "SIN01");
+        // SIN01 é operacional, mas pode ser atribuído explicitamente a uma
+        // empresa parceira. A atribuição continua a ser a fronteira de acesso.
+        return allProjects.filter(project => allowedIds.has(project.id));
       }
-      // EE/RAP/RAA/observador: only see assigned projects, NEVER SIN01
+      // EE/RAP/RAA/observador: só veem projetos explicitamente atribuídos.
       const userProjectAssocs = await db.getUserProjects(ctx.user.id);
       const userProjectIds = new Set(userProjectAssocs.map(up => up.projectId));
       // Also check company-level project assignments
@@ -4067,8 +4069,9 @@ export const appRouter = router({
       if (userProjectIds.size === 0) {
         return [];
       }
-      // Filter to assigned projects and exclude SIN01 for non-admin roles
-      return allProjects.filter(p => userProjectIds.has(p.id) && p.code !== "SIN01");
+      // O contexto Construção/Operação é controlado pela atribuição; não há
+      // uma exclusão fixa do SIN01 para todos os utilizadores.
+      return allProjects.filter(p => userProjectIds.has(p.id));
     }),
     getById: protectedProcedure
       .input(z.object({ id: z.number() }))

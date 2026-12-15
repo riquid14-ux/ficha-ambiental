@@ -902,6 +902,133 @@ export async function decideGenericAccessRequest(id: number, status: "approved" 
 }
 // ─── Projects ───────────────────────────────────────────────────────────────
 
+export type AdminUserType = {
+  id: string;
+  code: string;
+  label: string;
+  description: string;
+  baseRole: "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm";
+  modules: string[];
+  active: boolean;
+  system: boolean;
+};
+
+const ADMIN_USER_TYPES_SETTING = "admin_user_types";
+const ADMIN_USER_TYPE_ROLES: AdminUserType["baseRole"][] = ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"];
+const DEFAULT_ADMIN_USER_TYPES: AdminUserType[] = [
+  { id: "admin", code: "admin", label: "Administrador", description: "Gere a plataforma e os dados globais.", baseRole: "admin", modules: ["all"], active: true, system: true },
+  { id: "dono_obra", code: "dono_obra", label: "Dono de Obra", description: "Supervisiona os projetos dentro do âmbito atribuído.", baseRole: "dono_obra", modules: ["dashboard", "timeline", "kpi", "residuos"], active: true, system: true },
+  { id: "raa", code: "raa", label: "RAA", description: "Revê e acompanha a conformidade ambiental.", baseRole: "raa", modules: ["ficha", "revisao", "timeline"], active: true, system: true },
+  { id: "ee", code: "ee", label: "EE", description: "Submete evidência e fichas semanais da sua entidade.", baseRole: "ee", modules: ["ficha", "kpi", "residuos"], active: true, system: true },
+  { id: "pm", code: "pm", label: "PM", description: "Acompanha projetos e módulos explicitamente atribuídos.", baseRole: "pm", modules: ["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "documentacao"], active: true, system: true },
+  { id: "observador", code: "observador", label: "Observador", description: "Consulta informação sem submeter alterações.", baseRole: "observador", modules: ["dashboard", "historico"], active: true, system: true },
+];
+
+function normalizeAdminUserTypes(value: unknown): AdminUserType[] {
+  if (!Array.isArray(value)) return DEFAULT_ADMIN_USER_TYPES;
+  const seen = new Set<string>();
+  const normalized = value.flatMap((item: any) => {
+    const code = typeof item?.code === "string" ? item.code.trim().toLowerCase() : "";
+    const baseRole = item?.baseRole;
+    if (!code || seen.has(code) || !ADMIN_USER_TYPE_ROLES.includes(baseRole)) return [];
+    seen.add(code);
+    return [{
+      id: typeof item.id === "string" && item.id.trim() ? item.id.trim() : code,
+      code,
+      label: typeof item.label === "string" && item.label.trim() ? item.label.trim() : code,
+      description: typeof item.description === "string" ? item.description.trim() : "",
+      baseRole,
+      modules: Array.isArray(item.modules) ? item.modules.filter((module: unknown): module is string => typeof module === "string").slice(0, 40) : [],
+      active: item.active !== false,
+      system: item.system === true,
+    } satisfies AdminUserType];
+  });
+  return normalized.length ? normalized : DEFAULT_ADMIN_USER_TYPES;
+}
+
+async function readAppSettingValue(key: string): Promise<string | null> {
+  const database = await getDb();
+  if (!database) return null;
+  const result = await database.execute(sql`SELECT value FROM app_settings WHERE \`key\` = ${key} LIMIT 1`);
+  return (result as any)?.[0]?.[0]?.value ?? null;
+}
+
+export async function getAdminUserTypes() {
+  const raw = await readAppSettingValue(ADMIN_USER_TYPES_SETTING);
+  if (!raw) return DEFAULT_ADMIN_USER_TYPES;
+  try {
+    return normalizeAdminUserTypes(JSON.parse(raw));
+  } catch {
+    return DEFAULT_ADMIN_USER_TYPES;
+  }
+}
+
+export async function saveAdminUserTypes(types: AdminUserType[]) {
+  const database = await getDb();
+  if (!database) throw new Error("DB not available");
+  const normalized = normalizeAdminUserTypes(types);
+  await database.execute(sql`INSERT INTO app_settings (\`key\`, value) VALUES (${ADMIN_USER_TYPES_SETTING}, ${JSON.stringify(normalized)}) ON DUPLICATE KEY UPDATE value = ${JSON.stringify(normalized)}`);
+  return normalized;
+}
+
+export async function getAdminDataHealth() {
+  const database = await getDb();
+  if (!database) return { database: "unavailable" as const };
+  const count = async (query: ReturnType<typeof sql>) => {
+    const result = await database.execute(query);
+    return Number((result as any)?.[0]?.[0]?.count ?? 0);
+  };
+  const [userCount, projectCount, companyCount, projectUserCount, projectCompanyCount, migrationCount, imageCount, evidenceImageCount, evidenceFileCount] = await Promise.all([
+    count(sql`SELECT COUNT(*) AS count FROM users`),
+    count(sql`SELECT COUNT(*) AS count FROM projects`),
+    count(sql`SELECT COUNT(*) AS count FROM companies`),
+    count(sql`SELECT COUNT(*) AS count FROM project_users`),
+    count(sql`SELECT COUNT(*) AS count FROM project_companies`),
+    count(sql`SELECT COUNT(*) AS count FROM __drizzle_migrations`),
+    count(sql`SELECT COUNT(*) AS count FROM app_settings WHERE \`key\` LIKE 'image_%' AND \`key\` NOT LIKE '%\\_position'`),
+    count(sql`SELECT COUNT(*) AS count FROM evidence_images`),
+    count(sql`SELECT COUNT(*) AS count FROM evidence_files`),
+  ]);
+  const settingsResult = await database.execute(sql`SELECT \`key\`, value FROM app_settings WHERE \`key\` LIKE 'image_%' AND \`key\` NOT LIKE '%\\_position' ORDER BY \`key\``);
+  const imageSettings = ((settingsResult as any)?.[0] ?? []).map((item: any) => ({
+    key: String(item.key),
+    value: typeof item.value === "string" ? item.value : null,
+    durable: typeof item.value === "string" && (item.value.startsWith("https://") || item.value.startsWith("/manus-storage/public/")),
+  }));
+  return {
+    database: "connected" as const,
+    counts: { users: userCount, projects: projectCount, companies: companyCount, projectUsers: projectUserCount, projectCompanies: projectCompanyCount, migrationRows: migrationCount, institutionalImages: imageCount, evidenceImages: evidenceImageCount, evidenceFiles: evidenceFileCount },
+    imageSettings,
+    imageIntegrity: { configured: imageSettings.length, durable: imageSettings.filter((item: { durable: boolean }) => item.durable).length, invalid: imageSettings.filter((item: { durable: boolean }) => !item.durable).length },
+    checkedAt: new Date().toISOString(),
+  };
+}
+
+export async function getAdminBootstrapSnapshot() {
+  const [allUsers, allProjects, allCompanies, allProjectUsers, allProjectCompanies, userTypes, health] = await Promise.all([
+    getAllUsers(),
+    getAllProjects(),
+    getAllCompanies(),
+    getAllUserProjectAssignments(),
+    getAllCompanyProjectAssignments(),
+    getAdminUserTypes(),
+    getAdminDataHealth(),
+  ]);
+  return {
+    format: "northstart-admin-bootstrap",
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    warning: "Snapshot estrutural. Não contém passwords, hashes, tokens, TOTP, segredos SMTP ou ficheiros privados.",
+    users: allUsers.map(user => ({ id: user.id, openId: user.openId, name: user.name, fullName: user.fullName, jobTitle: user.jobTitle, email: user.email, role: user.role, companyId: user.companyId, accountStatus: user.accountStatus })),
+    projects: allProjects.map(project => ({ id: project.id, code: project.code, name: project.name, description: project.description, workflowDescription: project.workflowDescription, enabledModules: project.enabledModules, active: project.active })),
+    companies: allCompanies.map(company => ({ id: company.id, name: company.name, shortName: company.shortName, companyType: company.companyType, logoUrl: company.logoUrl, active: company.active })),
+    projectUsers: allProjectUsers.map(assignment => ({ projectId: assignment.projectId, userId: assignment.userId, accessModules: assignment.accessModules })),
+    projectCompanies: allProjectCompanies.map(assignment => ({ projectId: assignment.projectId, companyId: assignment.companyId, startWeek: assignment.startWeek, startYear: assignment.startYear, endWeek: assignment.endWeek, endYear: assignment.endYear, bufferWeeks: assignment.bufferWeeks })),
+    userTypes,
+    institutionalImages: (health as any)?.imageSettings ?? [],
+  };
+}
+
 export async function getAllProjects() {
   const db = await getDb();
   if (!db) return [];

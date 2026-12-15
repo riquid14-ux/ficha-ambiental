@@ -1369,6 +1369,58 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
 }
 
 export const appRouter = router({
+  admin: router({
+    overview: adminProcedure.query(async () => db.getAdminDataHealth()),
+    snapshot: adminProcedure.query(async () => db.getAdminBootstrapSnapshot()),
+    userTypes: router({
+      list: adminProcedure.query(async () => db.getAdminUserTypes()),
+      save: adminProcedure
+        .input(z.object({
+          id: z.string().trim().min(1).max(80).optional(),
+          code: z.string().trim().regex(/^[a-z0-9][a-z0-9_-]{1,48}$/i, "Use um código simples, sem espaços."),
+          label: z.string().trim().min(2).max(120),
+          description: z.string().trim().max(500),
+          baseRole: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]),
+          modules: z.array(z.string().trim().min(1).max(40)).max(40),
+          active: z.boolean(),
+        }))
+        .mutation(async ({ ctx, input }) => {
+          const current = await db.getAdminUserTypes();
+          const code = input.code.toLowerCase();
+          const existing = input.id ? current.find(item => item.id === input.id) : undefined;
+          const duplicate = current.find(item => item.code === code && item.id !== input.id);
+          if (duplicate) throw new TRPCError({ code: "CONFLICT", message: "Já existe um tipo com esse código." });
+          if (existing?.system && existing.baseRole !== input.baseRole) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "O role-base dos tipos de sistema não pode ser alterado." });
+          }
+          const next = {
+            id: existing?.id ?? `custom_${Date.now()}`,
+            code,
+            label: input.label,
+            description: input.description,
+            baseRole: existing?.system ? existing.baseRole : input.baseRole,
+            modules: Array.from(new Set(input.modules)),
+            active: input.active,
+            system: existing?.system ?? false,
+          } satisfies db.AdminUserType;
+          const updated = existing ? current.map(item => item.id === existing.id ? next : item) : [...current, next];
+          await db.saveAdminUserTypes(updated);
+          await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), existing ? "admin_user_type_updated" : "admin_user_type_created", "admin_user_types", null, existing ? JSON.stringify(existing) : null, JSON.stringify({ id: next.id, code: next.code, baseRole: next.baseRole, active: next.active }));
+          return next;
+        }),
+      remove: adminProcedure
+        .input(z.object({ id: z.string().trim().min(1).max(80) }))
+        .mutation(async ({ ctx, input }) => {
+          const current = await db.getAdminUserTypes();
+          const target = current.find(item => item.id === input.id);
+          if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "Tipo de utilizador não encontrado." });
+          if (target.system) throw new TRPCError({ code: "FORBIDDEN", message: "Os tipos de sistema não podem ser eliminados; pode desativá-los." });
+          await db.saveAdminUserTypes(current.filter(item => item.id !== input.id));
+          await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "admin_user_type_deleted", "admin_user_types", null, JSON.stringify(target), null);
+          return { success: true };
+        }),
+    }),
+  }),
   standards: createStandardsRouter(),
   standardsTraining: standardsTrainingRouter,
   gamma: createGammaRouter(),

@@ -24,6 +24,10 @@ import { useProject } from "@/contexts/ProjectContext";
 import DocumentLibraryAdminTab from "./DocumentLibraryAdminTab";
 import OperationSettingsAdmin from "./OperationSettingsAdmin";
 import AdminResilienceSection from "@/components/AdminResilienceSection";
+import AdminAreaNav, { type AdminAreaKey } from "./AdminAreaNav";
+import AdminOverviewTab from "./AdminOverviewTab";
+import AdminProjectsTab from "./AdminProjectsTab";
+import AdminUserTypesTab from "./AdminUserTypesTab";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "Utilizador",
@@ -170,11 +174,10 @@ export default function AdminPanel() {
   const { activeProject } = useProject();
   const [location, setLocation] = useLocation();
   const requestedAdminTab = new URLSearchParams(window.location.search).get("tab");
-  const [activeTab, setActiveTab] = useState("companies");
+  const [activeTab, setActiveTab] = useState<AdminAreaKey>("overview");
 
   useEffect(() => {
-    if (requestedAdminTab === "pedidos") setActiveTab("pedidos");
-    if (requestedAdminTab === "operacao" && activeProject?.code === "SIN01") setActiveTab("operacao");
+    if (["overview", "projetos", "users", "tipos", "companies", "pedidos", "pedidos-eep", "images", "documentos", "operacao", "email", "notificacoes", "auditoria", "resiliencia", "melhorias"].includes(requestedAdminTab || "")) setActiveTab(requestedAdminTab as AdminAreaKey);
   }, [requestedAdminTab, activeProject?.code, location]);
 
   if (user?.role !== "admin") {
@@ -267,59 +270,17 @@ export default function AdminPanel() {
           </CardContent>
         </Card>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="overflow-x-auto rounded-xl border border-border bg-muted/45 p-1.5 shadow-[0_1px_2px_hsl(var(--shadow-color)/0.025)]">
-          <TabsList aria-label="Áreas de administração" className="h-auto w-max min-w-full justify-start gap-1 bg-transparent p-0">
-            <TabsTrigger value="companies" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-              <Building2 className="w-4 h-4" /> Empresas
-            </TabsTrigger>
-            <TabsTrigger value="users" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-              <Users className="w-4 h-4" /> Utilizadores
-            </TabsTrigger>
-            <TabsTrigger value="images" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-              <ImageIcon className="w-4 h-4" /> Imagens
-            </TabsTrigger>
-            <TabsTrigger value="documentos" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-              <BookOpen className="w-4 h-4" /> Documentação
-            </TabsTrigger>
-            <TabsTrigger value="pedidos" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-              🔑 Pedidos de Acesso
-            </TabsTrigger>
-            {user?.role === "admin" && (
-              <TabsTrigger value="pedidos-eep" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                <Building2 className="w-4 h-4" /> Pedidos EEP
-              </TabsTrigger>
-            )}
-            <TabsTrigger value="melhorias" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-              💡 Melhorias
-            </TabsTrigger>
-            {activeProject?.code === "SIN01" && (
-              <TabsTrigger value="operacao" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                <Settings2 className="w-4 h-4" /> Operação
-              </TabsTrigger>
-            )}
-            {user?.role === "admin" && (
-              <TabsTrigger value="auditoria" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                📋 Auditoria
-              </TabsTrigger>
-            )}
-            {user?.role === "admin" && (
-              <TabsTrigger value="resiliencia" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                <Shield className="w-4 h-4" /> Resiliência
-              </TabsTrigger>
-            )}
-            {user?.role === "admin" && (
-              <TabsTrigger value="email" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                ✉️ {t("Email")}
-              </TabsTrigger>
-            )}
-            {user?.role === "admin" && (
-              <TabsTrigger value="notificacoes" className="min-h-9 gap-2 rounded-lg px-3 text-xs font-semibold text-muted-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
-                🔔 {t("Notificações")}
-              </TabsTrigger>
-            )}
+        <Tabs value={activeTab} onValueChange={value => setActiveTab(value as AdminAreaKey)}>
+          <div className="grid items-start gap-5 lg:grid-cols-[250px,minmax(0,1fr)]">
+          <AdminAreaNav activeTab={activeTab} onChange={setActiveTab} hasSin01={activeProject?.code === "SIN01"} />
+          <div className="min-w-0">
+          <TabsList className="sr-only" aria-hidden="true">
+            {(["overview", "projetos", "companies", "users", "tipos", "images", "documentos", "pedidos", "pedidos-eep", "melhorias", "operacao", "email", "notificacoes", "auditoria", "resiliencia"] as AdminAreaKey[]).map(tab => <TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
           </TabsList>
-          </div>
+
+          <TabsContent value="overview" className="mt-0"><AdminOverviewTab onNavigate={setActiveTab} /></TabsContent>
+          <TabsContent value="projetos" className="mt-0"><AdminProjectsTab /></TabsContent>
+          <TabsContent value="tipos" className="mt-0"><AdminUserTypesTab /></TabsContent>
 
           <TabsContent value="companies" className="mt-4">
             <CompaniesTab />
@@ -365,6 +326,8 @@ export default function AdminPanel() {
             </TabsContent>
           )}
           {user?.role === "admin" && <TabsContent value="resiliencia" className="mt-4"><AdminResilienceSection /></TabsContent>}
+          </div>
+          </div>
 </Tabs>
       </div>
 

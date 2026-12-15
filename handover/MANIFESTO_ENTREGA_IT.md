@@ -1,4 +1,4 @@
-# Manifesto de entrega — STAND / Start Campus
+# Manifesto de entrega — NorthStart / Start Campus
 
 ## Código e configuração de execução
 
@@ -8,9 +8,14 @@
 | Esquema corrente | `drizzle/schema.ts`, `drizzle/relations.ts` |
 | Histórico de desenvolvimento | `drizzle/*.sql` e `drizzle/meta/` — referência/auditoria, não instalar numa base fresh start |
 | Fresh start | `handover/database-fresh-start/` — única baseline para a base nova |
+| Bootstrap inicial | `handover/northstart-bootstrap/` — manifesto SIN01–SIN07, catálogo de construção e provisionamento interativo seguro |
 | Operação | `ops/`, `ecosystem.config.cjs` |
 | Segurança e automação | `.github/`, `SECURITY.md`, `CONTRIBUTING.md`, `LICENSE` |
 | Documentação | `docs/` e `handover/` |
+
+## Instalação inicial NorthStart
+
+Depois de aplicar a baseline, o IT deve executar primeiro o preflight sem `--apply` e só depois, em TTY, `bootstrap-northstart.mjs --apply --fresh-start`. O script é aditivo/idempotente, recusa `--fresh-start` numa base com dados de negócio e nunca recebe passwords por argumentos. A auditoria detalhada está em `docs/AUDITORIA_BOOTSTRAP_NORTHSTART.md`.
 
 ## Exclusões confirmadas
 

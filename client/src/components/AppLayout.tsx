@@ -51,6 +51,7 @@ import { Input } from "@/components/ui/input";
 import { Recycle, Home, Bell, Gauge, Globe2, Moon, Sun } from "lucide-react";
 import { isProjectRouteEnabled } from "@/lib/project-modules";
 import { getVisibleNavigationPaths } from "@/lib/role-navigation";
+import { parseNavigationGroups } from "@/lib/navigation-groups";
 import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
 import "@/components/stand/northstart-shell.css";
 
@@ -195,6 +196,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
 
   const userRole = user?.role || "user";
   const { data: partnerAccess } = trpc.partners.myAccess.useQuery(undefined, { enabled: userRole === "ee_partner" });
+  const { data: navigationGroupsSetting } = trpc.appSettings.get.useQuery({ key: "navigation_groups" });
   const canAdmin = userRole === "admin";
   const isOperationOnly = !isAllProjects && !!activeProject && OPERATION_ONLY_PROJECT_CODES.includes(activeProject.code);
   
@@ -234,12 +236,17 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
     ...(canAdmin ? adminMenuItems : []),
   ];
   const activeMenuItem = allItems.filter(item => location === item.path || location.startsWith(`${item.path}/`)).sort((a, b) => b.path.length - a.path.length)[0];
-  const navigationGroups = [
-    { label: t("Visão"), items: allItems.filter(item => ["Bem-vindo", "Dashboard", "Dashboard Parceiros", "Painel de Controlo"].includes(item.label)) },
-    { label: t("Conformidade"), items: allItems.filter(item => ["Planos", "Calendário", "Timeline", "Ficha Semanal", "Relatório Mensal", "RDCD", "Fases", "Certificações", "LEED", "Standards"].includes(item.label)) },
-    { label: t("Desempenho e Monitorização Ambiental"), items: allItems.filter(item => ["Operação", "Gestão de Resíduos", "MIRR", "KPI's", "Previsões KPI"].includes(item.label)) },
-    { label: t("Recursos"), items: allItems.filter(item => ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Pedidos de acesso", "Administração"].includes(item.label)) },
-  ].filter(group => group.items.length > 0);
+  const groupItems: Record<string, string[]> = {
+    view: ["Bem-vindo", "Dashboard", "Dashboard Parceiros", "Painel de Controlo"],
+    compliance: ["Planos", "Calendário", "Timeline", "Ficha Semanal", "Relatório Mensal", "RDCD", "Fases", "Certificações", "LEED", "Standards"],
+    performance: ["Operação", "Gestão de Resíduos", "MIRR", "KPI's", "Previsões KPI"],
+    resources: ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Pedidos de acesso", "Administração"],
+  };
+  const navigationGroups = parseNavigationGroups(navigationGroupsSetting).map(group => ({
+    label: group.label,
+    description: group.description,
+    items: allItems.filter(item => groupItems[group.id]?.includes(item.label)),
+  })).filter(group => group.items.length > 0);
 
   // NAV-01 FIX: Route guard — when project mode changes, if current route is not
   // in the new menu, redirect to Dashboard to avoid orphan pages
@@ -347,7 +354,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
             )}
             <SidebarMenu className="px-2 py-3">
               {navigationGroups.map((group, groupIndex) => <div key={group.label} className={groupIndex ? "mt-4" : ""}>
-                {(!isCollapsed || isMobile) && <p className="stand-kicker mb-1.5 px-2 text-muted-foreground">{group.label}</p>}
+                {(!isCollapsed || isMobile) && <div className="mb-1.5 px-2"><p className="stand-kicker text-muted-foreground">{t(group.label)}</p>{group.description && <p className="mt-0.5 text-[10px] text-muted-foreground/70">{group.description}</p>}</div>}
                 {group.items.map((item) => {
                   const isActive = location === item.path || location.startsWith(`${item.path}/`);
                   return <SidebarMenuItem key={item.path}>

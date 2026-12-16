@@ -19,7 +19,7 @@ const CONTEXT_MATRIX = [
   { label: "Construção", modules: "Timeline/DCAPE, fichas semanais, LEED, standards, KPI e Forecast", detail: "O KPI e o Forecast de construção acompanham progresso, incidentes, consumos e tendências da obra." },
   { label: "Operação", modules: "Operação/BMS, PUE/WUE, KPI operacional e Forecast operacional", detail: "O SIN01 usa esta estrutura para desempenho real do data center e previsão operacional." },
 ] as const;
-const CONSTRUCTION_MODULES = ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "leed", "standards"];
+const CONSTRUCTION_MODULES = ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "forecast", "leed", "standards"];
 const OPERATION_MODULES = ["dashboard", "calendar", "residuos", "kpi", "operacao"];
 type ProjectMode = "construction" | "operation";
 type Draft = { id?: number; code: string; name: string; description: string; enabledModules: string[]; active: boolean; mode: ProjectMode };

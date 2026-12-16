@@ -80,6 +80,12 @@ export const translations: Record<string, Record<Lang, string>> = {
   "Inativa": { pt: "Inativa", en: "Inactive" },
   "Empresa atualizada": { pt: "Empresa atualizada", en: "Company updated" },
   "Empresa eliminada": { pt: "Empresa eliminada", en: "Company deleted" },
+  "Organização da barra lateral": { pt: "Organização da barra lateral", en: "Sidebar organisation" },
+  "Altere os títulos, descrições e ordem dos grupos. As abas continuam sujeitas às permissões do utilizador e aos módulos ativos do projeto.": { pt: "Altere os títulos, descrições e ordem dos grupos. As abas continuam sujeitas às permissões do utilizador e aos módulos ativos do projeto.", en: "Edit group titles, descriptions, and order. Tabs remain subject to user permissions and the project's active modules." },
+  "Descrição curta": { pt: "Descrição curta", en: "Short description" },
+  "Repor padrão": { pt: "Repor padrão", en: "Reset defaults" },
+  "Guardar organização": { pt: "Guardar organização", en: "Save organisation" },
+  "Organização da barra lateral guardada.": { pt: "Organização da barra lateral guardada.", en: "Sidebar organisation saved." },
 
   // ─── Workflow ───
   "Workflow do Projeto": { pt: "Workflow do Projeto", en: "Project Workflow" },

@@ -7,7 +7,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "handover/northstart
 const script = fs.readFileSync(path.join(root, "handover/northstart-bootstrap/bootstrap-northstart.mjs"), "utf8");
 const catalogue = JSON.parse(fs.readFileSync(path.join(root, "handover/database-fresh-start/catalogue-template-SIN02.json"), "utf8"));
 
-const modules = new Set(["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "operacao"]);
+const modules = new Set(["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "forecast", "operacao"]);
 
 describe("NorthStart fresh-start bootstrap", () => {
   it("declara exatamente SIN01–SIN07 com SIN01 em operação", () => {

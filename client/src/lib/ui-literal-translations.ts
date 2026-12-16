@@ -1,5 +1,11 @@
 /* Generated fixed translations for historical static UI literals. */
 export const uiLiteralTranslations: Record<string, string> = {
+  "Organização da barra lateral": "Sidebar organisation",
+  "Altere os títulos, descrições e ordem dos grupos. As abas continuam sujeitas às permissões do utilizador e aos módulos ativos do projeto.": "Edit group titles, descriptions, and order. Tabs remain subject to user permissions and the project's active modules.",
+  "Descrição curta": "Short description",
+  "Repor padrão": "Reset defaults",
+  "Guardar organização": "Save organisation",
+  "Organização da barra lateral guardada.": "Sidebar organisation saved.",
   "ACESSO POR PERFIL": "ROLE-BASED ACCESS",
   "A sua rack de trabalho": "Your work rack",
   "gavetas autorizadas": "authorised drawers",

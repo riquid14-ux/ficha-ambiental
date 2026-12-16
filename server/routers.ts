@@ -350,9 +350,9 @@ async function assertProjectAccess(user: any, projectId: number) {
   return project;
 }
 
-type ProjectModule = "dashboard" | "calendar" | "timeline" | "ficha" | "residuos" | "kpi" | "operacao";
+type ProjectModule = "dashboard" | "calendar" | "timeline" | "ficha" | "residuos" | "kpi" | "forecast" | "operacao";
 type PmAccessModule = ProjectModule | "planos" | "documentacao";
-const DEFAULT_PROJECT_MODULES: ProjectModule[] = ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "operacao"];
+const DEFAULT_PROJECT_MODULES: ProjectModule[] = ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "forecast", "operacao"];
 const DEFAULT_PM_ACCESS_MODULES: PmAccessModule[] = ["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "operacao", "documentacao"];
 
 function getEnabledProjectModules(project: any): ProjectModule[] {
@@ -360,9 +360,20 @@ function getEnabledProjectModules(project: any): ProjectModule[] {
   if (typeof project.enabledModules !== "string") return [];
   try {
     const parsed = JSON.parse(project.enabledModules);
-    if (Array.isArray(parsed) && parsed.every(module => typeof module === "string")) return parsed.filter((module): module is ProjectModule => DEFAULT_PROJECT_MODULES.includes(module as ProjectModule));
+    if (Array.isArray(parsed) && parsed.every(module => typeof module === "string")) {
+      const modules = parsed.filter((module): module is ProjectModule => DEFAULT_PROJECT_MODULES.includes(module as ProjectModule));
+      // Compatibilidade com projetos de Construção criados antes de o módulo
+      // Forecast ser persistido em enabledModules.
+      if (project?.code?.trim().toUpperCase() !== "SIN01" && !modules.includes("operacao") && modules.includes("kpi") && !modules.includes("forecast")) modules.push("forecast");
+      return modules;
+    }
   } catch { /* Explicit invalid configuration never opens omitted modules. */ }
   return [];
+}
+
+function withEffectiveProjectModules(project: any) {
+  const modules = getEnabledProjectModules(project);
+  return modules.length ? { ...project, enabledModules: JSON.stringify(modules) } : project;
 }
 
 async function assertProjectModuleAccess(user: any, projectId: number, module: ProjectModule) {
@@ -4047,7 +4058,7 @@ export const appRouter = router({
   // ─── Projects ─────────────────────────────────────────────────────────────
   projects: router({
     list: partnerAllowedProcedure.query(async ({ ctx }) => {
-      const allProjects = await db.getAllProjects();
+      const allProjects = (await db.getAllProjects()).map(withEffectiveProjectModules);
       const role = ctx.user.role;
       // Admin e Dono de Obra mantêm a visão global.
       if (role === "admin" || role === "dono_obra") {
@@ -4089,7 +4100,8 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const { enabledModules, ...projectData } = input;
-        const resolvedModules = enabledModules || ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"];
+        const resolvedModules = [...(enabledModules || ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "forecast"] )];
+        if (!resolvedModules.includes("operacao") && resolvedModules.includes("kpi") && !resolvedModules.includes("forecast")) resolvedModules.push("forecast");
         const created = await db.createProject({
           ...projectData,
           enabledModules: JSON.stringify(resolvedModules),
@@ -4126,13 +4138,17 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const { id, enabledModules, ...data } = input;
+        const project = await db.getProjectById(id);
+        const normalizedModules = enabledModules
+          ? (project?.code?.trim().toUpperCase() !== "SIN01" && !enabledModules.includes("operacao") && enabledModules.includes("kpi") && !enabledModules.includes("forecast") ? [...enabledModules, "forecast"] : enabledModules)
+          : undefined;
         await db.updateProject(id, {
           ...data,
-          ...(enabledModules ? { enabledModules: JSON.stringify(enabledModules) } : {}),
+          ...(normalizedModules ? { enabledModules: JSON.stringify(normalizedModules) } : {}),
         });
         await db.insertAuditLog(ctx.user.id, getUserDisplayName(ctx.user), "project_updated", "projects", id, null, JSON.stringify({
           ...data,
-          ...(enabledModules ? { enabledModules } : {}),
+          ...(normalizedModules ? { enabledModules: normalizedModules } : {}),
         }));
         return { success: true };
       }),

@@ -15,8 +15,22 @@
       "description": "Projeto em operação: centro de dados NEST, BMS, PUE/WUE, KPI operacional, Forecast operacional e certificações do edifício.",
       "context": "operation",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "residuos", "kpi", "operacao"],
-      "featureCatalog": ["common", "operation", "operation_bms", "operation_pue_wue", "operation_kpi", "operation_forecast", "sin01_certifications"]
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "residuos",
+        "kpi",
+        "operacao"
+      ],
+      "featureCatalog": [
+        "common",
+        "operation",
+        "operation_bms",
+        "operation_pue_wue",
+        "operation_kpi",
+        "operation_forecast",
+        "sin01_certifications"
+      ]
     },
     {
       "code": "SIN02",
@@ -24,8 +38,25 @@
       "description": "Projeto em construção. Catálogo base de fichas semanais, medidas DCAPE, KPI e Forecast de construção.",
       "context": "construction",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"],
-      "featureCatalog": ["common", "construction", "dcape_timeline", "weekly_forms", "leed", "standards", "construction_kpi", "construction_forecast"],
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "timeline",
+        "ficha",
+        "residuos",
+        "kpi",
+        "forecast"
+      ],
+      "featureCatalog": [
+        "common",
+        "construction",
+        "dcape_timeline",
+        "weekly_forms",
+        "leed",
+        "standards",
+        "construction_kpi",
+        "construction_forecast"
+      ],
       "catalogueSource": "handover/database-fresh-start/catalogue-template-SIN02.json"
     },
     {
@@ -34,8 +65,25 @@
       "description": "Projeto em construção com catálogo ambiental independente, KPI e Forecast de construção.",
       "context": "construction",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"],
-      "featureCatalog": ["common", "construction", "dcape_timeline", "weekly_forms", "leed", "standards", "construction_kpi", "construction_forecast"],
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "timeline",
+        "ficha",
+        "residuos",
+        "kpi",
+        "forecast"
+      ],
+      "featureCatalog": [
+        "common",
+        "construction",
+        "dcape_timeline",
+        "weekly_forms",
+        "leed",
+        "standards",
+        "construction_kpi",
+        "construction_forecast"
+      ],
       "catalogueSource": "SIN02"
     },
     {
@@ -44,8 +92,26 @@
       "description": "Projeto em construção com requisitos específicos Orange, catálogo ambiental independente, KPI e Forecast de construção.",
       "context": "construction",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"],
-      "featureCatalog": ["common", "construction", "dcape_timeline", "weekly_forms", "leed", "standards", "orange_requirements", "construction_kpi", "construction_forecast"],
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "timeline",
+        "ficha",
+        "residuos",
+        "kpi",
+        "forecast"
+      ],
+      "featureCatalog": [
+        "common",
+        "construction",
+        "dcape_timeline",
+        "weekly_forms",
+        "leed",
+        "standards",
+        "orange_requirements",
+        "construction_kpi",
+        "construction_forecast"
+      ],
       "catalogueSource": "SIN02"
     },
     {
@@ -54,8 +120,25 @@
       "description": "Projeto em construção com catálogo ambiental independente, KPI e Forecast de construção.",
       "context": "construction",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"],
-      "featureCatalog": ["common", "construction", "dcape_timeline", "weekly_forms", "leed", "standards", "construction_kpi", "construction_forecast"],
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "timeline",
+        "ficha",
+        "residuos",
+        "kpi",
+        "forecast"
+      ],
+      "featureCatalog": [
+        "common",
+        "construction",
+        "dcape_timeline",
+        "weekly_forms",
+        "leed",
+        "standards",
+        "construction_kpi",
+        "construction_forecast"
+      ],
       "catalogueSource": "SIN02"
     },
     {
@@ -64,8 +147,25 @@
       "description": "Projeto em construção com catálogo ambiental independente, KPI e Forecast de construção.",
       "context": "construction",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"],
-      "featureCatalog": ["common", "construction", "dcape_timeline", "weekly_forms", "leed", "standards", "construction_kpi", "construction_forecast"],
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "timeline",
+        "ficha",
+        "residuos",
+        "kpi",
+        "forecast"
+      ],
+      "featureCatalog": [
+        "common",
+        "construction",
+        "dcape_timeline",
+        "weekly_forms",
+        "leed",
+        "standards",
+        "construction_kpi",
+        "construction_forecast"
+      ],
       "catalogueSource": "SIN02"
     },
     {
@@ -74,18 +174,61 @@
       "description": "Projeto em construção com catálogo ambiental independente, KPI e Forecast de construção.",
       "context": "construction",
       "active": 1,
-      "enabledModules": ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi"],
-      "featureCatalog": ["common", "construction", "dcape_timeline", "weekly_forms", "leed", "standards", "construction_kpi", "construction_forecast"],
+      "enabledModules": [
+        "dashboard",
+        "calendar",
+        "timeline",
+        "ficha",
+        "residuos",
+        "kpi",
+        "forecast"
+      ],
+      "featureCatalog": [
+        "common",
+        "construction",
+        "dcape_timeline",
+        "weekly_forms",
+        "leed",
+        "standards",
+        "construction_kpi",
+        "construction_forecast"
+      ],
       "catalogueSource": "SIN02"
     }
   ],
   "knownAccounts": [
-    { "email": "fab@startcampus.pt", "role": "admin", "provisioning": "interactive" },
-    { "email": "rcb@startcampus.pt", "role": "admin", "provisioning": "interactive" },
-    { "email": "acj@startcampus.pt", "role": "admin", "provisioning": "interactive" },
-    { "email": "rmmd@startcampus.pt", "role": "admin", "provisioning": "interactive" }
+    {
+      "email": "fab@startcampus.pt",
+      "role": "admin",
+      "provisioning": "interactive"
+    },
+    {
+      "email": "rcb@startcampus.pt",
+      "role": "admin",
+      "provisioning": "interactive"
+    },
+    {
+      "email": "acj@startcampus.pt",
+      "role": "admin",
+      "provisioning": "interactive"
+    },
+    {
+      "email": "rmmd@startcampus.pt",
+      "role": "admin",
+      "provisioning": "interactive"
+    }
   ],
-  "rolesAvailable": ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"],
+  "rolesAvailable": [
+    "user",
+    "admin",
+    "ee",
+    "ee_partner",
+    "raa",
+    "rap",
+    "dono_obra",
+    "observador",
+    "pm"
+  ],
   "notes": [
     "Os admins têm âmbito global e podem atribuir SIN01 explicitamente a empresas e utilizadores.",
     "SIN01 não recebe fichas semanais de obra nem relatórios mensais de fiscalização de construção.",

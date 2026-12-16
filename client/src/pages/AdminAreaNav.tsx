@@ -1,8 +1,8 @@
-import { BarChart3, Building2, ChevronDown, Database, FileText, FolderKanban, ImageIcon, KeyRound, Settings2, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, Building2, ChevronDown, Database, FileText, FolderKanban, ImageIcon, KeyRound, Settings2, ShieldCheck, SlidersHorizontal, Users, type LucideIcon } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEffect, useState } from "react";
 
-export type AdminAreaKey = "overview" | "projetos" | "users" | "tipos" | "companies" | "pedidos" | "pedidos-eep" | "images" | "documentos" | "operacao" | "email" | "notificacoes" | "auditoria" | "resiliencia" | "melhorias";
+export type AdminAreaKey = "overview" | "projetos" | "users" | "tipos" | "companies" | "pedidos" | "pedidos-eep" | "images" | "documentos" | "operacao" | "email" | "notificacoes" | "auditoria" | "resiliencia" | "melhorias" | "navegacao";
 
 type AdminAreaNavProps = {
   activeTab: AdminAreaKey;
@@ -55,6 +55,7 @@ const groups: NavGroup[] = [
       { key: "email", label: "Email", icon: FileText, description: "SMTP e remetente" },
       { key: "notificacoes", label: "Notificações", icon: KeyRound, description: "Destinatários por projeto" },
       { key: "melhorias", label: "Melhorias", icon: FileText, description: "Feedback recebido" },
+      { key: "navegacao", label: "Navegação", icon: SlidersHorizontal, description: "Grupos e ordem da barra lateral" },
     ],
   },
   {

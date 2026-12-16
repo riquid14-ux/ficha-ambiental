@@ -28,6 +28,7 @@ import AdminAreaNav, { type AdminAreaKey } from "./AdminAreaNav";
 import AdminOverviewTab from "./AdminOverviewTab";
 import AdminProjectsTab from "./AdminProjectsTab";
 import AdminUserTypesTab from "./AdminUserTypesTab";
+import NavigationSettingsTab from "./NavigationSettingsTab";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "Utilizador",
@@ -214,7 +215,7 @@ export default function AdminPanel() {
   const [activeTab, setActiveTab] = useState<AdminAreaKey>("overview");
 
   useEffect(() => {
-    if (["overview", "projetos", "users", "tipos", "companies", "pedidos", "pedidos-eep", "images", "documentos", "operacao", "email", "notificacoes", "auditoria", "resiliencia", "melhorias"].includes(requestedAdminTab || "")) setActiveTab(requestedAdminTab as AdminAreaKey);
+    if (["overview", "projetos", "users", "tipos", "companies", "pedidos", "pedidos-eep", "images", "documentos", "operacao", "email", "notificacoes", "auditoria", "resiliencia", "melhorias", "navegacao"].includes(requestedAdminTab || "")) setActiveTab(requestedAdminTab as AdminAreaKey);
   }, [requestedAdminTab, activeProject?.code, location]);
 
   if (user?.role !== "admin") {
@@ -312,7 +313,7 @@ export default function AdminPanel() {
           <AdminAreaNav activeTab={activeTab} onChange={setActiveTab} hasSin01={activeProject?.code === "SIN01"} />
           <div className="min-w-0">
           <TabsList className="sr-only" aria-hidden="true">
-            {(["overview", "projetos", "companies", "users", "tipos", "images", "documentos", "pedidos", "pedidos-eep", "melhorias", "operacao", "email", "notificacoes", "auditoria", "resiliencia"] as AdminAreaKey[]).map(tab => <TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
+            {(["overview", "projetos", "companies", "users", "tipos", "images", "documentos", "pedidos", "pedidos-eep", "melhorias", "navegacao", "operacao", "email", "notificacoes", "auditoria", "resiliencia"] as AdminAreaKey[]).map(tab => <TabsTrigger key={tab} value={tab}>{tab}</TabsTrigger>)}
           </TabsList>
 
           <TabsContent value="overview" className="mt-0"><AdminOverviewTab onNavigate={setActiveTab} /></TabsContent>
@@ -336,6 +337,7 @@ export default function AdminPanel() {
           <TabsContent value="melhorias" className="mt-4">
             <MelhoriasTab />
           </TabsContent>
+          <TabsContent value="navegacao" className="mt-4"><NavigationSettingsTab /></TabsContent>
           {activeProject?.code === "SIN01" && <TabsContent value="operacao" className="mt-4"><OperationSettingsAdmin /></TabsContent>}
           {user?.role === "admin" && (
             <TabsContent value="email" className="mt-4">

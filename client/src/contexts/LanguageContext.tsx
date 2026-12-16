@@ -1808,6 +1808,20 @@ function warnTranslationGap(kind: "missing-key" | "missing-language", language: 
   console.warn(`[i18n] ${detail}`);
 }
 
+export function translateOriginal(key: string, language: Lang): string {
+  const entry = translations[key];
+  // O mapa auditado cobre chaves históricas cujo valor EN era, por vezes,
+  // igual ao PT. Dá prioridade à tradução validada sem tocar em conteúdo de
+  // negócio, evidências, registos ou texto regulamentar.
+  if (language === "en" && uiLiteralTranslations[key]) return uiLiteralTranslations[key];
+  if (!entry) {
+    warnTranslationGap("missing-key", language, key);
+    return key;
+  }
+  if (!entry[language]) warnTranslationGap("missing-language", language, key);
+  return entry[language] || entry.pt || key;
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Lang>(() => {
     try {
@@ -1830,19 +1844,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const t = (key: string): string => {
-    const entry = translations[key];
-    // O mapa auditado cobre chaves históricas cujo valor EN era, por vezes,
-    // igual ao PT. Dá prioridade à tradução validada sem tocar em conteúdo de
-    // negócio, evidências, registos ou texto regulamentar.
-    if (language === "en" && uiLiteralTranslations[key]) return uiLiteralTranslations[key];
-    if (!entry) {
-      warnTranslationGap("missing-key", language, key);
-      return key;
-    }
-    if (!entry[language]) warnTranslationGap("missing-language", language, key);
-    return entry[language] || entry.pt || key;
-  };
+  const t = (key: string): string => translateOriginal(key, language);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>

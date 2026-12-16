@@ -49,6 +49,7 @@ export function StudioDocumentEditor({
 }) {
   const [editLanguage, setEditLanguage] =
     React.useState<StudioLanguage>(language);
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const pt = language === "pt";
   const updateWidget = (index: number, patch: Partial<StudioWidget>) =>
     onChange({
@@ -120,9 +121,17 @@ export function StudioDocumentEditor({
           <details
             className="rounded-xl border bg-background"
             key={widget.id}
-            open={undefined}
+            open={expandedId === widget.id}
           >
-            <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
+            <summary
+              className="cursor-pointer px-4 py-3 text-sm font-medium"
+              onClick={event => {
+                event.preventDefault();
+                setExpandedId(current =>
+                  current === widget.id ? null : widget.id
+                );
+              }}
+            >
               {index + 1}.{" "}
               {widget.title[editLanguage] ||
                 widgetLabels[widget.type][language]}
@@ -409,12 +418,14 @@ export function StudioDocumentEditor({
                 size="sm"
                 variant="outline"
                 disabled={document.widgets.length >= 12}
-                onClick={() =>
+                onClick={() => {
+                  const widget = newStudioWidget(type);
+                  setExpandedId(widget.id);
                   onChange({
                     ...document,
-                    widgets: [...document.widgets, newStudioWidget(type)],
-                  })
-                }
+                    widgets: [...document.widgets, widget],
+                  });
+                }}
               >
                 <Plus />
                 {widgetLabels[type][language]}

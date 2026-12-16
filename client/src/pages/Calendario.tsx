@@ -444,6 +444,9 @@ export default function Calendario() {
                   size="sm"
                   variant="outline"
                   className="border-white/20 bg-card/10 text-white hover:bg-card/20 hover:text-white"
+                  data-studio-action="calendar-manage"
+                  data-studio-label-pt="Gerir calendário e entregas existentes"
+                  data-studio-label-en="Manage existing calendar and deliverables"
                   onClick={() => setShowControlRoom(!showControlRoom)}
                   aria-pressed={showControlRoom}
                 >
@@ -454,6 +457,9 @@ export default function Calendario() {
                 <Button
                   size="sm"
                   className="bg-card text-primary hover:bg-primary"
+                  data-studio-action="calendar-create"
+                  data-studio-label-pt="Criar um evento no calendário"
+                  data-studio-label-en="Create a calendar event"
                   onClick={() => setShowCreateEvent(true)}
                 >
                   <Plus className="mr-1.5 h-4 w-4" /> Novo Evento

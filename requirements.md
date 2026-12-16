@@ -55,3 +55,10 @@ A NorthStart deve manter os dados de utilizadores, projetos, empresas, associaç
 - Conteúdos manuais e referências de fonte são identificados como tal. O editor não executa código, SQL ou fórmulas arbitrárias e não altera RBAC, lógica core nem conecta serviços externos por si só. Formulários e funcionalidades anteriores são preservados.
 - As correções PT/EN usam chaves explícitas da interface por página; não modificam evidências, documentos ou texto regulamentar de utilizadores. Os dados do editor/GHG são privados às APIs próprias, sem acesso pelo router genérico de definições.
 - O update inclui as duas novas áreas e continua compatível com a base instalada: persistência em tabelas existentes, sem migração/seed automática e sem alteração do utilizador do Ricardo.
+
+## Operacionalização do editor de página
+- O editor abre com a página real e os seus dados já visíveis ao lado, sem duplicar componentes, consultas ou contagens. A pré-visualização é privada, não executa ações de negócio e respeita o tema claro/escuro.
+- Corrigir textos existentes começa pela seleção/pesquisa dos textos usados na página, com PT/EN atuais preenchidos. Chaves técnicas não são um pré-requisito; repor o original remove a substituição.
+- Blocos editoriais adicionais não são apresentados como substitutos dos gráficos/dados existentes. Os controlos nativos disponíveis na página são identificados e abertos explicitamente para gerir as fontes reais.
+- Guardar conteúdo e guardar navegação são ações distintas e só a ação correspondente à área atual fica em destaque. Abas novas têm título primeiro, endereço automático e publicação controlada.
+- Fechar preserva o rascunho na sessão mas termina a pré-visualização. Descartar exige ação explícita; mudar projeto/rota/identidade continua a limpar o contexto. Testar estas tarefas em browser, incluindo contraste e largura móvel.

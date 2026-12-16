@@ -184,6 +184,9 @@ export default function OperationGhgTab({ projectId }: { projectId: number }) {
           {isAdmin && (
             <Button
               variant="outline"
+              data-studio-action="ghg-admin"
+              data-studio-label-pt="Importar inventário e configurar GHG"
+              data-studio-label-en="Import inventory and configure GHG"
               onClick={() => setAdminOpen(!adminOpen)}
               aria-expanded={adminOpen}
             >

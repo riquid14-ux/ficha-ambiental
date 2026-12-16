@@ -175,21 +175,38 @@ async function previewDraft() {
   fireEvent.click(
     screen.getByRole("button", { name: "Abrir Studio da página" })
   );
+  expect(
+    screen.getByRole("complementary", { name: "Editor da página" })
+  ).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(
+    screen
+      .getByRole("tab", { name: "Textos existentes" })
+      .getAttribute("aria-selected")
+  ).toBe("true");
+  expect(screen.queryByLabelText("Título adicional da página")).toBeNull();
+  expect(screen.getByTestId("page").closest("[inert]")).toBeTruthy();
+  await userEvent.click(
+    screen.getByRole("tab", { name: "Adicionar conteúdo" })
+  );
   fireEvent.change(await screen.findByLabelText("Título adicional da página"), {
     target: { value: "Título privado" },
   });
-  await userEvent.click(screen.getByRole("tab", { name: "PT / EN" }));
+  expect(screen.getByText("Título privado", { selector: "h1" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("tab", { name: "Textos existentes" }));
   fireEvent.change(await screen.findByLabelText("Português (PT)"), {
     target: { value: "Painel privado" },
   });
+  // The open workspace previews the draft at the PAGE hook immediately,
+  // without publishing it or requiring a separate preview action.
+  await waitFor(() => expectPage("Painel privado"));
   fireEvent.change(screen.getByLabelText("English (EN)"), {
     target: { value: "Private panel" },
   });
-  // Editing the draft alone must not publish translations to the page.
-  expectPage("Painel guardado");
-  fireEvent.click(screen.getByRole("button", { name: "Ver na página" }));
-  await waitFor(() => expectPage("Painel privado"));
-  expect(screen.getByRole("heading", { name: "Título privado" })).toBeTruthy();
+  expectPage("Painel privado");
+  expect(mock.mutate).not.toHaveBeenCalled();
+  expect(mock.setData).not.toHaveBeenCalled();
+  expect(mock.response.data!.document).toEqual(pageDocument());
 }
 
 beforeEach(() => {
@@ -252,13 +269,30 @@ describe("StudioLanguageBoundary page-level integration", () => {
     render(harness(memoryLocation({ path: "/dashboard" })));
     await previewDraft();
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Idioma EN" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pré-visualizar em EN" })
+    );
     expectPage("Private panel");
     expect(screen.getByTestId("fallback").textContent).toBe("Documentation");
-    fireEvent.click(screen.getByRole("button", { name: "Idioma PT" }));
+    expect(screen.getByTestId("page").getAttribute("data-language")).toBe("en");
+    expect(document.documentElement.lang).toBe("pt-PT");
+    expect(localStorage.getItem("app_lang")).toBeNull();
+    expect(
+      screen.getByRole("complementary", { name: "Editor da página" })
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pré-visualizar em PT" })
+    );
     expectPage("Painel privado");
-    fireEvent.click(screen.getByRole("button", { name: "Terminar preview" }));
+    expect(screen.getByTestId("fallback").textContent).toBe("Documentação");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Fechar editor e voltar à página" })
+    );
     await waitFor(() => expectPage("Painel guardado"));
+    expect(
+      screen.queryByRole("complementary", { name: "Editor da página" })
+    ).toBeNull();
+    expect(screen.getByTestId("page").closest("[inert]")).toBeNull();
     expect(
       screen.getByRole("heading", { name: "Título guardado" })
     ).toBeTruthy();
@@ -284,6 +318,9 @@ describe("StudioLanguageBoundary page-level integration", () => {
     expect(screen.queryByText("Preview proibido")).toBeNull();
     expect(screen.queryByText("Forbidden preview")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(
+      screen.queryByRole("complementary", { name: "Editor da página" })
+    ).toBeNull();
     expect(mock.mutate).not.toHaveBeenCalled();
   });
 
@@ -294,9 +331,12 @@ describe("StudioLanguageBoundary page-level integration", () => {
       const view = render(harness(location));
       await previewDraft();
       fireEvent.click(
-        screen.getByRole("button", { name: "Abrir Studio da página" })
+        screen.getByRole("button", { name: "Pré-visualizar em EN" })
       );
-      expect(screen.getByRole("dialog")).toBeTruthy();
+      expectPage("Private panel");
+      expect(
+        screen.getByRole("complementary", { name: "Editor da página" })
+      ).toBeTruthy();
       mock.response.data = envelope(
         pageDocument("Outro âmbito", "Other scope")
       );
@@ -310,8 +350,13 @@ describe("StudioLanguageBoundary page-level integration", () => {
       expectPage("Outro âmbito");
       expect(screen.queryByRole("dialog")).toBeNull();
       expect(
-        screen.queryByRole("button", { name: "Terminar preview" })
+        screen.queryByRole("complementary", { name: "Editor da página" })
       ).toBeNull();
+      expect(screen.getByTestId("page").getAttribute("data-language")).toBe(
+        "pt"
+      );
+      expect(screen.getByTestId("page").closest("[inert]")).toBeNull();
+      expect(screen.queryByText("Private panel")).toBeNull();
       expect(screen.queryByText("Título privado")).toBeNull();
       expect(mock.query).toHaveBeenLastCalledWith(
         {
@@ -325,18 +370,33 @@ describe("StudioLanguageBoundary page-level integration", () => {
         fireEvent.click(
           screen.getByRole("button", { name: "Abrir Studio da página" })
         );
-        await userEvent.click(screen.getByRole("tab", { name: "PT / EN" }));
+        expect(
+          screen
+            .getByRole("tab", { name: "Textos existentes" })
+            .getAttribute("aria-selected")
+        ).toBe("true");
         expect(
           (await screen.findByLabelText(
             "Português (PT)"
           )) as HTMLTextAreaElement
         ).toHaveProperty("value", "Outro âmbito");
+        expect(screen.getByLabelText("English (EN)")).toHaveProperty(
+          "value",
+          "Other scope"
+        );
+        await userEvent.click(
+          screen.getByRole("tab", { name: "Adicionar conteúdo" })
+        );
+        expect(
+          await screen.findByLabelText("Título adicional da página")
+        ).toHaveProperty("value", "Título guardado");
       } else {
         expect(
           screen.queryByRole("button", { name: "Abrir Studio da página" })
         ).toBeNull();
       }
       expect(mock.mutate).not.toHaveBeenCalled();
+      expect(mock.setData).not.toHaveBeenCalled();
     }
   );
 
@@ -394,7 +454,12 @@ describe("StudioLanguageBoundary page-level integration", () => {
     expect(
       screen.queryByRole("button", { name: "Abrir Studio da página" })
     ).toBeNull();
+    expect(
+      screen.queryByRole("complementary", { name: "Editor da página" })
+    ).toBeNull();
     expect(mock.query).not.toHaveBeenCalled();
+    expect(mock.mutate).not.toHaveBeenCalled();
+    expect(mock.setData).not.toHaveBeenCalled();
   });
 
   it("normalizes a record route and never queries an unsupported route", () => {

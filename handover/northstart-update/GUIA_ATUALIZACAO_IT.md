@@ -1,8 +1,8 @@
 # NorthStart — atualização da instalação existente
 
-**Entrega de 16 de dezembro de 2026. Destinatário: equipa de IT.**
+**UPDATE 2026-12-16 · revisão R2. Destinatário: equipa de IT.**
 
-Este pacote atualiza a aplicação já instalada. Não reinstala a infraestrutura, não cria outra base de dados e não substitui a conta do Ricardo. O código e a preparação aditiva dos projetos são duas operações distintas, executadas explicitamente pelo IT.
+O pacote `NORTH_START_UPDATE_IT_20261216_R2.zip` destina-se a atualizar a instalação existente. Não reinstala a infraestrutura, não cria outra base de dados e não substitui a conta do Ricardo. Preserva utilizador, password, TOTP/2FA, configuração e ficheiros/media existentes. O código e a preparação aditiva dos projetos são duas operações distintas, executadas explicitamente pelo IT. A entrega não constitui confirmação de instalação em produção.
 
 ## 1. O que contém o ZIP
 
@@ -12,7 +12,7 @@ Este pacote atualiza a aplicação já instalada. Não reinstala a infraestrutur
 | `01-runtime/` | `dist/` compilado: frontend e servidor. Para atualizar a instalação existente. |
 | `02-codigo-fonte/` | Código da aplicação, configuração de build, dependências declaradas e testes. Sem credenciais, dumps ou `node_modules`. |
 | `03-atualizacao-dados/` | Atualizador e as duas fontes JSON, mantendo a estrutura relativa `handover/`. |
-| `04-evidencias/` | Resultados técnicos e inventário/checksums internos. |
+| `04-evidencias/` | Resultados/capturas R2 em `revisao-R2/`, evidências anteriores em `revisao-anterior/`; `INVENTARIO.json` e `FICHEIROS.sha256` na raiz desta pasta. |
 
 O runtime usa as dependências externas da instalação. `package.json` e `pnpm-lock.yaml` não mudaram face à versão de referência `f30cd5c95ab1`. Se a instalação do IT for anterior, comparar os dois ficheiros antes de avançar. Se diferirem, preparar uma release de código com as dependências desse lockfile no processo de build do IT. Não copiar dependências ARM do laboratório para os servidores x64.
 
@@ -28,8 +28,8 @@ Os caminhos seguintes são exemplos. Substituir pelos que o IT já utiliza:
 export CURRENT=/opt/pga/current
 export APP_ENV_FILE=/etc/pga/app.env
 export APP_NAME=pga
-export UPDATE=/caminho/NORTH_START_UPDATE_IT_20261216
-export BACKUP=/caminho-seguro/northstart-antes-update-20261216
+export UPDATE=/caminho/NORTH_START_UPDATE_IT_20261216_R2
+export BACKUP=/caminho-seguro/northstart-antes-update-20261216-r2
 node --version
 ```
 
@@ -152,14 +152,26 @@ A roldana GHG permite escolher a fonte de resíduos e o método Scope 2, ajustar
 
 As referências a SharePoint/OneDrive identificam a origem; não representam uma conexão Microsoft 365 ativa. As credenciais, permissões Microsoft Graph, política de acesso e rotina de sincronização devem ser configuradas numa intervenção de IT própria. O update não instala Power Automate, tarefas agendadas ou scripts Windows do pacote recebido. Até existir uma conexão validada, a atualização de dados faz-se por importação explícita.
 
-## 11. Roldana de edição por página
+## 11. Page Studio em ecrã inteiro
 
-Em cada página autenticada da aplicação, o Admin encontra **Editar página**. A consola disponibiliza edição PT/EN com pré-visualização lado a lado, blocos de texto, indicadores numéricos, gráficos de barras/linhas e tabelas. Os blocos identificam a fonte/referência manual. Guardar publica o conteúdo apenas para os utilizadores já autorizados à página; fechar ou pré-visualizar não guarda automaticamente.
+Nas páginas autenticadas elegíveis, o Admin encontra **Editar página**. O `PageStudioFrame` abre uma área de trabalho em ecrã inteiro, com editor lateral e a mesma instância da página real. Não abre uma página vazia nem duplica os dados. Durante a edição, as ações da página ficam suspensas para evitar alterações acidentais.
 
-O separador **PT / EN** permite corrigir uma chave exata da interface naquela página. Não altera os dados inseridos por utilizadores, documentos ou evidências. As funcionalidades e formulários core são mantidos. O editor acrescenta conteúdos e gráficos configuráveis; não é um editor arbitrário do código de todos os gráficos existentes. Alterações às fórmulas core e a novas integrações continuam a exigir IT.
+Em **Textos existentes**, pesquisar o texto português ou inglês, selecioná-lo e editar os campos PT/EN já preenchidos. O catálogo é descoberto a partir dos textos estáticos traduzíveis usados na página; não exige conhecer chaves técnicas. **Repor original** remove a substituição desse texto nas duas línguas. Não altera dados de negócio, documentos ou evidências, nem disponibiliza todos os textos de qualquer origem.
 
-Numa página de projeto operacional, o separador **Abas Operação** permite criar, ordenar, nomear em PT/EN, ativar e desativar abas laterais. Usar um endereço simples, como `energia` ou `qualidade-da-agua`. Depois de guardar, abrir a aba na lateral e editar os seus blocos. Desativar conserva o conteúdo; utilizadores não administradores deixam de a enumerar ou consultar por URL/API.
+A pré-visualização privada é automática na página real. Os botões PT/EN mudam apenas o idioma do preview, sem alterar a preferência de idioma. **Guardar alterações** publica o conteúdo editorial apenas para quem já tem acesso à página. Também é necessário guardar para publicar uma reposição do original.
 
-As configurações são guardadas em `app_settings`, com namespaces reservados, revisão e auditoria em `audit_log`. Não há migração. Uma gravação com revisão antiga é recusada e conserva o rascunho no browser; o Admin escolhe quando recarregar a versão guardada. A interface avisa quando um conteúdo guardado é inválido, sem o substituir silenciosamente.
+**Fechar**, **Voltar à página** ou Escape terminam o preview e repõem a versão publicada, mas conservam o rascunho em memória no mesmo contexto. Reabrir permite continuar. O rascunho não é persistente entre recarregamentos e é limpo ao mudar página, projeto, utilizador ou papel, ou ao terminar sessão. Guardar antes de navegar. **Descartar alterações editoriais** exige confirmação e não descarta a navegação das abas.
 
-No teste de aceitação do IT, guardar um texto PT/EN e um gráfico numa aba de laboratório; recarregar; verificar a persistência e a ausência da roldana numa sessão não Admin. Confirmar que a desativação de Operação também bloqueia GHG e as abas criadas. Não usar estes testes para introduzir dados de demonstração nas páginas definitivas.
+**Adicionar conteúdo** permite acrescentar um cabeçalho, textos, indicadores, gráficos manuais e tabelas, com a respetiva fonte/referência. Estes blocos complementam a página; não substituem os dados ou gráficos do módulo.
+
+**Dados e gráficos** abre as ferramentas nativas já disponibilizadas pela página. Nesta revisão, existem atalhos no Calendário, GHG e Operação, sujeitos às permissões existentes. O Calendário mantém os seus eventos; GHG usa a administração do inventário e fatores; Operação abre as definições de limites e fórmulas existentes. Abrir uma ferramenta termina o preview. Guardar o rascunho antes de uma ação que navegue para outra página. O Studio não reescreve gráficos ou fórmulas core, nem cria fontes paralelas ou integrações externas.
+
+Em **Abas Operação**, preencher primeiro os títulos PT/EN. O endereço é gerado automaticamente a partir do título PT. Pode ser ajustado nas opções avançadas antes da primeira gravação; após um ajuste manual deixa de acompanhar o título. Depois de persistido, o endereço é imutável para manter a ligação ao conteúdo. Os títulos continuam editáveis.
+
+As novas abas começam inativas. Há uma única ação **Guardar navegação**, que guarda títulos, ordem e visibilidade, separada de **Guardar alterações** do conteúdo editorial. Guardar a navegação, usar **Abrir página guardada**, preparar e guardar o conteúdo e só depois ativar a aba. Desativar preserva o conteúdo e impede a enumeração e consulta por URL/API aos restantes utilizadores. O Admin mantém acesso dentro do contexto autorizado.
+
+O editor usa os tokens de tema da aplicação. Em mobile, alternar entre **Ver página com o rascunho** e **Editar**, sem criar outra instância da página. A aceitação deve incluir tema claro/escuro e os dois modos móveis.
+
+O backend não muda na R2. Mantém a persistência em `app_settings`, revisão e auditoria em `audit_log`, sem migração. Uma gravação com revisão antiga é recusada e conserva o rascunho no contexto atual; recarregar a versão guardada exige uma ação explícita. Na navegação, **Recarregar lista** pede confirmação antes de substituir o rascunho. Conteúdo inválido continua a ser assinalado, sem substituição silenciosa.
+
+Na aceitação do IT, usar uma página de laboratório autorizada. Confirmar edição e reposição PT/EN, preview privado, fechar/Escape e reabrir, gravação e persistência após recarregar. Testar uma ferramenta nativa e o fluxo de aba inativa → conteúdo → ativação. Confirmar ausência do editor numa sessão não Admin e bloqueio de GHG/abas quando Operação é desativada. Não introduzir dados de demonstração nas páginas definitivas.

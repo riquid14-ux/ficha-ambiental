@@ -1,5 +1,6 @@
 /* Generated fixed translations for historical static UI literals. */
 export const uiLiteralTranslations: Record<string, string> = {
+  "Título PT": "Portuguese title",
   "LEED BD+C — disponível em projetos de construção com LEED ativo": "LEED BD+C — available in construction projects with LEED enabled",
   "Organização da barra lateral": "Sidebar organisation",
   "Altere os títulos, descrições e ordem dos grupos. As abas continuam sujeitas às permissões do utilizador e aos módulos ativos do projeto.": "Edit group titles, descriptions, and order. Tabs remain subject to user permissions and the project's active modules.",

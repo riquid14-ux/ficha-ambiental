@@ -7,7 +7,7 @@
   "engine": "InnoDB",
   "charset": "utf8mb4",
   "collation": "utf8mb4_unicode_ci",
-  "schemaSha256": "7a33aef6719a23f45401fcec3eea1d5350bcd84f2690a7ee5deea45b43f93f9a",
+  "schemaSha256": "138d023ed7c5dbce5528721e05dbec9c43e24d11d76a7aa3c44e9836cb810cf0",
   "drizzleKitVersion": "0.31.5",
   "drizzleOrmVersion": "0.45.2",
   "policies": [],

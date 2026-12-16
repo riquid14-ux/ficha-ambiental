@@ -1816,6 +1816,13 @@
           "notNull": true,
           "autoincrement": true
         },
+        "inviteeName": {
+          "name": "inviteeName",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "email": {
           "name": "email",
           "type": "varchar(320)",

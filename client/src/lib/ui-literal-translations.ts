@@ -3904,5 +3904,12 @@ export const uiLiteralTranslations: Record<string, string> = {
   "Âmbito global": "Global scope",
   "Todos os projetos / Portefólio": "All projects / Portfolio",
   "Não é uma obra nem deve ser criado como projeto. É a visão transversal para comparar projetos, consultar standards corporativos, acompanhar KPIs agregados, Forecast de construção e pendências globais.": "It is not a worksite and must not be created as a project. It is the cross-project view for comparing projects, consulting corporate standards, tracking aggregate KPIs, construction Forecast and global open items.",
-  "Visão transversal": "Cross-project view"
+  "Visão transversal": "Cross-project view",
+  "Adicione uma linha por pessoa. O nome, email, empresa e papel ficam visíveis no histórico do convite e são usados para preparar o acesso correcto no primeiro login.": "Add one row per person. The name, email, company and role remain visible in the invitation history and are used to prepare access on first login.",
+  "Atribuição coerente": "Consistent assignment",
+  "Directório e convites": "Directory and invitations",
+  "Estado da atribuição": "Assignment status",
+  "Gestão de acessos": "Access management",
+  "Sem atribuição directa": "No direct assignment",
+  "Uma linha por pessoa: papel, empresa, origem do acesso aos projectos e alertas para atribuições que merecem revisão.": "One row per person: role, company, access origin for projects and alerts for assignments that need review."
 };

@@ -16,7 +16,7 @@ import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useState, useRef, useMemo, useEffect } from "react";
 import { toast } from "sonner";
-import { Building2, Users, Plus, FileUp, ClipboardList, ImageIcon, Info, Shield, FileCheck, Eye, HardHat, Mail, Trash2, UserPlus, FolderKanban, Pencil, XCircle, CheckCircle2, Calendar, Settings2, BookOpen } from "lucide-react";
+import { Building2, Users, Plus, FileUp, ClipboardList, ImageIcon, Info, Shield, FileCheck, Eye, HardHat, Mail, Trash2, UserPlus, FolderKanban, Pencil, XCircle, CheckCircle2, Calendar, Settings2, BookOpen, AlertTriangle } from "lucide-react";
 import { useLocation } from "wouter";
 import ImagesTab from "./AdminImagesTab";
 import { CompanyRelationshipMap } from "@/components/CompanyRelationshipMap";
@@ -134,6 +134,40 @@ function CompanyPeriodRow({ period, saving, onSave }: { period: CompanyPeriodRec
   );
 }
 
+
+function UserAccessAudit({ users, companies, projects, userAssignments, companyAssignments }: { users: any[]; companies: any[]; projects: any[]; userAssignments: any[]; companyAssignments: any[] }) {
+  const { t } = useLanguage();
+  const [search, setSearch] = useState("");
+  const projectById = new Map(projects.map(project => [project.id, project]));
+  const companyById = new Map(companies.map(company => [company.id, company]));
+  const companyProjectIds = new Map<number, number[]>();
+  for (const assignment of companyAssignments) companyProjectIds.set(assignment.companyId, [...(companyProjectIds.get(assignment.companyId) || []), assignment.projectId]);
+  const rows = users.map(user => {
+    const company = user.companyId ? companyById.get(user.companyId) : null;
+    const directProjectIds = userAssignments.filter(assignment => assignment.userId === user.id).map(assignment => assignment.projectId);
+    const inheritedProjectIds = company ? (companyProjectIds.get(company.id) || []) : [];
+    const effectiveProjectIds = ["admin", "dono_obra", "raa"].includes(user.role) ? projects.map(project => project.id) : Array.from(new Set([...directProjectIds, ...inheritedProjectIds]));
+    const warnings: string[] = [];
+    if (!user.email) warnings.push("Sem email");
+    if (user.role !== "admin" && !company) warnings.push("Sem empresa");
+    if (!["admin", "dono_obra", "raa"].includes(user.role) && effectiveProjectIds.length === 0) warnings.push("Sem projeto");
+    if (company && user.role !== "admin" && company.companyType !== user.role) warnings.push(`Papel ≠ tipo ${company.shortName}`);
+    return { user, company, effectiveProjectIds, directProjectIds, inheritedProjectIds, warnings };
+  }).filter(row => {
+    const needle = search.trim().toLowerCase();
+    return !needle || [row.user.fullName, row.user.name, row.user.email, row.company?.shortName, ROLE_LABELS[row.user.role]].filter(Boolean).some(value => String(value).toLowerCase().includes(needle));
+  }).sort((a, b) => b.warnings.length - a.warnings.length || String(a.user.fullName || a.user.name || a.user.email).localeCompare(String(b.user.fullName || b.user.name || b.user.email), "pt"));
+  const issueCount = rows.filter(row => row.warnings.length > 0).length;
+  return (
+    <Card className="border-primary/30 bg-primary/[0.025]">
+      <CardHeader className="space-y-3"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><CardTitle className="flex items-center gap-2 text-base"><Shield className="size-4 text-primary" />{t("Mapa de acessos")}</CardTitle><p className="mt-1 text-xs text-muted-foreground">{t("Uma linha por pessoa: papel, empresa, origem do acesso aos projectos e alertas para atribuições que merecem revisão.")}</p></div><div className="flex gap-2 text-xs"><Badge variant="outline">{rows.length} {t("pessoas")}</Badge><Badge variant={issueCount ? "destructive" : "default"}>{issueCount ? `${issueCount} ${t("a rever")}` : t("Sem alertas")}</Badge></div></div><Input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Pesquisar por nome, email, empresa ou papel")} /></CardHeader>
+      <CardContent><div className="overflow-x-auto rounded-lg border"><Table><TableHeader><TableRow><TableHead>{t("Pessoa")}</TableHead><TableHead>{t("Papel")}</TableHead><TableHead>{t("Empresa")}</TableHead><TableHead>{t("Acesso efectivo")}</TableHead><TableHead>{t("Estado da atribuição")}</TableHead></TableRow></TableHeader><TableBody>
+        {rows.map(row => <TableRow key={row.user.id} className={row.warnings.length ? "bg-destructive/[0.035]" : undefined}><TableCell><div className="font-medium">{row.user.fullName || row.user.name || t("Sem nome")}</div><div className="text-xs text-muted-foreground">{row.user.email || t("Sem email")}</div></TableCell><TableCell><Badge variant={row.user.role === "admin" ? "destructive" : "outline"}>{ROLE_LABELS[row.user.role] || row.user.role}</Badge></TableCell><TableCell>{row.company ? <><span className="font-medium">{row.company.shortName}</span><span className="block text-xs text-muted-foreground">{row.company.name}</span></> : <span className="text-xs text-muted-foreground">{t("Não atribuída")}</span>}</TableCell><TableCell><div className="flex max-w-[360px] flex-wrap gap-1">{row.effectiveProjectIds.map(projectId => projectById.get(projectId)).filter(Boolean).map(project => <Badge key={project.id} variant="secondary" className="text-[11px]">{project.code}</Badge>)}{row.effectiveProjectIds.length === 0 && <span className="text-xs text-muted-foreground">{t("Nenhum projecto")}</span>}</div><div className="mt-1 text-[11px] text-muted-foreground">{row.directProjectIds.length ? `${row.directProjectIds.length} directo(s)` : t("Sem atribuição directa")}{row.inheritedProjectIds.length ? ` · ${row.inheritedProjectIds.length} ${t("pela empresa")}` : ""}</div></TableCell><TableCell>{row.warnings.length ? <div className="space-y-1">{row.warnings.map(warning => <div key={warning} className="flex items-center gap-1 text-xs font-medium text-destructive"><AlertTriangle className="size-3" />{warning}</div>)}</div> : <div className="flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="size-3" />{t("Atribuição coerente")}</div>}</TableCell></TableRow>)}
+        {!rows.length && <TableRow><TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">{t("Nenhum utilizador corresponde à pesquisa.")}</TableCell></TableRow>}
+      </TableBody></Table></div></CardContent>
+    </Card>
+  );
+}
 
 function AuditLogTab() {
   const { t } = useLanguage();
@@ -814,10 +848,9 @@ function UsersTab() {
   const companyAssignmentsQuery = trpc.projects.allCompanyAssignments.useQuery();
   const partnersQuery = trpc.partners.list.useQuery();
 
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteCompanyId, setInviteCompanyId] = useState<string>("");
-  const [inviteRole, setInviteRole] = useState<string>("");
+  const [inviteRows, setInviteRows] = useState<Array<{ inviteeName: string; email: string; companyId: string; role: string }>>([{ inviteeName: "", email: "", companyId: "", role: "" }]);
   const [showInviteDialog, setShowInviteDialog] = useState(false);
+  const [usersView, setUsersView] = useState<"directory" | "audit">("directory");
   const [editingProjectsUserId, setEditingProjectsUserId] = useState<number | null>(null);
   const [selectedProjectIds, setSelectedProjectIds] = useState<number[]>([]);
 
@@ -944,12 +977,7 @@ function UsersTab() {
 
   const createInviteMutation = trpc.invitations.create.useMutation({
     onSuccess: () => {
-      toast.success(t("Convite enviado com sucesso"));
       utils.invitations.list.invalidate();
-      setInviteEmail("");
-      setInviteCompanyId("");
-      setInviteRole("");
-      setShowInviteDialog(false);
     },
     onError: (err) => {
       toast.error(err.message || "Erro ao criar convite");
@@ -971,16 +999,24 @@ function UsersTab() {
     },
   });
 
-  const handleInvite = () => {
-    if (!inviteEmail || !inviteCompanyId || !inviteRole) {
-      toast.error("Preencha todos os campos");
+  const handleInvite = async () => {
+    if (inviteRows.some(row => !row.inviteeName.trim() || !row.email.trim() || !row.companyId || !row.role)) {
+      toast.error("Preencha nome, email, empresa e papel em todas as linhas.");
       return;
     }
-    createInviteMutation.mutate({
-      email: inviteEmail,
-      companyId: Number(inviteCompanyId),
-      role: inviteRole as any,
-    });
+    const emails = inviteRows.map(row => row.email.trim().toLowerCase());
+    if (new Set(emails).size !== emails.length) {
+      toast.error("Não repita o mesmo email no mesmo convite.");
+      return;
+    }
+    try {
+      for (const row of inviteRows) await createInviteMutation.mutateAsync({ inviteeName: row.inviteeName.trim(), email: row.email.trim(), companyId: Number(row.companyId), role: row.role as any });
+      toast.success(`${inviteRows.length} convite${inviteRows.length === 1 ? "" : "s"} enviado${inviteRows.length === 1 ? "" : "s"} com sucesso`);
+      setInviteRows([{ inviteeName: "", email: "", companyId: "", role: "" }]);
+      setShowInviteDialog(false);
+    } catch {
+      // A mutation já apresenta a mensagem devolvida pelo servidor.
+    }
   };
 
   const eeCompanies = scopedCompanies.filter(company => company.companyType === "ee");
@@ -1163,6 +1199,11 @@ function UsersTab() {
         </DialogContent>
       </Dialog>
 
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/20 p-2">
+        <div><p className="text-sm font-semibold">{t("Gestão de acessos")}</p><p className="text-xs text-muted-foreground">{t("Escolha entre editar a lista ou auditar o acesso efectivo.")}</p></div>
+        <div className="flex gap-1 rounded-lg bg-background p-1"><Button type="button" size="sm" variant={usersView === "directory" ? "default" : "ghost"} onClick={() => setUsersView("directory")}>{t("Directório e convites")}</Button><Button type="button" size="sm" variant={usersView === "audit" ? "default" : "ghost"} onClick={() => setUsersView("audit")}><Shield className="mr-2 size-4" />{t("Mapa de acessos")}</Button></div>
+      </div>
+      {usersView === "audit" && <UserAccessAudit users={scopedUsers} companies={scopedCompanies} projects={projectsQuery.data || []} userAssignments={userAssignmentsQuery.data || []} companyAssignments={companyAssignmentsQuery.data || []} />}
       {/* Search and Filters */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="flex-1 min-w-[200px]">
@@ -1221,59 +1262,22 @@ function UsersTab() {
                 Convidar Utilizador
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-4xl">
               <DialogHeader>
-                <DialogTitle>{t("Convidar Novo Utilizador")}</DialogTitle>
+                <DialogTitle>Convidar pessoas ou grupo</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 pt-4">
-                <div className="space-y-2">
-                  <Label>Email</Label>
-                  <Input
-                    type="email"
-                    placeholder="email@empresa.pt"
-                    value={inviteEmail}
-                    onChange={(e) => setInviteEmail(e.target.value)}
-                  />
+                <p className="text-sm text-muted-foreground">{t("Adicione uma linha por pessoa. O nome, email, empresa e papel ficam visíveis no histórico do convite e são usados para preparar o acesso correcto no primeiro login.")}</p>
+                <div className="space-y-3">
+                  {inviteRows.map((row, index) => <div key={index} className="grid gap-2 rounded-xl border bg-muted/20 p-3 md:grid-cols-[1.2fr,1.35fr,1fr,1fr,auto] md:items-end">
+                    <div className="space-y-1"><Label>Nome</Label><Input placeholder="Nome completo" value={row.inviteeName} onChange={event => setInviteRows(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, inviteeName: event.target.value } : item))} /></div>
+                    <div className="space-y-1"><Label>Email</Label><Input type="email" placeholder="email@empresa.pt" value={row.email} onChange={event => setInviteRows(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, email: event.target.value } : item))} /></div>
+                    <div className="space-y-1"><Label>Empresa</Label><Select value={row.companyId} onValueChange={value => setInviteRows(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, companyId: value } : item))}><SelectTrigger><SelectValue placeholder="Empresa" /></SelectTrigger><SelectContent>{scopedCompanies.map(company => <SelectItem key={company.id} value={String(company.id)}>{company.shortName} ({company.companyType.toUpperCase()})</SelectItem>)}</SelectContent></Select></div>
+                    <div className="space-y-1"><Label>Papel</Label><Select value={row.role} onValueChange={value => setInviteRows(current => current.map((item, itemIndex) => itemIndex === index ? { ...item, role: value } : item))}><SelectTrigger><SelectValue placeholder="Papel" /></SelectTrigger><SelectContent>{Object.entries(ROLE_LABELS).map(([role, label]) => <SelectItem key={role} value={role}>{label}</SelectItem>)}</SelectContent></Select></div>
+                    <Button type="button" variant="ghost" size="icon" disabled={inviteRows.length === 1} onClick={() => setInviteRows(current => current.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remover pessoa ${index + 1}`}><Trash2 className="size-4 text-destructive" /></Button>
+                  </div>)}
                 </div>
-                <div className="space-y-2">
-                  <Label>Empresa</Label>
-                  <Select value={inviteCompanyId} onValueChange={setInviteCompanyId}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecionar empresa" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {scopedCompanies.map((c) => (
-                        <SelectItem key={c.id} value={String(c.id)}>
-                          {c.shortName} ({c.companyType.toUpperCase()})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Papel</Label>
-                  <Select value={inviteRole} onValueChange={setInviteRole}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecionar papel" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ee">EE — Entidade Executante</SelectItem>
-                      <SelectItem value="ee_partner">EEP — Entidade Executante Parceira</SelectItem>
-                      <SelectItem value="rap">RAP — Resp. Acomp. Patrimonial</SelectItem>
-                      <SelectItem value="raa">RAA — Resp. Acomp. Ambiental</SelectItem>
-                      <SelectItem value="dono_obra">Dono de Obra</SelectItem>
-                      <SelectItem value="pm">PM — Gestor de Projeto</SelectItem>
-                      <SelectItem value="observador">Observador</SelectItem>
-                      <SelectItem value="admin">Administrador</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Quando esta pessoa fizer login pela primeira vez com este email, será automaticamente associada à empresa e papel selecionados.
-                </p>
-                <Button onClick={handleInvite} className="w-full" disabled={createInviteMutation.isPending}>
-                  {createInviteMutation.isPending ? "A enviar..." : "Enviar Convite"}
-                </Button>
+                <div className="flex flex-wrap justify-between gap-2"><Button type="button" variant="outline" onClick={() => setInviteRows(current => [...current, { inviteeName: "", email: "", companyId: "", role: "" }])}><Plus className="mr-2 size-4" />Adicionar pessoa</Button><Button onClick={handleInvite} disabled={createInviteMutation.isPending}>{createInviteMutation.isPending ? "A enviar..." : `Enviar ${inviteRows.length} convite${inviteRows.length === 1 ? "" : "s"}`}</Button></div>
               </div>
             </DialogContent>
           </Dialog>
@@ -1460,6 +1464,7 @@ function UsersTab() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Nome</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Empresa</TableHead>
                   <TableHead>Papel</TableHead>
@@ -1470,7 +1475,8 @@ function UsersTab() {
               <TableBody>
                 {scopedInvitations.filter((i) => i.status === "pending").map((inv) => (
                   <TableRow key={inv.id}>
-                    <TableCell className="font-medium">{inv.email}</TableCell>
+                    <TableCell className="font-medium">{inv.inviteeName || "—"}</TableCell>
+                    <TableCell>{inv.email}</TableCell>
                     <TableCell>{inv.companyName}</TableCell>
                     <TableCell>
                       <Badge variant="outline">{ROLE_LABELS[inv.role] || inv.role}</Badge>

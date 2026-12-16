@@ -295,6 +295,7 @@ export type InsertHistoricalPdf = typeof historicalPdfs.$inferInsert;
  */
 export const invitations = mysqlTable("invitations", {
   id: int("id").autoincrement().primaryKey(),
+  inviteeName: varchar("inviteeName", { length: 255 }),
   email: varchar("email", { length: 320 }).notNull(),
   companyId: int("companyId").notNull(),
   role: mysqlEnum("role", ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]).default("ee").notNull(),

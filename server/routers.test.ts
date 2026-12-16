@@ -79,7 +79,7 @@ const weeklyInput = {
   projectId: project.id, weekNumber: 31, weekYear: 2026,
   weekStartDate: "2026-07-27", weekEndDate: "2026-08-02",
 };
-const invitationInput = { email: "invite@example.invalid", companyId: company.id, role: "ee" as const };
+const invitationInput = { inviteeName: "Pessoa Convidada", email: "invite@example.invalid", companyId: company.id, role: "ee" as const };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -270,11 +270,17 @@ describe("invitations - access control", () => {
     expect(db.createInvitation).toHaveBeenCalledWith({ ...invitationInput, invitedBy: ctx.user!.id });
     expect(db.insertAuditLog).toHaveBeenCalledOnce();
     expect(sendInvitationEmail).toHaveBeenCalledOnce();
-    expect(sendInvitationEmail).toHaveBeenCalledWith(invitationInput.email, null,
+    expect(sendInvitationEmail).toHaveBeenCalledWith(invitationInput.email, invitationInput.inviteeName,
       company.shortName, "Entidade Executante", ctx.user!.name);
   });
   it("rejects an invalid email instead of passing input-validation errors as authorized creation", async () => {
     await expect(appRouter.createCaller(createAdminContext().ctx).invitations.create({ ...invitationInput, email: "not-an-email" }))
+      .rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(db.createInvitation).not.toHaveBeenCalled();
+    expect(sendInvitationEmail).not.toHaveBeenCalled();
+  });
+  it("rejects an invitation without the invitee name", async () => {
+    await expect(appRouter.createCaller(createAdminContext().ctx).invitations.create({ ...invitationInput, inviteeName: " " }))
       .rejects.toMatchObject({ code: "BAD_REQUEST" });
     expect(db.createInvitation).not.toHaveBeenCalled();
     expect(sendInvitationEmail).not.toHaveBeenCalled();

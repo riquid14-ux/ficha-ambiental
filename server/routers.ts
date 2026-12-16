@@ -2686,6 +2686,7 @@ export const appRouter = router({
     }),
     create: adminProcedure
       .input(z.object({
+        inviteeName: z.string().trim().min(2, "Indique o nome da pessoa.").max(255),
         email: z.string().email(),
         companyId: z.number(),
         role: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]),
@@ -2693,12 +2694,14 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         assertAdminOnly(ctx.user);
         // Check if there's already a pending invitation for this email
+        const inviteeName = input.inviteeName.trim();
         const normalizedEmail = input.email.toLowerCase().trim();
         const existing = await db.getPendingInvitationByEmail(normalizedEmail);
         if (existing) {
           throw new TRPCError({ code: "CONFLICT", message: "Já existe um convite pendente para este email." });
         }
         const created = await db.createInvitation({
+          inviteeName,
           email: normalizedEmail,
           companyId: input.companyId,
           role: input.role,
@@ -2713,7 +2716,7 @@ export const appRouter = router({
             raa: "RAA", rap: "RAP", dono_obra: "Dono de Obra", observador: "Observador",
           };
           sendInvitationEmail(
-            normalizedEmail, null,
+            normalizedEmail, inviteeName,
             company?.shortName || company?.name || "—",
             roleLabels[input.role] || input.role,
             ctx.user.name || ctx.user.email || "Admin"

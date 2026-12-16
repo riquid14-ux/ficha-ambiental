@@ -257,6 +257,7 @@ CREATE TABLE `historical_pdfs` (
 --> statement-breakpoint
 CREATE TABLE `invitations` (
 	`id` int AUTO_INCREMENT NOT NULL,
+	`inviteeName` varchar(255),
 	`email` varchar(320) NOT NULL,
 	`companyId` int NOT NULL,
 	`role` enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm') NOT NULL DEFAULT 'ee',

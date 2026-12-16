@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getVisibleNavigationPaths } from "../client/src/lib/role-navigation";
-const construction = { isAllProjects: false, isOperationOnly: false, enabledModules: '["ficha","kpi"]' };
+const construction = { isAllProjects: false, isOperationOnly: false, enabledModules: '["ficha","kpi","forecast","standards"]' };
 describe("reporting — navegação e âmbito", () => {
   it("reserva o painel de controlo ao administrador em qualquer vista", () => {
     expect(getVisibleNavigationPaths({ role: "admin", ...construction })).toContain("/painel-controle");

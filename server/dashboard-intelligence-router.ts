@@ -7,6 +7,10 @@ import type {
   DashboardProjectSnapshot,
   DashboardSource,
 } from "../shared/dashboard-intelligence";
+import {
+  getEnabledProjectModules,
+  type ProjectModule,
+} from "../shared/project-modules";
 import { protectedProcedure, router } from "./_core/trpc";
 import {
   DASHBOARD_PROJECT_PAGE_SIZE,
@@ -18,14 +22,7 @@ import {
   type DashboardProject,
 } from "./dashboard-intelligence-data";
 
-type DashboardModule =
-  | "dashboard"
-  | "calendar"
-  | "timeline"
-  | "ficha"
-  | "residuos"
-  | "kpi"
-  | "operacao";
+type DashboardModule = ProjectModule;
 export interface DashboardIntelligenceDependencies {
   assertProjectAccess: (user: User, projectId: number) => Promise<any>;
   assertProjectModuleAccess: (
@@ -33,42 +30,17 @@ export interface DashboardIntelligenceDependencies {
     projectId: number,
     module: DashboardModule
   ) => Promise<any>;
-  /** Reuse documentacao permissions. Without this hook, PM document sources stay restricted. */
+  /** Reuse feature permissions, including the existing documentary PM override for LEED. */
   assertProjectFeatureAccess?: (
     user: User,
     projectId: number,
-    module: "documentacao"
+    module: "documentacao" | "leed"
   ) => Promise<any>;
   /** Optional existing prefiltered ID list; every project is still individually authorized. */
   getAccessibleProjectIds?: (user: User) => Promise<number[]>;
   /** Test seam: production uses the bounded database readers by default. */
   loaders?: Partial<DashboardIntelligenceLoaders>;
   now?: () => number;
-}
-const DEFAULT_MODULES: DashboardModule[] = [
-  "dashboard",
-  "calendar",
-  "timeline",
-  "ficha",
-  "residuos",
-  "kpi",
-  "operacao",
-];
-function modules(project: DashboardProject): DashboardModule[] {
-  // Same legacy compatibility rules as the existing project-module authorizer.
-  try {
-    if (typeof project.enabledModules === "string") {
-      const parsed = JSON.parse(project.enabledModules);
-      if (
-        Array.isArray(parsed) &&
-        parsed.every(item => DEFAULT_MODULES.includes(item))
-      )
-        return parsed;
-    }
-  } catch {
-    /* Existing legacy projects retain defaults until configured. */
-  }
-  return DEFAULT_MODULES;
 }
 function source<T>(
   state: DashboardSource<T>["state"],
@@ -96,7 +68,15 @@ function sourceError<T>(error: unknown): DashboardSource<T> {
     return source("limited");
   return source(denied(error) ? "restricted" : "unavailable");
 }
-const READER_ROLES = new Set(["admin", "dono_obra", "pm", "observador"]);
+const READER_ROLES = new Set([
+  "admin",
+  "dono_obra",
+  "pm",
+  "observador",
+  "lap",
+  "client",
+  "op",
+]);
 export function createDashboardIntelligenceService(
   dependencies: DashboardIntelligenceDependencies
 ) {
@@ -132,7 +112,7 @@ export function createDashboardIntelligenceService(
       month: input.month,
       asOf,
     };
-    const enabled = modules(project);
+    const enabled = getEnabledProjectModules(project);
     const isOperation = project.code.trim().toUpperCase() === "SIN01";
     const observer = user.role === "observador";
     async function read<T>(
@@ -157,13 +137,11 @@ export function createDashboardIntelligenceService(
         return sourceError(error);
       }
     }
-    async function documentAccess() {
+    async function documentAccess(
+      module: "documentacao" | "leed" = "documentacao"
+    ) {
       if (dependencies.assertProjectFeatureAccess)
-        await dependencies.assertProjectFeatureAccess(
-          user,
-          project.id,
-          "documentacao"
-        );
+        await dependencies.assertProjectFeatureAccess(user, project.id, module);
       else if (user.role === "pm") throw new TRPCError({ code: "FORBIDDEN" });
     }
     const [
@@ -185,9 +163,9 @@ export function createDashboardIntelligenceService(
       read("kpi", loaders.kpi, !observer, !isOperation),
       read("residuos", loaders.waste, !observer),
       read(
-        "ficha",
+        "leed",
         async ctx => {
-          await documentAccess();
+          await documentAccess("leed");
           return loaders.leed(ctx);
         },
         !observer,

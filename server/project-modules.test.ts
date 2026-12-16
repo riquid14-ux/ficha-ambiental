@@ -18,15 +18,15 @@ describe("módulos autorizados por projecto", () => {
 
   it("recusa configuração explícita inválida e mantém defaults apenas quando ausente", () => {
     for (const raw of ["inválido", "{}", '"ficha"', "[123]", " "]) expect(parseProjectModules(raw)).toEqual([]);
-    expect(parseProjectModules('["kpi","map"]')).toEqual(["kpi"]);
+    expect(parseProjectModules('["kpi","map"]')).toEqual(["kpi", "map"]);
     expect(isProjectRouteEnabled('["kpi","map"]', "/timeline")).toBe(false);
     expect(parseProjectModules(null)).toContain("ficha");
-    expect(parseProjectModules(null)).not.toContain("map");
+    expect(parseProjectModules(null)).toContain("map");
   });
 
   it("exige Admin e grava auditoria ao criar ou configurar módulos de um projecto", () => {
     const router = readFileSync(resolve(process.cwd(), "server/routers.ts"), "utf8");
-    const projectBlock = router.slice(router.indexOf("create: adminProcedure"), router.indexOf("getCompanyAssignments"));
+    const projectBlock = router.slice(router.indexOf("create: projectAdminProcedure"), router.indexOf("getCompanyAssignments"));
     expect(projectBlock).toContain("enabledModules: z.array");
     expect(projectBlock).toContain('"project_created"');
     expect(projectBlock).toContain('"project_updated"');

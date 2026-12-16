@@ -9,7 +9,7 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
 describe("Âmbito de projeto — documentação, mapa e relatórios", () => {
   it("oculta a hierarquia de empresas e Documentação na visão Todos os Projetos", () => {
     const admin = read("client/src/pages/AdminPanel.tsx");
-    const navigation = read("client/src/lib/role-navigation.ts");
+    const navigation = read("shared/project-navigation.ts");
     expect(admin).toContain("!isAllProjects && activeProject");
     expect(navigation).toContain('"/documentacao"');
     expect(navigation).toContain("if (isAllProjects) return");

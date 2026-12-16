@@ -13,7 +13,7 @@ const routerSource = readFileSync(resolve(root, "server/routers.ts"), "utf8");
 const trpcSource = readFileSync(resolve(root, "server/_core/trpc.ts"), "utf8");
 const dbSource = readFileSync(resolve(root, "server/db.ts"), "utf8");
 const layoutSource = readFileSync(resolve(root, "client/src/components/AppLayout.tsx"), "utf8");
-const navigationSource = readFileSync(resolve(root, "client/src/lib/role-navigation.ts"), "utf8");
+const navigationSource = readFileSync(resolve(root, "shared/project-navigation.ts"), "utf8");
 const adminSource = readFileSync(resolve(root, "client/src/pages/AdminPanel.tsx"), "utf8");
 const kpiSource = readFileSync(resolve(root, "client/src/pages/KPI.tsx"), "utf8");
 const wasteSource = readFileSync(resolve(root, "client/src/pages/MIRR.tsx"), "utf8");
@@ -56,8 +56,8 @@ describe("EEP — Entidade Executante Parceira — modelo e isolamento", () => {
   it("permite apenas KPI/Resíduos autorizados e serviços universais pelo procedimento explícito", () => {
     expect(routerSource).toContain("partnerAllowedProcedure");
     expect(routerSource).toContain("assertPartnerProjectModuleAccess");
-    expect(navigationSource).toContain('partnerAccess?.allowWaste ? ["/residuos"] : []');
-    expect(navigationSource).toContain('partnerAccess?.allowKpi ? ["/kpi"] : []');
+    expect(navigationSource).toContain('partnerAccess?.allowWaste && isProjectRouteEnabled(enabledModules, "/residuos", isOperationOnly)');
+    expect(navigationSource).toContain('partnerAccess?.allowKpi && isProjectRouteEnabled(enabledModules, "/kpi", isOperationOnly)');
     expect(layoutSource).toContain("<NotificationBell />");
     expect(layoutSource).toContain("trpc.notifications.pending.useQuery");
     expect(layoutSource).toContain("trpc.accessRequests.markRead.useMutation");

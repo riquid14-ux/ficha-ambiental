@@ -34,7 +34,7 @@ describe("PM — acesso por projeto e módulo", () => {
   });
 
   it("só permite ao administrador configurar módulos de PM nos seus projetos atribuídos", () => {
-    expect(router).toContain("setPmAccessModules: adminProcedure");
+    expect(router).toContain("setPmAccessModules: projectAdminProcedure");
     expect(router).toContain('!user || user.role !== "pm"');
     expect(router).toContain("O PM só pode receber permissões nos projectos que lhe estão atribuídos.");
     expect(router).toContain("pm_project_access_configured");

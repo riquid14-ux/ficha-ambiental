@@ -13,6 +13,7 @@ import { trpc } from "@/lib/trpc";
 import { Activity, BadgeEuro, Calculator, Database, Factory, Gauge, Leaf, MapPin, Save, Settings2, Sparkles, Waves } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isOperationProject } from "@shared/project-modules";
 
 type NumericKey = "electricityCarbonFactorKgKwh" | "waterPotableCarbonFactorKgM3" | "waterIndustrialCarbonFactorKgM3" | "maxPue" | "maxSeawaterReturnTempC" | "minSeawaterFlowLps" | "maxSeawaterFlowLps" | "maxSeawaterDeltaTK" | "electricityPriceEurKwh" | "waterPriceEurM3" | "annualMaintenanceBudgetEur" | "targetPue" | "targetWueLkwh" | "forecastHorizonDays";
 type Draft = Record<NumericKey, string>;
@@ -68,11 +69,12 @@ export default function OperationSettingsAdmin() {
   const { activeProject } = useProject();
   const { t } = useLanguage();
   const projectId = activeProject?.id || 0;
+  const isOperation = !!activeProject && isOperationProject(activeProject);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [configurationMode, setConfigurationMode] = useState<"illustrative" | "approved">("approved");
   const [coolingStrategyBaseline, setCoolingStrategyBaseline] = useState("agua_mar");
   const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("section") === "fontes" ? "fontes" : new URLSearchParams(window.location.search).get("section") === "infraestrutura" ? "infraestrutura" : "eficiencia");
-  const settingsQuery = trpc.operation.settings.useQuery({ projectId }, { enabled: activeProject?.code === "SIN01" && projectId > 0 });
+  const settingsQuery = trpc.operation.settings.useQuery({ projectId }, { enabled: isOperation && projectId > 0 });
   const updateMutation = trpc.operation.updateSettings.useMutation({ onSuccess: () => { toast.success(t("Definições de Operação guardadas e auditadas.")); settingsQuery.refetch(); }, onError: error => toast.error(error.message) });
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export default function OperationSettingsAdmin() {
     setCoolingStrategyBaseline(settings.coolingStrategyBaseline || "agua_mar");
   }, [settingsQuery.data]);
 
-  if (activeProject?.code !== "SIN01") return <p className="text-sm text-muted-foreground">{t("Selecione o SIN01 — NEST para configurar parâmetros de Operação.")}</p>;
+  if (!isOperation) return <p className="text-sm text-muted-foreground">{t("Selecione o SIN01 — NEST para configurar parâmetros de Operação.")}</p>;
   const save = () => {
     const parsed = parseDraft(draft);
     if (!parsed) { toast.error(t("Use apenas números válidos; deixe em branco um parâmetro ainda não definido.")); return; }

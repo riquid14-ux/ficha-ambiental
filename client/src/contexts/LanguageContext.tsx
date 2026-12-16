@@ -5,6 +5,7 @@ type Lang = "pt" | "en";
 
 // Full translation dictionary
 export const translations: Record<string, Record<Lang, string>> = {
+  "GHG": { pt: "GHG", en: "GHG" },
   // ─── Navigation / Sidebar ───
   "Dashboard": { pt: "Dashboard", en: "Dashboard" },
   "Documentação": { pt: "Documentação", en: "Documentation" },

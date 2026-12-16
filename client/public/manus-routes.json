@@ -19,6 +19,8 @@
     {"path":"/painel-controle","title":"Painel de controlo"},
     {"path":"/previsoes-kpi","title":"Previsões KPI"},
     {"path":"/operacao","title":"Operação"},
+    {"path":"/operacao/ghg","title":"GHG"},
+    {"path":"/operacao/p/:slug","title":"Informação operacional"},
     {"path":"/pedidos-eep","title":"Pedidos EEP"},
     {"path":"/pedidos-acesso","title":"Pedidos de acesso"},
     {"path":"/dashboard-parceiros","title":"Dashboard de parceiros"},

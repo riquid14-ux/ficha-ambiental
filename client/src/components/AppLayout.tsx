@@ -49,11 +49,13 @@ import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Recycle, Home, Bell, Gauge, Globe2, Moon, Sun } from "lucide-react";
-import { isProjectRouteEnabled } from "@/lib/project-modules";
+import { isOperationProject } from "@/lib/project-modules";
 import { getVisibleNavigationPaths } from "@/lib/role-navigation";
 import { parseNavigationGroups } from "@/lib/navigation-groups";
 import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
 import "@/components/stand/northstart-shell.css";
+import { PageStudioFrame, OperationStudioNavigation } from "@/components/page-studio";
+import { normalizeStudioRoute } from "@shared/page-studio";
 
 // Projects that are operation-only (no construction phase)
 const OPERATION_ONLY_PROJECT_CODES = ["SIN01"];
@@ -80,6 +82,7 @@ const operationProjectMenuItems = [
   { icon: Home, label: "Bem-vindo", path: "/welcome" },
   { icon: LayoutDashboard, label: "Dashboard", path: "/dashboard" },
   { icon: Gauge, label: "Operação", path: "/operacao" },
+  { icon: BarChart3, label: "GHG", path: "/operacao/ghg" },
   { icon: CalendarDays, label: "Calendário", path: "/calendario" },
   { icon: Recycle, label: "MIRR", path: "/mirr" },
   { icon: Layers, label: "Fases", path: "/fases" },
@@ -198,7 +201,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
   const { data: partnerAccess } = trpc.partners.myAccess.useQuery(undefined, { enabled: userRole === "ee_partner" });
   const { data: navigationGroupsSetting } = trpc.appSettings.get.useQuery({ key: "navigation_groups" });
   const canAdmin = userRole === "admin";
-  const isOperationOnly = !isAllProjects && !!activeProject && OPERATION_ONLY_PROJECT_CODES.includes(activeProject.code);
+  const isOperationOnly = !isAllProjects && !!activeProject && isOperationProject(activeProject);
   
   // Role-based sidebar filtering (permissions matrix from doc)
   // EE/RAA: Workflow, Ficha Semanal, Gestão de Resíduos, KPI's
@@ -219,7 +222,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
       return allProjectsMenuItems.filter(item => visiblePaths.includes(item.path));
     }
     const menuItems = isOperationOnly ? operationProjectMenuItems : projectMenuItems;
-    return menuItems.filter(item => visiblePaths.includes(item.path));
+    return menuItems.filter(item => visiblePaths.includes(item.path === "/operacao/ghg" ? "/operacao" : item.path));
   };
   const baseMenuItems = getFilteredMenuItems();
   const visiblePaths = getVisibleNavigationPaths({
@@ -239,12 +242,13 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
   const groupItems: Record<string, string[]> = {
     view: ["Bem-vindo", "Dashboard", "Dashboard Parceiros", "Painel de Controlo"],
     compliance: ["Planos", "Calendário", "Timeline", "Ficha Semanal", "Relatório Mensal", "RDCD", "Fases", "Certificações", "LEED", "Standards"],
-    performance: ["Operação", "Gestão de Resíduos", "MIRR", "KPI's", "Previsões KPI"],
+    performance: ["Operação", "GHG", "Gestão de Resíduos", "MIRR", "KPI's", "Previsões KPI"],
     resources: ["Documentação", "Formação", "GAMMA", "Pedidos EEP", "Pedidos de acesso", "Administração"],
   };
   const navigationGroups = parseNavigationGroups(navigationGroupsSetting).map(group => ({
     label: group.label,
     description: group.description,
+    id: group.id,
     items: allItems.filter(item => groupItems[group.id]?.includes(item.label)),
   })).filter(group => group.items.length > 0);
 
@@ -264,7 +268,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
     }
     if (location === "/welcome") return;
     const validPaths = allItems.map(item => item.path);
-    const isCurrentRouteValid = validPaths.some(p => location.startsWith(p));
+    const isCurrentRouteValid = validPaths.some(p => location === p || location.startsWith(`${p}/`));
     if (!isCurrentRouteValid) {
       setLocation(userRole === "ee_partner" ? allItems[0].path : "/welcome");
     }
@@ -353,8 +357,8 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
               </div>
             )}
             <SidebarMenu className="px-2 py-3">
-              {navigationGroups.map((group, groupIndex) => <div key={group.label} className={groupIndex ? "mt-4" : ""}>
-                {(!isCollapsed || isMobile) && <div className="mb-1.5 px-2"><p className="stand-kicker text-muted-foreground">{t(group.label)}</p>{group.description && <p className="mt-0.5 text-[10px] text-muted-foreground/70">{group.description}</p>}</div>}
+              {navigationGroups.map((group, groupIndex) => <div key={group.id} className={groupIndex ? "mt-4" : ""}>
+                {(!isCollapsed || isMobile) && <div className="mb-1.5 px-2"><p className="stand-kicker text-muted-foreground">{t(group.label)}</p>{group.description && <p className="mt-0.5 text-[10px] text-muted-foreground/70">{t(group.description)}</p>}</div>}
                 {group.items.map((item) => {
                   const isActive = location === item.path || location.startsWith(`${item.path}/`);
                   return <SidebarMenuItem key={item.path}>
@@ -365,6 +369,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
                   </SidebarMenuItem>;
                 })}
               </div>)}
+              {isOperationOnly && activeProject && visiblePaths.includes("/operacao") && <OperationStudioNavigation key={`${user?.id}:${activeProject.id}`} projectId={activeProject.id} isCollapsed={isCollapsed && !isMobile} />}
             </SidebarMenu>
           </SidebarContent>
 
@@ -446,7 +451,7 @@ function AppLayoutContent({ children, setSidebarWidth }: { children: React.React
             <NorthStartBrand className="northstart-mobile-mark" />
           </div>
         )}
-        <main className="flex-1 p-4 md:p-6 pb-16 overflow-auto"><div className="mx-auto w-full max-w-[1680px]">{children}</div></main>
+        <main className="flex-1 p-4 md:p-6 pb-16 overflow-auto"><div className="mx-auto w-full max-w-[1680px]">{normalizeStudioRoute(location) ? <PageStudioFrame key={`${user?.id}:${isAllProjects ? "all" : activeProject?.id}:${location}`} projectId={isAllProjects ? null : activeProject?.id ?? null} route={normalizeStudioRoute(location)!}>{children}</PageStudioFrame> : children}</div></main>
         <footer className="northstart-owner-footer northstart-workspace-footer">
           <span>{t("Uma plataforma Start Campus")}</span>
           <span className="northstart-owner-logo"><img src={LOGO_URL} alt="Start Campus" /></span>

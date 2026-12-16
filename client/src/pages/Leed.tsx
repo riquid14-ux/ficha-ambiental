@@ -32,12 +32,12 @@ import { toast } from "sonner";
 import { AlertTriangle, ArrowUpRight, Bot, Boxes, CalendarClock, CheckCircle2, ChevronDown, CircleDashed, ClipboardCheck, ExternalLink, FileCheck2, FileSearch, FileUp, FolderOpen, Gauge, Layers3, Lightbulb, ListChecks, LoaderCircle, PanelRightOpen, Plus, Search, ShieldCheck, Sparkles, Target, Upload, XCircle } from "lucide-react";
 import { categoryScorecardSummary, matchesScorecardFilter, scorecardPoints, type LeedScorecardFilter } from "@shared/leed-scorecard-view";
 import { lifecycleOverallProgress, lifecycleStageProgress } from "@shared/leed-lifecycle-view";
+import { getEnabledProjectModules, isOperationProject } from "@shared/project-modules";
 
 type TechnicalStatus = "not_assessed" | "evidence_pending" | "under_review" | "conform" | "non_conform" | "not_applicable";
 type ReviewStatus = "conform" | "non_conform" | "evidence_pending" | "not_applicable";
 type MaterialRecordStatus = "installed" | "proposed" | "to_verify";
 type TaskStatus = "not_started" | "in_progress" | "blocked" | "done" | "not_applicable";
-const ALLOWED_PROJECTS = new Set(["SIN02", "SIN03", "SIN04", "SIN05", "SIN06", "SIN07"]);
 
 const technicalPresentation: Record<TechnicalStatus, { label: string; className: string; icon: typeof CircleDashed }> = {
   not_assessed: { label: "Não avaliado", className: "border-slate-400/30 bg-slate-500/10 text-slate-600 dark:text-slate-300", icon: CircleDashed },
@@ -86,7 +86,7 @@ export default function Leed() {
   const image = useBrandImage("certificacoes");
   const utils = trpc.useUtils();
   const activeProjectId = activeProject?.id || 0;
-  const supportedProject = !!activeProject && ALLOWED_PROJECTS.has(activeProject.code);
+  const supportedProject = !!activeProject && !isOperationProject(activeProject) && getEnabledProjectModules(activeProject).includes("leed");
   const [selectedCertificationId, setSelectedCertificationId] = useState<number | undefined>();
   const [tab, setTab] = useState<string>(() => initialLeedTab(window.location.search));
   const [reportsDirty, setReportsDirty] = useState(false);
@@ -133,7 +133,7 @@ export default function Leed() {
 
 
 
-  if (!supportedProject) return <AppLayout><div className="mx-auto max-w-3xl py-12"><Card><CardContent className="p-8 text-center"><ShieldCheck className="mx-auto mb-4 h-10 w-10 text-primary" /><h1 className="text-xl font-semibold text-foreground">{t("LEED BD+C — disponível nos projetos SIN02–SIN07")}</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("Selecione um projeto de construção para gerir a certificação, os créditos, os materiais e as evidências técnicas. SIN01 mantém o processo de certificações de operação.")}</p></CardContent></Card></div></AppLayout>;
+  if (!supportedProject) return <AppLayout><div className="mx-auto max-w-3xl py-12"><Card><CardContent className="p-8 text-center"><ShieldCheck className="mx-auto mb-4 h-10 w-10 text-primary" /><h1 className="text-xl font-semibold text-foreground">{t("LEED BD+C — disponível em projetos de construção com LEED ativo")}</h1><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("Selecione um projeto de construção para gerir a certificação, os créditos, os materiais e as evidências técnicas. SIN01 mantém o processo de certificações de operação.")}</p></CardContent></Card></div></AppLayout>;
 
   if (!canUseCertificationWorkspace) return <AppLayout><div className="space-y-6 pb-8 stand-page-enter"><StandPageHeader eyebrow={`North Start · LEED · ${activeProject?.code || ""}`} title={tx("Reports LEED · ESQ / ESC e IAQ", "LEED reports · ESQ / ESC and IAQ")} description={tx("Relatórios por empresa, com fotografias das fichas semanais e avaliação do período.", "Company reports with weekly-sheet photographs and period assessment.")} context={activeProject?.name || ""} tone="governance" image={image.url} imagePosition={image.position} imageMode={image.mode} /><LeedSiteReports projectId={activeProjectId} onDirtyChange={setReportsDirty} /></div></AppLayout>;
 

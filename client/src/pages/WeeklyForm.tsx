@@ -1144,7 +1144,7 @@ function HistoricoPdfEmbedded() {
 
   const handleUpload = async () => {
     const file = fileInputRef.current?.files?.[0];
-    if (!file || !selectedCompany || !weekNumber || !weekYear) {
+    if (!activeProject || !file || !selectedCompany || !weekNumber || !weekYear) {
       toast.error(t("Preencha todos os campos e selecione um ficheiro."));
       return;
     }
@@ -1152,6 +1152,7 @@ function HistoricoPdfEmbedded() {
     reader.onload = () => {
       const base64 = (reader.result as string).split(",")[1];
       uploadMutation.mutate({
+        projectId: activeProject.id,
         companyId: Number(selectedCompany),
         weekNumber: Number(weekNumber),
         weekYear: Number(weekYear),

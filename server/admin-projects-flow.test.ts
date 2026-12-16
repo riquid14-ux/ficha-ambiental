@@ -7,7 +7,7 @@ const projectContextSource = fs.readFileSync(`${process.cwd()}/client/src/contex
 
 describe("Fluxo de criação e portefólio de projetos", () => {
   it("cria por mutation administrativa e invalida a lista usada pelo seletor global", () => {
-    expect(routerSource).toContain("create: adminProcedure");
+    expect(routerSource).toContain("create: projectAdminProcedure");
     expect(routerSource).toContain("await db.createProject");
     expect(adminProjectsSource).toContain("utils.projects.list.invalidate()");
     expect(projectContextSource).toContain("trpc.projects.list.useQuery");

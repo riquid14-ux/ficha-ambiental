@@ -60,7 +60,7 @@ describe("Roles Drill Tests", () => {
 
     it("should give Admin individual-project access without the universal Planos", () => {
       expect(getVisibleNavigationPaths({ role: "admin", ...projectInput })).toEqual([
-        "/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards", "/relatorio-mensal", "/previsoes-kpi", "/painel-controle", ...universalPaths,
+        "/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/previsoes-kpi", "/documentacao", "/leed", "/standards", "/relatorio-mensal", "/painel-controle", ...universalPaths,
       ]);
       expect(getVisibleNavigationPaths({ role: "admin", ...projectInput })).not.toContain("/planos");
     });
@@ -82,7 +82,7 @@ describe("Roles Drill Tests", () => {
       expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).toEqual(universalPaths);
       expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).not.toContain("/rdcd");
       expect(getVisibleNavigationPaths({ role: "pm", ...projectInput, isAllProjects: true })).not.toContain("/planos");
-      expect(projectContextCode).toContain('user?.role === "admin" || user?.role === "dono_obra"');
+      expect(projectContextCode).toContain('sessionReady && (user.role === "admin" || user.role === "dono_obra")');
       expect(projectContextCode).not.toMatch(/canSeeAllProjects[^;]*pm/);
     });
 
@@ -177,8 +177,8 @@ describe("Roles Drill Tests", () => {
     it("cria novos projetos com cópias independentes dos dois catálogos", () => {
       expect(routerCode).toContain('project.code === "SIN02"');
       expect(routerCode).toContain("cloneProjectEnvironmentalCatalogues");
-      expect(routerCode).toContain('weekly: resolvedModules.includes("ficha")');
-      expect(routerCode).toContain('dcape: resolvedModules.includes("timeline")');
+      expect(routerCode).toContain('weekly: !isOperationProject && resolvedModules.includes("ficha")');
+      expect(routerCode).toContain('dcape: !isOperationProject && resolvedModules.includes("timeline")');
     });
   });
 

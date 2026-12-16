@@ -19,6 +19,6 @@ describe("Drill da matriz de permissões administrativas", () => {
     const caller = appRouter.createCaller(context(role));
     await expect(caller.companies.create({ name: "Empresa bloqueada", shortName: `QB${restrictedRoles.indexOf(role)}`, companyType: "ee", projectIds: [1] })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller.users.updateRole({ userId: 1, role: "ee" })).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(caller.invitations.create({ email: `invite-${role}@example.invalid`, companyId: 1, role: "ee" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller.invitations.create({ inviteeName: `QA Pessoa ${role}`, email: `invite-${role}@example.invalid`, companyId: 1, role: "ee" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

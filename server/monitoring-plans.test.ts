@@ -13,7 +13,7 @@ const dbSource = readFileSync(join(root, "server/db.ts"), "utf8");
 const remindersSource = readFileSync(join(root, "server/scheduled-reminders.ts"), "utf8");
 const summarySource = readFileSync(join(root, "server/scheduler-summary.ts"), "utf8");
 const uiSource = readFileSync(join(root, "client/src/pages/Planos.tsx"), "utf8");
-const navigationSource = readFileSync(join(root, "client/src/lib/role-navigation.ts"), "utf8");
+const navigationSource = readFileSync(join(root, "shared/project-navigation.ts"), "utf8");
 const layoutSource = readFileSync(join(root, "client/src/components/AppLayout.tsx"), "utf8");
 
 describe("Planos — alertas 30/15/7 dias", () => {

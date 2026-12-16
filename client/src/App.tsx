@@ -11,7 +11,7 @@ import { ProjectProvider } from "./contexts/ProjectContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
-import AppLayout from "./components/AppLayout";
+import ProjectRouteGuard from "./components/ProjectRouteGuard";
 import Dashboard from "./pages/Dashboard";
 import WeeklyForm from "./pages/WeeklyForm";
 import AdminPanel from "./pages/AdminPanel";
@@ -42,10 +42,15 @@ import DocumentLibrary from "./pages/DocumentLibrary";
 import MonthlyInspection from "./pages/MonthlyInspection";
 import ReportingControl from "./pages/ReportingControl";
 import KpiForecast from "./pages/KpiForecast";
+import OperationGhg from "./pages/OperationGhg";
+import OperationCustomPage from "./pages/OperationCustomPage";
+import { StudioLanguageBoundary } from "./components/page-studio/StudioLanguageBoundary";
 
 function Router() {
   return (
     <RouteErrorBoundary>
+      <ProjectRouteGuard>
+      <StudioLanguageBoundary>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/login" component={Login} />
@@ -66,6 +71,8 @@ function Router() {
         <Route path="/painel-controle" component={ReportingControl} />
         <Route path="/previsoes-kpi" component={KpiForecast} />
         <Route path="/operacao" component={Operation} />
+        <Route path="/operacao/ghg" component={OperationGhg} />
+        <Route path="/operacao/p/:slug" component={OperationCustomPage} />
         <Route path="/pedidos-eep" component={EepRequests} />
         <Route path="/pedidos-acesso" component={AccessRequests} />
         <Route path="/dashboard-parceiros" component={PartnerDashboard} />
@@ -84,6 +91,8 @@ function Router() {
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
+      </StudioLanguageBoundary>
+      </ProjectRouteGuard>
     </RouteErrorBoundary>
   );
 }

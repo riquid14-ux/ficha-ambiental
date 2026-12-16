@@ -11,6 +11,7 @@ import { StandStatusBadge } from "@/components/stand/StandStatusBadge";
 import { useBrandImage } from "@/hooks/useBrandImage";
 import { NorthStartWelcomeFilm } from "@/components/stand/NorthStartWelcomeFilm";
 import { NorthStartBrand } from "@/components/stand/NorthStartBrand";
+import { isOperationProject } from "@shared/project-modules";
 import "@/components/stand/northstart-shell.css";
 import { useLocation } from "wouter";
 import { useEffect, useState } from "react";
@@ -83,12 +84,13 @@ export default function Welcome() {
   const userRole = (user as any)?.role || "user";
   const projectCode = activeProject?.code || "";
   const isNest = projectCode === "SIN01";
+  const isOperation = !!activeProject && isOperationProject(activeProject);
   const { data: partnerAccess } = trpc.partners.myAccess.useQuery(undefined, { enabled: userRole === "ee_partner" });
 
   const visiblePaths = getVisibleNavigationPaths({
     role: userRole,
     isAllProjects,
-    isOperationOnly: isNest,
+    isOperationOnly: isOperation,
     enabledModules: activeProject?.enabledModules,
     pmAccessModules: activeProject?.pmAccessModules,
     partnerAccess,
@@ -100,7 +102,7 @@ export default function Welcome() {
   // Choose within the real role/project ACL rather than advertising Dashboard
   // to EE/RAA/RAP, whose navigation does not grant that route.
   const fallbackPath = visiblePaths.find(path => path !== "/welcome") || "/welcome";
-  const primaryPath = isNest && visiblePaths.includes("/operacao")
+  const primaryPath = isOperation && visiblePaths.includes("/operacao")
     ? "/operacao"
     : visiblePaths.includes("/dashboard") ? "/dashboard" : fallbackPath;
   const primaryLabel = primaryPath === "/operacao"
@@ -160,10 +162,10 @@ export default function Welcome() {
         </section>
 
         <section className="stand-os-command-grid" aria-label={t("Acessos rápidos") }>
-          <button type="button" className="stand-os-visual-command stand-os-visual-command--operations" onClick={() => setLocation(isNest && visiblePaths.includes("/operacao") ? "/operacao" : canOpenWeeklyControl ? "/ficha" : primaryPath)}>
-            <img src={(isNest && visiblePaths.includes("/operacao") ? operationsImage : welcomeHeaderImage).url} alt="" style={{ objectPosition: (isNest && visiblePaths.includes("/operacao") ? operationsImage : welcomeHeaderImage).position }} />
+          <button type="button" className="stand-os-visual-command stand-os-visual-command--operations" onClick={() => setLocation(isOperation && visiblePaths.includes("/operacao") ? "/operacao" : canOpenWeeklyControl ? "/ficha" : primaryPath)}>
+            <img src={(isOperation && visiblePaths.includes("/operacao") ? operationsImage : welcomeHeaderImage).url} alt="" style={{ objectPosition: (isOperation && visiblePaths.includes("/operacao") ? operationsImage : welcomeHeaderImage).position }} />
             <span className="stand-os-command-scrim" />
-            <span className="stand-os-command-content"><span className="stand-os-code">{isNest && visiblePaths.includes("/operacao") ? "SYS.01" : "CTL.01"}</span><strong>{isNest && visiblePaths.includes("/operacao") ? t("Edifício, sistemas e eficiência") : canOpenWeeklyControl ? t("Fichas semanais e evidências") : t("Conformidade no seu âmbito")}</strong><small>{isNest && visiblePaths.includes("/operacao") ? t("Da infraestrutura aos sinais de operação") : canOpenWeeklyControl ? t("Preencha apenas as medidas atribuídas à sua entidade") : t("Aceda aos módulos autorizados")}</small></span><span className="stand-os-arrow"><ArrowRight className="size-4" /></span>
+            <span className="stand-os-command-content"><span className="stand-os-code">{isOperation && visiblePaths.includes("/operacao") ? "SYS.01" : "CTL.01"}</span><strong>{isOperation && visiblePaths.includes("/operacao") ? t("Edifício, sistemas e eficiência") : canOpenWeeklyControl ? t("Fichas semanais e evidências") : t("Conformidade no seu âmbito")}</strong><small>{isOperation && visiblePaths.includes("/operacao") ? t("Da infraestrutura aos sinais de operação") : canOpenWeeklyControl ? t("Preencha apenas as medidas atribuídas à sua entidade") : t("Aceda aos módulos autorizados")}</small></span><span className="stand-os-arrow"><ArrowRight className="size-4" /></span>
           </button>
           {canSeeProjectLifecycle && <button type="button" className="stand-os-visual-command stand-os-visual-command--delivery" onClick={() => setLocation("/timeline")}>
             <img src={timelineImage.url} alt="" style={{ objectPosition: timelineImage.position }} />
@@ -212,7 +214,7 @@ export default function Welcome() {
 
         {/* Quick tips */}
         {/* Workflow Diagram - How the process works */}
-        {!isAllProjects && !isNest && visiblePaths.includes("/ficha") && (
+        {!isAllProjects && !isOperation && visiblePaths.includes("/ficha") && (
           <Card className="stand-flow-console">
             <CardHeader className="stand-flow-header">
               <div>

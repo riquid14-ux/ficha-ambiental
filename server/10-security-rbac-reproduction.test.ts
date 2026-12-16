@@ -52,7 +52,12 @@ async function listen(app: express.Express) {
 beforeEach(() => {
   vi.restoreAllMocks();
   vi.spyOn(db, "getDb").mockResolvedValue(null);
-  vi.spyOn(db, "getProjectById").mockResolvedValue({ id: 11, code: "SIN02", active: 1, enabledModules: '["ficha","timeline"]' } as any);
+  const projects = [
+    { id: 11, code: "SIN02", active: 1, enabledModules: '["ficha","timeline"]' },
+    { id: 12, code: "SIN03", active: 1, enabledModules: '["ficha","timeline"]' },
+  ];
+  vi.spyOn(db, "getAllProjects").mockResolvedValue(projects as any);
+  vi.spyOn(db, "getProjectById").mockImplementation(async id => projects.find(project => project.id === id) as any);
   vi.spyOn(db, "getUserProjects").mockResolvedValue([{ projectId: 11, accessModules: '["documentacao","ficha","timeline"]' }] as any);
   vi.spyOn(db, "getProjectsForCompany").mockResolvedValue([{ projectId: 11 }] as any);
 });
@@ -134,6 +139,25 @@ describe("10-security: regressões de segurança após fixes", () => {
     expect(await caller(user("user")).companies.getById({ id: 101 })).toMatchObject({ id: 101 });
     vi.spyOn(db, "getCompaniesForProject").mockResolvedValue([{ id: 101 }] as any);
     await expect(caller(user("pm")).companies.getById({ id: 999 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it.each(["admin", "raa", "ee"])("F02: desativar ficha no projeto elimina o histórico visível para %s", async role => {
+    const own = { id: 9, projectId: 11, companyId: 101, fileKey: "historical/synthetic.pdf" };
+    const project = { id: 11, code: "SIN02", active: 1, enabledModules: '["ficha","timeline"]' };
+    const projects = vi.mocked(db.getAllProjects).mockResolvedValue([project] as any);
+    const byId = vi.mocked(db.getProjectById).mockResolvedValue(project as any);
+    const history = vi.spyOn(db, "getHistoricalPdfs").mockResolvedValue([own] as any);
+    const api = caller(user(role));
+
+    expect(await api.historical.list()).toEqual([own]);
+
+    const withoutFicha = { ...project, enabledModules: '["timeline"]' };
+    projects.mockResolvedValue([withoutFicha] as any);
+    byId.mockResolvedValue(withoutFicha as any);
+
+    expect(await api.historical.list()).toEqual([]);
+    expect(projects).toHaveBeenCalled();
+    expect(history).toHaveBeenCalledWith(role === "ee" ? 101 : undefined);
   });
 
   it("F03: PM sem módulo ficha não alcança consulta do export por medida", async () => {

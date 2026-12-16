@@ -66,7 +66,7 @@ const admin = {
 const user = (role: User["role"]) => ({ ...admin, role });
 const project = (
   id = 1,
-  enabledModules = '["dashboard","timeline","ficha","residuos","kpi","calendar","operacao"]'
+  enabledModules = '["dashboard","timeline","ficha","residuos","kpi","calendar","leed"]'
 ): DashboardProject => ({
   id,
   code: `SIN${id + 1}`,
@@ -228,7 +228,7 @@ describe("dashboard intelligence authentication and project authorization", () =
       expect(h.loaders[name]).not.toHaveBeenCalled();
   });
   it("limits Observador to project weekly and never expands SIN01 access", async () => {
-    const h = harness([project(), { ...project(2), code: "SIN01" }]);
+    const h = harness([project(), { ...project(2, '["dashboard","timeline","ficha","residuos","kpi","calendar","leed","operacao"]'), code: "SIN01" }]);
     vi.mocked(h.loaders.weekly!).mockResolvedValue({
       total: 0,
       approved: 0,
@@ -384,8 +384,8 @@ describe("dashboard source state and scoped authorizations", () => {
       expect(h.loaders.reporting).not.toHaveBeenCalled();
     }
   );
-  it("operation stays SIN01-only and construction sources are disabled there", async () => {
-    const h = harness([{ ...project(), code: "SIN01" }]);
+  it("SIN01 operation keeps construction sources disabled", async () => {
+    const h = harness([{ ...project(1, '["dashboard","timeline","ficha","residuos","kpi","calendar","leed","operacao"]'), code: "SIN01" }]);
     vi.mocked(h.loaders.operation!).mockResolvedValue({
       metrics: [
         {
@@ -1060,7 +1060,7 @@ describe("dashboard database adapters", () => {
     );
     mocks.getDb.mockResolvedValue(fake.connection);
     const result = await dashboardIntelligenceLoaders.operation({
-      project: { ...project(), code: "SIN01" },
+      project: { ...project(1, '["dashboard","timeline","ficha","residuos","kpi","calendar","leed","operacao"]'), code: "SIN01" },
       user: admin,
       year: 2026,
       month: 11,

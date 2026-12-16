@@ -29,6 +29,7 @@ import AdminOverviewTab from "./AdminOverviewTab";
 import AdminProjectsTab from "./AdminProjectsTab";
 import AdminUserTypesTab from "./AdminUserTypesTab";
 import NavigationSettingsTab from "./NavigationSettingsTab";
+import { getEnabledProjectModules } from "@/lib/project-modules";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "Utilizador",
@@ -80,10 +81,8 @@ function parsePmModuleIds(value?: string | null) {
   try {
     const parsed = JSON.parse(value);
     if (Array.isArray(parsed) && parsed.every(module => DEFAULT_PM_MODULE_IDS.includes(module))) return parsed as string[];
-  } catch {
-    // Os PM existentes mantêm acesso completo até o administrador guardar a configuração.
-  }
-  return DEFAULT_PM_MODULE_IDS;
+  } catch { /* Configuração explícita inválida nunca concede acesso total. */ }
+  return [];
 }
 
 type CompanyPeriodRecord = {
@@ -150,11 +149,11 @@ function UserAccessAudit({ users, companies, projects, userAssignments, companyA
     const company = user.companyId ? companyById.get(user.companyId) : null;
     const directProjectIds = userAssignments.filter(assignment => assignment.userId === user.id).map(assignment => assignment.projectId);
     const inheritedProjectIds = company ? (companyProjectIds.get(company.id) || []) : [];
-    const effectiveProjectIds = ["admin", "dono_obra", "raa"].includes(user.role) ? projects.map(project => project.id) : Array.from(new Set([...directProjectIds, ...inheritedProjectIds]));
+    const effectiveProjectIds = ["admin", "dono_obra"].includes(user.role) ? projects.map(project => project.id) : user.role === "pm" ? directProjectIds : Array.from(new Set([...directProjectIds, ...inheritedProjectIds]));
     const warnings: string[] = [];
     if (!user.email) warnings.push("Sem email");
     if (user.role !== "admin" && !company) warnings.push("Sem empresa");
-    if (!["admin", "dono_obra", "raa"].includes(user.role) && effectiveProjectIds.length === 0) warnings.push("Sem projeto");
+    if (!["admin", "dono_obra"].includes(user.role) && effectiveProjectIds.length === 0) warnings.push("Sem projeto");
     if (company && user.role !== "admin" && company.companyType !== user.role) warnings.push(`Papel ≠ tipo ${company.shortName}`);
     return { user, company, effectiveProjectIds, directProjectIds, inheritedProjectIds, warnings };
   }).filter(row => {
@@ -1531,6 +1530,8 @@ function UsersTab() {
 
 function HistoricalTab() {
   const { t } = useLanguage();
+  const { activeProject, projects } = useProject();
+  const [selectedProject, setSelectedProject] = useState(String(activeProject?.id || ""));
   const utils = trpc.useUtils();
   const companiesQuery = trpc.companies.list.useQuery();
   const historicalQuery = trpc.historical.list.useQuery({});
@@ -1549,7 +1550,7 @@ function HistoricalTab() {
 
   const handleUpload = async () => {
     const file = fileInputRef.current?.files?.[0];
-    if (!file || !selectedCompany || !weekNumber || !weekYear) {
+    if (!selectedProject || !file || !selectedCompany || !weekNumber || !weekYear) {
       toast.error("Preencha todos os campos e selecione um ficheiro.");
       return;
     }
@@ -1558,6 +1559,7 @@ function HistoricalTab() {
     reader.onload = () => {
       const base64 = (reader.result as string).split(",")[1];
       uploadMutation.mutate({
+        projectId: Number(selectedProject),
         companyId: Number(selectedCompany),
         weekNumber: Number(weekNumber),
         weekYear: Number(weekYear),
@@ -1577,6 +1579,13 @@ function HistoricalTab() {
         </CardHeader>
         <CardContent>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <Label>{t("Projeto")}</Label>
+              <Select value={selectedProject} onValueChange={setSelectedProject}>
+                <SelectTrigger><SelectValue placeholder={t("Selecionar...")} /></SelectTrigger>
+                <SelectContent>{projects.filter(project => project.active !== 0 && getEnabledProjectModules(project).includes("ficha")).map(project => <SelectItem key={project.id} value={String(project.id)}>{project.code} — {project.name}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
             <div>
               <Label>Empresa</Label>
               <Select value={selectedCompany} onValueChange={setSelectedCompany}>

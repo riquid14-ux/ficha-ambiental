@@ -1,3 +1,4 @@
+import { PROJECT_MODULE_IDS, DEFAULT_PROJECT_MODULES, OPERATION_PROJECT_MODULES, getEnabledProjectModules, isOperationProject, pmModuleForProjectModule, canReadProjectModule, type ProjectModule } from "../shared/project-modules";
 import { createAccessRequestRouter } from "./access-request-router";
 import { validAccessInvitationToken } from "./access-invitation-token";
 import { applyApprovedAccessInvitation } from "./access-request-service";
@@ -56,6 +57,9 @@ import { createKpiForecastRouter } from "./kpi-forecast-router";
 import { createDashboardIntelligenceRouter } from "./dashboard-intelligence-router";
 import { createGammaRouter } from "./gamma-router";
 import { createSin01CertificationsRouter } from "./sin01-certifications-router";
+import { createPageStudioRouter } from "./page-studio-router";
+import { getVisibleNavigationPaths } from "../shared/project-navigation";
+import { createGhgRouter } from "./ghg-router";
 // Security: Allowed MIME types for file uploads
 const ALLOWED_FILE_TYPES = new Set([
   "image/jpeg", "image/png", "image/gif", "image/webp", "image/svg+xml",
@@ -337,7 +341,8 @@ export const operationalIncidentInput = z.object({
 async function assertProjectAccess(user: any, projectId: number) {
   const project = await db.getProjectById(projectId);
   if (!project) throw new TRPCError({ code: "NOT_FOUND", message: "Projecto não encontrado." });
-  if (isAdminOrDono(user.role)) return project;
+  if (project.active === 0 && !isAdminOrDono(user.role)) throw new TRPCError({ code: "FORBIDDEN", message: "Projeto desativado." });
+  if (isAdminOrDono(user.role)) return withEffectiveProjectModules(project);
 
   const userProjects = await db.getUserProjects(user.id);
   if (user.role === "pm" && !userProjects.some((item: any) => item.projectId === projectId)) {
@@ -347,41 +352,25 @@ async function assertProjectAccess(user: any, projectId: number) {
   if (!isProjectWithinUserScope({ role: user.role, projectId, projectCode: project.code, userProjectIds: userProjects.map((item: any) => item.projectId), companyProjectIds: companyProjects.map((item: any) => item.projectId) })) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Sem acesso ao projecto seleccionado." });
   }
-  return project;
+  return withEffectiveProjectModules(project);
 }
 
-type ProjectModule = "dashboard" | "calendar" | "timeline" | "ficha" | "residuos" | "kpi" | "forecast" | "operacao";
-type PmAccessModule = ProjectModule | "planos" | "documentacao";
-const DEFAULT_PROJECT_MODULES: ProjectModule[] = ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "forecast", "operacao"];
+const projectAdminProcedure = adminProcedure.use(({ ctx, next }) => { assertAdminOnly(ctx.user); return next({ ctx }); });
+type PmAccessModule = ProjectModule | "planos";
 const DEFAULT_PM_ACCESS_MODULES: PmAccessModule[] = ["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "operacao", "documentacao"];
-
-function getEnabledProjectModules(project: any): ProjectModule[] {
-  if (project?.enabledModules === null || project?.enabledModules === undefined || project?.enabledModules === "") return DEFAULT_PROJECT_MODULES;
-  if (typeof project.enabledModules !== "string") return [];
-  try {
-    const parsed = JSON.parse(project.enabledModules);
-    if (Array.isArray(parsed) && parsed.every(module => typeof module === "string")) {
-      const modules = parsed.filter((module): module is ProjectModule => DEFAULT_PROJECT_MODULES.includes(module as ProjectModule));
-      // Compatibilidade com projetos de Construção criados antes de o módulo
-      // Forecast ser persistido em enabledModules.
-      if (project?.code?.trim().toUpperCase() !== "SIN01" && !modules.includes("operacao") && modules.includes("kpi") && !modules.includes("forecast")) modules.push("forecast");
-      return modules;
-    }
-  } catch { /* Explicit invalid configuration never opens omitted modules. */ }
-  return [];
-}
 
 function withEffectiveProjectModules(project: any) {
   const modules = getEnabledProjectModules(project);
-  return modules.length ? { ...project, enabledModules: JSON.stringify(modules) } : project;
+  return { ...project, enabledModules: JSON.stringify(modules) };
 }
 
 async function assertProjectModuleAccess(user: any, projectId: number, module: ProjectModule) {
   const project = await assertProjectAccess(user, projectId);
+  if (!canReadProjectModule(user.role, module)) throw new TRPCError({ code: "FORBIDDEN", message: "O seu papel não tem acesso a este módulo." });
   if (!getEnabledProjectModules(project).includes(module)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Este módulo não está activo no projecto seleccionado." });
   }
-  await assertPmModuleAccess(user, projectId, module);
+  await assertPmModuleAccess(user, projectId, pmModuleForProjectModule(module));
   return project;
 }
 
@@ -404,9 +393,8 @@ async function assertPmModuleAccess(user: any, projectId: number, module: PmAcce
 }
 
 async function assertProjectFeatureAccess(user: any, projectId: number, module: PmAccessModule) {
-  const project = await assertProjectAccess(user, projectId);
-  await assertPmModuleAccess(user, projectId, module);
-  return project;
+  if (module === "planos") throw new TRPCError({ code: "FORBIDDEN", message: "Planos disponíveis apenas no âmbito global." });
+  return assertProjectModuleAccess(user, projectId, module);
 }
 
 async function assertSubmissionReadAccess(user: any, submission: { projectId: number | null; companyId: number }) {
@@ -419,6 +407,14 @@ async function assertSubmissionReadAccess(user: any, submission: { projectId: nu
   if (submission.companyId !== user.companyId) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Sem acesso à ficha desta entidade." });
   }
+}
+
+async function getScopedMatrixData(user: any, projectId: number, year?: number) {
+  await assertProjectModuleAccess(user, projectId, "ficha");
+  const data = await db.getMatrixData(projectId, year);
+  if (isAdminOrDono(user.role) || ["raa", "observador", "pm"].includes(user.role)) return data;
+  const submissions = data.submissions.filter(row => !!user.companyId && row.companyId === user.companyId);
+  return { ...data, submissions, companies: data.companies.filter(row => !!user.companyId && row.id === user.companyId), weeks: Array.from(new Set(submissions.map(row => row.weekKey))).sort() };
 }
 
 async function assertSubmissionReviewAccess(user: any, submission: { projectId: number | null; companyId: number }) {
@@ -485,6 +481,17 @@ async function getAccessibleProjectIds(user: any) {
   return projects.filter(project => isProjectWithinUserScope({ role: user.role, projectId: project.id, projectCode: project.code, userProjectIds, companyProjectIds })).map(project => project.id);
 }
 
+async function getAccessibleModuleProjectIds(user: any, module: ProjectModule) {
+  if (!canReadProjectModule(user.role, module)) return [];
+  const ids = await getAccessibleProjectIds(user);
+  const permitted: number[] = [];
+  for (const projectId of ids) {
+    try { await assertProjectModuleAccess(user, projectId, module); permitted.push(projectId); }
+    catch (error) { if (!(error instanceof TRPCError) || !["FORBIDDEN", "NOT_FOUND"].includes(error.code)) throw error; }
+  }
+  return permitted;
+}
+
 type PartnerModule = "kpi" | "waste";
 
 async function getActivePartnerProfile(user: any, module?: PartnerModule) {
@@ -512,6 +519,8 @@ async function assertPartnerProjectModuleAccess(user: any, projectId: number, mo
   if (!allowedProjectIds.includes(projectId)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Este projecto não pertence ao âmbito autorizado da EE principal." });
   }
+  const project = await db.getProjectById(projectId);
+  if (!project || project.active === 0 || !getEnabledProjectModules(project).includes(module === "waste" ? "residuos" : "kpi")) throw new TRPCError({ code: "FORBIDDEN", message: "Este módulo não está activo no projecto seleccionado." });
   return profile;
 }
 
@@ -664,7 +673,7 @@ const OPERATION_WRITE_ROLES = new Set(["admin", "dono_obra", "pm"]);
 
 export async function assertOperationAccess(user: any, projectId: number, write = false) {
   const project = await assertProjectFeatureAccess(user, projectId, "operacao");
-  if (project.code !== OPERATION_PROJECT_CODE) {
+  if (!isOperationProject(project)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "A Operação está disponível apenas para o SIN01/NEST." });
   }
   if (write && !OPERATION_WRITE_ROLES.has(user.role)) {
@@ -1386,7 +1395,37 @@ async function assertImportPermission(user: any, projectId: number, companyId: n
   return project;
 }
 
+async function assertStudioPageAccess(user: any, projectId: number | null, route: string) {
+  const known = ["admin", "dono_obra", "pm", "ee", "ee_partner", "raa", "rap", "observador", "user", "lap", "client", "op"];
+  if (!known.includes(user.role)) throw new TRPCError({ code: "FORBIDDEN" });
+  if (projectId !== null) await assertProjectAccess(user, projectId);
+  if (["/admin", "/painel-controle"].includes(route)) { assertAdminOnly(user); return; }
+  if (["/perfil", "/standards-training", "/pedidos-acesso"].includes(route)) return;
+  if (projectId === null) {
+    if (!getVisibleNavigationPaths({ role: user.role, isAllProjects: true, isOperationOnly: false }).includes(route)) throw new TRPCError({ code: "FORBIDDEN" });
+    return;
+  }
+  const project = await assertProjectAccess(user, projectId);
+  const operation = isOperationProject(project);
+  const assignment = user.role === "pm" ? (await db.getUserProjects(user.id)).find(p => p.projectId === projectId) : undefined;
+  const partner = user.role === "ee_partner" ? await getActivePartnerProfile(user) : null;
+  if (user.role === "ee_partner") {
+    if (route === "/kpi") await assertPartnerProjectModuleAccess(user, projectId, "kpi");
+    else if (route === "/mirr" || route === "/residuos") await assertPartnerProjectModuleAccess(user, projectId, "waste");
+    else throw new TRPCError({ code: "FORBIDDEN" });
+  }
+  const permissionRoute = route.startsWith("/operacao/") ? "/operacao"
+    : route === "/mirr" || route === "/residuos" ? (operation ? "/mirr" : "/residuos")
+    : ({ "/historico": "/ficha", "/revisao": "/ficha", "/matriz": "/ficha", "/workflow": "/timeline", "/calendario-control": "/calendario", "/fases": operation ? "/fases" : "/timeline" } as Record<string, string>)[route] ?? route;
+  const paths = getVisibleNavigationPaths({ role: user.role, isAllProjects: false, isOperationOnly: operation, enabledModules: project.enabledModules, pmAccessModules: assignment?.accessModules, partnerAccess: partner ? { allowKpi: !!partner.allowKpi, allowWaste: !!partner.allowWaste } : null });
+  if (!paths.includes(permissionRoute) || (route === "/revisao" && !["admin", "dono_obra", "raa"].includes(user.role))
+    || (route === "/certificacoes" && (project.code !== "SIN01" || !paths.includes("/documentacao")))) throw new TRPCError({ code: "FORBIDDEN" });
+  if (permissionRoute === "/operacao") await assertOperationAccess(user, projectId);
+}
+
 export const appRouter = router({
+  pageStudio: createPageStudioRouter({ assertPageAccess: assertStudioPageAccess, assertOperationAccess, assertAdminOnly }),
+  ghg: createGhgRouter({ assertOperationAccess, assertAdminOnly }),
   admin: router({
     overview: adminProcedure.query(async () => db.getAdminDataHealth()),
     snapshot: adminProcedure.query(async () => db.getAdminBootstrapSnapshot()),
@@ -1458,13 +1497,16 @@ export const appRouter = router({
   leedSiteReports: createLeedSiteReportsRouter({ assertProjectAccess, assertProjectModuleAccess, logFileUpload }),
   reportingControl: createReportingControlRouter({ assertProjectAccess }),
   dashboardIntelligence: createDashboardIntelligenceRouter({ assertProjectAccess, assertProjectModuleAccess, assertProjectFeatureAccess, getAccessibleProjectIds }),
-  kpiForecast: createKpiForecastRouter({ assertProjectModuleAccess }),
+  kpiForecast: createKpiForecastRouter({ assertProjectModuleAccess: async (user, projectId) => {
+    await assertProjectModuleAccess(user, projectId, "forecast");
+    return assertProjectModuleAccess(user, projectId, "kpi");
+  } }),
   standardsRegister: createStandardsRegisterRouter({
-    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
+    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "standards"),
     getAccessibleProjectIds,
   }),
   projectStandards: createProjectStandardsRouter({
-    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"),
+    assertProjectAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "standards"),
     getAccessibleProjectIds,
   }),
   system: systemRouter,
@@ -1653,6 +1695,7 @@ export const appRouter = router({
       .input(z.object({ key: z.string() }))
       .mutation(async ({ ctx, input }) => {
         assertGenericSettingAllowed(input.key);
+        if (isAdministrativeAppSetting(input.key) && ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
         if (!isAdminOrDono(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
@@ -1958,12 +2001,12 @@ export const appRouter = router({
 
   // ─── LEED BD+C — scorecard, decisões de âmbito e dossiês de materiais ─────
   leed: router({
-    ...createLeedElementRequirementsProcedures({ assertProjectFeatureAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "documentacao"), getUserDisplayName }),
+    ...createLeedElementRequirementsProcedures({ assertProjectFeatureAccess: (user, projectId) => assertProjectFeatureAccess(user, projectId, "leed"), getUserDisplayName }),
     workspace: protectedProcedure
       .input(z.object({ projectId: z.number().int().positive(), certificationId: z.number().int().positive().optional() }))
       .query(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role) && !["pm", "lap", "client"].includes(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN", message: "O espaço LEED está disponível apenas para perfis autorizados no projeto." });
-        await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, input.projectId, "leed");
         const certifications = await db.getLeedCertifications(input.projectId);
         const certification = input.certificationId
           ? certifications.find(item => item.id === input.certificationId)
@@ -1984,7 +2027,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
-        await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, input.projectId, "leed");
         if (input.templateCertificationId && !isAdminOrDono(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN", message: "A cópia de um scorecard entre projetos requer Administração ou Dono de Obra." });
         }
@@ -2040,7 +2083,7 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
-        await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, input.projectId, "leed");
         if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) throw new TRPCError({ code: "BAD_REQUEST", message: "O conteúdo do CSV é inválido." });
         const buffer = Buffer.from(input.data, "base64");
         if (buffer.length === 0 || buffer.length > 2 * 1024 * 1024 || buffer.includes(0)) throw new TRPCError({ code: "BAD_REQUEST", message: "O CSV está vazio, excede 2 MB ou contém dados inválidos." });
@@ -2103,7 +2146,7 @@ export const appRouter = router({
         if (!credit) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(credit.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         if (input.technicalStatus === "conform" && (credit.creditType === "project_information" || !credit.sourceEvidenceUrl?.trim() || (input.projectComments ?? credit.projectComments ?? "").trim().length < 15)) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "A conformidade exige evidência ligada e uma decisão humana documentada com pelo menos 15 caracteres; informação do projeto não é um crédito." });
         }
@@ -2133,7 +2176,7 @@ export const appRouter = router({
         if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         if (input.creditId) {
           const credit = await db.getLeedCreditById(input.creditId);
           if (!credit || credit.certificationId !== certification.id) throw new TRPCError({ code: "BAD_REQUEST", message: "O crédito não pertence a esta certificação." });
@@ -2158,7 +2201,7 @@ export const appRouter = router({
         if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const existing = await db.getLeedTasks(certification.id);
         const existingTitles = new Set(existing.map((task) => task.title.trim().toLocaleLowerCase("pt-PT")));
         const actorName = getUserDisplayName(ctx.user);
@@ -2183,7 +2226,7 @@ export const appRouter = router({
         if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const { getLeedDeliveryChecklistTemplates } = await import("../shared/leed-delivery-checklists");
         const actor = { id: ctx.user.id, name: getUserDisplayName(ctx.user) };
         const result = await db.seedLeedDeliveryChecklist(certification.id, getLeedDeliveryChecklistTemplates(), actor);
@@ -2209,7 +2252,7 @@ export const appRouter = router({
         if (!task) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(task.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const { taskId, status, ...partial } = input;
         const update: Record<string, unknown> = { ...partial };
         if (status) {
@@ -2239,7 +2282,7 @@ export const appRouter = router({
         if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const credits = await db.getLeedCredits(input.certificationId);
         const resolved = buildLeedProcurementCreate(input, certification.leedSystem, credits);
         const linked = credits.filter(credit => resolved.creditIds.includes(credit.id));
@@ -2271,7 +2314,7 @@ export const appRouter = router({
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const credits = await db.getLeedCredits(certification.id);
         if (input.creditIds && credits.filter(credit => input.creditIds!.includes(credit.id)).length !== input.creditIds.length)
           throw new TRPCError({ code: "BAD_REQUEST", message: "Um dos créditos escolhidos não pertence a esta certificação." });
@@ -2297,7 +2340,7 @@ export const appRouter = router({
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         return db.getLeedMaterialHistory(material.id, certification.id);
       }),
 
@@ -2314,7 +2357,7 @@ export const appRouter = router({
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         assertLeedMaterialUploadContext(material, certification.leedSystem);
         if (!/^[A-Za-z0-9+/]+={0,2}$/.test(input.data) || input.data.length % 4 !== 0) throw new TRPCError({ code: "BAD_REQUEST", message: "O conteúdo do PDF é inválido." });
         const buffer = Buffer.from(input.data, "base64");
@@ -2341,7 +2384,7 @@ export const appRouter = router({
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const actor = { id: ctx.user.id, name: getUserDisplayName(ctx.user) };
         const procurementCredits = await db.getLeedCredits(certification.id);
         assertCurrentProcurementLinks(material, certification.leedSystem, procurementCredits);
@@ -2381,7 +2424,7 @@ export const appRouter = router({
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
-        await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
+        await assertProjectFeatureAccess(ctx.user, certification.projectId, "leed");
         const credits = await db.getLeedCredits(certification.id);
         if (input.technicalStatus === "conform") assertCurrentProcurementLinks(material, certification.leedSystem, credits);
         const documents = input.technicalStatus === "conform" || input.documentIds.length ? await db.getLeedMaterialDocuments(material.id) : [];
@@ -2755,20 +2798,20 @@ export const appRouter = router({
   // ─── Sections & Measures ───────────────────────────────────────────────────
   sections: router({
     list: protectedProcedure.input(z.object({ projectId: z.number(), catalogueScope: z.enum(["weekly", "dcape"]).default("weekly") })).query(async ({ ctx, input }) => {
-      await assertProjectAccess(ctx.user, input.projectId);
+      await assertProjectModuleAccess(ctx.user, input.projectId, input.catalogueScope === "weekly" ? "ficha" : "timeline");
       return db.getProjectSections(input.projectId, input.catalogueScope);
     }),
   }),
 
   measures: router({
     list: protectedProcedure.input(z.object({ projectId: z.number(), catalogueScope: z.enum(["weekly", "dcape"]).default("weekly") })).query(async ({ ctx, input }) => {
-      await assertProjectAccess(ctx.user, input.projectId);
+      await assertProjectModuleAccess(ctx.user, input.projectId, input.catalogueScope === "weekly" ? "ficha" : "timeline");
       return db.getProjectMeasures(input.projectId, input.catalogueScope);
     }),
     bySection: protectedProcedure
       .input(z.object({ projectId: z.number(), sectionId: z.number(), catalogueScope: z.enum(["weekly", "dcape"]).default("weekly") }))
       .query(async ({ ctx, input }) => {
-        await assertProjectAccess(ctx.user, input.projectId);
+        await assertProjectModuleAccess(ctx.user, input.projectId, input.catalogueScope === "weekly" ? "ficha" : "timeline");
         const section = (await db.getProjectSections(input.projectId, input.catalogueScope)).find(item => item.id === input.sectionId);
         if (!section) throw new TRPCError({ code: "NOT_FOUND", message: "Secção não encontrada neste projeto." });
         return db.getMeasuresBySection(input.sectionId, input.projectId, input.catalogueScope);
@@ -2786,7 +2829,7 @@ export const appRouter = router({
        if (!isAdminOrDono(ctx.user.role)) {
          throw new TRPCError({ code: "FORBIDDEN", message: "Apenas Admin ou Dono de Obra" });
        }
-       await assertProjectAccess(ctx.user, input.projectId);
+       await assertProjectModuleAccess(ctx.user, input.projectId, input.catalogueScope === "weekly" ? "ficha" : "timeline");
        const section = (await db.getProjectSections(input.projectId, input.catalogueScope)).find(item => item.id === input.sectionId);
        if (!section) throw new TRPCError({ code: "NOT_FOUND", message: "Secção não encontrada neste projeto." });
        const id = await db.createMeasure({
@@ -2812,7 +2855,7 @@ export const appRouter = router({
         if (ctx.user.role !== "admin") {
           throw new TRPCError({ code: "FORBIDDEN", message: "Apenas Admin pode editar medidas" });
         }
-        await assertProjectAccess(ctx.user, input.projectId);
+        await assertProjectModuleAccess(ctx.user, input.projectId, input.catalogueScope === "weekly" ? "ficha" : "timeline");
         const measure = await db.getMeasureById(input.id, input.projectId, input.catalogueScope);
         if (!measure) throw new TRPCError({ code: "NOT_FOUND", message: "Medida não encontrada neste projeto." });
         await db.updateMeasure(input.id, { number: input.number, description: input.description, responsible: input.responsible });
@@ -2824,7 +2867,7 @@ export const appRouter = router({
         if (ctx.user.role !== "admin") {
           throw new TRPCError({ code: "FORBIDDEN", message: "Apenas Admin pode eliminar medidas" });
         }
-        await assertProjectAccess(ctx.user, input.projectId);
+        await assertProjectModuleAccess(ctx.user, input.projectId, input.catalogueScope === "weekly" ? "ficha" : "timeline");
         const measure = await db.getMeasureById(input.id, input.projectId, input.catalogueScope);
         if (!measure) throw new TRPCError({ code: "NOT_FOUND", message: "Medida não encontrada neste projeto." });
         await db.deleteMeasure(input.id);
@@ -2904,39 +2947,23 @@ export const appRouter = router({
       .query(async ({ ctx, input }) => {
         const sub = await db.getSubmissionById(input.id);
         if (!sub) throw new TRPCError({ code: "NOT_FOUND" });
-        if (sub.projectId) await assertProjectModuleAccess(ctx.user, sub.projectId, "ficha");
-
-        // RAA can see all, EE/RAP can only see own company
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "raa" && ctx.user.role !== "observador" && sub.companyId !== ctx.user.companyId) {
-          throw new TRPCError({ code: "FORBIDDEN" });
-        }
+        await assertSubmissionReadAccess(ctx.user, sub);
         return sub;
       }),
 
     // List submissions for current user's company
     mySubmissions: protectedProcedure.query(async ({ ctx }) => {
       if (!ctx.user.companyId) return [];
-      return db.getSubmissionsByCompany(ctx.user.companyId);
+      const projectIds = await getAccessibleModuleProjectIds(ctx.user, "ficha");
+      return db.getSubmissionsByProjectIds(projectIds, undefined, ctx.user.companyId);
     }),
 
     // Admin/Dono/RAA: list all submissions
     listAll: protectedProcedure
       .input(z.object({ companyId: z.number().optional(), year: z.number().optional() }).optional())
       .query(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "raa" && ctx.user.role !== "observador") {
-          throw new TRPCError({ code: "FORBIDDEN" });
-        }
-        if (!isAdminOrDono(ctx.user.role)) {
-          const projectIds = await getAccessibleProjectIds(ctx.user);
-          return db.getSubmissionsByProjectIds(projectIds, input?.year, input?.companyId);
-        }
-        if (input?.companyId) {
-          return db.getSubmissionsByCompany(input.companyId);
-        }
-        if (input?.year) {
-          return db.getAllSubmissionsByYear(input.year);
-        }
-        return db.getAllSubmissions();
+        if (!isAdminOrDono(ctx.user.role) && !["raa", "observador", "pm"].includes(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
+        return db.getSubmissionsByProjectIds(await getAccessibleModuleProjectIds(ctx.user, "ficha"), input?.year, input?.companyId);
       }),
 
     // Submit (finalize) - EE/RAP can submit
@@ -3777,18 +3804,17 @@ export const appRouter = router({
     list: protectedProcedure
       .input(z.object({ companyId: z.number().optional() }).optional())
       .query(async ({ ctx, input }) => {
-        if (isAdminOrDono(ctx.user.role) || ctx.user.role === "raa" || ctx.user.role === "observador") {
+        const projects = new Set(await getAccessibleModuleProjectIds(ctx.user, "ficha"));
+        if (isAdminOrDono(ctx.user.role) || ["raa", "observador", "pm"].includes(ctx.user.role)) {
           const rows = await db.getHistoricalPdfs(input?.companyId);
-          if (isAdminOrDono(ctx.user.role)) return rows;
-          const projects = new Set(await getAccessibleProjectIds(ctx.user));
           return rows.filter(row => row.projectId !== null && projects.has(row.projectId));
         }
         if (!ctx.user.companyId) return [];
-        const projects = new Set(await getAccessibleProjectIds(ctx.user));
         return (await db.getHistoricalPdfs(ctx.user.companyId)).filter(row => row.projectId !== null && projects.has(row.projectId));
       }),
     upload: protectedProcedure
       .input(z.object({
+        projectId: z.number().int().positive(),
         companyId: z.number(),
         weekNumber: z.number(),
         weekYear: z.number(),
@@ -3800,6 +3826,8 @@ export const appRouter = router({
         if (!isAdminOrDono(ctx.user.role) && !canSubmitForms(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN" });
         }
+        await assertProjectModuleAccess(ctx.user, input.projectId, "ficha");
+        if (!(await db.getCompaniesForProject(input.projectId)).some(company => company.id === input.companyId)) throw new TRPCError({ code: "FORBIDDEN", message: "A empresa não está associada ao projeto." });
         // EE/RAP can only upload for their own company
         if (!isAdminOrDono(ctx.user.role) && ctx.user.companyId !== input.companyId) {
           throw new TRPCError({ code: "FORBIDDEN" });
@@ -3817,10 +3845,11 @@ export const appRouter = router({
         }
         const company = await db.getCompanyById(input.companyId);
         const companyName = company?.shortName || `EE${input.companyId}`;
-        const fileKey = `historical/${input.companyId}/FichaS${String(input.weekNumber).padStart(2, "0")}_${input.weekYear}_${companyName}.pdf`;
+        const fileKey = `historical/${input.projectId}/${input.companyId}/FichaS${String(input.weekNumber).padStart(2, "0")}_${input.weekYear}_${companyName}_${crypto.randomUUID()}.pdf`;
         const { key, url } = await storagePut(fileKey, buffer, input.mimeType);
 
         return db.addHistoricalPdf({
+          projectId: input.projectId,
           companyId: input.companyId,
           weekNumber: input.weekNumber,
           weekYear: input.weekYear,
@@ -4013,8 +4042,9 @@ export const appRouter = router({
         if (input?.projectId) {
           await assertProjectModuleAccess(ctx.user, input.projectId, "dashboard");
         } else if (!isAdminOrDono(ctx.user.role)) {
-          filters.projectIds = await getAccessibleProjectIds(ctx.user);
+          filters.projectIds = await getAccessibleModuleProjectIds(ctx.user, "dashboard");
         }
+        if (!canReadProjectModule(ctx.user.role, "dashboard")) throw new TRPCError({ code: "FORBIDDEN" });
         // EE/RAP can only see own company
         if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "raa" && ctx.user.companyId) {
           filters.companyId = ctx.user.companyId;
@@ -4058,7 +4088,7 @@ export const appRouter = router({
   // ─── Projects ─────────────────────────────────────────────────────────────
   projects: router({
     list: partnerAllowedProcedure.query(async ({ ctx }) => {
-      const allProjects = (await db.getAllProjects()).map(withEffectiveProjectModules);
+      const allProjects = (await db.getAllProjects()).filter(project => isAdminOrDono(ctx.user.role) || project.active !== 0).map(withEffectiveProjectModules);
       const role = ctx.user.role;
       // Admin e Dono de Obra mantêm a visão global.
       if (role === "admin" || role === "dono_obra") {
@@ -4091,17 +4121,17 @@ export const appRouter = router({
       .query(async ({ ctx, input }) => {
         return assertProjectAccess(ctx.user, input.id);
       }),
-    create: adminProcedure
+    create: projectAdminProcedure
       .input(z.object({
         code: z.string().min(1).max(50),
         name: z.string().min(1).max(255),
         description: z.string().optional(),
-        enabledModules: z.array(z.string().min(1).max(40)).min(1).optional(),
+        enabledModules: z.array(z.enum(PROJECT_MODULE_IDS)).min(1).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const { enabledModules, ...projectData } = input;
-        const resolvedModules = [...(enabledModules || ["dashboard", "calendar", "timeline", "ficha", "residuos", "kpi", "forecast"] )];
-        if (!resolvedModules.includes("operacao") && resolvedModules.includes("kpi") && !resolvedModules.includes("forecast")) resolvedModules.push("forecast");
+        const resolvedModules = Array.from(new Set(enabledModules || (input.code.trim().toUpperCase() === "SIN01" ? OPERATION_PROJECT_MODULES : DEFAULT_PROJECT_MODULES)));
+        if (isOperationProject({ code: input.code, enabledModules: JSON.stringify(resolvedModules) }) && resolvedModules.some(module => ["ficha", "forecast", "leed"].includes(module))) throw new TRPCError({ code: "BAD_REQUEST", message: "Operação não pode incluir módulos de construção." });
         const created = await db.createProject({
           ...projectData,
           enabledModules: JSON.stringify(resolvedModules),
@@ -4127,21 +4157,21 @@ export const appRouter = router({
         }));
         return created;
       }),
-    update: adminProcedure
+    update: projectAdminProcedure
       .input(z.object({
         id: z.number(),
         code: z.string().min(1).max(50).optional(),
         name: z.string().min(1).max(255).optional(),
         description: z.string().optional(),
         active: z.number().optional(),
-        enabledModules: z.array(z.string().min(1).max(40)).min(1).optional(),
+        enabledModules: z.array(z.enum(PROJECT_MODULE_IDS)).min(1).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const { id, enabledModules, ...data } = input;
         const project = await db.getProjectById(id);
-        const normalizedModules = enabledModules
-          ? (project?.code?.trim().toUpperCase() !== "SIN01" && !enabledModules.includes("operacao") && enabledModules.includes("kpi") && !enabledModules.includes("forecast") ? [...enabledModules, "forecast"] : enabledModules)
-          : undefined;
+        if (!project) throw new TRPCError({ code: "NOT_FOUND", message: "Projeto não encontrado." });
+        const normalizedModules = enabledModules ? Array.from(new Set(enabledModules)) : undefined;
+        if (normalizedModules && isOperationProject({ code: data.code || project.code, enabledModules: JSON.stringify(normalizedModules) }) && normalizedModules.some(module => ["ficha", "forecast", "leed"].includes(module))) throw new TRPCError({ code: "BAD_REQUEST", message: "Operação não pode incluir módulos de construção." });
         await db.updateProject(id, {
           ...data,
           ...(normalizedModules ? { enabledModules: JSON.stringify(normalizedModules) } : {}),
@@ -4162,13 +4192,13 @@ export const appRouter = router({
         await assertProjectAccess(ctx.user, input.projectId);
         return db.getCompaniesForProject(input.projectId);
       }),
-    addCompany: adminProcedure
+    addCompany: projectAdminProcedure
       .input(z.object({ projectId: z.number(), companyId: z.number() }))
       .mutation(async ({ input }) => {
         await db.addCompanyToProject(input.projectId, input.companyId);
         return { success: true };
       }),
-    removeCompany: adminProcedure
+    removeCompany: projectAdminProcedure
       .input(z.object({ projectId: z.number(), companyId: z.number() }))
       .mutation(async ({ input }) => {
         await db.removeCompanyFromProject(input.projectId, input.companyId);
@@ -4183,26 +4213,26 @@ export const appRouter = router({
         return db.getProjectUsers(input.projectId);
       }),
     // Get all user-project assignments (for admin panel)
-    allUserAssignments: adminProcedure.query(async () => {
+    allUserAssignments: projectAdminProcedure.query(async () => {
       return db.getAllUserProjectAssignments();
     }),
     // Get all company-project assignments (for admin panel)
-    allCompanyAssignments: adminProcedure.query(async () => {
+    allCompanyAssignments: projectAdminProcedure.query(async () => {
       return db.getAllCompanyProjectAssignments();
     }),
     // Set user projects (replace all assignments for a user)
-    setUserProjects: adminProcedure
+    setUserProjects: projectAdminProcedure
       .input(z.object({ userId: z.number(), projectIds: z.array(z.number()) }))
       .mutation(async ({ input }) => {
         await db.setUserProjects(input.userId, input.projectIds);
         return { success: true };
       }),
-    setPmAccessModules: adminProcedure
+    setPmAccessModules: projectAdminProcedure
       .input(z.object({
         userId: z.number().int().positive(),
         accessByProject: z.array(z.object({
           projectId: z.number().int().positive(),
-          modules: z.array(z.enum(["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "documentacao"])).min(1),
+          modules: z.array(z.enum(["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "operacao", "documentacao"])).max(20),
         })).min(1),
       }))
       .mutation(async ({ ctx, input }) => {
@@ -4215,7 +4245,7 @@ export const appRouter = router({
         return { success: true };
       }),
     // Set company projects (replace all assignments for a company)
-    setCompanyProjects: adminProcedure
+    setCompanyProjects: projectAdminProcedure
       .input(z.object({ companyId: z.number(), projectIds: z.array(z.number().int().positive()).min(1, "Seleccione pelo menos um projecto.") }))
       .mutation(async ({ input }) => {
         const company = await db.getCompanyById(input.companyId);
@@ -4230,13 +4260,13 @@ export const appRouter = router({
         await db.setCompanyProjects(input.companyId, input.projectIds);
         return { success: true };
       }),
-    addUser: adminProcedure
+    addUser: projectAdminProcedure
       .input(z.object({ projectId: z.number(), userId: z.number() }))
       .mutation(async ({ input }) => {
         await db.addUserToProject(input.projectId, input.userId);
         return { success: true };
       }),
-    removeUser: adminProcedure
+    removeUser: projectAdminProcedure
       .input(z.object({ projectId: z.number(), userId: z.number() }))
       .mutation(async ({ input }) => {
         await db.removeUserFromProject(input.projectId, input.userId);
@@ -4260,8 +4290,7 @@ export const appRouter = router({
     getData: protectedProcedure
       .input(z.object({ projectId: z.number().int().positive(), year: z.number().optional() }))
       .query(async ({ ctx, input }) => {
-        await assertProjectModuleAccess(ctx.user, input.projectId, "ficha");
-        return db.getMatrixData(input.projectId, input.year);
+        return getScopedMatrixData(ctx.user, input.projectId, input.year);
       }),
   }),
 
@@ -4352,7 +4381,7 @@ export const appRouter = router({
     get: protectedProcedure
       .input(z.object({ projectId: z.number() }))
       .query(async ({ ctx, input }) => {
-        const project = await assertProjectAccess(ctx.user, input.projectId);
+        const project = await assertProjectModuleAccess(ctx.user, input.projectId, "timeline");
         return { projectId: project.id, workflowDescription: project.workflowDescription || "" };
       }),
 
@@ -4362,7 +4391,7 @@ export const appRouter = router({
         if (!isAdminOrDono(ctx.user.role)) {
           throw new TRPCError({ code: "FORBIDDEN", message: "Apenas Admin ou Dono de Obra podem editar o workflow" });
         }
-        await assertProjectAccess(ctx.user, input.projectId);
+        await assertProjectModuleAccess(ctx.user, input.projectId, "timeline");
         await db.updateProjectWorkflow(input.projectId, input.workflowDescription);
         return { success: true };
       }),
@@ -4382,8 +4411,7 @@ export const appRouter = router({
         const currentYear = now.getFullYear();
 
         // Get all active EE/RAP companies (optionally filtered by project)
-        await assertProjectModuleAccess(ctx.user, input.projectId, "ficha");
-        const matrixData = await db.getMatrixData(input.projectId);
+        const matrixData = await getScopedMatrixData(ctx.user, input.projectId);
         const { submissions, companies } = matrixData;
 
         // For each company, find the latest submission week
@@ -5581,7 +5609,7 @@ export const appRouter = router({
         if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "ee") {
           throw new TRPCError({ code: "FORBIDDEN", message: "Apenas Admin, Dono de Obra ou a EE podem criar subprojectos." });
         }
-        await assertProjectAccess(ctx.user, input.projectId);
+        await assertProjectModuleAccess(ctx.user, input.projectId, "residuos");
         if (ctx.user.role === "ee") {
           const companyProjects = ctx.user.companyId ? await db.getProjectsForCompany(ctx.user.companyId) : [];
           if (!companyProjects.some(item => item.projectId === input.projectId)) {
@@ -5594,6 +5622,9 @@ export const appRouter = router({
       .input(z.object({ id: z.number().int().positive() }))
       .mutation(async ({ ctx, input }) => {
         if (!isAdminOrDono(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
+        const subproject = await db.getWasteSubprojectById(input.id);
+        if (!subproject) throw new TRPCError({ code: "NOT_FOUND" });
+        await assertProjectModuleAccess(ctx.user, subproject.projectId, "residuos");
         await db.archiveWasteSubproject(input.id);
         return { success: true };
       }),
@@ -5723,7 +5754,8 @@ export const appRouter = router({
   partnerDashboard: router({
     entities: protectedProcedure.input(z.object({ projectId: z.number().int().positive() })).query(async ({ ctx, input }) => {
       if (ctx.user.role !== "ee" || !ctx.user.companyId) throw new TRPCError({ code: "FORBIDDEN", message: "Dashboard exclusivo da EE." });
-      await assertProjectAccess(ctx.user, input.projectId);
+      const project = await assertProjectModuleAccess(ctx.user, input.projectId, "kpi");
+      if (!getEnabledProjectModules(project).some(module => module === "kpi" || module === "residuos")) throw new TRPCError({ code: "FORBIDDEN" });
       const assigned = await db.getProjectsForCompany(ctx.user.companyId);
       if (!assigned.some(item => item.projectId === input.projectId)) throw new TRPCError({ code: "FORBIDDEN", message: "A sua EE não está associada a este projecto." });
       const database = await db.getDb(); if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
@@ -5741,7 +5773,7 @@ export const appRouter = router({
     }),
     kpiMatrix: protectedProcedure.input(z.object({ projectId: z.number().int().positive(), year: z.number().int().min(2020).max(2100), startWeek: z.number().int().min(1).max(53).default(1), endWeek: z.number().int().min(1).max(53).default(53) })).query(async ({ ctx, input }) => {
       if (ctx.user.role !== "ee" || !ctx.user.companyId) throw new TRPCError({ code: "FORBIDDEN", message: "Dashboard exclusivo da EE." });
-      await assertProjectAccess(ctx.user, input.projectId);
+      await assertProjectModuleAccess(ctx.user, input.projectId, "kpi");
       const database = await db.getDb(); if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       const rows = await database.execute(sql`
         SELECT ks.id, ks.companyId, c.shortName, ks.weekNumber, ks.weekYear, ks.status, ks.updatedAt
@@ -5754,7 +5786,7 @@ export const appRouter = router({
     }),
     kpiSeries: protectedProcedure.input(z.object({ projectId: z.number().int().positive(), year: z.number().int().min(2020).max(2100), companyId: z.number().int().positive().nullable().default(null) })).query(async ({ ctx, input }) => {
       if (ctx.user.role !== "ee" || !ctx.user.companyId) throw new TRPCError({ code: "FORBIDDEN", message: "Dashboard exclusivo da EE." });
-      await assertProjectAccess(ctx.user, input.projectId);
+      await assertProjectModuleAccess(ctx.user, input.projectId, "residuos");
       const database = await db.getDb(); if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       if (input.companyId) {
         const allowed = await database.execute(sql`SELECT c.id FROM companies c LEFT JOIN partner_company_profiles p ON p.companyId = c.id WHERE c.id = ${input.companyId} AND (c.id = ${ctx.user.companyId} OR (p.parentCompanyId = ${ctx.user.companyId} AND p.active = 1)) LIMIT 1`);
@@ -5770,7 +5802,7 @@ export const appRouter = router({
     }),
     wasteMap: protectedProcedure.input(z.object({ projectId: z.number().int().positive(), year: z.number().int().min(2020).max(2100), companyId: z.number().int().positive().nullable().default(null) })).query(async ({ ctx, input }) => {
       if (ctx.user.role !== "ee" || !ctx.user.companyId) throw new TRPCError({ code: "FORBIDDEN", message: "Dashboard exclusivo da EE." });
-      await assertProjectAccess(ctx.user, input.projectId);
+      await assertProjectModuleAccess(ctx.user, input.projectId, "residuos");
       const database = await db.getDb(); if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       if (input.companyId) {
         const allowed = await database.execute(sql`SELECT c.id FROM companies c LEFT JOIN partner_company_profiles p ON p.companyId = c.id WHERE c.id = ${input.companyId} AND (c.id = ${ctx.user.companyId} OR (p.parentCompanyId = ${ctx.user.companyId} AND p.active = 1)) LIMIT 1`);
@@ -5826,8 +5858,9 @@ export const appRouter = router({
       await assertPartnerProjectModuleAccess(ctx.user, input.projectId, "kpi");
       const database = await db.getDb();
       if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      if (["ee", "ee_partner", "rap"].includes(ctx.user.role) && !ctx.user.companyId) throw new TRPCError({ code: "FORBIDDEN" });
       let scope = sql``;
-      if (ctx.user.role === "ee_partner") scope = sql` AND ks.companyId = ${ctx.user.companyId}`;
+      if (["ee_partner", "rap"].includes(ctx.user.role)) scope = sql` AND ks.companyId = ${ctx.user.companyId}`;
       else if (ctx.user.role === "ee" && ctx.user.companyId) scope = sql` AND (ks.companyId = ${ctx.user.companyId} OR ks.parentCompanyId = ${ctx.user.companyId})`;
       const rows = await database.execute(sql`SELECT ks.id, ks.companyId, ks.parentCompanyId, ks.sourceType, ks.userId, ks.weekNumber, ks.weekYear, ks.status, ks.createdAt, c.name as companyName, c.shortName, u.name as contributorName FROM kpi_submissions ks JOIN companies c ON c.id = ks.companyId LEFT JOIN users u ON u.id = ks.userId WHERE ks.projectId = ${input.projectId}${scope} ORDER BY ks.weekYear DESC, ks.weekNumber DESC, c.shortName ASC`);
       return (rows as any)[0] || [];
@@ -5839,8 +5872,8 @@ export const appRouter = router({
       const header = (headers as any)[0]?.[0];
       if (!header) throw new TRPCError({ code: "NOT_FOUND" });
       await assertPartnerProjectModuleAccess(ctx.user, Number(header.projectId), "kpi");
-      if (ctx.user.role === "ee_partner" && Number(header.companyId) !== Number(ctx.user.companyId)) throw new TRPCError({ code: "FORBIDDEN" });
-      if (ctx.user.role === "ee" && Number(header.companyId) !== Number(ctx.user.companyId) && Number(header.parentCompanyId) !== Number(ctx.user.companyId)) throw new TRPCError({ code: "FORBIDDEN" });
+      if (["ee_partner", "rap"].includes(ctx.user.role) && (!ctx.user.companyId || Number(header.companyId) !== Number(ctx.user.companyId))) throw new TRPCError({ code: "FORBIDDEN" });
+      if (ctx.user.role === "ee" && (!ctx.user.companyId || (Number(header.companyId) !== Number(ctx.user.companyId) && Number(header.parentCompanyId) !== Number(ctx.user.companyId)))) throw new TRPCError({ code: "FORBIDDEN" });
       const rows = await database.execute(sql`SELECT * FROM kpi_values WHERE submissionId = ${input.submissionId}`);
       return (rows as any)[0] || [];
     }),
@@ -5864,8 +5897,9 @@ export const appRouter = router({
       if ((input.startWeek || input.endWeek) && !input.weekYear) throw new TRPCError({ code: "BAD_REQUEST", message: "Seleccione o ano do período KPI." });
       const database = await db.getDb();
       if (!database) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      if (["ee", "ee_partner", "rap"].includes(ctx.user.role) && !ctx.user.companyId) throw new TRPCError({ code: "FORBIDDEN" });
       let q = sql`SELECT kv.metricId, kv.value, ks.weekNumber, ks.weekYear, ks.companyId, ks.parentCompanyId, ks.sourceType, c.shortName as companyName FROM kpi_values kv JOIN kpi_submissions ks ON ks.id = kv.submissionId JOIN companies c ON c.id = ks.companyId WHERE ks.projectId = ${input.projectId} AND ks.status <> 'draft'`;
-      if (ctx.user.role === "ee_partner") q = sql`${q} AND ks.companyId = ${ctx.user.companyId}`;
+      if (["ee_partner", "rap"].includes(ctx.user.role)) q = sql`${q} AND ks.companyId = ${ctx.user.companyId}`;
       else if (ctx.user.role === "ee" && ctx.user.companyId) q = sql`${q} AND (ks.companyId = ${ctx.user.companyId} OR ks.parentCompanyId = ${ctx.user.companyId})`;
       if (input.weekYear) q = sql`${q} AND ks.weekYear = ${input.weekYear}`;
       if (input.weekNumber) q = sql`${q} AND ks.weekNumber = ${input.weekNumber}`;

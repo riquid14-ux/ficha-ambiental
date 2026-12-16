@@ -4097,12 +4097,14 @@ export const appRouter = router({
         const projectId = Number((created as any)?.id ?? (created as any)?.[0]?.insertId ?? (created as any)?.insertId ?? 0) || null;
         if (projectId) {
           const sin02Template = (await db.getAllProjects()).find((project) => project.code === "SIN02");
-          // SIN02 é o modelo aprovado de obra. A cópia cria linhas novas nos
-          // dois âmbitos, sem copiar qualquer ficha, resposta ou estado.
+          const isOperationProject = resolvedModules.includes("operacao") || input.code.trim().toUpperCase() === "SIN01";
+          // SIN02 é o modelo aprovado de obra. Projetos de construção recebem
+          // linhas novas nos âmbitos pedidos; projetos operacionais não recebem
+          // fichas semanais nem obrigações DCAPE de construção.
           if (sin02Template) {
             await db.cloneProjectEnvironmentalCatalogues(sin02Template.id, projectId, {
-              weekly: resolvedModules.includes("ficha"),
-              dcape: resolvedModules.includes("timeline"),
+              weekly: !isOperationProject && resolvedModules.includes("ficha"),
+              dcape: !isOperationProject && resolvedModules.includes("timeline"),
             });
           }
         }
@@ -4450,7 +4452,9 @@ export const appRouter = router({
           : input?.projectId
             ? [input.projectId]
             : await getAccessibleProjectIds(ctx.user);
-        return db.getMonitoringPlanOverview(projectIds);
+        return projectIds === undefined
+          ? db.getMonitoringPlanOverview()
+          : db.getMonitoringPlanOverview(projectIds);
       }),
 
     apaReportingBoard: protectedProcedure

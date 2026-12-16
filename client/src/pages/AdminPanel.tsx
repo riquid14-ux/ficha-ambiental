@@ -39,6 +39,9 @@ const ROLE_LABELS: Record<string, string> = {
   rap: "RAP",
   dono_obra: "Dono de Obra",
   observador: "Observador",
+  lap: "LEED AP",
+  client: "Cliente",
+  op: "Operation Partner",
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -1227,7 +1230,10 @@ function UsersTab() {
           <option value="ee_partner">EEP — Entidade Executante Parceira</option>
           <option value="rap">RAP</option>
           <option value="raa">RAA</option>
-          <option value="observador">Observador</option>
+                <option value="observador">Observador</option>
+                <option value="lap">LEED AP</option>
+                <option value="client">Cliente</option>
+                <option value="op">Operation Partner</option>
         </select>
         {isAllProjects && <select
           className="border rounded-md px-3 py-2 text-sm bg-background"
@@ -1320,6 +1326,9 @@ function UsersTab() {
                         <SelectItem value="dono_obra">Dono de Obra</SelectItem>
                       <SelectItem value="pm">PM — Gestor de Projeto</SelectItem>
                         <SelectItem value="observador">Observador</SelectItem>
+                        <SelectItem value="lap">LEED AP</SelectItem>
+                        <SelectItem value="client">Cliente</SelectItem>
+                        <SelectItem value="op">Operation Partner</SelectItem>
                       </SelectContent>
                     </Select>
                   </TableCell>

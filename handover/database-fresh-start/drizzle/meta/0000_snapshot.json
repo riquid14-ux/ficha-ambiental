@@ -65,7 +65,7 @@
         },
         "requestedRole": {
           "name": "requestedRole",
-          "type": "enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm')",
+          "type": "enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm','lap','client','op')",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -1839,7 +1839,7 @@
         },
         "role": {
           "name": "role",
-          "type": "enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm')",
+          "type": "enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm','lap','client','op')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
@@ -9723,7 +9723,7 @@
         },
         "role": {
           "name": "role",
-          "type": "enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm')",
+          "type": "enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm','lap','client','op')",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,

@@ -11,7 +11,9 @@ A NorthStart deve manter os dados de utilizadores, projetos, empresas, associaç
 - Pastas e módulos: a estrutura de construção deve privilegiar fichas, DCAPE, resíduos, LEED e standards; a estrutura de operação deve privilegiar BMS, KPI, desempenho, PUE/WUE e relatórios operacionais. O admin pode atribuir visualizações por projeto.
 - Acesso contextual: uma empresa ou utilizador só vê um projeto quando existe associação explícita. Uma empresa de construção não perde automaticamente o SIN01: pode receber visualizações de Construção, Operação ou ambas, sem alterar o RBAC base.
 - Tipos de utilizador: catálogo persistente de tipos personalizados com nome, descrição, role-base seguro e módulos informativos. Um tipo personalizado nunca contorna RBAC; a autorização efetiva continua a usar o role backend.
+- Cargos de projeto suportados: Admin, Dono de Obra, PM, RAA, RAP, EE, EEP, Observador, Utilizador base, LEED AP (LAP), Cliente e Operation Partner (OP). LAP e Cliente trabalham apenas em projetos atribuídos; OP fica limitado ao SIN01 atribuído.
 - Pessoas e acessos: manter gestão de role, empresa, projetos, módulos PM, convites, pedidos e acessos existentes.
+- Fronteira de projetos: nenhuma empresa ou utilizador não global pode listar, selecionar ou consultar um projeto sem atribuição direta ou associação explícita da sua empresa; a autorização do servidor deve repetir a mesma regra, mesmo que a UI seja contornada.
 - Conteúdos: manter imagens institucionais, documentação e referências de storage durável.
 - Auditoria e recuperação: manter histórico de ações, resiliência e diagnóstico de integridade dos dados.
 

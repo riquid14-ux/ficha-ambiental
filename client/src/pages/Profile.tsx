@@ -20,6 +20,9 @@ const ROLE_LABELS: Record<string, string> = {
   rap: "RAP",
   dono_obra: "Dono de Obra",
   observador: "Observador",
+  lap: "LEED AP",
+  client: "Cliente",
+  op: "Operation Partner",
 };
 
 export default function Profile() {

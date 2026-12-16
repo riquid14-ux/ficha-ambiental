@@ -82,7 +82,7 @@ export default function Leed() {
   const tx = (pt: string, en: string) => language === "en" ? en : pt;
   const { activeProject } = useProject();
   const { user } = useAuth();
-  const canUseCertificationWorkspace = ["admin", "dono_obra", "pm"].includes(user?.role || "");
+  const canUseCertificationWorkspace = ["admin", "dono_obra", "pm", "lap"].includes(user?.role || "");
   const image = useBrandImage("certificacoes");
   const utils = trpc.useUtils();
   const activeProjectId = activeProject?.id || 0;

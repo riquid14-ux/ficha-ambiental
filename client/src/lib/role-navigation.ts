@@ -20,6 +20,9 @@ const OPERATION_ROLE_ROUTES: Record<string, string[]> = {
   pm: OPERATION_ROUTES,
   ee: ["/welcome", "/documentacao"],
   raa: ["/welcome", "/documentacao", "/standards"],
+  lap: ["/welcome", "/documentacao", "/leed", "/dashboard"],
+  client: ["/welcome", "/dashboard", "/residuos", "/kpi", "/leed", "/documentacao"],
+  op: ["/welcome", "/dashboard", "/operacao", "/calendario", "/mirr", "/fases", "/certificacoes", "/documentacao"],
 };
 const PROJECT_ROLE_ROUTES: Record<string, string[]> = {
   admin: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
@@ -27,6 +30,9 @@ const PROJECT_ROLE_ROUTES: Record<string, string[]> = {
   pm: ["/welcome", "/dashboard", "/calendario", "/timeline", "/ficha", "/residuos", "/kpi", "/documentacao", "/leed", "/standards"],
   ee: ["/welcome", "/ficha", "/residuos", "/kpi", "/dashboard-parceiros", "/pedidos-eep", "/documentacao", "/leed"],
   raa: ["/welcome", "/ficha", "/residuos", "/kpi", "/documentacao", "/standards", "/leed"],
+  lap: ["/welcome", "/dashboard", "/documentacao", "/leed"],
+  client: ["/welcome", "/dashboard", "/residuos", "/kpi", "/documentacao", "/leed"],
+  op: ["/welcome", "/dashboard", "/operacao", "/residuos", "/kpi", "/documentacao"],
   rap: ["/welcome", "/ficha", "/kpi"],
   observador: ["/welcome", "/dashboard", "/ficha"],
   user: ["/welcome", "/ficha"],
@@ -100,6 +106,6 @@ export function getVisibleNavigationPaths(input: NavigationInput) {
     }
   }
   const reportingPaths = input.role === "admin" ? [...paths, "/painel-controle"] : paths;
-  const trainingRoles = ["admin", "dono_obra", "pm", "ee", "ee_partner", "raa", "rap", "observador", "user"];
+  const trainingRoles = ["admin", "dono_obra", "pm", "ee", "ee_partner", "raa", "rap", "observador", "user", "lap", "client", "op"];
   return trainingRoles.includes(input.role) ? [...reportingPaths, "/standards-training", "/pedidos-acesso"] : [...reportingPaths, "/pedidos-acesso"];
 }

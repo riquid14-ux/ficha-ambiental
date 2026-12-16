@@ -29,6 +29,9 @@ export const ROLE_LABELS: Record<string, string> = {
   raa: "Resp. Acomp. Ambiental",
   observador: "Observador",
   user: "Utilizador",
+  lap: "LEED AP",
+  client: "Cliente",
+  op: "Operation Partner",
 };
 
 // One-time nonce cookie that binds an OAuth login to the browser that started

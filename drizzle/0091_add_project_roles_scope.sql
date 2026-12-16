@@ -1,0 +1,3 @@
+ALTER TABLE `access_requests` MODIFY COLUMN `requestedRole` enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm','lap','client','op');--> statement-breakpoint
+ALTER TABLE `invitations` MODIFY COLUMN `role` enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm','lap','client','op') NOT NULL DEFAULT 'ee';--> statement-breakpoint
+ALTER TABLE `users` MODIFY COLUMN `role` enum('user','admin','ee','ee_partner','raa','rap','dono_obra','observador','pm','lap','client','op') NOT NULL DEFAULT 'user';

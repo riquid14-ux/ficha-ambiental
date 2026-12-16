@@ -31,7 +31,7 @@ async function database() {
 type Database = Awaited<ReturnType<typeof database>>;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 type Connection = Database | Transaction;
-export function canReadSiteReports(role: string) { return ["admin", "ee", "raa", "pm", "dono_obra"].includes(role); }
+export function canReadSiteReports(role: string) { return ["admin", "ee", "raa", "pm", "dono_obra", "lap", "client"].includes(role); }
 export function canWriteSiteReports(actor: Pick<User, "role" | "companyId">, companyId: number) {
   return actor.role === "admin" || (actor.role === "ee" && actor.companyId === companyId);
 }

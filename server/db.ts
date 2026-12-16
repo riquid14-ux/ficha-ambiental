@@ -257,7 +257,7 @@ export async function updateUserCompany(userId: number, companyId: number | null
   await db.update(users).set({ companyId }).where(eq(users.id, userId));
 }
 
-export async function updateUserRole(userId: number, role: "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm") {
+export async function updateUserRole(userId: number, role: "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm" | "lap" | "client" | "op") {
   const db = await getDb();
   if (!db) return;
   await db.update(users).set({ role }).where(eq(users.id, userId));
@@ -907,14 +907,14 @@ export type AdminUserType = {
   code: string;
   label: string;
   description: string;
-  baseRole: "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm";
+  baseRole: "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm" | "lap" | "client" | "op";
   modules: string[];
   active: boolean;
   system: boolean;
 };
 
 const ADMIN_USER_TYPES_SETTING = "admin_user_types";
-const ADMIN_USER_TYPE_ROLES: AdminUserType["baseRole"][] = ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"];
+const ADMIN_USER_TYPE_ROLES: AdminUserType["baseRole"][] = ["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm", "lap", "client", "op"];
 const DEFAULT_ADMIN_USER_TYPES: AdminUserType[] = [
   { id: "admin", code: "admin", label: "Administrador", description: "Gere a plataforma e os dados globais.", baseRole: "admin", modules: ["all"], active: true, system: true },
   { id: "dono_obra", code: "dono_obra", label: "Dono de Obra", description: "Supervisiona os projetos dentro do âmbito atribuído.", baseRole: "dono_obra", modules: ["dashboard", "timeline", "kpi", "residuos"], active: true, system: true },
@@ -922,6 +922,9 @@ const DEFAULT_ADMIN_USER_TYPES: AdminUserType[] = [
   { id: "ee", code: "ee", label: "EE", description: "Submete evidência e fichas semanais da sua entidade.", baseRole: "ee", modules: ["ficha", "kpi", "residuos"], active: true, system: true },
   { id: "pm", code: "pm", label: "PM", description: "Acompanha projetos e módulos explicitamente atribuídos.", baseRole: "pm", modules: ["dashboard", "planos", "calendar", "timeline", "ficha", "residuos", "kpi", "documentacao"], active: true, system: true },
   { id: "observador", code: "observador", label: "Observador", description: "Consulta informação sem submeter alterações.", baseRole: "observador", modules: ["dashboard", "historico"], active: true, system: true },
+  { id: "lap", code: "lap", label: "LEED AP", description: "Prepara LEED, materiais, reports e evidências nos projetos atribuídos; não aprova certificação.", baseRole: "lap", modules: ["dashboard", "leed", "documentacao"], active: true, system: true },
+  { id: "client", code: "client", label: "Cliente", description: "Consulta e exporta dashboard, KPI, resíduos, LEED e documentação do projeto atribuído.", baseRole: "client", modules: ["dashboard", "kpi", "residuos", "leed", "documentacao"], active: true, system: true },
+  { id: "op", code: "op", label: "Operation Partner", description: "Acompanha operações, certificações SIN01, KPI, resíduos e documentação no SIN01 atribuído.", baseRole: "op", modules: ["dashboard", "operacao", "kpi", "residuos", "documentacao"], active: true, system: true },
 ];
 
 function normalizeAdminUserTypes(value: unknown): AdminUserType[] {
@@ -1774,12 +1777,18 @@ export async function deleteDocumentLibraryItem(id: number) {
   await db.delete(documentLibrary).where(eq(documentLibrary.id, id));
 }
 
-export async function getMonitoringPlanOverview() {
+export async function getMonitoringPlanOverview(): Promise<any[]>;
+export async function getMonitoringPlanOverview(projectIds: number[]): Promise<any[]>;
+export async function getMonitoringPlanOverview(projectIds?: number[]) {
   const db = await getDb();
   if (!db) return [];
 
-  const plans = await db.select().from(monitoringPlans)
-    .where(eq(monitoringPlans.active, 1));
+  const scope = projectIds === undefined
+    ? eq(monitoringPlans.active, 1)
+    : projectIds.length > 0
+      ? and(eq(monitoringPlans.active, 1), inArray(monitoringPlans.projectId, projectIds))
+      : eq(monitoringPlans.active, 0);
+  const plans = await db.select().from(monitoringPlans).where(scope);
   const planIds = plans.map(item => item.id);
   const updates = planIds.length > 0
     ? await db.select().from(monitoringPlanUpdates)

@@ -1,4 +1,4 @@
-export type DocumentLibraryViewRole = "admin" | "dono_obra" | "pm" | "raa" | "ee" | "ee_partner" | "rap" | "observador" | "user" | undefined;
+export type DocumentLibraryViewRole = "admin" | "dono_obra" | "pm" | "raa" | "ee" | "ee_partner" | "rap" | "observador" | "user" | "lap" | "client" | "op" | undefined;
 
 type CentralDocument = {
   id: number;
@@ -12,6 +12,9 @@ const READER_ROLES = new Set<Exclude<DocumentLibraryViewRole, undefined>>([
   "pm",
   "raa",
   "ee",
+  "lap",
+  "client",
+  "op",
 ]);
 
 /**

@@ -93,6 +93,14 @@ async function logFileUpload(userId: number, filename: string, mimeType: string,
 function isAdminOrDono(role: string) {
   return role === "admin" || role === "dono_obra";
 }
+export function isProjectWithinUserScope(input: { role: string; projectId: number; projectCode?: string | null; userProjectIds: Iterable<number>; companyProjectIds?: Iterable<number> }) {
+  if (isAdminOrDono(input.role)) return true;
+  if (input.role === "op" && input.projectCode !== "SIN01") return false;
+  const direct = new Set(input.userProjectIds);
+  if (direct.has(input.projectId)) return true;
+  if (input.role === "pm") return false;
+  return new Set(input.companyProjectIds ?? []).has(input.projectId);
+}
 export function isModuleManagedCalendarEvent(sourceType?: string | null) {
   return sourceType === "monitoring_plan" || sourceType === "monitoring_plan_apa" || sourceType === "apa_reporting_cycle" || sourceType === "kpi_forecast_event";
 }
@@ -311,6 +319,10 @@ function assertAdminOnly(user: { role: string }) {
   if (user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN", message: "Apenas administradores podem gerir empresas, utilizadores, funções e convites." });
 }
 
+function canPrepareLeed(role: string) {
+  return isAdminOrDono(role) || role === "pm" || role === "lap";
+}
+
 export const operationalIncidentInput = z.object({
   title: z.string().trim().min(3, "Indique um título com pelo menos 3 caracteres.").max(255),
   severity: z.enum(["low", "medium", "high", "critical"]),
@@ -328,16 +340,11 @@ async function assertProjectAccess(user: any, projectId: number) {
   if (isAdminOrDono(user.role)) return project;
 
   const userProjects = await db.getUserProjects(user.id);
-  if (user.role === "pm") {
-    if (!userProjects.some((item: any) => item.projectId === projectId)) throw new TRPCError({ code: "FORBIDDEN", message: "Este projecto não está atribuído ao PM." });
-    return project;
+  if (user.role === "pm" && !userProjects.some((item: any) => item.projectId === projectId)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Este projecto não está atribuído ao PM." });
   }
   const companyProjects = user.companyId ? await db.getProjectsForCompany(user.companyId) : [];
-  const allowedProjectIds = new Set([
-    ...userProjects.map((item: any) => item.projectId),
-    ...companyProjects.map((item: any) => item.projectId),
-  ]);
-  if (!allowedProjectIds.has(projectId)) {
+  if (!isProjectWithinUserScope({ role: user.role, projectId, projectCode: project.code, userProjectIds: userProjects.map((item: any) => item.projectId), companyProjectIds: companyProjects.map((item: any) => item.projectId) })) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Sem acesso ao projecto seleccionado." });
   }
   return project;
@@ -461,10 +468,10 @@ async function getAccessibleProjectIds(user: any) {
   const userProjects = await db.getUserProjects(user.id);
   if (user.role === "pm") return userProjects.map((item: any) => item.projectId);
   const companyProjects = user.companyId ? await db.getProjectsForCompany(user.companyId) : [];
-  return Array.from(new Set([
-    ...userProjects.map((item: any) => item.projectId),
-    ...companyProjects.map((item: any) => item.projectId),
-  ]));
+  const userProjectIds = new Set(userProjects.map((item: any) => item.projectId));
+  const companyProjectIds = new Set(companyProjects.map((item: any) => item.projectId));
+  const projects = await db.getAllProjects();
+  return projects.filter(project => isProjectWithinUserScope({ role: user.role, projectId: project.id, projectCode: project.code, userProjectIds, companyProjectIds })).map(project => project.id);
 }
 
 type PartnerModule = "kpi" | "waste";
@@ -1380,7 +1387,7 @@ export const appRouter = router({
           code: z.string().trim().regex(/^[a-z0-9][a-z0-9_-]{1,48}$/i, "Use um código simples, sem espaços."),
           label: z.string().trim().min(2).max(120),
           description: z.string().trim().max(500),
-          baseRole: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]),
+          baseRole: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm", "lap", "client", "op"]),
           modules: z.array(z.string().trim().min(1).max(40)).max(40),
           active: z.boolean(),
         }))
@@ -1944,7 +1951,7 @@ export const appRouter = router({
     workspace: protectedProcedure
       .input(z.object({ projectId: z.number().int().positive(), certificationId: z.number().int().positive().optional() }))
       .query(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN", message: "O espaço LEED está disponível apenas para Administração, Dono de Obra e PM." });
+        if (!isAdminOrDono(ctx.user.role) && !["pm", "lap", "client"].includes(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN", message: "O espaço LEED está disponível apenas para perfis autorizados no projeto." });
         await assertProjectFeatureAccess(ctx.user, input.projectId, "documentacao");
         const certifications = await db.getLeedCertifications(input.projectId);
         const certification = input.certificationId
@@ -2079,7 +2086,8 @@ export const appRouter = router({
         buildingAreas: z.array(z.enum(["estrutura", "fachada", "cobertura", "salas_servidores", "eletrico", "arrefecimento", "geradores", "agua", "conectividade", "exterior"])).max(10).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
+        if (ctx.user.role === "lap" && input.technicalStatus === "conform") throw new TRPCError({ code: "FORBIDDEN", message: "O LAP pode preparar o scorecard, mas a confirmação de conformidade requer revisão autorizada." });
         const credit = await db.getLeedCreditById(input.creditId);
         if (!credit) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(credit.certificationId);
@@ -2111,7 +2119,7 @@ export const appRouter = router({
         externalReferenceLabel: z.string().trim().max(255).optional(),
       }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
@@ -2136,7 +2144,7 @@ export const appRouter = router({
     seedTaskPlan: protectedProcedure
       .input(z.object({ certificationId: z.number().int().positive() }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
@@ -2161,7 +2169,7 @@ export const appRouter = router({
     seedDeliveryChecklist: protectedProcedure
       .input(z.strictObject({ certificationId: z.number().int().positive() }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
@@ -2185,7 +2193,7 @@ export const appRouter = router({
         externalReferenceLabel: z.string().trim().max(255).nullable().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const task = await db.getLeedTaskById(input.taskId);
         if (!task) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(task.certificationId);
@@ -2217,7 +2225,7 @@ export const appRouter = router({
     createMaterial: protectedProcedure
       .input(createLeedMaterialInputSchema)
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const certification = await db.getLeedCertificationById(input.certificationId);
         if (!certification) throw new TRPCError({ code: "NOT_FOUND" });
         await assertProjectFeatureAccess(ctx.user, certification.projectId, "documentacao");
@@ -2247,7 +2255,7 @@ export const appRouter = router({
     updateMaterial: protectedProcedure
       .input(updateLeedMaterialInputSchema)
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const material = await db.getLeedMaterialById(input.materialId);
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
@@ -2273,7 +2281,7 @@ export const appRouter = router({
     materialHistory: protectedProcedure
       .input(z.strictObject({ materialId: z.number().int().positive() }))
       .query(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const material = await db.getLeedMaterialById(input.materialId);
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
@@ -2290,7 +2298,7 @@ export const appRouter = router({
         data: z.string().min(4).max(16 * 1024 * 1024),
       }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const material = await db.getLeedMaterialById(input.materialId);
         if (!material) throw new TRPCError({ code: "NOT_FOUND" });
         const certification = await db.getLeedCertificationById(material.certificationId);
@@ -2315,7 +2323,7 @@ export const appRouter = router({
     analyseMaterialDocument: protectedProcedure
       .input(z.strictObject({ documentId: z.number().int().positive(), language: z.enum(["pt", "en"]).default("pt") }))
       .mutation(async ({ ctx, input }) => {
-        if (!isAdminOrDono(ctx.user.role) && ctx.user.role !== "pm") throw new TRPCError({ code: "FORBIDDEN" });
+        if (!canPrepareLeed(ctx.user.role)) throw new TRPCError({ code: "FORBIDDEN" });
         const document = await db.getLeedMaterialDocumentById(input.documentId);
         if (!document) throw new TRPCError({ code: "NOT_FOUND" });
         const material = await db.getLeedMaterialById(document.materialId);
@@ -2385,7 +2393,6 @@ export const appRouter = router({
         return { success: true };
       }),
   }),
-
   // ─── Companies ───────────────────────────────────────────────────────────
   companies: router({
     list: protectedProcedure.query(async ({ ctx }) => {
@@ -2507,7 +2514,7 @@ export const appRouter = router({
               pm: "pm",
               observador: "observador",
             };
-            const newRole = (roleMap[assignedCompany.companyType] || "user") as "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm";
+            const newRole = (roleMap[assignedCompany.companyType] || "user") as "user" | "admin" | "ee" | "ee_partner" | "raa" | "rap" | "dono_obra" | "observador" | "pm" | "lap" | "client" | "op";
             await db.updateUserRole(input.userId, newRole);
           }
         }
@@ -2516,7 +2523,7 @@ export const appRouter = router({
         return { success: true };
       }),
     updateRole: adminProcedure
-      .input(z.object({ userId: z.number(), role: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]) }))
+      .input(z.object({ userId: z.number(), role: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm", "lap", "client", "op"]) }))
       .mutation(async ({ input, ctx }) => {
         assertAdminOnly(ctx.user);
         // Only admin can promote to admin or dono_obra
@@ -2689,7 +2696,7 @@ export const appRouter = router({
         inviteeName: z.string().trim().min(2, "Indique o nome da pessoa.").max(255),
         email: z.string().email(),
         companyId: z.number(),
-        role: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm"]),
+        role: z.enum(["user", "admin", "ee", "ee_partner", "raa", "rap", "dono_obra", "observador", "pm", "lap", "client", "op"]),
       }))
       .mutation(async ({ ctx, input }) => {
         assertAdminOnly(ctx.user);
@@ -2713,7 +2720,7 @@ export const appRouter = router({
           const company = await db.getCompanyById(input.companyId);
           const roleLabels: Record<string, string> = {
             user: "Utilizador", admin: "Administrador", ee: "Entidade Executante", ee_partner: "EEP — Entidade Executante Parceira",
-            raa: "RAA", rap: "RAP", dono_obra: "Dono de Obra", observador: "Observador",
+            raa: "RAA", rap: "RAP", dono_obra: "Dono de Obra", observador: "Observador", lap: "LEED AP", client: "Cliente", op: "Operation Partner",
           };
           sendInvitationEmail(
             normalizedEmail, inviteeName,
@@ -4058,23 +4065,15 @@ export const appRouter = router({
         // empresa parceira. A atribuição continua a ser a fronteira de acesso.
         return allProjects.filter(project => allowedIds.has(project.id));
       }
-      // EE/RAP/RAA/observador: só veem projetos explicitamente atribuídos.
+      // Todos os cargos não globais: apenas atribuição direta ou da própria empresa.
       const userProjectAssocs = await db.getUserProjects(ctx.user.id);
       const userProjectIds = new Set(userProjectAssocs.map(up => up.projectId));
-      // Also check company-level project assignments
+      let companyProjectIds = new Set<number>();
       if (ctx.user.companyId) {
         const companyProjectAssocs = await db.getProjectsForCompany(ctx.user.companyId);
-        for (const cp of companyProjectAssocs) {
-          userProjectIds.add(cp.projectId);
-        }
+        companyProjectIds = new Set(companyProjectAssocs.map(cp => cp.projectId));
       }
-      // If no assignments, return empty (user sees nothing until admin assigns)
-      if (userProjectIds.size === 0) {
-        return [];
-      }
-      // O contexto Construção/Operação é controlado pela atribuição; não há
-      // uma exclusão fixa do SIN01 para todos os utilizadores.
-      return allProjects.filter(p => userProjectIds.has(p.id));
+      return allProjects.filter(project => isProjectWithinUserScope({ role, projectId: project.id, projectCode: project.code, userProjectIds, companyProjectIds }));
     }),
     getById: protectedProcedure
       .input(z.object({ id: z.number() }))
@@ -4446,7 +4445,12 @@ export const appRouter = router({
       .query(async ({ ctx, input }) => {
         if (ctx.user.role === "pm" && !input?.projectId) throw new TRPCError({ code: "BAD_REQUEST", message: "Seleccione um projeto individual para consultar os planos." });
         if (input?.projectId) await assertProjectFeatureAccess(ctx.user, input.projectId, "planos");
-        return db.getMonitoringPlanOverview();
+        const projectIds = isAdminOrDono(ctx.user.role)
+          ? undefined
+          : input?.projectId
+            ? [input.projectId]
+            : await getAccessibleProjectIds(ctx.user);
+        return db.getMonitoringPlanOverview(projectIds);
       }),
 
     apaReportingBoard: protectedProcedure

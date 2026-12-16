@@ -30,6 +30,9 @@ const ROLE_LABELS: Record<string, string> = {
   raa: "Responsável Ambiental da Atividade (RAA)",
   observador: "Observador",
   user: "Utilizador",
+  lap: "LEED AP",
+  client: "Cliente",
+  op: "Operation Partner",
 };
 
 interface FeatureCard {

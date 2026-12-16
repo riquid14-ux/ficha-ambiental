@@ -28,7 +28,7 @@ Os caminhos seguintes são exemplos. Substituir pelos que o IT já utiliza:
 export CURRENT=/opt/pga/current
 export APP_ENV_FILE=/etc/pga/app.env
 export APP_NAME=pga
-export UPDATE=/caminho/NORTHSTART_UPDATE_IT_20261216
+export UPDATE=/caminho/NORTH_START_UPDATE_IT_20261216
 export BACKUP=/caminho-seguro/northstart-antes-update-20261216
 node --version
 ```
